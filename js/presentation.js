@@ -93,24 +93,56 @@ V.accueil = z => {
 
 /* ---------- La carte : bannière de domaine et parcours en tremplins ---------- */
 const DECALAGES = [0, 1, 2, 1.4, .5, 1.1, 2, 1.2, .3, 1, 1.9, 1];      // positions horizontales des étapes (en pas)
+/* Domaine ouvert par défaut : celui de la prochaine étape, sinon le premier qui n'est pas entièrement acquis. */
+function domaineParDefaut(nv) {
+  const doms = domainesDu(nv), lien = prochaineEtape(true).lien;
+  const m = lien.match(/#\/(cap|test)\/([\w-]+)/);
+  if (m) { const d = m[1] === "test" ? doms.find(x => x.id === m[2]) : doms.find(x => x.capacites.includes(m[2])); if (d) return d; }
+  return doms.find(d => progression(d).ac < d.capacites.length) || doms[0];
+}
+/* Panneau du haut : quoi faire maintenant, et les révisions du jour (la consolidation, visible). */
+function panneauGuide(nv) {
+  const et = prochaineEtape(true), dejaVu = domainesDu(nv).some(evalue);   // les révisions ont leur encadré à droite
+  const ids = TOUTES(), dues = ids.filter(aReviser);   // les révisions de tous les niveaux
+  const suivantes = ids.map(id => S.caps[id]).filter(s => s && s.b >= 3 && s.next && s.next > aujourdhui()).map(s => s.next).sort();
+  const rev = dues.length
+    ? `<p class="pg-titre">${pluriel(dues.length, "capacité")} à revoir aujourd'hui</p>
+       <ul class="pg-revs">${dues.slice(0, 5).map(id => `<li><a href="#/cap/${id}">${capParId(id).titre}</a></li>`).join("")}${dues.length > 5 ? `<li class="muet">et ${dues.length - 5} autre${dues.length - 5 > 1 ? "s" : ""}</li>` : ""}</ul>
+       <a class="btn" href="#/seance">Faire mes révisions</a>`
+    : suivantes.length
+      ? `<p class="pg-titre">Rien à revoir aujourd'hui</p><p>Prochaine révision le <strong>${dateFr(suivantes[0])}</strong>. Une capacité acquise revient à 2, 7 puis 21 jours : c'est ce qui la fait tenir.</p>`
+      : `<p class="pg-titre">Tes révisions</p><p>Chaque capacité acquise reviendra ici à 2 jours, 7 jours puis 21 jours. Les réussir du premier coup la <strong>consolide</strong>.</p>`;
+  return `<section class="panneau-guide" aria-label="Que faire maintenant">
+    <div class="pg-go">${illus(dejaVu ? "flash" : "bac").replace('class="illus"', 'class="illus pg-illus"')}
+      <div><p class="pg-sur">${dejaVu ? "Reprends ici" : "Par où commencer ?"}</p><p class="pg-texte">${et.texte}</p><a class="btn" href="${et.lien}">${et.bouton} →</a></div></div>
+    <div class="pg-rev${dues.length ? " pg-chaud" : ""}">${rev}</div>
+  </section>`;
+}
+/* Vignette compacte d'un domaine : sert aussi de sélecteur. */
+function vignette(d, actif) {
+  const p = progression(d);
+  return `<a class="vignette${actif ? " actif" : ""}" href="#/carte/${d.id}" ${actif ? 'aria-current="page"' : ""}>
+    <span class="vi-illus">${illus(d.id)}</span>
+    <span class="vi-corps"><strong>${d.titre}</strong><span class="vi-pied"><span class="barre-dom">${d.capacites.map(id => `<i class="${STATUTS[statut(id)].classe}"></i>`).join("")}</span><span class="vi-nb">${p.ac}/${p.n}</span></span></span></a>`;
+}
 V.carte = (z, idDom) => {
   const dIci = idDom && DOMAINES.find(d => d.id === idDom);
   if (dIci && dIci.niveau !== niveauCourant()) { S.niveau = dIci.niveau; sauver(); }
-  const nv = niveauCourant(), doms = dIci ? [dIci] : domainesDu(nv);
-  const prochaine = (() => { const et = prochaineEtape(); const m = et.lien.match(/#\/cap\/([\w-]+)/); return m ? m[1] : null; })();
+  const nv = niveauCourant(), d = dIci || domaineParDefaut(nv);
+  const prochaine = (() => { const m = prochaineEtape(true).lien.match(/#\/cap\/([\w-]+)/); return m ? m[1] : null; })();
+  const p = progression(d);
   z.innerHTML = `
   <div class="carte-tete"><h1>Ma carte</h1>${ongletsNiveau(nv, "carte")}</div>
-  <nav class="choix-dom" aria-label="Domaines"><a href="#/carte" ${!idDom ? 'aria-current="page"' : ""}>Tous les domaines</a>${domainesDu(nv).map(d => `<a href="#/carte/${d.id}" ${idDom === d.id ? 'aria-current="page"' : ""}>${d.titre}</a>`).join("")}</nav>
-  <div class="legende">${["nv", "tr", "ec", "ac", "co"].map(st => `<span class="puce ${STATUTS[st].classe}">${STATUTS[st].nom}</span>`).join("")}</div>
-  ${doms.map(d => {
-    const p = progression(d);
-    return `<section class="dom-carte">
+  ${panneauGuide(nv)}
+  <nav class="vignettes" aria-label="Domaines">${domainesDu(nv).map(x => vignette(x, x === d)).join("")}</nav>
+  <section class="dom-carte" id="parcours">
     <header class="banniere">
       <div class="ban-illus">${illus(d.id)}</div>
       <div class="ban-texte"><span class="niveau-scol">${d.niveau}</span><h2>${d.titre}</h2><p>${d.resume}</p>
         <div class="actions">${evalue(d) ? `<a class="btn secondaire" href="#/test/${d.id}">Refaire le test</a>` : `<a class="btn" href="#/test/${d.id}">Faire le point (${pluriel(d.capacites.length, "question")})</a>`}</div></div>
-      <div class="ban-anneau">${anneau(d, 96)}<span>${p.ac ? `${p.pct} % acquis` : "C'est parti !"}</span></div>
+      <div class="ban-anneau">${anneau(d, 96)}<span>${p.ac ? `${p.pct} % acquis` : evalue(d) ? "En route !" : "Pas encore évalué"}</span></div>
     </header>
+    <p class="legende-fine" aria-label="Légende">${["nv", "tr", "ec", "ac", "co"].map(st => `<span class="${STATUTS[st].classe}"><i></i>${STATUTS[st].nom}</span>`).join("")}</p>
     <ol class="parcours">${d.capacites.map((id, i) => {
       const c = capParId(id), s = S.caps[id], st = STATUTS[statut(id)].classe;
       return `<li class="etape-p" style="--dec:${DECALAGES[i % DECALAGES.length]}">
@@ -120,7 +152,6 @@ V.carte = (z, idDom) => {
         </a></li>`;
     }).join("")}</ol>
   </section>`;
-  }).join("")}`;
   brancherNiveau(z, () => { location.hash = "#/carte"; V.carte(z); });
   tracerParcours(z);
 };

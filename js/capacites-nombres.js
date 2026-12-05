@@ -8,7 +8,7 @@ const texI = (a, b, ao, bo) => texIntervalle({ a: typeof a === "number" && isFin
 const I = (a, b, ao, bo) => ({ a: isFinite(a) ? Q(a) : a, b: isFinite(b) ? Q(b) : b, ao, bo });
 const carresParfaits = [4, 9, 16, 25, 36, 49, 64, 81, 100];
 
-DOMAINES.push({
+DOMAINES.unshift({   // en tête : le programme de seconde commence par « Nombres et calculs »
   id: "nombres", niveau: "Seconde", titre: "Nombres réels, arithmétique et formules",
   resume: "Multiples et diviseurs, intervalles, valeur absolue, racines carrées, encadrements, et l'art d'isoler une grandeur dans une formule.",
   capacites: ["multiples", "intervalles", "valeur-absolue", "racines", "encadrements", "formules"]

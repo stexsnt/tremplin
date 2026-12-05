@@ -78,11 +78,11 @@ const domaineDe = id => DOMAINES.find(d => d.capacites.includes(id)) || DOMAINES
 const evalue = d => d.capacites.some(id => niveau(id) !== undefined);
 
 /* Ce que l'élève a de mieux à faire maintenant. */
-function prochaineEtape() {
+function prochaineEtape(sansRevisions) {
   const doms = domainesDu(niveauCourant());
-  if (!doms.some(evalue)) return { texte: "Fais le point en quelques questions : une par capacité. Tu sauras exactement quoi travailler.", lien: "#/test/" + doms[0].id, bouton: "Faire le point" };
+  if (!doms.some(evalue)) return { texte: `Fais le point sur <strong>${doms[0].titre.toLowerCase()}</strong> : une question par capacité, sans note. Tu sauras exactement quoi travailler.`, lien: "#/test/" + doms[0].id, bouton: "Faire le point" };
   const dues = TOUTES().filter(aReviser);
-  if (dues.length) return { texte: `Tu as ${pluriel(dues.length, "révision")} à faire aujourd'hui : c'est ce qui ancre ce que tu as appris.`, lien: "#/seance", bouton: "Séance du jour" };
+  if (dues.length && !sansRevisions) return { texte: `Tu as ${pluriel(dues.length, "révision")} à faire aujourd'hui : c'est ce qui ancre ce que tu as appris.`, lien: "#/seance", bouton: "Séance du jour" };
   const atrav = doms.filter(evalue).flatMap(d => d.capacites).find(id => { const b = niveau(id); return b !== undefined && b < 3; });
   if (atrav) { const c = capParId(atrav); return { texte: `Prochaine capacité à travailler : <strong>${c.titre.toLowerCase()}</strong>.`, lien: "#/cap/" + atrav, bouton: "C'est parti" }; }
   const neuf = doms.find(d => !evalue(d));

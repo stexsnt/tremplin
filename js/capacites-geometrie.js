@@ -16,11 +16,11 @@ function figVecteur(P, Qp, nom) {
     + `<text class="g-nom" x="${(X(P[0]) + X(Qp[0])) / 2 + 8}" y="${(Y(P[1]) + Y(Qp[1])) / 2 - 8}">${nom}</text>`, `Vecteur ${nom}`);
 }
 
-DOMAINES.push({
+DOMAINES.splice(DOMAINES.findIndex(d => d.id === "statistiques"), 0, {
   id: "geometrie", niveau: "Seconde", titre: "Vecteurs et géométrie repérée",
   resume: "Coordonnées de vecteurs, milieu et distance, colinéarité, équations de droites et intersection : la géométrie qui se calcule.",
   capacites: ["vecteurs", "milieu-distance", "colinearite", "droites", "cartesiennes", "intersection"]
-});
+});   // avant les statistiques
 
 CAPACITES.push(
 /* ===================================================================== 27. Coordonnées de vecteurs */
