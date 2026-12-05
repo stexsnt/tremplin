@@ -3,23 +3,32 @@
    Chargé après app.js : remplace l'accueil des domaines et la carte. */
 
 /* ---------- Illustrations des domaines (SVG, couleurs par classes : clair et sombre) ---------- */
+/* Vecteur dessiné de (x1, y1) à (x2, y2) : trait qui s'arrête avant la pointe, puis pointe triangulaire exacte. */
+function fleche(x1, y1, x2, y2, cls) {
+  const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, l = 11, e = 5.5;
+  const bx = x2 - ux * l, by = y2 - uy * l, f = n => +n.toFixed(1);
+  return `<path class="il-vec ${cls}" d="M${x1} ${y1}L${f(bx + ux * 2)} ${f(by + uy * 2)}"/><path class="il-pointe ${cls}" d="M${x2} ${y2}L${f(bx - uy * e)} ${f(by + ux * e)}L${f(bx + uy * e)} ${f(by - ux * e)}z"/>`;
+}
+const grille = (xs, ys, x0, x1, y0, y1) => `<g class="il-grille">${xs.map(x => `<path d="M${x} ${y0}V${y1}"/>`).join("")}${ys.map(y => `<path d="M${x0} ${y}H${x1}"/>`).join("")}</g>`;
+/* Points d'une suite géométrique (raison 1,8), alignés sur leur courbe pointillée. */
+const PTS_SUITE = [0, 1, 2, 3, 4, 5].map(k => [22 + k * 17, +(80 - 3 * 1.8 ** k).toFixed(1)]);
 const ILLUS = {
-  calcul: `<rect class="il-pale" x="10" y="14" width="44" height="58" rx="10"/><text class="il-txt" x="32" y="40" text-anchor="middle">3</text><rect class="il-encre" x="19" y="45" width="26" height="4" rx="2"/><text class="il-txt" x="32" y="68" text-anchor="middle">4</text>
-    <text class="il-txt il-grand" x="88" y="52" text-anchor="middle">x²</text><circle class="il-accent" cx="102" cy="20" r="7"/><path class="il-trait" d="M66 74h44"/>`,
-  fonctions: `<path class="il-axe" d="M12 76h98M22 84V8"/><path class="il-courbe" d="M24 66C40 64 46 18 64 18S86 62 106 40"/><circle class="il-accent" cx="64" cy="18" r="6"/><path class="il-pointille" d="M64 24V76"/>`,
-  statistiques: `<path class="il-axe" d="M10 78h100"/><rect class="il-encre" x="18" y="46" width="14" height="32" rx="3"/><rect class="il-accent" x="38" y="22" width="14" height="56" rx="3"/><rect class="il-pale" x="58" y="34" width="14" height="44" rx="3"/><rect class="il-encre" x="78" y="54" width="14" height="24" rx="3"/>
-    <path class="il-trait" d="M14 12h90"/><rect class="il-boite" x="40" y="6" width="32" height="12" rx="3"/><path class="il-med" d="M54 6v12"/>`,
-  nombres: `<path class="il-axe" d="M8 56h104"/><path class="il-trait" d="M20 50v12M40 50v12M60 50v12M80 50v12M100 50v12"/><path class="il-crochet" d="M36 40h-6v32h6M88 40h6v32h-6"/><rect class="il-accent" x="34" y="53" width="56" height="6" rx="3" opacity=".9"/>
-    <text class="il-txt" x="60" y="28" text-anchor="middle">√2 ≈ 1,41</text>`,
-  geometrie: `<g class="il-grille">${[20, 40, 60, 80, 100].map(x => `<path d="M${x} 8v74"/>`).join("")}${[20, 40, 60, 80].map(y => `<path d="M10 ${y}h100"/>`).join("")}</g>
-    <path class="il-pointille" d="M60 20L100 40L60 60"/><path class="il-vec" d="M20 60L60 20"/><path class="il-vec2" d="M20 60L60 60"/><path class="il-vec il-acc" d="M20 60L100 40"/><circle class="il-encre" cx="20" cy="60" r="4"/>`,
-  suites: `<path class="il-axe" d="M10 80h102M16 86V6"/>${[0, 1, 2, 3, 4, 5].map(k => `<circle class="${k === 5 ? "il-accent" : "il-encre"}" cx="${24 + k * 16}" cy="${74 - 4 * 1.5 ** k}" r="${k === 5 ? 6 : 4.5}"/>`).join("")}<path class="il-pointille" d="M24 70C60 66 90 50 104 30"/>`,
-  "second-degre": `<path class="il-axe" d="M8 60h104M60 86V6"/><path class="il-courbe" d="M22 12Q60 112 98 12"/><circle class="il-encre" cx="35" cy="60" r="5"/><circle class="il-encre" cx="85" cy="60" r="5"/><circle class="il-accent" cx="60" cy="62" r="6"/><text class="il-txt" x="88" y="84" text-anchor="middle">Δ</text>`,
-  analyse: `<path class="il-axe" d="M10 78h102M20 86V6"/><path class="il-courbe" d="M24 74C50 72 70 52 108 10"/><path class="il-tangente" d="M36 76L104 22"/><circle class="il-encre" cx="70" cy="49" r="5"/>`,
-  "geometrie-1": `<path class="il-vec" d="M18 70L94 70"/><path class="il-vec il-acc" d="M18 70L70 16"/><path class="il-pointille" d="M70 16V70"/><path class="il-trait" d="M62 70v-8h8"/><text class="il-txt" x="92" y="36" text-anchor="middle">u·v</text>`,
-  probas: `<path class="il-trait" d="M14 46L52 20M14 46L52 72M58 20L96 8M58 20L96 32M58 72L96 60M58 72L96 84"/><circle class="il-encre" cx="14" cy="46" r="5"/><circle class="il-accent" cx="55" cy="20" r="6"/><circle class="il-pale" cx="55" cy="72" r="6"/>
+  calcul: `<rect class="il-pale" x="8" y="12" width="40" height="64" rx="10"/><text class="il-txt" x="28" y="39" text-anchor="middle">3</text><rect class="il-encre" x="17" y="44" width="22" height="4" rx="2"/><text class="il-txt" x="28" y="70" text-anchor="middle">4</text>
+    <text class="il-txt il-op" x="58" y="54" text-anchor="middle">+</text><rect class="il-accent-fond" x="70" y="12" width="44" height="64" rx="10"/><text class="il-txt il-grand il-blanc" x="91" y="58" text-anchor="middle">x²</text>`,
+  fonctions: `<path class="il-axe" d="M12 76h98M22 84V8"/><path class="il-pointille" d="M64 24V76"/><path class="il-courbe" d="M24 66C40 64 46 18 64 18S86 62 106 40"/><circle class="il-accent" cx="64" cy="18" r="6"/>`,
+  statistiques: `<path class="il-axe" d="M10 80h100"/><rect class="il-encre" x="18" y="48" width="14" height="32" rx="3"/><rect class="il-accent" x="38" y="24" width="14" height="56" rx="3"/><rect class="il-pale" x="58" y="36" width="14" height="44" rx="3"/><rect class="il-encre" x="78" y="56" width="14" height="24" rx="3"/>
+    <path class="il-trait" d="M14 12h26M72 12h32M14 6v12M104 6v12"/><rect class="il-boite" x="40" y="5" width="32" height="14" rx="3"/><path class="il-med" d="M54 5v14"/>`,
+  nombres: `<path class="il-axe" d="M6 52h108"/><path class="il-trait" d="M16 46v12M104 46v12"/><rect class="il-accent" x="36" y="49" width="48" height="6" rx="3"/><path class="il-crochet" d="M42 38h-6v28h6M78 38h6v28h-6"/>
+    <circle class="il-encre" cx="55.9" cy="52" r="5.5"/><text class="il-txt" x="56" y="30" text-anchor="middle">√2</text><text class="il-txt il-petit" x="36" y="86" text-anchor="middle">1,4</text><text class="il-txt il-petit" x="84" y="86" text-anchor="middle">1,5</text>`,
+  geometrie: `${grille([6, 18, 30, 42, 54, 66, 78, 90, 102, 114], [12, 24, 36, 48, 60, 72, 84], 6, 114, 6, 84)}
+    <path class="il-pointille" d="M42 24H90M66 72L90 24"/>${fleche(18, 72, 42, 24, "")}${fleche(18, 72, 66, 72, "il-bleu")}${fleche(18, 72, 90, 24, "il-acc")}<circle class="il-encre" cx="18" cy="72" r="4.5"/>`,
+  suites: `<path class="il-axe" d="M10 82h102M14 86V6"/><path class="il-pointille" d="M${PTS_SUITE.map(p => p.join(" ")).join("L")}"/>${PTS_SUITE.map(([x, y], k) => `<circle class="${k === 5 ? "il-accent" : "il-encre"}" cx="${x}" cy="${y}" r="${k === 5 ? 6.5 : 4.5}"/>`).join("")}`,
+  "second-degre": `<path class="il-axe" d="M8 56h104M20 86V6"/><path class="il-pointille" d="M60 10V78"/><path class="il-courbe" d="M18 28.5Q60 127.5 102 28.5"/><circle class="il-encre" cx="32" cy="56" r="5"/><circle class="il-encre" cx="88" cy="56" r="5"/><circle class="il-accent" cx="60" cy="78" r="6"/><text class="il-txt" x="96" y="84" text-anchor="middle">Δ</text>`,
+  analyse: `<path class="il-axe" d="M10 80h102M18 86V6"/><path class="il-courbe" d="M22 76C52 74 74 54 108 12"/><path class="il-tangente" d="M40 79L100 28.3"/><circle class="il-encre" cx="67.6" cy="55.7" r="5"/>`,
+  "geometrie-1": `<path class="il-pointille" d="M70 18V70"/><path class="il-trait" d="M62 70v-8h8"/>${fleche(18, 70, 100, 70, "")}${fleche(18, 70, 70, 18, "il-acc")}<circle class="il-encre" cx="18" cy="70" r="4.5"/><text class="il-txt" x="96" y="40" text-anchor="middle">u·v</text>`,
+  probas: `<path class="il-trait" d="M14 46L55 20M14 46L55 72M55 20L100 8M55 20L100 32M55 72L100 60M55 72L100 84"/><circle class="il-encre" cx="14" cy="46" r="5"/><circle class="il-accent" cx="55" cy="20" r="6"/><circle class="il-pale" cx="55" cy="72" r="6"/>
     <circle class="il-accent" cx="100" cy="8" r="4"/><circle class="il-pale" cx="100" cy="32" r="4"/><circle class="il-pale" cx="100" cy="60" r="4"/><circle class="il-encre" cx="100" cy="84" r="4"/>`,
-  bac: `<rect class="il-pale" x="22" y="8" width="62" height="76" rx="8"/><path class="il-trait" d="M34 26h38M34 40h38M34 54h26"/><circle class="il-accent" cx="88" cy="62" r="18"/><path class="il-aiguille" d="M88 62V50M88 62l8 5"/>`,
+  bac: `<rect class="il-pale" x="20" y="8" width="62" height="76" rx="8"/><path class="il-trait" d="M32 26h38M32 40h38M32 54h24"/><circle class="il-accent" cx="86" cy="62" r="18"/><path class="il-aiguille" d="M86 62V50M86 62l8 5"/>`,
   flash: `<path class="il-eclair" d="M66 6L30 50h26l-8 34 40-48H62z"/>`
 };
 const illus = id => `<svg class="illus" viewBox="0 0 120 90" aria-hidden="true">${ILLUS[id] || ILLUS.calcul}</svg>`;

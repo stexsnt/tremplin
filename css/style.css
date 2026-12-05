@@ -597,3 +597,11 @@ label.eteint { opacity: .4; }
   .noeud-carte { padding: .6rem .75rem; }
 }
 .g-tangente { stroke: var(--bleu); stroke-width: 2.2; stroke-linecap: round; }
+.illus .il-pointe { fill: var(--encre); }
+.illus .il-pointe.il-acc { fill: var(--accent); stroke: none; }
+.illus .il-pointe.il-bleu { fill: var(--bleu); }
+.illus .il-vec.il-bleu { stroke: var(--bleu); }
+.illus .il-op { fill: var(--encre2); }
+.illus .il-accent-fond { fill: var(--accent); }
+.illus .il-blanc { fill: #fff; }
+.illus .il-petit { font-size: 16px; fill: var(--encre2); }
