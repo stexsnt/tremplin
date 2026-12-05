@@ -150,7 +150,7 @@ a.domaine:hover { border-color: var(--accent); }
 .retour::before { content: "‹ "; }
 .tete-cap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem); gap: 1.5rem; align-items: start; margin-bottom: 1.2rem; }
 .programme { font-size: .95rem; color: var(--encre2); max-width: 60ch; }
-.programme span { display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; background: var(--encre); color: var(--fond); border-radius: 5px; padding: .05rem .4rem; margin-right: .3rem; vertical-align: .1em; }
+.programme .etiquette-bo { display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; background: var(--encre); color: var(--fond); border-radius: 5px; padding: .05rem .4rem; margin-right: .3rem; vertical-align: .1em; }
 .niveau-cap { background: var(--carte); border: 2px solid var(--trait); border-radius: var(--rayon); padding: .9rem 1rem; display: flex; flex-wrap: wrap; gap: .5rem .7rem; align-items: center; }
 .niveau-cap p { margin: 0; font-size: .92rem; color: var(--encre2); width: 100%; }
 @media (max-width: 700px) { .tete-cap { grid-template-columns: 1fr; } .onglets a { padding: .6rem .55rem; gap: .35rem; } }

@@ -197,7 +197,7 @@ V.cap = (z, id, onglet) => {
   <a class="retour" href="#/carte/${domaineDe(id).id}">Ma carte</a>
   <header class="tete-cap">
     <div><p class="sur-titre">${domaineDe(id).niveau} · ${domaineDe(id).titre}</p><h1>${c.titre}</h1>
-    <p class="programme"><span>Programme</span> ${rendre(c.bo)}</p></div>
+    <p class="programme"><span class="etiquette-bo">Programme</span> ${rendre(c.bo)}</p></div>
     <div class="niveau-cap" id="niv">${jauge(b)}${puce(id)}<p>${messageNiveau(id)}</p></div>
   </header>
   <nav class="onglets" aria-label="Étapes">${ong.map(([o, t], i) => `<a href="#/cap/${id}/${o}" ${o === onglet ? 'aria-current="page"' : ""}><span>${i + 1}</span>${t}</a>`).join("")}</nav>
