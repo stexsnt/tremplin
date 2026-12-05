@@ -134,7 +134,7 @@ CAPACITES.push(
   },
   guide(r) {
     const a = r.ent(-6, 0), b = r.ent(1, 7), so = r.oui(), sf = r.oui();
-    const ineg = T`$${a}${so ? "<" : T`\leqslant`}x${sf ? "<" : T`\leqslant`}${b}$`;
+    const ineg = T`$${a}${so ? "<" : T`\leqslant `}x${sf ? "<" : T`\leqslant `}${b}$`;
     return {
       enonce: T`On veut écrire sous forme d'intervalle l'ensemble des réels $x$ tels que ${ineg}.`,
       etapes: [
@@ -150,7 +150,7 @@ CAPACITES.push(
       if (double) {
         const b = r.ent(a + 1, a + 9), so = r.oui(), sf = r.oui();
         return {
-          enonce: T`Écris sous forme d'intervalle l'ensemble des réels $x$ tels que $${a}${so ? "<" : T`\leqslant`}x${sf ? "<" : T`\leqslant`}${b}$.`,
+          enonce: T`Écris sous forme d'intervalle l'ensemble des réels $x$ tels que $${a}${so ? "<" : T`\leqslant `}x${sf ? "<" : T`\leqslant `}${b}$.`,
           attendu: { type: "intervalle", valeur: I(a, b, so, sf), erreurs: [{ valeur: I(a, b, !so, !sf), msg: "Les crochets sont inversés : ⩽ donne un crochet fermé, < un crochet ouvert." }] },
           indices: ["Une inégalité stricte (<) exclut la borne : crochet ouvert.", T`Les bornes sont $${a}$ et $${b}$.`],
           correction: T`$${texI(a, b, so, sf)}$`

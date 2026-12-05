@@ -596,3 +596,4 @@ label.eteint { opacity: .4; }
   .onglets-niveau button { padding: .35rem .8rem; }
   .noeud-carte { padding: .6rem .75rem; }
 }
+.g-tangente { stroke: var(--bleu); stroke-width: 2.2; stroke-linecap: round; }

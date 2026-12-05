@@ -24,7 +24,7 @@ const deg1 = (a, b) => texPoly({ 1: a, 0: b });
 function fraction(r, dmax = 9, signe = false) {
   for (;;) { const d = r.ent(2, dmax), n = r.ent(1, 2 * d - 1); if (pgcd(n, d) === 1) return Q(signe ? r.signe() * n : n, d); }
 }
-const opTex = { "<": "<", "<=": T`\leqslant`, ">": ">", ">=": T`\geqslant` };
+const opTex = { "<": "<", "<=": T`\leqslant `, ">": ">", ">=": T`\geqslant ` };
 const inverseOp = { "<": ">", "<=": ">=", ">": "<", ">=": "<=" };
 /* Intervalle solution de « x op s ». */
 const intervalleDe = (op, s) => op === "<" ? { a: -Infinity, b: s, ao: true, bo: true } : op === "<=" ? { a: -Infinity, b: s, ao: true, bo: false }

@@ -5,7 +5,7 @@
 // Usage : node tests/verifier.js   (code de sortie 1 en cas d'échec)
 const fs = require("fs"), path = require("path");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
-const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("automatismes.js") + "; return { verifier, lire, Q, CAPACITES, DOMAINES, Alea, FAMILLES, PROFILS, composerSujet, NIVEAUX_GENS };")();
+const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("automatismes.js") + "; return { verifier, lire, Q, CAPACITES, DOMAINES, Alea, FAMILLES, PROFILS, composerSujet, NIVEAUX_GENS };")();
 const { verifier, CAPACITES, DOMAINES, Alea, Q, FAMILLES, PROFILS, composerSujet } = M;
 
 let echecs = 0, avert = 0;
@@ -46,7 +46,7 @@ for (const c of CAPACITES) {
 }
 for (const d of DOMAINES) for (const id of d.capacites) if (!CAPACITES.some(c => c.id === id)) echec("domaine", d.id, "capacité inconnue", id);
 
-const MAUVAIS = [[/\+\s*-/, "+-"], [/-\s*-(?!\\infty)/, "--"], [/(^|[^0-9}.,])1x/, "1x"], [/(^|[^0-9.,])0x/, "0x"], [/x\^\{?1\}?(?![0-9])/, "x^1"], [/undefined|NaN|\[object|Infinity/, "valeur manquante"], [/\+\s*\$?$/, "+ final"], [/\(\+/, "(+"], [/=\s*\+/, "=+"], [/\\frac\{[^}]*\}\{1\}/, "/1"], [/\\frac\{0\}/, "0/…"], [/\{-?0\}x/, "0x"]];
+const MAUVAIS = [[/\+\s*-/, "+-"], [/-\s*-(?!\\infty)/, "--"], [/(^|[^0-9}.,])1x/, "1x"], [/(^|[^0-9.,])0x/, "0x"], [/x\^\{?1\}?(?![0-9])/, "x^1"], [/undefined|NaN|\[object|Infinity/, "valeur manquante"], [/\+\s*\$?$/, "+ final"], [/\(\+/, "(+"], [/=\s*\+/, "=+"], [/\\frac\{[^}]*\}\{1\}/, "/1"], [/\\frac\{0\}/, "0/…"], [/\{-?0\}x/, "0x"], [/\$\{/, "${ non évalué"]];
 function propre(txt, ou) {
   if (typeof txt !== "string") return;
   for (const [re, nom] of MAUVAIS) if (re.test(txt)) { echec(ou, `écriture « ${nom} » :`, txt.slice(0, 160)); return; }
@@ -73,7 +73,9 @@ function controle(item, ou, stats) {
 const borne = b => b === Infinity ? "+\\infty" : b === -Infinity ? "-\\infty" : (b.d === 1 ? String(b.n) : `\\frac{${b.n}}{${b.d}}`);
 
 const N = +process.argv[2] || 300;
+const SEUL = process.env.SEUL ? process.env.SEUL.split(",") : null;   // SEUL=suites-geo,discriminant : ne vérifier que ces capacités
 for (const c of CAPACITES) {
+  if (SEUL && !SEUL.includes(c.id)) continue;
   const stats = { degeneres: 0, total: 0 };
   ["essentiel", "methode"].forEach(k => c.fiche[k].forEach(t => propre(t, c.id + " fiche")));
   propre(c.fiche.piege, c.id + " piège"); propre(c.exemple.enonce, c.id + " exemple"); c.exemple.etapes.forEach(t => propre(t, c.id + " exemple"));
@@ -91,7 +93,7 @@ for (const c of CAPACITES) {
   console.log(`${c.id.padEnd(14)} ${stats.total} exercices vérifiés${stats.degeneres ? `, ${stats.degeneres} erreur(s) prévue(s) sans effet` : ""}`);
 }
 /* ---------- 3. Automatismes de l'épreuve anticipée ---------- */
-for (const f of FAMILLES) {
+for (const f of SEUL ? [] : FAMILLES) {
   const stats = { degeneres: 0, total: 0 };
   f.gens.forEach((g, i) => {
     if (g.cap && !CAPACITES.some(c => c.id === g.cap)) echec(f.id, "capacité inconnue", g.cap);

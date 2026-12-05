@@ -8,11 +8,18 @@ première partie de l'épreuve anticipée de mathématiques).
 Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dans le navigateur de
 l'élève, avec sauvegarde par fichier depuis la page Profil. Même famille que Mue, Synapse, Périple et Sésame.
 
-## Pilote : calcul en seconde (programme du BO du 2 avril 2026)
+## Contenu : seconde et première spécialité
 
-Dix capacités : fractions, puissances, pourcentages et évolutions, développer, identités remarquables,
-factoriser par un facteur commun, factoriser avec une identité, équations du premier degré, équation
-produit nul, inéquations (avec intervalles).
+**Seconde** (programme du BO du 2 avril 2026), cinq domaines : calcul numérique et algébrique ; nombres réels,
+arithmétique et formules ; fonctions ; vecteurs et géométrie repérée ; statistiques et probabilités.
+
+**Première spécialité**, cinq domaines, 18 capacités : suites numériques (termes, arithmétiques, géométriques,
+sens de variation) ; second degré (discriminant, forme canonique, factorisation, signe) ; dérivation,
+exponentielle, trigonométrie ; produit scalaire et géométrie repérée (vecteur normal, cercles) ; probabilités
+totales, indépendance et variables aléatoires.
+
+L'élève choisit son niveau (onglets Seconde / Première spécialité) ; chaque domaine se présente comme un
+parcours illustré, capacité par capacité (`js/presentation.js`).
 
 ## Épreuve anticipée de première : sujets blancs d'automatismes
 
@@ -47,8 +54,10 @@ En fin de série, chaque question manquée est rappelée avec sa réponse et, s'
 - `js/moteur.js` : le moteur mathématique. Il lit la réponse de l'élève (LaTeX du clavier mathématique
   ou texte simple), calcule en nombres rationnels exacts et en polynômes, et vérifie l'égalité **et la
   forme** demandée : développée réduite, factorisée (complètement), fraction irréductible, une seule
-  puissance, écriture décimale. Une réponse juste mais mal présentée reçoit « Presque » et un conseil.
-- `js/capacites.js` : tout le contenu. Chaque capacité a une fiche, un exemple, un exercice guidé et des
+  puissance, écriture décimale, forme canonique. Une réponse juste mais mal présentée reçoit « Presque » et un conseil.
+  Les réponses avec exponentielle, cosinus, sinus ou racine carrée (dérivées, valeurs exactes) sont comparées
+  numériquement en plusieurs points (types `fonction` et `reel`) ; une valeur approchée est signalée comme telle.
+- `js/capacites*.js` : tout le contenu (`capacites-premiere-*.js` pour la première). Chaque capacité a une fiche, un exemple, un exercice guidé et des
   générateurs d'exercices aléatoires (valeurs tirées au hasard, donc des exercices en nombre illimité).
   Chaque générateur prévoit les **erreurs classiques** (par exemple (a+b)² = a²+b², oubli du changement
   de sens d'une inégalité) : l'élève reçoit alors une explication ciblée et non un simple « faux ».
@@ -93,7 +102,7 @@ Contact : jean-marc.kraeber@ac-poitiers.fr
 
     node tools/livrets.js dossier-de-sortie      # puis, dans ce dossier : lualatex (deux passes) sur chaque .tex
 
-- `livret-eleve.tex` : utilisation du site, fiches, exemples résolus, exercices papier (sans corrigé), un sujet blanc ;
+- `livret-eleve.tex` (seconde) et `livret-eleve-premiere.tex` (première spécialité) : utilisation du site, fiches, exemples résolus, exercices papier (sans corrigé), automatismes ou sujet blanc ;
 - `guide-prise-en-main.tex` : principes, mise en œuvre, espace professeur (publié dans `documents/`) ;
 - `guide-enseignant.tex` : tout le contenu, les erreurs repérées, les corrigés, trois sujets blancs corrigés.
   Le guide complet n'est pas publié.
@@ -108,4 +117,4 @@ Les captures d'écran (`tools/captures/`) se refont avec le site servi en local 
 
     python3 -m http.server 8767 &   python3 tools/captures.py
 
-Remplacer `documents/livret-eleve.pdf` et `documents/guide-prise-en-main.pdf` après une mise à jour du contenu.
+Remplacer `documents/livret-eleve.pdf`, `documents/livret-eleve-premiere.pdf` et `documents/guide-prise-en-main.pdf` après une mise à jour du contenu.

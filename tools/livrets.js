@@ -1,5 +1,6 @@
 // Génère les documents LuaLaTeX de Tremplin à partir du contenu du site (il reste ainsi synchronisé) :
-//   livret-eleve.tex          : utilisation du site, fiches, exemples, exercices papier (sans corrigé), un sujet blanc
+//   livret-eleve.tex          : seconde — utilisation du site, fiches, exemples, exercices papier (sans corrigé), automatismes
+//   livret-eleve-premiere.tex : première spécialité — mêmes rubriques, et un sujet blanc d'automatismes
 //   guide-enseignant.tex      : tout le contenu, avec les erreurs repérées, les corrigés et des sujets blancs corrigés
 //   guide-prise-en-main.tex   : la partie « mise en œuvre » du guide, sans contenu ni corrigé (publiable)
 // Usage : node tools/livrets.js DOSSIER   (puis lualatex dans DOSSIER ; les figures sont converties par rsvg-convert)
@@ -7,7 +8,7 @@
 // par tools/captures.py). Pensé pour l'impression en noir et blanc : le texte reste à l'encre, l'orange habille.
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
-const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("automatismes.js") +
+const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("automatismes.js") +
   "; return { CAPACITES, DOMAINES, FAMILLES, PROFILS, NIVEAUX_GENS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions };")();
 const { CAPACITES, DOMAINES, FAMILLES, PROFILS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions } = M;
 const OUT = path.resolve(process.argv[2] || "livrets"), FIG = path.join(OUT, "figures");
@@ -36,7 +37,7 @@ function convertir(html) {   // HTML du site (texte, $…$, <svg>, <table>) → 
   const r = s.split(/(?<!\\)\$/).map((x, i) => i % 2 ? `$${formuleTex(x)}$` : texte(x)).join("");
   return r.replace(/\u0001(\d+)\u0001/g, (_, k) => morceaux[k]);
 }
-const STYLE_SVG = `<style>text{font-family:"DejaVu Sans",sans-serif;font-size:12px;fill:#172033}.g-grille{stroke:#7a7a7a;stroke-width:1}.g-axe{stroke:#172033;stroke-width:1.4}.g-fleche{fill:#000}.g-courbe{stroke:#172033;stroke-width:2.4;fill:none}.g-aide{stroke:#000;stroke-width:1.2;stroke-dasharray:5 4}.g-nom{font-weight:bold;font-size:13px}.g-boite{stroke:#000;stroke-width:2;fill:none}.g-corps{fill:#e2e2e2}.g-med{stroke:#000;stroke-width:3}.g-barre{fill:#9a9a9a}.g-ev{font-weight:bold;font-size:15px}.g-p{font-weight:bold}.g-point{fill:#000}.tv-cadre{fill:none;stroke:#000;stroke-width:1.2}.tv-fl{stroke:#000;stroke-width:1.5}.tv-t{font-style:italic;font-weight:bold}.tv text{font-size:14px}.g-s1{fill:#9a9a9a}.g-s2{fill:#e2e2e2}.g-s3{fill:#c4c4c4}.g-s4{fill:#f2f2f2}path[class^="g-s"]{stroke:#172033;stroke-width:1.2}.g-vecteur{stroke:#172033;stroke-width:2.6}.g-fleche-v{fill:#172033}</style>`;
+const STYLE_SVG = `<style>text{font-family:"DejaVu Sans",sans-serif;font-size:12px;fill:#172033}.g-grille{stroke:#7a7a7a;stroke-width:1}.g-axe{stroke:#172033;stroke-width:1.4}.g-fleche{fill:#000}.g-courbe{stroke:#172033;stroke-width:2.4;fill:none}.g-aide{stroke:#000;stroke-width:1.2;stroke-dasharray:5 4}.g-nom{font-weight:bold;font-size:13px}.g-boite{stroke:#000;stroke-width:2;fill:none}.g-corps{fill:#e2e2e2}.g-med{stroke:#000;stroke-width:3}.g-barre{fill:#9a9a9a}.g-ev{font-weight:bold;font-size:15px}.g-p{font-weight:bold}.g-point{fill:#000}.tv-cadre{fill:none;stroke:#000;stroke-width:1.2}.tv-fl{stroke:#000;stroke-width:1.5}.tv-t{font-style:italic;font-weight:bold}.tv text{font-size:14px}.g-s1{fill:#9a9a9a}.g-s2{fill:#e2e2e2}.g-s3{fill:#c4c4c4}.g-s4{fill:#f2f2f2}path[class^="g-s"]{stroke:#172033;stroke-width:1.2}.g-vecteur{stroke:#172033;stroke-width:2.6}.g-fleche-v{fill:#172033}.g-tangente{stroke:#172033;stroke-width:1.6;stroke-dasharray:7 3}</style>`;
 function figure(svg) {
   const n = ++nFig, f = path.join(FIG, `fig-${n}`);
   const vb = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), large = vb ? +vb[1] : 300;
@@ -314,8 +315,8 @@ ${lignes}
 \\begin{astuce}\\textbf{Sur le site}, ouvre \\textbf{Ma carte}, puis ce domaine : le test de positionnement (une question par capacité, sans note) te dit par où commencer.\\end{astuce}\n`;
 }
 // Carnet de route : une ligne par capacité, à remplir au fil des séances
-function carteProgression() {
-  const blocs = DOMAINES.map(d => `\\rowcolor{creme}\\multicolumn{5}{@{\\hspace{6pt}}l}{\\rule{0pt}{15pt}\\titremoyen ${texte(d.niveau)} \\textperiodcentered{} ${texte(d.titre)}}\\\\[3pt]\n` +
+function carteProgression(doms = DOMAINES) {
+  const blocs = doms.map(d => `\\rowcolor{creme}\\multicolumn{5}{@{\\hspace{6pt}}l}{\\rule{0pt}{15pt}\\titremoyen ${texte(d.niveau)} \\textperiodcentered{} ${texte(d.titre)}}\\\\[3pt]\n` +
     d.capacites.map((id, i) => `\\balle{${i + 1}} & ${texte(capParId(id).titre)} & \\color{encre2}\\pageref{cap-${id}} & \\boites{0}{nv} & \\footnotesize J+2\\,\\caseavide\\ \\ J+7\\,\\caseavide\\ \\ J+21\\,\\caseavide\\\\[1pt]`).join("\n")).join("\n");
   return String.raw`\clearpage
 \section{Ma carte de progression}
@@ -350,7 +351,7 @@ ${series}`;
 }
 
 // Mode d'emploi, pour l'élève (le livret) ou vu par le professeur (les guides)
-const utiliser = (titre, carte) => String.raw`\chapitre[Tremplin est un site gratuit, sans compte : \textbf{stexsnt.github.io/tremplin}. Il fonctionne sur ordinateur, tablette et téléphone, et même sans connexion après une première visite. Ta progression reste dans ton navigateur.]{Mode d'emploi}{${titre}}
+const utiliser = (titre, carte, doms) => String.raw`\chapitre[Tremplin est un site gratuit, sans compte : \textbf{stexsnt.github.io/tremplin}. Il fonctionne sur ordinateur, tablette et téléphone, et même sans connexion après une première visite. Ta progression reste dans ton navigateur.]{Mode d'emploi}{${titre}}
 \section{Trois temps pour reprendre pied}
 \begin{tcbraster}[raster columns=3,raster equal height,raster column skip=9pt,raster before skip=4pt]
 \etape{1}{Faire le point}{Pour chaque domaine, un test court (une question par capacité) repère ce qui est acquis et ce qui coince. Il n'y a pas de note.}
@@ -406,8 +407,9 @@ Une réponse juste mais mal présentée (fraction non simplifiée, expression pa
 \section{Envoyer sa progression au professeur}
 Dans \textbf{Profil}, indique ton prénom, l'initiale de ton nom et ta classe, puis touche « \textbf{Code pour mon professeur} ». Envoie ce code par l'ENT ou par message.
 \begin{astuce}\textbf{Ne perds pas ton travail.} Ta progression vit dans ton navigateur : si on le nettoie, elle disparaît. Dans \textbf{Profil}, touche « Enregistrer ma progression » de temps en temps ; le fichier se restaure en un geste, sur n'importe quel appareil.\end{astuce}
-${carte ? carteProgression() : ""}`;
+${carte ? carteProgression(doms) : ""}`;
 
+const nbNiv = niv => DOMAINES.filter(d => d.niveau === niv).reduce((n, d) => n + d.capacites.length, 0);
 const nSeconde = FAMILLES.reduce((n, f) => n + f.gens.filter(g => g.niv === 2).length, 0);
 const miseEnOeuvre = String.raw`\chapitre[Tremplin s'adresse d'abord aux élèves en difficulté. Il ne remplace pas le cours : il permet à chacun de repérer ses manques, de les reprendre au bon niveau et de les ancrer dans la durée.]{Pour l'enseignant}{Mise en œuvre}
 \section{Évaluer, remédier, consolider}
@@ -420,7 +422,7 @@ const miseEnOeuvre = String.raw`\chapitre[Tremplin s'adresse d'abord aux élève
 \section{Correction automatique}
 Les réponses sont vérifiées exactement (calcul sur les fractions et les polynômes, sans arrondi), et leur \textbf{forme} est contrôlée : développée et réduite, factorisée complètement, fraction irréductible, une seule puissance, écriture décimale, crochets d'un intervalle. Une valeur juste mais mal présentée reçoit « Presque », avec ce qu'il reste à faire. Les ensembles de solutions et les intervalles ont leur propre zone de saisie.
 \section{Conformité aux programmes}
-Les capacités suivent le programme de seconde du BO n\textsuperscript{o}~14 du 2 avril 2026 : calcul numérique et algébrique, fonctions, statistiques et probabilités. Comme le précise le programme, le calcul d'une probabilité à l'aide d'une partition de l'univers n'est pas proposé en seconde.
+Les ${nbNiv("Seconde")} capacités de seconde suivent le programme du BO n\textsuperscript{o}~14 du 2 avril 2026 : calcul numérique et algébrique, nombres réels, fonctions, vecteurs et géométrie repérée, statistiques et probabilités. Comme le précise ce programme, le calcul d'une probabilité à l'aide d'une partition de l'univers n'est pas proposé en seconde : il arrive en première. Les ${nbNiv("Première")} capacités de première suivent le programme de l'enseignement de spécialité : suites, second degré, dérivation, exponentielle, trigonométrie, produit scalaire, probabilités conditionnelles et variables aléatoires. Chaque élève choisit son niveau sur sa carte.
 
 L'onglet \textbf{Bac 1\textsuperscript{re}} suit la note de service du 11 septembre 2026 (BO spécial n\textsuperscript{o}~4) : première partie notée sur 6 points, questions à réponses courtes, sans calculatrice. Les automatismes sont ceux des programmes de première (liste identique en spécialité, en mathématiques spécifiques et en voie technologique), auxquels s'ajoutent ceux de seconde que ces programmes demandent d'entretenir. Par défaut, un sujet reprend le format des sujets de juin 2026 : 8 questions en voie générale, 12 en voie technologique. Le professeur peut choisir le niveau (seconde, première ou les deux), les familles, le nombre de questions et la durée.
 L'onglet \textbf{Flash} couvre toute la liste « Automatismes » du programme de seconde (${nSeconde} types de questions aux nombres tirés au hasard) : séries de 10 questions sur un thème ou tout mélangé, liste du programme bloc par bloc avec une série par bloc, bilan qui rappelle chaque question manquée et sa réponse.
@@ -445,16 +447,18 @@ Lien « Espace professeur » en bas du site. Les élèves vous envoient leur cod
 `;
 
 /* ---------- Écriture des trois documents ---------- */
-function livretEleve() {
-  let t = preambule("Livret de l'élève") + couverture({ type: "Livret de l'élève", capture: "capacite.png",
-    chapo: "Faire le point, comprendre ses erreurs, puis ancrer les bons réflexes. Une capacité à la fois, à ton rythme : sur le site, et sur papier avec ce livret.",
-    bas: troisTemps }) + sommaire(true) + utiliser("Utiliser Tremplin", true);
-  DOMAINES.forEach((d, k) => {
+function livretEleve(niveau) {
+  const doms = DOMAINES.filter(d => d.niveau === niveau), seconde = niveau === "Seconde";
+  let t = preambule("Livret de l'élève") + couverture({ type: seconde ? "Livret de l'élève · Seconde" : "Livret de l'élève · Première", capture: "capacite.png",
+    chapo: seconde ? "Faire le point, comprendre ses erreurs, puis ancrer les bons réflexes. Une capacité à la fois, à ton rythme : sur le site, et sur papier avec ce livret."
+      : "Suites, second degré, dérivation, exponentielle, trigonométrie, produit scalaire, probabilités : reprendre chaque capacité de première spécialité à ton rythme, et préparer l'épreuve anticipée.",
+    bas: troisTemps }) + sommaire(true) + utiliser("Utiliser Tremplin", true, doms);
+  doms.forEach((d, k) => {
     t += ouvertureDomaine(d, k + 1);
     d.capacites.forEach(id => { const c = capParId(id); t += "\\needspace{0.42\\textheight}\\vspace{14pt}\n" + fiche(c) + exercicesPapier(c, 4, 1000 + c.num * 17, false); });
   });
-  t += automatismesSeconde(false);
-  t += `\\chapitre[Un sujet au format de la première partie de l'épreuve anticipée de mathématiques. Pour en avoir d'autres, corrigés automatiquement, va dans l'onglet \\textbf{Bac 1\\textsuperscript{re}} du site.]{Première \\textperiodcentered{} épreuve anticipée}{Un sujet blanc d'automatismes}\n` + sujet("spe", 2027, false);
+  if (seconde) t += automatismesSeconde(false);
+  else t += `\\chapitre[Un sujet au format de la première partie de l'épreuve anticipée de mathématiques. Pour en avoir d'autres, corrigés automatiquement, va dans l'onglet \\textbf{Bac 1\\textsuperscript{re}} du site.]{Première \\textperiodcentered{} épreuve anticipée}{Un sujet blanc d'automatismes}\n` + sujet("spe", 2027, false);
   return t + "\\end{document}\n";
 }
 function guideEnseignant() {
@@ -462,10 +466,10 @@ function guideEnseignant() {
     chapo: "Tout le contenu du site : fiches, exemples, erreurs repérées automatiquement, exercices papier corrigés et sujets blancs d'automatismes corrigés.",
     bas: troisTemps }) + sommaire(false) + miseEnOeuvre + utiliser("Ce que voit l'élève", false);
   DOMAINES.forEach((d, k) => {
-    t += ouvertureDomaine(d, k + 1);
+    if (d === DOMAINES.find(e => e.niveau === "Première")) t += automatismesSeconde(true);
+    t += ouvertureDomaine(d, DOMAINES.filter(e => e.niveau === d.niveau).indexOf(d) + 1);
     d.capacites.forEach(id => { const c = capParId(id); t += "\\needspace{0.42\\textheight}\\vspace{14pt}\n" + fiche(c) + erreursReperees(c) + exercicesPapier(c, 4, 1000 + c.num * 17, true); });
   });
-  t += automatismesSeconde(true);
   t += `\\chapitre[Trois sujets au format par défaut, un par enseignement. Le sujet de spécialité est celui du livret de l'élève : son corrigé est ici.]{Première \\textperiodcentered{} épreuve anticipée}{Sujets blancs corrigés}\n`;
   t += sujet("spe", 2027, true) + "\\clearpage\n" + sujet("spec", 2028, true) + "\\clearpage\n" + sujet("techno", 2029, true);
   t += `\\chapitre[Les nombres indiquent combien de générateurs de questions relèvent de chaque liste d'automatismes.]{Annexe}{Les automatismes par famille}\n{\\renewcommand{\\arraystretch}{1.5}\\arrayrulecolor{sable}\\begin{tabularx}{\\linewidth}{@{}>{\\raggedright\\arraybackslash}p{3.6cm}>{\\raggedright\\arraybackslash}X@{\\hspace{10pt}}c@{\\hspace{10pt}}c@{}}
@@ -475,14 +479,14 @@ function guideEnseignant() {
   return t + "\\end{document}\n";
 }
 function priseEnMain() {
-  const contenu = DOMAINES.map((d, k) => `\\begin{tcolorbox}[enhanced,arc=8pt,boxrule=.9pt,colframe=sable2,colback=white,left=12pt,right=12pt,top=9pt,bottom=9pt,before skip=6pt,after skip=6pt]
+  const contenu = DOMAINES.map(d => [d, DOMAINES.filter(e => e.niveau === d.niveau).indexOf(d)]).map(([d, k]) => `\\begin{tcolorbox}[enhanced,arc=8pt,boxrule=.9pt,colframe=sable2,colback=white,left=12pt,right=12pt,top=9pt,bottom=9pt,before skip=6pt,after skip=6pt]
 {\\small\\bfseries\\color{encre2}${texte(d.niveau).toUpperCase()} \\textperiodcentered{} DOMAINE ${k + 1}}\\par{\\titremoyen\\large ${texte(d.titre)}}\\par\\vspace{5pt}
 {\\small\\raggedright ${d.capacites.map((id, i) => `\\mbox{\\balle{${i + 1}}\\,${texte(capParId(id).titre)}}`).join("\\quad ")}\\par}
 \\end{tcolorbox}`).join("\n");
   return preambule("Guide de prise en main") + couverture({ type: "Guide de prise en main", capture: "prof.png",
     chapo: "Pour l'enseignant : principes, mise en œuvre en classe et espace professeur. Un site pour l'accompagnement personnalisé, sans compte ni serveur.",
     bas: troisTemps }) + sommaire(false) + miseEnOeuvre + utiliser("Ce que voit l'élève", false) +
-    `\\chapitre[21 capacités de seconde en trois domaines, les automatismes de seconde en séries flash, et des sujets blancs d'automatismes pour l'épreuve anticipée de première.]{Vue d'ensemble}{Le contenu}\n${contenu}
+    `\\chapitre[${nbNiv("Seconde")} capacités de seconde et ${nbNiv("Première")} capacités de première spécialité, les automatismes de seconde en séries flash, et des sujets blancs d'automatismes pour l'épreuve anticipée de première.]{Vue d'ensemble}{Le contenu}\n${contenu}
 \\begin{tcolorbox}[enhanced,arc=8pt,boxrule=.9pt,colframe=sable2,colback=white,left=12pt,right=12pt,top=9pt,bottom=9pt,before skip=6pt,after skip=6pt]
 {\\small\\bfseries\\color{encre2}SECONDE \\textperiodcentered{} AUTOMATISMES}\\par{\\titremoyen\\large Séries flash}\\par\\vspace{5pt}
 {\\small\\raggedright Toute la liste « Automatismes » du programme de seconde, en ${nSeconde} types de questions : ${PROGRAMME_AUTOMATISMES.map(b => texte(b.titre).toLowerCase()).join(", ")}.\\par}
@@ -501,7 +505,8 @@ for (const [dos, motif] of [["polices-tex", /\.(ttf|txt)$/], ["captures", /\.png
   fs.mkdirSync(cible, { recursive: true });
   for (const f of fs.readdirSync(path.join(__dirname, dos)).filter(f => motif.test(f))) fs.copyFileSync(path.join(__dirname, dos, f), path.join(cible, f));
 }
-fs.writeFileSync(path.join(OUT, "livret-eleve.tex"), finir(livretEleve()));
+fs.writeFileSync(path.join(OUT, "livret-eleve.tex"), finir(livretEleve("Seconde")));
+fs.writeFileSync(path.join(OUT, "livret-eleve-premiere.tex"), finir(livretEleve("Première")));
 fs.writeFileSync(path.join(OUT, "guide-enseignant.tex"), finir(guideEnseignant()));
 fs.writeFileSync(path.join(OUT, "guide-prise-en-main.tex"), finir(priseEnMain()));
 console.log(`Documents écrits dans ${OUT} (${nFig} figures).`);

@@ -33,6 +33,14 @@ if (ML && typeof MathfieldElement !== "undefined") {
         [t(";"), { latex: "\\infty", insert: "\\infty" }, "[1]", "[2]", "[3]", "[+]", { latex: "\\%", insert: "\\%" }],
         [{ latex: "\\pi", insert: "\\pi" }, { label: ",", insert: "{,}" }, "[0]", "[left]", "[right]", "[return]", "[hide-keyboard]"]
       ]
+    }, {
+      label: "e, √, cos", tooltip: "Exponentielle, racine carrée, trigonométrie",
+      rows: [
+        [{ latex: "e^{\\square}", insert: "e^{#?}" }, { latex: "\\sqrt{\\square}", insert: "\\sqrt{#?}" }, { latex: "\\cos", insert: "\\cos(#?)" }, { latex: "\\sin", insert: "\\sin(#?)" }, { latex: "\\pi", insert: "\\pi" }, "[backspace]"],
+        [t("x"), t("n"), { latex: "x^{\\square}", insert: "#@^{#?}", class: "small" }, { latex: "\\frac{\\square}{\\square}", insert: "\\frac{#@}{#?}", class: "small" }, "[(]", "[)]"],
+        ["[1]", "[2]", "[3]", "[4]", "[5]", "[6]", "[7]", "[8]", "[9]", "[0]"],
+        ["[-]", "[+]", { latex: "\\times", insert: "\\times" }, { label: ",", insert: "{,}" }, "[left]", "[right]", "[return]"]
+      ]
     }];
     mathVirtualKeyboard.editToolbar = "none";
   } catch (e) { /* clavier virtuel par défaut */ }
