@@ -1,0 +1,94 @@
+// Vérifie tout le contenu de Tremplin, sans navigateur :
+// - pour chaque générateur, des centaines de tirages : la réponse attendue est reconnue juste,
+//   chaque erreur prévue est reconnue fausse (sinon le tirage est dégénéré), l'écriture est propre ;
+// - le moteur de lecture et de vérification sur une liste de cas connus.
+// Usage : node tests/verifier.js   (code de sortie 1 en cas d'échec)
+const fs = require("fs"), path = require("path");
+const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
+const M = new Function(src("moteur.js") + src("capacites.js") + "; return { verifier, lire, Q, CAPACITES, DOMAINES, Alea };")();
+const { verifier, CAPACITES, DOMAINES, Alea, Q } = M;
+
+let echecs = 0, avert = 0;
+const echec = (...m) => { echecs++; if (echecs < 60) console.log("ECHEC", ...m); };
+
+/* ---------- 1. Moteur : cas connus ---------- */
+const E = (valeur, forme, erreurs = []) => ({ type: "expr", valeur, forme, erreurs });
+const cas = [
+  [E("3x-12", "developpee"), "3x-12", "juste"], [E("3x-12", "developpee"), "-12+3x", "juste"], [E("3x-12", "developpee"), "3(x-4)", "forme"],
+  [E("3x-12", "developpee"), "3x-10-2", "forme"], [E("3x-12", "developpee"), "3x-4", "faux"], [E("3x-12", "developpee"), "3x-", "illisible"],
+  [E("6x^2+x-2", "developpee"), "\\left(2x-1\\right)\\left(3x+2\\right)", "forme"], [E("6x^2+x-2", "developpee"), "6x^2+x-2", "juste"],
+  [E("x^2-\\frac{1}{2}x", "developpee"), "x^2-\\frac12x", "juste"], [E("x^2-\\frac{1}{2}x", "developpee"), "x^2-\\frac{x}{2}", "juste"],
+  [E("3(2x+3)", "factorisee"), "3\\left(2x+3\\right)", "juste"], [E("3(2x+3)", "factorisee"), "6x+9", "forme"], [E("3(2x+3)", "factorisee"), "-3(-2x-3)", "juste"],
+  [E("3x(x+2)", "factorisee"), "x\\left(3x+6\\right)", "forme"], [E("3x(x+2)", "factorisee"), "3x\\left(x+2\\right)", "juste"],
+  [E("(x-3)(x+3)", "factorisee"), "(x+3)(x-3)", "juste"], [E("(x+3)^2", "factorisee"), "(x+3)(x+3)", "juste"], [E("(x+3)^2", "factorisee"), "\\left(x+3\\right)^2", "juste"],
+  [E("x^2-9", "factorisee"), "(x^2-9)", "forme"],
+  [{ type: "nombre", valeur: "\\frac{11}{12}", forme: "irreductible" }, "\\frac{22}{24}", "forme"], [{ type: "nombre", valeur: "\\frac{11}{12}", forme: "irreductible" }, "11/12", "juste"],
+  [{ type: "nombre", valeur: "\\frac{11}{12}", forme: "irreductible" }, "\\frac34+\\frac16", "forme"], [{ type: "nombre", valeur: "-\\frac{5}{2}", forme: "irreductible" }, "\\frac{-5}{2}", "juste"],
+  [{ type: "nombre", valeur: "-\\frac{5}{2}", forme: "irreductible" }, "-\\frac{5}{2}", "juste"], [{ type: "nombre", valeur: "-\\frac{5}{2}", forme: "irreductible" }, "-2{,}5", "forme"],
+  [{ type: "nombre", valeur: "1{,}2" }, "1,2", "juste"], [{ type: "nombre", valeur: "1{,}2" }, "\\frac65", "juste"], [{ type: "nombre", valeur: "1{,}2" }, "1+0,2", "forme"],
+  [{ type: "nombre", valeur: "0{,}001", forme: "decimal" }, "\\frac{1}{1000}", "forme"], [{ type: "nombre", valeur: "25", pourcent: true }, "25\\%", "juste"],
+  [{ type: "nombre", valeur: "2^{8}", forme: "puissance", base: 2 }, "2^8", "juste"], [{ type: "nombre", valeur: "2^{8}", forme: "puissance", base: 2 }, "256", "forme"],
+  [{ type: "nombre", valeur: "10^{-3}", forme: "puissance", base: 10 }, "10^{-3}", "juste"], [{ type: "expr", valeur: "x^{-2}", forme: "puissance", base: "lettre" }, "x^{-2}", "juste"],
+  [{ type: "solutions", valeur: "3;-2" }, "-2;3", "juste"], [{ type: "solutions", valeur: "3;-2" }, "x=3 \\text{ ou } x=-2", "juste"], [{ type: "solutions", valeur: "3;-2" }, "3", "faux"],
+  [{ type: "solutions", valeur: "\\frac12;-2" }, "0,5;-2", "juste"], [{ type: "solutions", valeur: "" }, "\\varnothing", "juste"],
+  [{ type: "intervalle", valeur: { a: -Infinity, b: Q(3), ao: true, bo: false } }, { a: "-\\infty", b: "3", ao: true, bo: false }, "juste"],
+  [{ type: "intervalle", valeur: { a: -Infinity, b: Q(3), ao: true, bo: false } }, { a: "-\\infty", b: "3", ao: false, bo: false }, "faux"],
+  [{ type: "intervalle", valeur: { a: Q(1, 2), b: Infinity, ao: true, bo: true } }, { a: "\\frac12", b: "+\\infty", ao: true, bo: true }, "juste"],
+  [{ type: "nombre", valeur: "4" }, "x", "illisible"], [E("3x-12", "developpee"), "3y-12", "illisible"], [E("3x-12", "developpee"), "\\frac{3x}{\\placeholder{}}", "illisible"]
+];
+for (const [att, s, etat] of cas) { const r = verifier(att, s); if (r.etat !== etat) echec("moteur", JSON.stringify(s), "donne", r.etat, "au lieu de", etat, r.msg || ""); }
+
+/* ---------- 2. Contenu ---------- */
+const numeros = new Set();
+for (const c of CAPACITES) {
+  if (numeros.has(c.num)) echec("numéro de capacité en double :", c.num); numeros.add(c.num);
+  for (const p of c.prerequis) if (!CAPACITES.some(d => d.id === p)) echec(c.id, "prérequis inconnu", p);
+}
+for (const d of DOMAINES) for (const id of d.capacites) if (!CAPACITES.some(c => c.id === id)) echec("domaine", d.id, "capacité inconnue", id);
+
+const MAUVAIS = [[/\+\s*-/, "+-"], [/-\s*-(?!\\infty)/, "--"], [/(^|[^0-9}.,])1x/, "1x"], [/(^|[^0-9.,])0x/, "0x"], [/x\^\{?1\}?(?![0-9])/, "x^1"], [/undefined|NaN|\[object|Infinity/, "valeur manquante"], [/\+\s*\$?$/, "+ final"], [/\(\+/, "(+"], [/=\s*\+/, "=+"], [/\\frac\{[^}]*\}\{1\}/, "/1"], [/\\frac\{0\}/, "0/…"], [/\{-?0\}x/, "0x"]];
+function propre(txt, ou) {
+  if (typeof txt !== "string") return;
+  for (const [re, nom] of MAUVAIS) if (re.test(txt)) { echec(ou, `écriture « ${nom} » :`, txt.slice(0, 160)); return; }
+  if ((txt.match(/(?<!\\)\$/g) || []).length % 2) echec(ou, "nombre impair de $ :", txt.slice(0, 160));
+  let p = 0; for (const ch of txt.replace(/\\[{}]/g, "")) { if (ch === "{") p++; if (ch === "}") p--; if (p < 0) break; }
+  if (p !== 0) echec(ou, "accolades déséquilibrées :", txt.slice(0, 160));
+}
+function controle(item, ou, stats) {
+  const att = item.attendu;
+  if (!att) return echec(ou, "pas de réponse attendue");
+  propre(item.enonce, ou + " énoncé"); propre(item.correction, ou + " correction"); propre(item.consigne, ou + " consigne");
+  (item.indices || []).forEach((t, i) => propre(t, ou + " indice " + (i + 1))); propre(item.indice, ou + " indice");
+  const bonne = att.type === "intervalle" ? { a: borne(att.valeur.a), b: borne(att.valeur.b), ao: att.valeur.ao, bo: att.valeur.bo } : att.valeur;
+  const r = verifier(att, bonne);
+  if (r.etat !== "juste") echec(ou, "la bonne réponse n'est pas acceptée :", JSON.stringify(bonne), r.etat, r.msg, "|", item.enonce || item.consigne);
+  for (const e of att.erreurs || []) {
+    const v = att.type === "intervalle" ? { a: borne(e.valeur.a), b: borne(e.valeur.b), ao: e.valeur.ao, bo: e.valeur.bo } : e.valeur;
+    const re = verifier(att, v);
+    if (re.etat === "juste") { stats.degeneres++; if (stats.degeneres <= 2) console.log("  (sans effet)", ou, JSON.stringify(v), "|", (item.enonce || item.consigne).slice(0, 120)); }
+    else if (re.etat === "illisible") echec(ou, "erreur prévue illisible :", JSON.stringify(v), re.msg);
+    propre(e.msg, ou + " message d'erreur");
+  }
+}
+const borne = b => b === Infinity ? "+\\infty" : b === -Infinity ? "-\\infty" : (b.d === 1 ? String(b.n) : `\\frac{${b.n}}{${b.d}}`);
+
+const N = +process.argv[2] || 300;
+for (const c of CAPACITES) {
+  const stats = { degeneres: 0, total: 0 };
+  ["essentiel", "methode"].forEach(k => c.fiche[k].forEach(t => propre(t, c.id + " fiche")));
+  propre(c.fiche.piege, c.id + " piège"); propre(c.exemple.enonce, c.id + " exemple"); c.exemple.etapes.forEach(t => propre(t, c.id + " exemple"));
+  for (let k = 0; k < N; k++) {
+    const r = Alea(1000 + k);
+    try {
+      c.exos.forEach((g, i) => { stats.total++; controle(g(Alea(k * 7919 + i)), `${c.id}.${g.name}#${k}`, stats); });
+      const fl = c.flash(Alea(k * 31 + 5)); stats.total++; controle(fl, `${c.id}.flash#${k}`, stats);
+      const gd = c.guide(r); propre(gd.enonce, c.id + " guide");
+      gd.etapes.forEach((e, i) => { stats.total++; controle(e, `${c.id}.guide#${k}.${i + 1}`, stats); });
+    } catch (e) { echec(c.id, "tirage", k, "plante :", e.stack.split("\n").slice(0, 3).join(" ")); }
+  }
+  const taux = stats.degeneres / stats.total;
+  if (taux > 0.05) { avert++; console.log(`AVERTISSEMENT ${c.id} : ${stats.degeneres} erreurs prévues égales à la bonne réponse sur ${stats.total} exercices.`); }
+  console.log(`${c.id.padEnd(14)} ${stats.total} exercices vérifiés${stats.degeneres ? `, ${stats.degeneres} erreur(s) prévue(s) sans effet` : ""}`);
+}
+console.log(echecs ? `\n${echecs} échec(s).` : "\nTout est bon.");
+process.exitCode = echecs ? 1 : 0;

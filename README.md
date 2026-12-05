@@ -1,0 +1,60 @@
+# Tremplin — reprendre pied en maths au lycée
+
+Site statique pour les élèves en difficulté : **évaluer** (test de positionnement), **remédier**
+(fiche méthode, exemple résolu, exercice guidé pas à pas, exercices corrigés avec messages ciblés sur
+les erreurs classiques), **consolider** (révisions espacées et séries d'automatismes, sur le modèle de la
+première partie de l'épreuve anticipée de mathématiques).
+
+Aucun serveur, aucun compte, aucune donnée transmise : la progression reste dans le navigateur de
+l'élève, avec sauvegarde par fichier depuis la page Profil. Même famille que Mue, Synapse, Périple et Sésame.
+
+## Pilote : calcul en seconde (programme du BO du 2 avril 2026)
+
+Dix capacités : fractions, puissances, pourcentages et évolutions, développer, identités remarquables,
+factoriser par un facteur commun, factoriser avec une identité, équations du premier degré, équation
+produit nul, inéquations (avec intervalles).
+
+## Comment ça marche
+
+- `js/moteur.js` : le moteur mathématique. Il lit la réponse de l'élève (LaTeX du clavier mathématique
+  ou texte simple), calcule en nombres rationnels exacts et en polynômes, et vérifie l'égalité **et la
+  forme** demandée : développée réduite, factorisée (complètement), fraction irréductible, une seule
+  puissance, écriture décimale. Une réponse juste mais mal présentée reçoit « Presque » et un conseil.
+- `js/capacites.js` : tout le contenu. Chaque capacité a une fiche, un exemple, un exercice guidé et des
+  générateurs d'exercices aléatoires (valeurs tirées au hasard, donc des exercices en nombre illimité).
+  Chaque générateur prévoit les **erreurs classiques** (par exemple (a+b)² = a²+b², oubli du changement
+  de sens d'une inégalité) : l'élève reçoit alors une explication ciblée et non un simple « faux ».
+- `js/saisie.js` : formules et saisie avec [MathLive](https://cortexjs.io/mathlive/) (clavier
+  mathématique virtuel sur téléphone et tablette), ensemble de solutions, intervalle à crochets réglables.
+- `js/app.js` : les pages élève et la maîtrise de chaque capacité (non évaluée, puis niveaux 0 à 5).
+  Trois réussites du premier coup sans indice donnent « Acquis » ; une révision est alors programmée
+  à 2 jours, puis 7, puis 21 (« Consolidé »). Un échec en révision ramène la capacité « En cours ».
+
+## Suivi de classe
+
+Dans son profil, l'élève génère un « code pour mon professeur » (préfixe `TRE1`). La page `prof.html`
+transforme les codes collés en tableau élèves × capacités, avec plusieurs classes, groupes de besoin
+par capacité, export CSV, impression, lien et QR code de classe. Tout reste dans le navigateur.
+
+## Ajouter une capacité
+
+Ajouter un objet dans `CAPACITES` (`js/capacites.js`) avec un `num` nouveau (ne jamais réutiliser ni
+changer un numéro : il repère la capacité dans les codes des élèves), puis l'ajouter à un domaine de
+`DOMAINES`. Avant de publier :
+
+    node tests/verifier.js
+
+Le test tire des milliers d'exercices et vérifie que chaque bonne réponse est acceptée, que chaque
+erreur prévue est bien reconnue, et qu'aucune écriture n'est fautive (« +- », « 1x », « x^1 »…).
+
+## Publication automatique
+
+À chaque envoi sur `main`, `.github/workflows/publier.yml` lance les vérifications puis recopie `main`
+sur `gh-pages`. Dans « Settings » puis « Pages », choisir la branche `gh-pages`, dossier `/ (root)`.
+
+## Dépendances
+
+Tout est dans le dépôt : MathLive 0.111.4 (`vendor/mathlive/`, licence MIT) et les polices (`polices/`).
+Le site n'appelle aucun service externe et fonctionne hors connexion après une première visite (`sw.js`).
+
+Contact : jean-marc.kraeber@ac-poitiers.fr

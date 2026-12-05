@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tremplin, espace professeur</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 27h10c6 0 9-4 11-10' fill='none' stroke='%23172033' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='7' r='4' fill='%23F0642E'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="prof">
+<header class="entete">
+  <a class="logo" href="index.html" aria-label="Tremplin, retour au site élève">
+    <svg viewBox="0 0 40 32" aria-hidden="true"><path class="rampe" d="M3 28h12c7 0 11-5 13-13"/><path class="arc" d="M28 15c2-7 5-10 8-10"/><circle class="balle" cx="35" cy="6" r="3.6"/></svg>
+    <span>tremplin</span>
+  </a>
+  <nav class="menu"><a href="index.html">Retour au site élève</a></nav>
+</header>
+<main>
+  <h1>Espace professeur</h1>
+  <p class="intro">Chaque élève suit sa maîtrise des capacités du programme. Ici, ses codes deviennent un tableau de classe et des groupes de besoin, prêts pour l'accompagnement personnalisé.</p>
+  <ol class="prose">
+    <li>Chaque élève ouvre son profil, indique son prénom, l'initiale de son nom et sa classe, puis touche « Code pour mon professeur ».</li>
+    <li>Il vous envoie ce code par l'ENT, par message ou dans un document partagé.</li>
+    <li>Collez ici tous les codes reçus, toutes classes mélangées : ils se rangent seuls et le texte autour est ignoré.</li>
+  </ol>
+  <label for="codes">Codes des élèves</label>
+  <textarea id="codes" class="code-prof" rows="5" spellcheck="false" placeholder="Léa M. : TRE1.eyJwIjoi…"></textarea>
+  <div class="actions">
+    <button class="btn" id="ajouter">Ajouter ces codes</button>
+    <label for="defaut" class="en-ligne">Codes sans classe : les ranger dans</label>
+    <select id="defaut"><option value="">Sans classe</option></select>
+    <button class="btn lien" id="exemple">Essayer avec deux classes fictives</button>
+  </div>
+  <p id="etat" class="muet" aria-live="polite"></p>
+  <nav id="classes" class="onglets-classes" aria-label="Classes"></nav>
+  <div id="nouvelle" class="gestion" hidden>
+    <label for="nom-classe" class="en-ligne">Nom de la nouvelle classe</label>
+    <input id="nom-classe" class="court" type="text" maxlength="12" placeholder="2DE4" autocomplete="off">
+    <button class="btn secondaire" id="creer">Créer</button>
+  </div>
+  <div id="resultats"></div>
+  <h2>Comment lire le tableau</h2>
+  <div class="legende-prof">
+    <p><span class="puce st-nv">Non évalué</span> l'élève n'a pas encore travaillé la capacité.</p>
+    <p><span class="puce st-tr">À travailler</span> échec au test ou erreurs répétées.</p>
+    <p><span class="puce st-ec">En cours</span> une ou deux réussites franches (du premier coup, sans indice).</p>
+    <p><span class="puce st-ac">Acquis</span> trois réussites franches de suite, ou test réussi ; une révision est programmée.</p>
+    <p><span class="puce st-co">Consolidé</span> réussites confirmées lors de révisions espacées (après 2, puis 7 jours).</p>
+  </div>
+  <h2>Sauvegarde</h2>
+  <p class="prose">Les classes sont conservées dans ce navigateur. Pour les retrouver sur un autre poste, enregistrez un fichier de sauvegarde ici, puis restaurez-le là-bas : les deux jeux de données sont fusionnés.</p>
+  <div class="actions">
+    <button class="btn secondaire" id="exp">Enregistrer un fichier de sauvegarde</button>
+    <label class="btn secondaire" for="imp">Restaurer une sauvegarde</label><input type="file" id="imp" accept="application/json,.json" class="sr">
+    <button class="btn lien danger" id="vider">Tout effacer</button>
+  </div>
+</main>
+<footer class="pied">
+  <p>Tout est calculé dans ce navigateur. Les codes y restent enregistrés jusqu'à ce que vous les effaciez ; rien n'est envoyé sur Internet.</p>
+  <p><a href="mailto:jean-marc.kraeber@ac-poitiers.fr">Contact : jean-marc.kraeber@ac-poitiers.fr</a></p>
+  <nav class="famille" aria-label="Les autres sites">
+    <span>À découvrir aussi :</span>
+    <a href="https://stexsnt.github.io/python-lycee/">Mue, Python</a>
+    <a href="https://stexsnt.github.io/synapse/">Synapse, l'IA en SNT</a>
+    <a href="https://stexsnt.github.io/periple/">Périple, histoire des maths</a>
+    <a href="https://stexsnt.github.io/sesame/">Sésame, cryptologie</a>
+    <a href="https://stexsnt.github.io/">Tous les sites</a>
+  </nav>
+</footer>
+<script src="js/moteur.js"></script>
+<script src="js/capacites.js"></script>
+<script src="js/bilan.js"></script>
+<script src="js/prof.js"></script>
+<script src="js/qrcode.min.js"></script>
+<script src="js/prof-plus.js"></script>
+</body>
+</html>
