@@ -118,10 +118,12 @@ function panneauGuide(nv) {
     <div class="pg-rev${dues.length ? " pg-chaud" : ""}">${rev}</div>
   </section>`;
 }
+/* Teinte d'un domaine, la même que sa tuile d'accueil (pêche, bleu, vert, en alternance). */
+const teinte = d => ["t-peche", "t-bleu", "t-vert"][domainesDu(d.niveau).indexOf(d) % 3];
 /* Vignette compacte d'un domaine : sert aussi de sélecteur. */
 function vignette(d, actif) {
   const p = progression(d);
-  return `<a class="vignette${actif ? " actif" : ""}" href="#/carte/${d.id}" ${actif ? 'aria-current="page"' : ""}>
+  return `<a class="vignette ${teinte(d)}${actif ? " actif" : ""}" href="#/carte/${d.id}" ${actif ? 'aria-current="page"' : ""}>
     <span class="vi-illus">${illus(d.id)}</span>
     <span class="vi-corps"><strong>${d.titre}</strong><span class="vi-pied"><span class="barre-dom">${d.capacites.map(id => `<i class="${STATUTS[statut(id)].classe}"></i>`).join("")}</span><span class="vi-nb">${p.ac}/${p.n}</span></span></span></a>`;
 }
@@ -136,7 +138,7 @@ V.carte = (z, idDom) => {
   ${panneauGuide(nv)}
   <nav class="vignettes" aria-label="Domaines">${domainesDu(nv).map(x => vignette(x, x === d)).join("")}</nav>
   <section class="dom-carte" id="parcours">
-    <header class="banniere">
+    <header class="banniere ${teinte(d)}">
       <div class="ban-illus">${illus(d.id)}</div>
       <div class="ban-texte"><span class="niveau-scol">${d.niveau}</span><h2>${d.titre}</h2><p>${d.resume}</p>
         <div class="actions">${evalue(d) ? `<a class="btn secondaire" href="#/test/${d.id}">Refaire le test</a>` : `<a class="btn" href="#/test/${d.id}">Faire le point (${pluriel(d.capacites.length, "question")})</a>`}</div></div>
