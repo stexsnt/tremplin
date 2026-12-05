@@ -90,7 +90,7 @@ const capExo = (id, nom) => r => capParId(id).exos.find(g => g.name === nom)(r);
 
 const FAMILLES = [
 {
-  id: "numerique", titre: "Calcul numérique", resume: "fractions, puissances, écritures d'un nombre, conversions, comparaisons",
+  id: "numerique", titre: "Calcul numérique", resume: "comparaisons, fractions, puissances, écritures d'un nombre, ordres de grandeur, vraisemblance, conversions",
   gens: [
     { f(r) {
       const A = fraction(r, 9), Bd = r.choix([Q(r.ent(1, 99), 100), Q(r.ent(1, 9), 10)]);
@@ -131,7 +131,7 @@ const FAMILLES = [
   ]
 },
 {
-  id: "algebrique", titre: "Calcul algébrique", resume: "développer, factoriser, équations, produit nul, signe, formules",
+  id: "algebrique", titre: "Calcul algébrique", resume: "calcul littéral, développer, factoriser, équations, inéquations, isoler une variable, formules",
   gens: [
     { cap: "developper", f: capFlash("developper") },
     { cap: "identites", f: capFlash("identites") },
@@ -215,7 +215,7 @@ const FAMILLES = [
   ]
 },
 {
-  id: "fonctions", titre: "Fonctions et représentations", resume: "lecture graphique, droites, coefficient directeur, signe",
+  id: "fonctions", titre: "Fonctions et représentations", resume: "lecture graphique, équation de courbe, fonctions affines et linéaires, droites, signe",
   gens: [
     { f(r) {
       const pts = marche(r, -4, 5, -4, 5), [a, fa] = r.choix(pts.slice(1, -1));
@@ -273,7 +273,7 @@ const FAMILLES = [
   ]
 },
 {
-  id: "statistiques", titre: "Statistiques", resume: "moyenne, médiane, quartiles, diagrammes, boîtes à moustaches",
+  id: "statistiques", titre: "Statistiques", resume: "diagrammes en barres et circulaires, courbes, moyenne, médiane, quartiles, classes, boîtes à moustaches",
   gens: [
     { f(r) {
       const n = r.ent(4, 6); let v; do v = Array.from({ length: n }, () => r.ent(4, 18)); while (v.reduce((a, b) => a + b) % n);
@@ -313,7 +313,7 @@ const FAMILLES = [
   ]
 },
 {
-  id: "probabilites", titre: "Probabilités", resume: "événement contraire, équiprobabilité, tableaux croisés, arbres",
+  id: "probabilites", titre: "Probabilités", resume: "probabilité entre 0 et 1, contraire, somme des issues, équiprobabilité, tableaux croisés, arbres",
   gens: [
     { f(r) {
       const p = Q(r.ent(1, 19) * 5, 100);
@@ -347,7 +347,7 @@ const FAMILLES = [
   ]
 },
 {
-  id: "geometrie", titre: "Géométrie", resume: "aires, volumes, Pythagore, Thalès, trigonométrie, repérage",
+  id: "geometrie", titre: "Géométrie", resume: "droite graduée, repérage, périmètres, aires, volumes, Pythagore, Thalès, trigonométrie",
   gens: [
     { f(r) {
       const [a, b, c] = r.choix([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [12, 16, 20], [7, 24, 25]]), hyp = r.oui();
@@ -386,25 +386,292 @@ const FAMILLES = [
 }
 ];
 
+/* ---------- Automatismes de seconde : compléments ----------
+   Pour couvrir toute la liste « Automatismes » du programme de seconde (BO n° 14 du 2 avril 2026) :
+   comparer, ordre de grandeur, vraisemblance, conversions, calcul littéral élémentaire, isoler une variable,
+   application d'une formule, équation de courbe, fonctions affines et linéaires, droite graduée, périmètres et
+   volumes, diagrammes circulaires, courbes, comparaison de boîtes, probabilités. */
+/* QCM : la bonne réponse et les mauvaises, chacune avec son explication ; l'ordre des propositions est tiré au hasard. */
+function qcm(r, bonne, fausses) {
+  const choix = r.melange([bonne, ...fausses.map(f => f[0])]);
+  return { type: "qcm", choix, valeur: choix.indexOf(bonne), erreurs: fausses.map(([c, msg]) => ({ valeur: choix.indexOf(c), msg })) };
+}
+const milliers = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\\,");      // 12500 → 12\,500 (dans une formule)
+/* Droite graduée : graduation tous les « pas », point A d'abscisse v. */
+function droiteGraduee(debut, pas, n, v, lbl) {
+  const W = 360, g = 22, u = (W - 2 * g) / n, X = x => +(g + qVal(qDiv(qSub(x, debut), pas)) * u).toFixed(1);
+  let s = `<line class="g-axe" x1="${g - 12}" y1="40" x2="${W - 8}" y2="40" marker-end="url(#flg)"/>`;
+  for (let k = 0; k <= n; k++) { const x = qAdd(debut, qMul(pas, Q(k))); s += `<line class="g-axe" x1="${X(x)}" y1="${k % lbl ? 35 : 31}" x2="${X(x)}" y2="${k % lbl ? 45 : 49}"/>` + (k % lbl ? "" : `<text x="${X(x)}" y="66" text-anchor="middle">${txtDec(x).replace("-", "−")}</text>`); }
+  s += `<circle class="g-point" cx="${X(v)}" cy="40" r="5"/><text class="g-ev" x="${X(v)}" y="22" text-anchor="middle">A</text>`;
+  return `<svg class="graphe large" viewBox="0 0 ${W} 76" role="img" aria-label="Droite graduée portant le point A"><defs><marker id="flg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" class="g-fleche"/></marker></defs>${s}</svg>`;
+}
+/* Diagramme circulaire (360°) ou semi-circulaire (180°) : parts en %, étiquettes dans les secteurs. */
+function camembert(parts, noms, demi) {
+  const cx = 150, cy = demi ? 150 : 120, R = 110, tot = demi ? 180 : 360;
+  let a0 = demi ? 180 : -90, s = "";
+  parts.forEach((p, i) => {
+    const a = p * tot / 100, a1 = a0 + a, rad = d => d * Math.PI / 180;
+    const P = d => `${(cx + R * Math.cos(rad(d))).toFixed(1)},${(cy + R * Math.sin(rad(d))).toFixed(1)}`, m = rad(a0 + a / 2);
+    s += `<path class="g-s${i % 4 + 1}" d="M${cx},${cy} L${P(a0)} A${R},${R} 0 ${a > 180 ? 1 : 0} 1 ${P(a1)} Z"/>`;
+    s += `<text class="g-ev" x="${(cx + .62 * R * Math.cos(m)).toFixed(1)}" y="${(cy + .62 * R * Math.sin(m) + 5).toFixed(1)}" text-anchor="middle">${noms[i]}</text>`;
+    a0 = a1;
+  });
+  return `<svg class="graphe" viewBox="0 0 300 ${demi ? 160 : 240}" width="300" role="img" aria-label="Diagramme ${demi ? "semi-circulaire" : "circulaire"}">${s}</svg>`;
+}
+/* Deux boîtes à moustaches sur un même axe. */
+function deuxBoites(A, B, a, b, pas) {
+  const W = 360, g = 34, u = (W - g - 14) / (b - a), X = v => +(g + (v - a) * u).toFixed(1);
+  const une = (q, y, nom) => `<text class="g-ev" x="4" y="${y + 5}">${nom}</text><line class="g-boite" x1="${X(q.min)}" y1="${y}" x2="${X(q.q1)}" y2="${y}"/><line class="g-boite" x1="${X(q.q3)}" y1="${y}" x2="${X(q.max)}" y2="${y}"/><rect class="g-boite g-corps" x="${X(q.q1)}" y="${y - 13}" width="${X(q.q3) - X(q.q1)}" height="26"/><line class="g-boite g-med" x1="${X(q.me)}" y1="${y - 13}" x2="${X(q.me)}" y2="${y + 13}"/><line class="g-boite" x1="${X(q.min)}" y1="${y - 7}" x2="${X(q.min)}" y2="${y + 7}"/><line class="g-boite" x1="${X(q.max)}" y1="${y - 7}" x2="${X(q.max)}" y2="${y + 7}"/>`;
+  let s = une(A, 26, "A") + une(B, 72, "B") + `<line class="g-axe" x1="${g}" y1="104" x2="${W - 14}" y2="104"/>`;
+  for (let v = a; v <= b; v += pas) s += `<line class="g-axe" x1="${X(v)}" y1="100" x2="${X(v)}" y2="108"/><text x="${X(v)}" y="122" text-anchor="middle">${v}</text>`;
+  return `<svg class="graphe large" viewBox="0 0 ${W} 130" role="img" aria-label="Deux boîtes à moustaches, séries A et B">${s}</svg>`;
+}
+const quartilesAleatoires = (r, pas) => { const q1 = r.ent(3, 7) * pas, me = q1 + r.ent(1, 3) * pas, q3 = me + r.ent(1, 3) * pas; return { min: q1 - r.ent(1, 3) * pas, q1, me, q3, max: q3 + r.ent(1, 3) * pas }; };
+
+const AJOUTS_SECONDE = {
+  numerique: [
+    // Comparer deux nombres : par la différence, ou par le quotient s'ils sont positifs
+    { cap: "fractions", f(r) {
+      if (r.oui()) {
+        const [a, b, c, d] = r.choix([[3, 7, 4, 9], [5, 8, 3, 5], [2, 3, 5, 7], [4, 5, 7, 9], [5, 6, 7, 8], [3, 4, 5, 7], [7, 10, 2, 3], [5, 9, 4, 7]]);
+        const A = Q(a, b), B = Q(c, d), diff = qSub(A, B), plusGrand = qVal(diff) > 0 ? "A" : "B";
+        return { enonce: T`On considère $A=\frac{${a}}{${b}}$ et $B=\frac{${c}}{${d}}$. Lequel est le plus grand ?`,
+          attendu: qcm(r, plusGrand === "A" ? "$A$" : "$B$", [[plusGrand === "A" ? "$B$" : "$A$", T`Calcule $A-B$ au même dénominateur ${b * d} : $A-B=${texQ(diff)}$, ${qVal(diff) > 0 ? "positif, donc A > B" : "négatif, donc A < B"}.`], ["Ils sont égaux", "Deux fractions égales ont des produits en croix égaux : ici ce n'est pas le cas."]]),
+          correction: T`$A-B=\frac{${a * d}}{${b * d}}-\frac{${c * b}}{${b * d}}=${texQ(diff)}$ : ${qVal(diff) > 0 ? "$A>B$" : "$A<B$"}.` };
+      }
+      const k = r.choix([Q(4, 5), Q(9, 10), Q(6, 5), Q(3, 2), Q(1, 2), Q(5, 4), Q(7, 10), Q(11, 10)]), plusGrand = qVal(k) > 1 ? "$a$" : "$b$";
+      return { enonce: T`Deux nombres $a$ et $b$ strictement positifs vérifient $\frac{a}{b}=${texDec(k)}$. Lequel est le plus grand ?`,
+        attendu: qcm(r, plusGrand, [[plusGrand === "$a$" ? "$b$" : "$a$", T`$a=${texDec(k)}\times b$ : multiplier un nombre positif par ${qVal(k) > 1 ? "un nombre plus grand que 1 l'agrandit" : "un nombre plus petit que 1 le diminue"}.`], ["On ne peut pas savoir", "Pour deux nombres positifs, il suffit de comparer leur quotient à 1."]]),
+        correction: T`$a=${texDec(k)}\times b$ et $${texDec(k)}${qVal(k) > 1 ? ">" : "<"}1$, donc ${qVal(k) > 1 ? "$a>b$" : "$a<b$"}.` };
+    } },
+    // Ordre de grandeur
+    { f(r) {
+      const [A, B] = r.choix([[50, 200], [0.5, 4000], [30, 300], [400, 20], [0.2, 600], [3000, 40], [60, 50], [0.3, 900]]);
+      const bruit = x => { const e = r.choix([-0.04, -0.03, -0.02, 0.02, 0.03, 0.04]); const v = +(x * (1 + e)).toPrecision(3); return v; };
+      const a = bruit(A), b = bruit(B), P = A * B, aff = x => milliers(String(x).replace(".", "{,}"));
+      const ch = [P, P * 10, P / 10, P * 100].map(v => `$${aff(+v.toPrecision(3))}$`);
+      return { enonce: T`Sans calculatrice, donne un ordre de grandeur de $${aff(a)}\times${aff(b)}$.`,
+        attendu: qcm(r, ch[0], [[ch[1], "Arrondis chaque facteur à un nombre simple, puis compte bien les zéros."], [ch[2], "Arrondis chaque facteur à un nombre simple, puis compte bien les zéros."], [ch[3], "Ce résultat est cent fois trop grand : recompte les zéros."]]),
+        correction: T`$${aff(a)}\approx${aff(A)}$ et $${aff(b)}\approx${aff(B)}$, donc le produit vaut environ $${aff(A)}\times${aff(B)}=${aff(P)}$.` };
+    } },
+    // Vraisemblance d'un résultat
+    { f(r) {
+      const k = r.ent(0, 3);
+      if (k === 0) {
+        const [d, t] = r.choix([[30, 1.5], [45, 1.5], [36, 2], [50, 2.5], [24, 1.5]]), v = d / t;
+        return { enonce: T`Un cycliste parcourt ${d} km en ${String(t).replace(".", ",")} h. Quelle vitesse moyenne est vraisemblable ?`,
+          attendu: qcm(r, `${v} km/h`, [[`${String(d * t).replace(".", ",")} km/h`, "La vitesse est une distance divisée par une durée, pas un produit."], [`${v * 10} km/h`, "C'est la vitesse d'une voiture, pas d'un cycliste : recompte."], [`${String(v / 10).replace(".", ",")} km/h`, "C'est la vitesse d'un piéton très lent : recompte."]]),
+          correction: `v = d / t = ${d} / ${String(t).replace(".", ",")} = ${v} km/h.` };
+      }
+      if (k === 1) {
+        const p = r.choix([40, 60, 80, 120, 150]), t = r.choix([20, 25, 30]);
+        return { enonce: `Un article à ${p} € est soldé avec une remise de ${t} %. Quel nouveau prix est vraisemblable ?`,
+          attendu: qcm(r, `${txtDec(Q(p * (100 - t), 100))} €`, [[`${txtDec(Q(p * (100 + t), 100))} €`, "Une remise fait baisser le prix : le nouveau prix est plus petit que l'ancien."], [`${txtDec(Q(p * t, 100))} €`, "C'est le montant de la remise, pas le nouveau prix."], [`${p - t} €`, "On ne retire pas le pourcentage comme un nombre d'euros."]]),
+          correction: T`$${p}\times${texDec(Q(100 - t, 100))}=${texDec(Q(p * (100 - t), 100))}$ €.` };
+      }
+      if (k === 2) {
+        const notes = Array.from({ length: 5 }, () => r.ent(8, 16)), m = notes.reduce((a, b) => a + b) / 5;
+        if (!Number.isInteger(m * 10)) return this.f(r);
+        const mx = Math.max(...notes), mn = Math.min(...notes), aff = x => String(x).replace(".", ",");
+        return { enonce: `Les notes d'un élève sont ${notes.join(" ; ")}. Quelle moyenne est vraisemblable, avant même de la calculer ?`,
+          attendu: qcm(r, aff(m), [[aff(mx + 2), `Une moyenne est toujours entre la plus petite et la plus grande valeur (ici entre ${mn} et ${mx}).`], [aff(mn - 2), `Une moyenne est toujours entre la plus petite et la plus grande valeur (ici entre ${mn} et ${mx}).`], [String(notes.reduce((a, b) => a + b)), "C'est la somme des notes : il faut encore la diviser par 5."]]),
+          correction: `La moyenne est entre ${mn} et ${mx} : (${notes.join(" + ")}) / 5 = ${aff(m)}.` };
+      }
+      const L = r.ent(3, 6), l = r.ent(2, L);
+      return { enonce: `Une chambre rectangulaire mesure ${L} m sur ${l} m. Quelle aire est vraisemblable ?`,
+        attendu: qcm(r, T`$${L * l}$ m²`, [[T`$${2 * (L + l)}$ m`, "Ça, c'est le périmètre, en mètres. L'aire s'exprime en m²."], [T`$${milliers(L * l * 100)}$ m²`, "C'est l'aire d'un grand gymnase : une chambre fait quelques m²."], [T`$${milliers(L * l * 10000)}$ m²`, "Tu as converti en cm² sans changer l'unité."]]),
+        correction: T`$${L}\times${l}=${L * l}$ m².` };
+    } },
+    // Conversions : longueurs, volumes, contenances, masses
+    { f(r) {
+      const k = r.ent(0, 5), aff = q => texDec(q);
+      const cas = [
+        [r.choix([Q(3, 2), Q(5, 2), Q(12), Q(1, 4), Q(7, 10)]), "km", "m", Q(1000), "1 km = 1 000 m."],
+        [r.choix([Q(250), Q(45), Q(1500), Q(8)]), "mm", "m", Q(1, 1000), "1 m = 1 000 mm, donc on divise par 1 000."],
+        [r.choix([Q(2), Q(3, 2), Q(1, 4), Q(5)]), "m³", "L", Q(1000), "1 m³ = 1 000 dm³ = 1 000 L."],
+        [r.choix([Q(250), Q(500), Q(33), Q(1500)]), "cm³", "L", Q(1, 1000), "1 cm³ = 1 mL et 1 L = 1 000 mL."],
+        [r.choix([Q(3, 2), Q(1, 4), Q(5, 2), Q(2)]), "t", "kg", Q(1000), "1 t = 1 000 kg."],
+        [r.choix([Q(250), Q(1500), Q(75), Q(2500)]), "g", "kg", Q(1, 1000), "1 kg = 1 000 g, donc on divise par 1 000."]][k];
+      const [v, u1, u2, c, rappel] = cas, res = qMul(v, c), faux = qVal(c) > 1 ? qMul(v, Q(100)) : qMul(v, Q(1, 100));
+      return { enonce: T`Convertis $${aff(v)}$ ${u1} en ${u2}.`, attendu: N(aff(res), "fini", [er(aff(faux), rappel), er(aff(qDiv(v, c)), "Tu as converti dans le mauvais sens : " + rappel)], { suffixe: T`\text{ ${u2}}` }),
+        correction: T`${rappel} $${aff(v)}$ ${u1} $=${aff(res)}$ ${u2}.` };
+    } }
+  ],
+  algebrique: [
+    // Calcul littéral élémentaire : parenthèses précédées d'un signe −
+    { cap: "developper", f(r) {
+      const b = r.nz(-9, 9), c = r.ent(1, 9), k = r.ent(0, 1);
+      if (k === 0) return { enonce: T`Écris sans parenthèses et réduis : $A=-\left(${affine(1, b)}\right)$.`, attendu: E(affine(-1, -b), "developpee", [er(affine(-1, b), T`Le signe − devant la parenthèse change le signe de chaque terme : $-(a+b)=-a-b$.`)], { prefixe: "A=" }),
+        correction: T`$-(a+b)=-a-b$ : $A=${affine(-1, -b)}$.` };
+      const a = r.nz(-5, 5);
+      return { enonce: T`Écris sans parenthèses et réduis : $B=${c}-\left(${affine(a, b)}\right)$.`, attendu: E(affine(-a, c - b), "developpee", [er(affine(-a, c + b), T`Le signe − change aussi le signe du second terme : $-(${affine(a, b)})=${affine(-a, -b)}$.`), er(affine(a, c + b), "Le signe − devant la parenthèse change le signe de chaque terme.")], { prefixe: "B=" }),
+        correction: T`$B=${c}${affine(-a, -b).replace(/^(?!-)/, "+")}=${affine(-a, c - b)}$.` };
+    } },
+    // Calcul littéral élémentaire : règles sur les quotients
+    { cap: "fractions", f(r) {
+      const cas = [
+        [T`\frac{1}{\frac{1}{a}}`, "$a$", [[T`$\frac{1}{a}$`, "Diviser par un nombre, c'est multiplier par son inverse : 1 ÷ (1/a) = 1 × a."], [T`$\frac{1}{a^2}$`, "Diviser par 1/a, c'est multiplier par a."]]],
+        [T`\frac{a}{\frac{b}{c}}`, T`$\frac{ac}{b}$`, [[T`$\frac{a}{bc}$`, "Diviser par b/c, c'est multiplier par son inverse c/b."], [T`$\frac{ab}{c}$`, "On multiplie par l'inverse de b/c, c'est-à-dire c/b."]]],
+        [T`\frac{a}{b}\div\frac{c}{d}`, T`$\frac{ad}{bc}$`, [[T`$\frac{ac}{bd}$`, "Ça, c'est le produit. Pour diviser, on multiplie par l'inverse : (a/b) × (d/c)."], [T`$\frac{bc}{ad}$`, "Tu as pris l'inverse de la première fraction au lieu de la seconde."]]],
+        [T`\frac{ab}{c}`, T`$a\times\frac{b}{c}$`, [[T`$\frac{a}{c}\times\frac{b}{c}$`, "Le dénominateur c n'apparaît qu'une fois : (a/c) × (b/c) = ab/c²."], [T`$\frac{a}{b}\times c$`, "La lettre c est au dénominateur, elle ne peut pas passer en facteur."]]],
+        [T`\frac{a}{-1}`, "$-a$", [["$a$", "Diviser par −1 change le signe."], ["$1-a$", "Diviser par −1, c'est multiplier par −1."]]],
+        [T`0\div a`, "$0$", [["$a$", "Zéro divisé par un nombre non nul donne zéro."], ["On ne peut pas le calculer", "C'est la division PAR zéro qui est impossible ; 0 divisé par a vaut 0."]]]];
+      const [q, bonne, fausses] = r.choix(cas);
+      return { enonce: T`Pour des nombres non nuls, à quoi est égal $${q}$ ?`, attendu: qcm(r, bonne, fausses), correction: T`$${q}=${bonne.replace(/\$/g, "")}$` };
+    } },
+    // Isoler une variable dans une formule d'une autre discipline
+    { f(r) {
+      const cas = [
+        ["U=R\\times I", "la loi d'Ohm", "I", "I=\\frac{U}{R}", [["I=U\\times R", "Pour isoler I, on divise les deux membres par R."], ["I=\\frac{R}{U}", "C'est l'inverse : U = R × I donne I = U / R."], ["I=U-R", "R multiplie I : on divise par R, on ne soustrait pas."]]],
+        ["v=\\frac{d}{t}", "la formule de la vitesse moyenne", "t", "t=\\frac{d}{v}", [["t=d\\times v", "v = d / t donne d = v × t, puis t = d / v."], ["t=\\frac{v}{d}", "C'est l'inverse : t = d / v."], ["t=d-v", "On ne soustrait pas : on multiplie par t, puis on divise par v."]]],
+        ["\\rho=\\frac{m}{V}", "la formule de la masse volumique", "V", "V=\\frac{m}{\\rho}", [["V=m\\times\\rho", "ρ = m / V donne m = ρ × V, puis V = m / ρ."], ["V=\\frac{\\rho}{m}", "C'est l'inverse : V = m / ρ."], ["V=m-\\rho", "On ne soustrait pas : on multiplie par V, puis on divise par ρ."]]],
+        ["P=U\\times I", "la formule de la puissance électrique", "U", "U=\\frac{P}{I}", [["U=P\\times I", "Pour isoler U, on divise par I."], ["U=\\frac{I}{P}", "C'est l'inverse : U = P / I."], ["U=P-I", "I multiplie U : on divise par I."]]],
+        ["E=m\\times g\\times h", "la formule de l'énergie potentielle", "h", "h=\\frac{E}{m\\times g}", [["h=E\\times m\\times g", "On divise par m × g pour isoler h."], ["h=\\frac{E}{m}\\times g", "On divise par m ET par g."], ["h=E-m-g", "m et g multiplient h : on divise."]]],
+        ["y=2x+3", "l'équation de droite", "x", "x=\\frac{y-3}{2}", [["x=\\frac{y}{2}-3", "On retire 3 d'abord, puis on divise par 2 : x = (y − 3) / 2."], ["x=\\frac{y+3}{2}", "On soustrait 3 aux deux membres, on ne l'ajoute pas."], ["x=2y-3", "On n'échange pas x et y : on retire 3, puis on divise par 2."]]]];
+      const [f, nom, v, bonne, fausses] = r.choix(cas), m = s => `$${s}$`;
+      return { enonce: T`Dans ${nom} $${f}$, exprime $${v}$ en fonction des autres grandeurs.`, attendu: qcm(r, m(bonne), fausses.map(([c, e]) => [m(c), e])), correction: T`$${f}$ donne $${bonne}$.` };
+    } },
+    // Application numérique d'une formule
+    { f(r) {
+      const k = r.ent(0, 3);
+      if (k === 0) { const m = r.choix([2, 4, 10, 50, 1000]), v = r.choix([2, 3, 4, 10, 20]); return { enonce: T`L'énergie cinétique est $E_c=\frac12mv^2$. Calcule $E_c$ (en J) pour $m=${m}$ kg et $v=${v}$ m/s.`, attendu: N(String(m * v * v / 2), "fini", [er(String(m * v / 2), T`On élève $v$ au carré : $v^2=${v * v}$.`), er(String(m * v * v), T`N'oublie pas le facteur $\frac12$.`), er(String((m * v) ** 2 / 2), T`Seul $v$ est au carré, pas $m$.`)], { suffixe: T`\text{ J}` }), correction: T`$E_c=\frac12\times${m}\times${v}^2=${m * v * v / 2}$ J.` }; }
+      if (k === 1) { const U = r.choix([12, 230, 9, 24]), I = r.choix([Q(1, 2), Q(2), Q(5), Q(3, 2), Q(1, 10)]); return { enonce: T`La puissance électrique est $P=U\times I$. Calcule $P$ (en W) pour $U=${U}$ V et $I=${texDec(I)}$ A.`, attendu: N(texDec(qMul(Q(U), I)), "fini", [er(texDec(qDiv(Q(U), I)), "P = U × I : on multiplie, on ne divise pas.")], { suffixe: T`\text{ W}` }), correction: T`$P=${U}\times${texDec(I)}=${texDec(qMul(Q(U), I))}$ W.` }; }
+      if (k === 2) { const t = r.choix([Q(1, 2), Q(3, 2), Q(2), Q(5, 2), Q(1, 4)]), v = r.choix([60, 80, 90, 120]), d = qMul(Q(v), t); if (!qEnt(d)) return this.f(r); return { enonce: T`Une voiture roule à ${v} km/h pendant $${texDec(t)}$ h. Avec $d=v\times t$, quelle distance parcourt-elle (en km) ?`, attendu: N(String(d.n), "fini", [er(texDec(qDiv(Q(v), t)), "d = v × t : on multiplie la vitesse par la durée.")], { suffixe: T`\text{ km}` }), correction: T`$d=${v}\times${texDec(t)}=${d.n}$ km.` }; }
+      const C = r.choix([0, 10, 20, 25, 30, 100, -10]), F = C * 9 / 5 + 32;
+      return { enonce: T`Pour convertir des degrés Celsius en degrés Fahrenheit, on utilise $F=\frac95C+32$. Calcule $F$ pour $C=${C}$.`, attendu: N(String(F), "fini", [er(texDec(qMul(Q(9, 5), Q(C + 32))), T`On multiplie d'abord $C$ par $\frac95$, puis on ajoute 32 (priorités opératoires).`)]), correction: T`$F=\frac95\times${C < 0 ? `(${C})` : C}+32=${F}$.` };
+    } }
+  ],
+  fonctions: [
+    // Équation de courbe : appartenance d'un point
+    { cap: "images", f(r) {
+      const a = r.nz(-3, 3), c = r.ent(-5, 5), x = r.nz(-3, 3), y = a * x * x + c, oui = r.oui(), yA = oui ? y : y + r.choix([-2, -1, 1, 2]);
+      const eq = texPoly({ 2: Q(a), 0: Q(c) });
+      return { enonce: T`Le point $A(${x}\,;${yA})$ appartient-il à la courbe d'équation $y=${eq}$ ?`,
+        attendu: { type: "qcm", choix: ["Oui", "Non"], valeur: oui ? 0 : 1, erreurs: [{ valeur: oui ? 1 : 0, msg: T`Remplace $x$ par $${x}$ : on trouve $y=${y}$${oui ? ", égal à l'ordonnée de A." : T`, différent de $${yA}$.`}` }] },
+        correction: T`Pour $x=${x}$ : $${a === 1 ? "" : a === -1 ? "-" : a + "\\times"}(${x})^2${c ? (c > 0 ? "+" : "") + c : ""}=${y}$ ; ${oui ? "c'est l'ordonnée de A : oui" : T`ce n'est pas $${yA}$ : non`}.` };
+    } },
+    // Équation de courbe : calcul d'une coordonnée
+    { cap: "images", f(r) {
+      const a = r.nz(-3, 3), b = r.ent(-4, 4), c = r.ent(-5, 5), x = r.nz(-3, 3), y = a * x * x + b * x + c;
+      const eq = texPoly({ 2: Q(a), 1: Q(b), 0: Q(c) });
+      return { enonce: T`Calcule l'ordonnée du point d'abscisse $${x}$ de la courbe d'équation $y=${eq}$.`,
+        attendu: N(String(y), "fini", x < 0 ? [er(String(-a * x * x + b * x + c), T`$(${x})^2=${x * x}$ est positif : le carré d'un nombre négatif est positif.`)] : x === 2 ? [] : [er(String(a * 2 * x + b * x + c), T`$x^2$ n'est pas $2x$ : $${x}^2=${x * x}$.`)]),
+        correction: T`$y=${a === 1 ? "" : a === -1 ? "-" : a + "\\times"}(${x})^2${b ? (b > 0 ? "+" : "") + b + "\\times(" + x + ")" : ""}${c ? (c > 0 ? "+" : "") + c : ""}=${y}$` };
+    } },
+    // Reconnaître une fonction affine, linéaire
+    { cap: "affines", f(r) {
+      const m = r.nz(-6, 6), p = r.nz(-9, 9), lin = r.oui();
+      const bonne = lin ? T`$f(x)=${texPoly({ 1: Q(m) })}$` : r.choix([T`$f(x)=${affine(m, p)}$`, T`$f(x)=${p}${m > 0 ? "+" : ""}${texPoly({ 1: Q(m) })}$`]);
+      const fausses = [[T`$g(x)=${texPoly({ 2: Q(m), 0: Q(p) })}$`, "Il y a un x² : la courbe n'est pas une droite."], [T`$h(x)=\frac{${Math.abs(m)}}{x}${p > 0 ? "+" : ""}${p}$`, "x est au dénominateur : ce n'est pas une fonction affine."]];
+      fausses.push(lin ? [T`$k(x)=${affine(m, p)}$`, "Elle est affine, mais pas linéaire : une fonction linéaire s'écrit f(x) = mx, sans terme constant."] : [T`$k(x)=\sqrt{x}+${Math.abs(p)}$`, "La racine carrée n'est pas une fonction affine."]);
+      return { enonce: `Laquelle de ces fonctions est ${lin ? "linéaire" : "affine"} ?`, attendu: qcm(r, bonne, fausses),
+        correction: lin ? "Une fonction linéaire s'écrit f(x) = mx : sa courbe est une droite passant par l'origine." : "Une fonction affine s'écrit f(x) = mx + p : sa courbe est une droite." };
+    } },
+    // Lire une courbe issue d'un contexte (hauteur d'eau)
+    { cap: "images", f(r) {
+      const a0 = r.choix([4, 5]), b0 = r.choix([2.5, 3]), phi = r.ent(0, 11), haut = r.oui();   // marée : période d'environ 12 h
+      const pts = Array.from({ length: 11 }, (_, t) => [t, Math.max(1, Math.min(8, Math.round(a0 + b0 * Math.sin(2 * Math.PI * (t - phi) / 12))))]);
+      const ys = pts.map(p => p[1]), max = Math.max(...ys);
+      if (haut && ys.filter(y => y === max).length > 1) return this.f(r);
+      const [x0, y0] = r.choix(pts.slice(1, -1));
+      const g = repere({ xmin: 0, xmax: 11, ymin: 0, ymax: 9, u: 28 }, (X, Y) => courbe(pts, X, Y), "Hauteur d'eau en fonction du temps");
+      return haut ? { enonce: "La courbe donne la hauteur d'eau (en m) dans un port en fonction du temps (en h) écoulé depuis minuit. Au bout de combien d'heures la hauteur est-elle maximale ?" + g, attendu: N(String(pts[ys.indexOf(max)][0]), "fini", [er(String(max), "Ça, c'est la hauteur maximale (une ordonnée). On demande le moment : une abscisse.")], { suffixe: T`\text{ h}` }), correction: `Le point le plus haut a pour coordonnées (${pts[ys.indexOf(max)][0]} ; ${max}) : la hauteur est maximale au bout de ${pts[ys.indexOf(max)][0]} h.` }
+        : { enonce: `La courbe donne la hauteur d'eau (en m) dans un port en fonction du temps (en h) écoulé depuis minuit. Quelle est la hauteur d'eau au bout de ${x0} h ?` + g, attendu: N(String(y0), "fini", x0 !== y0 ? [er(String(x0), "Le temps se lit en abscisse ; la hauteur, en ordonnée.")] : [], { suffixe: T`\text{ m}` }), correction: `On part de ${x0} sur l'axe horizontal, on monte jusqu'à la courbe : la hauteur est ${y0} m.` };
+    } }
+  ],
+  statistiques: [
+    // Diagramme circulaire ou semi-circulaire
+    { cap: "proportions", f(r) {
+      const noms = r.choix([["Bus", "Vélo", "Pied", "Voiture"], ["Foot", "Hand", "Tennis", "Judo"], ["Rap", "Pop", "Rock", "Jazz"]]);
+      let parts; do parts = [r.ent(2, 8), r.ent(2, 8), r.ent(2, 8)].map(v => v * 5); while (parts.reduce((a, b) => a + b) > 85);
+      parts.push(100 - parts.reduce((a, b) => a + b));
+      const demi = r.oui(.4), i = r.ent(0, 3), tot = demi ? 180 : 360, angle = parts[i] * tot / 100;
+      if (!Number.isInteger(angle)) return this.f(r);
+      return { enonce: `Le diagramme ${demi ? "semi-circulaire" : "circulaire"} représente la répartition des réponses à un sondage. Le secteur « ${noms[i]} » mesure ${angle}°. Quel pourcentage des réponses représente-t-il ?` + camembert(parts, noms, demi),
+        attendu: N(String(parts[i]), "fini", [er(texDec(Q(angle * 100, demi ? 360 : 180)), demi ? "Un diagramme semi-circulaire représente 100 % sur 180°, pas sur 360°." : "Un diagramme circulaire représente 100 % sur 360°."), er(String(angle), "C'est la mesure de l'angle, pas un pourcentage.")], { pourcent: true, suffixe: T`\,\%` }),
+        correction: T`${demi ? "180" : "360"}° représentent 100 % : $\frac{${angle}}{${tot}}\times100=${parts[i]}$ %.` };
+    } },
+    // Comparer deux distributions avec des boîtes à moustaches
+    { cap: "indicateurs", f(r) {
+      const A = quartilesAleatoires(r, 2), B = quartilesAleatoires(r, 2), k = r.ent(0, 2);
+      if (A.min < 0 || B.min < 0 || A.max > 40 || B.max > 40) return this.f(r);
+      const eiA = A.q3 - A.q1, eiB = B.q3 - B.q1;
+      const q = [["la plus grande médiane", A.me, B.me, "La médiane est le trait à l'intérieur de la boîte."], ["le plus grand écart interquartile", eiA, eiB, "L'écart interquartile est la largeur de la boîte : Q₃ − Q₁."], ["la plus grande étendue", A.max - A.min, B.max - B.min, "L'étendue est la distance entre les deux extrémités des moustaches."]][k];
+      if (q[1] === q[2]) return this.f(r);
+      const bonne = q[1] > q[2] ? "Série A" : "Série B";
+      return { enonce: `On compare deux séries A et B à l'aide de leurs boîtes à moustaches (axe gradué de 4 en 4). Quelle série a ${q[0]} ?` + deuxBoites(A, B, 0, 40, 4),
+        attendu: qcm(r, bonne, [[bonne === "Série A" ? "Série B" : "Série A", q[3]], ["Elles sont égales", q[3]]]), correction: `${q[3]} A : ${q[1]} ; B : ${q[2]}. C'est donc la ${bonne.toLowerCase()}.` };
+    } },
+    // Série regroupée en classes (moyenne avec les centres, classe médiane)
+    { cap: "classes", f: capFlash("classes") }
+  ],
+  probabilites: [
+    // Une probabilité est un nombre entre 0 et 1
+    { f(r) {
+      const bon = r.choix([["0{,}35", ""], ["\\frac{3}{4}", ""], ["1", ""], ["0", ""], ["0{,}9", ""]])[0], peut = r.oui();
+      const imp = [["1{,}2", "Une probabilité ne dépasse jamais 1."], ["-0{,}3", "Une probabilité n'est jamais négative."], ["\\frac{5}{4}", "5/4 est plus grand que 1 : ce n'est pas une probabilité."], ["120\\,\\%", "120 % = 1,2 : c'est plus que 1."]];
+      if (peut) { const f3 = r.melange(imp).slice(0, 3); return { enonce: "Lequel de ces nombres peut être une probabilité ?", attendu: qcm(r, `$${bon}$`, f3.map(([c, m]) => [`$${c}$`, m])), correction: T`Une probabilité est un nombre entre 0 et 1 : seul $${bon}$ convient.` }; }
+      const [c, m] = r.choix(imp), oks = r.melange(["0{,}35", "\\frac{3}{4}", "1", "0", "0{,}9", "\\frac{1}{3}"]).slice(0, 3);
+      return { enonce: "Lequel de ces nombres ne peut pas être une probabilité ?", attendu: qcm(r, `$${c}$`, oks.map(o => [`$${o}$`, "Ce nombre est entre 0 et 1 : il peut être une probabilité."])), correction: `${m}` };
+    } },
+    // Probabilité d'un événement comme somme des probabilités de ses issues
+    { f(r) {
+      let p; do p = Array.from({ length: 5 }, () => r.ent(1, 5) * 5); while (p.reduce((a, b) => a + b) >= 95 || p.reduce((a, b) => a + b) < 65);
+      p.push(100 - p.reduce((a, b) => a + b));
+      const d = v => texDec(Q(v, 100)), manque = r.oui();
+      if (manque) {
+        const i = r.ent(0, 5), cases = p.map((v, j) => j === i ? "?" : `$${d(v)}$`);
+        return { enonce: `Un dé à six faces est truqué. Le tableau donne la probabilité de chaque face. Quelle est la probabilité d'obtenir ${i + 1} ?` + tableau(["Probabilité"], ["1", "2", "3", "4", "5", "6"], [cases]).replace("<th></th>", "<th>Face</th>"),
+          attendu: N(d(p[i]), "fini", [er(d(100 - p[i]), "La somme des probabilités des six faces vaut 1 : on calcule 1 moins la somme des cinq autres.")]), correction: T`La somme des probabilités vaut 1 : $1-${d(100 - p[i])}=${d(p[i])}$.` };
+      }
+      const pairs = p[1] + p[3] + p[5];
+      return { enonce: "Un dé à six faces est truqué. Le tableau donne la probabilité de chaque face. Quelle est la probabilité d'obtenir un nombre pair ?" + tableau(["Probabilité"], ["1", "2", "3", "4", "5", "6"], [p.map(v => `$${d(v)}$`)]).replace("<th></th>", "<th>Face</th>"),
+        attendu: N(d(pairs), "fini", [er("\\frac{1}{2}", "Le dé est truqué : les faces ne sont pas équiprobables. Additionne les probabilités des faces 2, 4 et 6."), er(d(100 - pairs), "Ça, c'est la probabilité d'obtenir un nombre impair.")]),
+        correction: T`$P(\text{pair})=P(2)+P(4)+P(6)=${d(p[1])}+${d(p[3])}+${d(p[5])}=${d(pairs)}$.` };
+    } }
+  ],
+  geometrie: [
+    // Droite graduée : abscisse d'un point
+    { f(r) {
+      const [pas, lbl] = r.choix([[Q(1, 2), 2], [Q(1, 4), 4], [Q(1, 10), 10], [Q(1, 5), 5]]), n = lbl === 10 ? 20 : 12;
+      const debut = qMul(Q(-r.ent(1, Math.floor(n / lbl) - 1)), qMul(pas, Q(lbl))), k = r.hors(1, n - 1, [...Array(n).keys()].filter(j => j % lbl === 0));
+      const v = qAdd(debut, qMul(pas, Q(k)));
+      return { enonce: "Lis l'abscisse du point A sur la droite graduée." + droiteGraduee(debut, pas, n, v, lbl),
+        attendu: N(texDec(v), "fini", [er(String(k), "Compte la valeur d'une graduation : l'unité est partagée en " + lbl + " parts."), ...(qVal(v) < 0 ? [er(texDec(qNeg(v)), "A est à gauche de 0 : son abscisse est négative.")] : [])], { prefixe: "x_A=" }),
+        correction: T`L'unité est partagée en ${lbl} : une graduation vaut $${texDec(pas)}$. A est à $${k}$ graduations de $${texDec(debut)}$, donc $x_A=${texDec(v)}$.` };
+    } },
+    // Périmètres et volumes (prisme, cône)
+    { f(r) {
+      const k = r.ent(0, 3);
+      if (k === 0) { const a = r.ent(2, 9), b = r.ent(2, 9); return { enonce: `Calcule le périmètre d'un rectangle de longueur ${Math.max(a, b)} cm et de largeur ${Math.min(a, b)} cm.`, attendu: N(String(2 * (a + b)), "fini", [er(String(a * b), "Ça, c'est l'aire. Le périmètre est la longueur du tour : 2 × (L + ℓ)."), er(String(a + b), "Le tour du rectangle compte chaque côté deux fois.")], { suffixe: T`\text{ cm}` }), correction: T`$P=2\times(${Math.max(a, b)}+${Math.min(a, b)})=${2 * (a + b)}$ cm.` }; }
+      if (k === 1) { const [a, b, c] = r.choix([[3, 4, 5], [6, 8, 10], [5, 12, 13]]); return { enonce: `Calcule le périmètre d'un triangle de côtés ${a} cm, ${b} cm et ${c} cm.`, attendu: N(String(a + b + c), "fini", [er(String(a * b / 2), "Ça, c'est l'aire du triangle rectangle. Le périmètre est la somme des côtés.")], { suffixe: T`\text{ cm}` }), correction: `P = ${a} + ${b} + ${c} = ${a + b + c} cm.` }; }
+      if (k === 2) { const a = r.ent(2, 6) * 2, b = r.ent(2, 8), h = r.ent(2, 10); return { enonce: `Un prisme droit a pour base un triangle rectangle dont les côtés de l'angle droit mesurent ${a} cm et ${b} cm. Sa hauteur est ${h} cm. Calcule son volume.`, attendu: N(String(a * b / 2 * h), "fini", [er(String(a * b * h), T`L'aire de la base est celle d'un triangle : $\frac{${a}\times${b}}{2}$.`), er(texDec(Q(a * b * h, 6)), "Ce n'est pas une pyramide : le volume d'un prisme est aire de la base × hauteur, sans diviser par 3.")], { suffixe: T`\text{ cm}^3` }), correction: T`$V=\frac{${a}\times${b}}{2}\times${h}=${a * b / 2 * h}$ cm³.` }; }
+      const rr = r.ent(2, 6), h = r.ent(1, 4) * 3;
+      return { enonce: T`Donne la valeur exacte du volume d'un cône de révolution de rayon ${rr} cm et de hauteur ${h} cm.`, attendu: E(`${rr * rr * h / 3}\\pi`, "", [er(`${rr * rr * h}\\pi`, T`C'est le volume du cylindre : pour un cône, on divise par 3, $V=\frac{\pi r^2h}{3}$.`), er(`${2 * rr * h / 3}\\pi`, T`L'aire de la base est $\pi r^2$, avec le rayon au carré.`)], { lettre: "π", suffixe: T`\text{ cm}^3` }), correction: T`$V=\frac{\pi\times${rr}^2\times${h}}{3}=${rr * rr * h / 3}\pi$ cm³.` };
+    } }
+  ]
+};
+for (const [id, gens] of Object.entries(AJOUTS_SECONDE)) FAMILLES.find(f => f.id === id).gens.push(...gens);
+
 /* Niveau de chaque automatisme : 2 = liste de seconde, 1 = liste de première (programmes du BO du 2 avril 2026).
    Les programmes de première ajoutent leur liste à celle de seconde : l'épreuve porte sur les deux.
    Un tableau par famille, dans l'ordre de ses générateurs (tests/verifier.js contrôle les longueurs). */
 const NIVEAUX_GENS = {
-  numerique: [2, 2, 2, 2, 2, 2, 2, 2],
-  algebrique: [2, 2, 2, 2, 2, 1, 1, 1, 2, 2, 2, 2],
+  numerique: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+  algebrique: [2, 2, 2, 2, 2, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2],
   proportions: [2, 2, 2, 2, 2],
   evolutions: [2, 1, 1, 1, 1, 1, 2],
-  fonctions: [2, 2, 1, 1, 1, 1, 2, 1],
-  statistiques: [2, 2, 2, 2, 2, 2],
-  probabilites: [2, 2, 2, 1, 1],
-  geometrie: [2, 2, 2, 2, 2, 2]
+  fonctions: [2, 2, 1, 1, 1, 1, 2, 1, 2, 2, 2, 2],
+  statistiques: [2, 2, 2, 2, 2, 2, 2, 2, 2],
+  probabilites: [2, 2, 2, 1, 1, 2, 2],
+  geometrie: [2, 2, 2, 2, 2, 2, 2, 2]
 };
 FAMILLES.forEach(f => f.gens.forEach((g, i) => { g.niv = (NIVEAUX_GENS[f.id] || [])[i] || 2; }));
 /* Capacité de Tremplin à retravailler après une erreur, pour les familles qui n'en indiquent pas. */
 const CAP_FAMILLES = {
   fonctions: ["images", "images", "resolution-graphique", "variations", "affines", "affines", "images", "resolution-graphique"],
   statistiques: ["indicateurs", "indicateurs", "indicateurs", "indicateurs", "indicateurs", "proportions"],
-  probabilites: ["proba-cond", "proba-cond", "proba-cond", "proba-cond", "proba-cond"],
+  probabilites: [null, null, null, "proba-cond", "proba-cond"],
   proportions: ["evolutions", "proportions", "proportions", "proportions", "proportions"]
 };
 FAMILLES.forEach(f => f.gens.forEach((g, i) => { if (!g.cap && CAP_FAMILLES[f.id]) g.cap = CAP_FAMILLES[f.id][i]; }));

@@ -30,6 +30,18 @@ proportions et pourcentages, évolutions et variations, fonctions et représenta
 statistiques (diagrammes, boîtes à moustaches), probabilités (tableaux croisés, arbres), géométrie.
 La copie n'est corrigée qu'à la fin ; le dernier résultat figure dans le code envoyé au professeur.
 
+## Automatismes de seconde : séries flash
+
+Onglet « Flash » : des séries de 10 questions sur les automatismes de seconde (générateurs de niveau 2 de
+`js/automatismes.js`), corrigées aussitôt, sur un thème choisi (une famille) ou tout mélangé, avec un record
+par thème. La page affiche la liste « Automatismes » du programme de seconde, bloc par bloc, et lance une série
+sur chaque bloc. Toute la liste est couverte : comparaisons, fractions, puissances, écritures d'un nombre,
+ordre de grandeur, vraisemblance, conversions, calcul littéral élémentaire, équations, isoler une variable,
+application d'une formule, proportions, évolutions, lecture graphique, équation de courbe, fonctions affines
+et linéaires, droite graduée, repérage, périmètres, aires et volumes, Pythagore, Thalès, trigonométrie,
+diagrammes (barres, circulaires, courbes), indicateurs, classes, boîtes à moustaches, probabilités.
+En fin de série, chaque question manquée est rappelée avec sa réponse et, s'il y a lieu, la capacité à reprendre.
+
 ## Comment ça marche
 
 - `js/moteur.js` : le moteur mathématique. Il lit la réponse de l'élève (LaTeX du clavier mathématique

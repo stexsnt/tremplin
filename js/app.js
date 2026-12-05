@@ -315,41 +315,67 @@ V.seance = z => {
   };
 };
 
-/* ---------- Automatismes ---------- */
-V.flash = z => {
-  z.innerHTML = `<div class="etroit"><h1>Série flash</h1>
-    <p class="intro">10 questions courtes sur les automatismes de seconde (calcul, pourcentages, fonctions, géométrie, statistiques, probabilités), sans calculatrice. Une seule réponse par question ; la correction s'affiche aussitôt. Pour un sujet blanc au format de l'épreuve anticipée de première, va dans l'onglet <a href="#/bac">Bac 1<sup>re</sup></a>.</p>
-    ${S.flash.n ? `<p>Ton meilleur score : <strong>${S.flash.meilleur}/10</strong>.</p>` : ""}
-    ${aideClavier()}<div class="actions"><button class="btn grand" id="go">Lancer la série</button></div></div>`;
-  $("#go").onclick = () => {
-    const r = Alea(graine()), serie = composerSujet(r, "spe", 10, null, "2"), ids = serie.map(q => q.cap), t0 = Date.now(), res = [];
+/* ---------- Automatismes de seconde : séries flash ---------- */
+/* La liste « Automatismes » du programme de seconde (BO n° 14 du 2 avril 2026), bloc par bloc,
+   avec les familles de questions qui l'entraînent. */
+const PROGRAMME_AUTOMATISMES = [
+  { titre: "Calcul numérique et algébrique", familles: ["numerique", "algebrique"], items: ["Comparer deux nombres, par leur différence ou, s'ils sont positifs, par leur quotient", "Calculer et comparer avec des fractions simples", "Calculer avec des puissances", "Passer d'une écriture à une autre (décimale, fraction, pourcentage)", "Estimer un ordre de grandeur, vérifier la vraisemblance d'un résultat", "Convertir des unités (longueurs, aires, volumes, contenances, durées, vitesses, masses)", "Calcul littéral élémentaire : −(a + b), règles sur les quotients", "Développer, factoriser, réduire ; identités remarquables", "Résoudre x² = a, ax + b = cx + d, a/x = b, une inéquation du premier degré", "Isoler une variable, appliquer une formule"] },
+  { titre: "Proportions et pourcentages", familles: ["proportions"], items: ["Calculer et exprimer une proportion sous différentes formes", "Calculer une partie connaissant le tout, ou le tout connaissant une partie"] },
+  { titre: "Évolutions et variations", familles: ["evolutions"], items: ["Passer de « augmenter de 5 % » à « multiplier par 1,05 », et inversement"] },
+  { titre: "Fonctions et représentations", familles: ["fonctions"], items: ["Lire graphiquement images et antécédents", "Exploiter une équation de courbe (appartenance d'un point, coordonnées)", "Reconnaître une fonction linéaire, affine ; sa courbe est une droite"] },
+  { titre: "Géométrie", familles: ["geometrie"], items: ["Repérer un point sur une droite graduée, dans un repère", "Périmètres, aires et volumes usuels", "Pythagore, Thalès, trigonométrie dans le triangle rectangle"] },
+  { titre: "Statistiques", familles: ["statistiques"], items: ["Lire des diagrammes (barres, circulaire, semi-circulaire, courbe)", "Moyenne, médiane, quartiles, y compris pour des données regroupées en classes", "Comparer des distributions avec des boîtes à moustaches"] },
+  { titre: "Probabilités", familles: ["probabilites"], items: ["Une probabilité est un nombre entre 0 et 1", "Probabilité de l'événement contraire", "Probabilité d'un événement comme somme des probabilités de ses issues", "Équiprobabilité : P(A) = Card(A) / Card(Ω)"] }
+];
+const THEMES_FLASH = [{ id: "tout", titre: "Tout mélangé" }, ...FAMILLES.filter(f => f.gens.some(g => g.niv === 2)).map(f => ({ id: f.id, titre: f.titre }))];
+const nbSeconde = id => FAMILLES.filter(f => id === "tout" || f.id === id).reduce((n, f) => n + f.gens.filter(g => g.niv === 2).length, 0);
+V.flash = (z, themeDemande) => {
+  S.flash.meilleurs = S.flash.meilleurs || {};
+  const theme = THEMES_FLASH.some(t => t.id === themeDemande) ? themeDemande : (S.flash.theme || "tout"), record = theme === "tout" ? S.flash.meilleur : S.flash.meilleurs[theme];
+  z.innerHTML = `<div class="etroit"><p class="sur-titre">Seconde · automatismes</p><h1>Série flash</h1>
+    <p class="intro">10 questions courtes, sans calculatrice, corrigées aussitôt. Chaque erreur classique reçoit son explication. Choisis un thème ou mélange tout ; pour un sujet blanc au format de l'épreuve anticipée de première, va dans l'onglet <a href="#/bac">Bac 1<sup>re</sup></a>.</p>
+    <h2 class="titre-reglage">Thème</h2>
+    <div class="choix-dom choix-theme" role="radiogroup" aria-label="Thème de la série">${THEMES_FLASH.map(t => `<button type="button" role="radio" aria-checked="${t.id === theme}" data-theme="${t.id}">${t.titre}</button>`).join("")}</div>
+    <p class="muet">${pluriel(nbSeconde(theme), "type de question", "types de questions")}, aux nombres tirés au hasard à chaque série.${record !== undefined && (theme !== "tout" || S.flash.n) ? ` Ton record${theme === "tout" ? "" : " sur ce thème"} : <strong>${record}/10</strong>.` : ""}</p>
+    ${aideClavier()}<div class="actions"><button class="btn grand" id="go">Lancer la série</button></div>
+    <h2>Ce que la série entraîne</h2>
+    <p class="muet">La liste des automatismes du programme de seconde, à entretenir toute l'année : ils sont aussi évalués à l'épreuve anticipée de première.</p>
+    <div class="programme-auto">${PROGRAMME_AUTOMATISMES.map(b => `<section><h3>${b.titre}</h3><ul>${b.items.map(t => `<li>${t}</li>`).join("")}</ul>
+      <button type="button" class="btn lien" data-lancer="${b.familles.length === 1 ? b.familles[0] : b.familles.join(",")}">S'entraîner sur ce bloc</button></section>`).join("")}</div></div>`;
+  z.querySelectorAll("[data-theme]").forEach(b => b.onclick = () => { S.flash.theme = b.dataset.theme; sauver(); V.flash(z, b.dataset.theme); });
+  const lancer = familles => {
+    const r = Alea(graine()), serie = composerSujet(r, "spe", 10, familles, "2"), t0 = Date.now(), res = [], cle = familles && familles.length === 1 ? familles[0] : (familles ? familles.join(",") : "tout");
     let k = 0, chrono;
     const suivante = () => {
-      if (k >= ids.length) {
+      if (k >= serie.length) {
         clearInterval(chrono);
         const score = res.filter(x => x.q === "franc").length, duree = Math.round((Date.now() - t0) / 1000);
-        S.flash.n++; S.flash.meilleur = Math.max(S.flash.meilleur, score); sauver();
-        z.innerHTML = `<div class="etroit"><h1>${score}/10</h1><p class="intro">En ${Math.floor(duree / 60)} min ${String(duree % 60).padStart(2, "0")} s. ${score >= 8 ? "Excellent, tes automatismes sont solides." : score >= 5 ? "C'est en bonne voie : retravaille les capacités ci-dessous." : "Les capacités ci-dessous sont à reprendre une par une : c'est comme ça qu'on progresse."}</p>
-          ${res.some(x => x.q !== "franc") ? `<h2>À revoir</h2><ul class="bilan-seance">${res.filter(x => x.q !== "franc").map(x => `<li class="r-echec">${x.id ? `<a href="#/cap/${x.id}">${capParId(x.id).titre}</a>` : FAMILLES.find(f => f.id === x.fam).titre}</li>`).join("")}</ul>` : ""}
-          <div class="actions fin"><button class="btn" id="encore">Une autre série</button><a class="btn secondaire" href="#/carte">Ma carte</a></div></div>`;
-        $("#encore").onclick = () => V.flash(z);
+        S.flash.n++; if (cle === "tout") S.flash.meilleur = Math.max(S.flash.meilleur, score); else S.flash.meilleurs[cle] = Math.max(S.flash.meilleurs[cle] || 0, score); sauver();
+        z.innerHTML = `<div class="etroit"><h1>${score}/10</h1><p class="intro">En ${Math.floor(duree / 60)} min ${String(duree % 60).padStart(2, "0")} s. ${score >= 8 ? "Excellent, tes automatismes sont solides." : score >= 5 ? "C'est en bonne voie : retravaille les points ci-dessous." : "Reprends les points ci-dessous un par un : c'est comme ça qu'on progresse."}</p>
+          ${res.some(x => x.q !== "franc") ? `<h2>À revoir</h2><ul class="bilan-seance revoir">${res.filter(x => x.q !== "franc").map(x => `<li class="r-echec"><div class="revoir-q">${rendre(x.item.enonce.replace(/<svg[\s\S]*?<\/svg>|<table[\s\S]*?<\/table>/g, " (voir la figure)"))}</div>
+            <div class="revoir-r"><span>Réponse :</span> ${texReponse(x.item.attendu)}${x.id ? ` · <a href="#/cap/${x.id}">Reprendre « ${capParId(x.id).court || capParId(x.id).titre} »</a>` : ""}</div></li>`).join("")}</ul>` : ""}
+          <div class="actions fin"><button class="btn" id="encore">Une autre série</button><button class="btn secondaire" id="themes">Changer de thème</button></div></div>`;
+        $("#encore").onclick = () => lancer(familles);
+        $("#themes").onclick = () => V.flash(z);
         return;
       }
-      const id = ids[k], item = serie[k].item;
-      z.innerHTML = `<div class="etroit"><div class="progression"><i style="width:${100 * k / ids.length}%"></i></div>
-        <p class="sur-titre">Question ${k + 1} sur 10 <span class="chrono" id="chrono"></span></p><div id="q"></div></div>`;
+      const item = serie[k].item;
+      z.innerHTML = `<div class="etroit"><div class="progression"><i style="width:${100 * k / serie.length}%"></i></div>
+        <p class="sur-titre">Question ${k + 1} sur 10 · ${FAMILLES.find(f => f.id === serie[k].famille).titre} <span class="chrono" id="chrono"></span></p><div id="q"></div></div>`;
       const tic = () => { const s = Math.round((Date.now() - t0) / 1000), c = $("#chrono"); if (c) c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
       tic(); clearInterval(chrono); chrono = setInterval(tic, 1000);
       Question($("#q"), item, {
         mode: "flash", fin: ({ qualite }) => {
-          res.push({ id, fam: serie[k].famille, q: qualite }); k++;
-          $("#q").insertAdjacentHTML("beforeend", `<div class="actions suite"><button class="btn" id="suivant">${k < ids.length ? "Question suivante" : "Résultat"}</button></div>`);
+          res.push({ id: serie[k].cap, fam: serie[k].famille, item, q: qualite }); k++;
+          $("#q").insertAdjacentHTML("beforeend", `<div class="actions suite"><button class="btn" id="suivant">${k < serie.length ? "Question suivante" : "Résultat"}</button></div>`);
           $("#suivant").focus(); $("#suivant").onclick = suivante;
         }
       });
     };
     suivante();
   };
+  $("#go").onclick = () => lancer(theme === "tout" ? null : [theme]);
+  z.querySelectorAll("[data-lancer]").forEach(b => b.onclick = () => lancer(b.dataset.lancer.split(",")));
 };
 
 /* ---------- Épreuve anticipée : automatismes (questions à réponses courtes) ---------- */

@@ -474,3 +474,22 @@ label.eteint { opacity: .4; }
   .consigne-papier { margin: 0 0 .4rem; }
   @page { size: A4; margin: 14mm; }
 }
+/* Secteurs des diagrammes circulaires */
+.g-s1 { fill: var(--accent); } .g-s2 { fill: var(--accent-pale); } .g-s3 { fill: var(--bleu-pale); } .g-s4 { fill: var(--pale-ac); }
+[class^="g-s"] { stroke: var(--carte); stroke-width: 2; }
+.graphe path[class^="g-s"] + text.g-ev { fill: var(--encre); }
+/* Page Flash : thèmes et liste du programme */
+.choix-theme button { padding: .4rem .85rem; border: 2px solid var(--trait2); border-radius: 999px; color: var(--encre); font: 700 .95rem var(--texte); background: var(--carte); cursor: pointer; }
+.choix-theme button:hover { border-color: var(--encre); }
+.choix-theme button[aria-checked="true"] { background: var(--encre); color: var(--fond); border-color: var(--encre); }
+.titre-reglage { font-size: 1.05rem; margin: 1.4rem 0 .2rem; }
+.programme-auto { columns: 2 17rem; column-gap: .8rem; margin-top: .8rem; }
+.programme-auto section { background: var(--carte); border: 1.5px solid var(--trait); border-radius: var(--rayon); padding: .9rem 1rem .6rem; display: flex; flex-direction: column; break-inside: avoid; margin-bottom: .8rem; }
+.programme-auto h3 { font-size: 1.02rem; margin: 0 0 .4rem; }
+.programme-auto ul { margin: 0 0 .5rem; padding-left: 1.1rem; font-size: .95rem; color: var(--encre2); flex: 1; }
+.programme-auto li { margin: .15rem 0; }
+.programme-auto .btn.lien { align-self: flex-start; padding-left: 0; }
+.bilan-seance.revoir li { display: block; }
+.revoir-q { color: var(--encre); }
+.revoir-r { margin-top: .3rem; font-size: .95rem; }
+.revoir-r span { font-weight: 700; color: var(--encre2); }
