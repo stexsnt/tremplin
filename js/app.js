@@ -316,17 +316,6 @@ V.seance = z => {
 };
 
 /* ---------- Automatismes de seconde : séries flash ---------- */
-/* La liste « Automatismes » du programme de seconde (BO n° 14 du 2 avril 2026), bloc par bloc,
-   avec les familles de questions qui l'entraînent. */
-const PROGRAMME_AUTOMATISMES = [
-  { titre: "Calcul numérique et algébrique", familles: ["numerique", "algebrique"], items: ["Comparer deux nombres, par leur différence ou, s'ils sont positifs, par leur quotient", "Calculer et comparer avec des fractions simples", "Calculer avec des puissances", "Passer d'une écriture à une autre (décimale, fraction, pourcentage)", "Estimer un ordre de grandeur, vérifier la vraisemblance d'un résultat", "Convertir des unités (longueurs, aires, volumes, contenances, durées, vitesses, masses)", "Calcul littéral élémentaire : −(a + b), règles sur les quotients", "Développer, factoriser, réduire ; identités remarquables", "Résoudre x² = a, ax + b = cx + d, a/x = b, une inéquation du premier degré", "Isoler une variable, appliquer une formule"] },
-  { titre: "Proportions et pourcentages", familles: ["proportions"], items: ["Calculer et exprimer une proportion sous différentes formes", "Calculer une partie connaissant le tout, ou le tout connaissant une partie"] },
-  { titre: "Évolutions et variations", familles: ["evolutions"], items: ["Passer de « augmenter de 5 % » à « multiplier par 1,05 », et inversement"] },
-  { titre: "Fonctions et représentations", familles: ["fonctions"], items: ["Lire graphiquement images et antécédents", "Exploiter une équation de courbe (appartenance d'un point, coordonnées)", "Reconnaître une fonction linéaire, affine ; sa courbe est une droite"] },
-  { titre: "Géométrie", familles: ["geometrie"], items: ["Repérer un point sur une droite graduée, dans un repère", "Périmètres, aires et volumes usuels", "Pythagore, Thalès, trigonométrie dans le triangle rectangle"] },
-  { titre: "Statistiques", familles: ["statistiques"], items: ["Lire des diagrammes (barres, circulaire, semi-circulaire, courbe)", "Moyenne, médiane, quartiles, y compris pour des données regroupées en classes", "Comparer des distributions avec des boîtes à moustaches"] },
-  { titre: "Probabilités", familles: ["probabilites"], items: ["Une probabilité est un nombre entre 0 et 1", "Probabilité de l'événement contraire", "Probabilité d'un événement comme somme des probabilités de ses issues", "Équiprobabilité : P(A) = Card(A) / Card(Ω)"] }
-];
 const THEMES_FLASH = [{ id: "tout", titre: "Tout mélangé" }, ...FAMILLES.filter(f => f.gens.some(g => g.niv === 2)).map(f => ({ id: f.id, titre: f.titre }))];
 const nbSeconde = id => FAMILLES.filter(f => id === "tout" || f.id === id).reduce((n, f) => n + f.gens.filter(g => g.niv === 2).length, 0);
 V.flash = (z, themeDemande) => {

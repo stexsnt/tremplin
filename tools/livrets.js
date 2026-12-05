@@ -8,8 +8,8 @@
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
 const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("automatismes.js") +
-  "; return { CAPACITES, DOMAINES, FAMILLES, PROFILS, NIVEAUX_GENS, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions };")();
-const { CAPACITES, DOMAINES, FAMILLES, PROFILS, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions } = M;
+  "; return { CAPACITES, DOMAINES, FAMILLES, PROFILS, NIVEAUX_GENS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions };")();
+const { CAPACITES, DOMAINES, FAMILLES, PROFILS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions } = M;
 const OUT = path.resolve(process.argv[2] || "livrets"), FIG = path.join(OUT, "figures");
 fs.mkdirSync(FIG, { recursive: true });
 const SITE = "https://stexsnt.github.io/tremplin/";
@@ -192,7 +192,7 @@ ${COULEURS}
 \newtcolorbox{astuce}{enhanced,breakable,arc=7pt,boxrule=0pt,colback=peche,left=11pt,right=11pt,top=8pt,bottom=8pt,before skip=8pt,after skip=8pt,colupper=encre,
   borderline west={4pt}{0pt}{orange}}
 \newtcolorbox{sujetblanc}[2]{tre,colframe=encre,boxrule=1.3pt,arc=9pt,top=10pt,
-  title={\chrono\hspace{7pt}Sujet blanc\ \textperiodcentered\ #1\hfill{\fontsize{10}{12}\selectfont\normalfont #2}}}
+  title={\chrono\hspace{7pt}#1\hfill{\fontsize{10}{12}\selectfont\normalfont #2}}}
 % Une carte d'étape (Évaluer, Remédier, Consolider)
 \newcommand{\etape}[3]{\begin{tcolorbox}[enhanced,arc=8pt,boxrule=.9pt,colframe=sable2,colback=white,left=9pt,right=9pt,top=9pt,bottom=9pt]
   \balle{#1}\par\vspace{4pt}{\raggedright\titremoyen\fontsize{13}{15}\selectfont #2\par}\vspace{3pt}{\small\raggedright\color{encre2}#3\par}\end{tcolorbox}}
@@ -285,7 +285,7 @@ function erreursReperees(c) {      // messages d'erreur distincts produits par l
 function sujet(profil, graine, corrige, niveau = "tous") {
   const P = PROFILS[profil], sj = composerSujet(Alea(graine), profil, P.questions, null, niveau);
   TAILLE_MAX = 5.8;
-  const t = `\\begin{sujetblanc}{${texte(P.court)}}{${P.questions} questions \\textperiodcentered{} ${P.minutes} min \\textperiodcentered{} sans calculatrice}
+  const t = `\\begin{sujetblanc}{Sujet blanc \\textperiodcentered{} ${texte(P.court)}}{${P.questions} questions \\textperiodcentered{} ${P.minutes} min \\textperiodcentered{} sans calculatrice}
 ${corrige ? "" : "\\textbf{Nom :} \\makebox[5.5cm]{\\dotfill}\\hfill\\textbf{Classe :} \\makebox[3cm]{\\dotfill}\\par\\medskip\n"}{\\small\\color{encre2}Aucune justification n'est demandée : écris seulement le résultat.\\par}\\medskip
 ${listeQuestions(sj.map(q => q.item), corrige)}
 \\end{sujetblanc}\n`;
@@ -326,6 +326,26 @@ Colorie une case à chaque réussite du premier coup, comme sur le site. Quand l
 ${blocs}
 \end{tabularx}}
 `;
+}
+
+// Automatismes de seconde : la liste du programme, puis des séries flash sur papier
+function automatismesSeconde(corrige) {
+  const liste = PROGRAMME_AUTOMATISMES.map(b => `\\begin{tcolorbox}[enhanced,breakable,arc=8pt,boxrule=.9pt,colframe=sable2,colback=white,left=12pt,right=12pt,top=8pt,bottom=7pt,before skip=5pt,after skip=5pt]
+{\\titremoyen\\fontsize{12.5}{15}\\selectfont ${texte(b.titre)}}\\par\\vspace{3pt}{\\small\\begin{itemize}[itemsep=1pt,topsep=2pt]\n${b.items.map(t => `\\item ${texte(t)}`).join("\n")}\n\\end{itemize}}
+\\end{tcolorbox}`).join("\n");
+  const series = [3101, 3102, 3103].map((g, k) => {
+    const sj = composerSujet(Alea(g), "spe", 10, null, "2");
+    return `\\needspace{12\\baselineskip}\\begin{sujetblanc}{Série flash ${k + 1}}{10 questions \\textperiodcentered{} 10 min \\textperiodcentered{} sans calculatrice}
+${corrige ? "" : "{\\small\\color{encre2}Une seule réponse par question. Corrige-toi ensuite sur le site : la même série n'existe pas, mais l'onglet Flash t'en propose autant que tu veux.\\par}\\medskip\n"}${listeQuestions(sj.map(q => q.item), corrige)}
+\\end{sujetblanc}\n`;
+  }).join("\\clearpage\n");
+  return `\\chapitre[${corrige ? "La liste « Automatismes » du programme de seconde, que le site entraîne en entier, puis trois séries flash corrigées." : "Les automatismes sont les réflexes de calcul et de lecture qu'il faut avoir sans réfléchir. Ils sont évalués en seconde et encore à l'épreuve anticipée de première. Voici la liste du programme, puis trois séries flash à faire sur papier."}]{Seconde \\textperiodcentered{} automatismes}{Automatismes de seconde}
+\\section{La liste du programme}
+${liste}
+\\begin{astuce}\\textbf{Sur le site}, l'onglet \\textbf{Flash} propose une série de 10 questions sur chacun de ces blocs, ou tout mélangé. Les nombres changent à chaque série.\\end{astuce}
+\\clearpage
+\\section{Séries flash sur papier}
+${series}`;
 }
 
 // Mode d'emploi, pour l'élève (le livret) ou vu par le professeur (les guides)
@@ -379,7 +399,7 @@ Une réponse juste mais mal présentée (fraction non simplifiée, expression pa
 \section{Séance du jour, Flash et Bac 1\textsuperscript{re}}
 \begin{itemize}
 \item \textbf{Séance} : les révisions du jour et les capacités en cours, rassemblées pour toi. Quelques minutes suffisent.
-\item \textbf{Flash} : 10 automatismes de seconde, corrigés aussitôt. Essaie de battre ton record.
+\item \textbf{Flash} : 10 questions sur les automatismes de seconde, corrigées aussitôt, sur un thème au choix ou tout mélangé. Chaque question manquée est rappelée à la fin avec sa réponse. Essaie de battre ton record.
 \item \textbf{Bac 1\textsuperscript{re}} : des sujets blancs au format de la première partie de l'épreuve anticipée de mathématiques (questions à réponses courtes, sans calculatrice, 6 points), avec ou sans chronomètre ; la copie est corrigée à la fin.
 \end{itemize}
 \section{Envoyer sa progression au professeur}
@@ -387,6 +407,7 @@ Dans \textbf{Profil}, indique ton prénom, l'initiale de ton nom et ta classe, p
 \begin{astuce}\textbf{Ne perds pas ton travail.} Ta progression vit dans ton navigateur : si on le nettoie, elle disparaît. Dans \textbf{Profil}, touche « Enregistrer ma progression » de temps en temps ; le fichier se restaure en un geste, sur n'importe quel appareil.\end{astuce}
 ${carte ? carteProgression() : ""}`;
 
+const nSeconde = FAMILLES.reduce((n, f) => n + f.gens.filter(g => g.niv === 2).length, 0);
 const miseEnOeuvre = String.raw`\chapitre[Tremplin s'adresse d'abord aux élèves en difficulté. Il ne remplace pas le cours : il permet à chacun de repérer ses manques, de les reprendre au bon niveau et de les ancrer dans la durée.]{Pour l'enseignant}{Mise en œuvre}
 \section{Évaluer, remédier, consolider}
 \begin{tcbraster}[raster columns=3,raster equal height,raster column skip=9pt,raster before skip=4pt]
@@ -401,12 +422,14 @@ Les réponses sont vérifiées exactement (calcul sur les fractions et les polyn
 Les capacités suivent le programme de seconde du BO n\textsuperscript{o}~14 du 2 avril 2026 : calcul numérique et algébrique, fonctions, statistiques et probabilités. Comme le précise le programme, le calcul d'une probabilité à l'aide d'une partition de l'univers n'est pas proposé en seconde.
 
 L'onglet \textbf{Bac 1\textsuperscript{re}} suit la note de service du 11 septembre 2026 (BO spécial n\textsuperscript{o}~4) : première partie notée sur 6 points, questions à réponses courtes, sans calculatrice. Les automatismes sont ceux des programmes de première (liste identique en spécialité, en mathématiques spécifiques et en voie technologique), auxquels s'ajoutent ceux de seconde que ces programmes demandent d'entretenir. Par défaut, un sujet reprend le format des sujets de juin 2026 : 8 questions en voie générale, 12 en voie technologique. Le professeur peut choisir le niveau (seconde, première ou les deux), les familles, le nombre de questions et la durée.
+L'onglet \textbf{Flash} couvre toute la liste « Automatismes » du programme de seconde (${nSeconde} types de questions aux nombres tirés au hasard) : séries de 10 questions sur un thème ou tout mélangé, liste du programme bloc par bloc avec une série par bloc, bilan qui rappelle chaque question manquée et sa réponse.
+\begin{center}\ecran[.86\linewidth]{flash.png}\par\vspace{3pt}{\small\color{encre2}L'onglet Flash : un thème, ou un bloc du programme d'automatismes de seconde.}\end{center}
 \begin{center}\ecran[.86\linewidth]{bac.png}\par\vspace{3pt}{\small\color{encre2}L'onglet Bac 1\textsuperscript{re} : enseignement, niveau, familles, nombre de questions, durée.}\end{center}
 \section{En classe}
 \begin{itemize}
 \item \textbf{En début de chapitre ou d'année} : le test de positionnement d'un domaine (10 minutes environ) donne une carte de la classe.
 \item \textbf{En accompagnement personnalisé} : les \textbf{groupes de besoin} de l'espace professeur indiquent, pour chaque capacité, les élèves à faire travailler ; chacun suit l'onglet Comprendre puis Pas à pas, sur téléphone ou en salle informatique.
-\item \textbf{En rituel} : la série Flash (5 minutes) ou un sujet blanc d'automatismes.
+\item \textbf{En rituel} : une série Flash (5 à 10 minutes) sur un bloc du programme d'automatismes, ou un sujet blanc d'automatismes.
 \item \textbf{Sur papier} : l'onglet Bac 1\textsuperscript{re} propose une \textbf{version papier} : 1 à 4 sujets différents (A, B, C, D) et leurs corrigés, prêts à imprimer, grilles foncées pour la photocopie.
 \end{itemize}
 \section{L'espace professeur}
@@ -429,6 +452,7 @@ function livretEleve() {
     t += ouvertureDomaine(d, k + 1);
     d.capacites.forEach(id => { const c = capParId(id); t += "\\needspace{0.42\\textheight}\\vspace{14pt}\n" + fiche(c) + exercicesPapier(c, 4, 1000 + c.num * 17, false); });
   });
+  t += automatismesSeconde(false);
   t += `\\chapitre[Un sujet au format de la première partie de l'épreuve anticipée de mathématiques. Pour en avoir d'autres, corrigés automatiquement, va dans l'onglet \\textbf{Bac 1\\textsuperscript{re}} du site.]{Première \\textperiodcentered{} épreuve anticipée}{Un sujet blanc d'automatismes}\n` + sujet("spe", 2027, false);
   return t + "\\end{document}\n";
 }
@@ -440,6 +464,7 @@ function guideEnseignant() {
     t += ouvertureDomaine(d, k + 1);
     d.capacites.forEach(id => { const c = capParId(id); t += "\\needspace{0.42\\textheight}\\vspace{14pt}\n" + fiche(c) + erreursReperees(c) + exercicesPapier(c, 4, 1000 + c.num * 17, true); });
   });
+  t += automatismesSeconde(true);
   t += `\\chapitre[Trois sujets au format par défaut, un par enseignement. Le sujet de spécialité est celui du livret de l'élève : son corrigé est ici.]{Première \\textperiodcentered{} épreuve anticipée}{Sujets blancs corrigés}\n`;
   t += sujet("spe", 2027, true) + "\\clearpage\n" + sujet("spec", 2028, true) + "\\clearpage\n" + sujet("techno", 2029, true);
   t += `\\chapitre[Les nombres indiquent combien de générateurs de questions relèvent de chaque liste d'automatismes.]{Annexe}{Les automatismes par famille}\n{\\renewcommand{\\arraystretch}{1.5}\\arrayrulecolor{sable}\\begin{tabularx}{\\linewidth}{@{}>{\\raggedright\\arraybackslash}p{3.6cm}>{\\raggedright\\arraybackslash}X@{\\hspace{10pt}}c@{\\hspace{10pt}}c@{}}
@@ -456,7 +481,11 @@ function priseEnMain() {
   return preambule("Guide de prise en main") + couverture({ type: "Guide de prise en main", capture: "prof.png",
     chapo: "Pour l'enseignant : principes, mise en œuvre en classe et espace professeur. Un site pour l'accompagnement personnalisé, sans compte ni serveur.",
     bas: troisTemps }) + sommaire(false) + miseEnOeuvre + utiliser("Ce que voit l'élève", false) +
-    `\\chapitre[21 capacités de seconde en trois domaines, et des sujets blancs d'automatismes pour l'épreuve anticipée de première.]{Vue d'ensemble}{Le contenu}\n${contenu}
+    `\\chapitre[21 capacités de seconde en trois domaines, les automatismes de seconde en séries flash, et des sujets blancs d'automatismes pour l'épreuve anticipée de première.]{Vue d'ensemble}{Le contenu}\n${contenu}
+\\begin{tcolorbox}[enhanced,arc=8pt,boxrule=.9pt,colframe=sable2,colback=white,left=12pt,right=12pt,top=9pt,bottom=9pt,before skip=6pt,after skip=6pt]
+{\\small\\bfseries\\color{encre2}SECONDE \\textperiodcentered{} AUTOMATISMES}\\par{\\titremoyen\\large Séries flash}\\par\\vspace{5pt}
+{\\small\\raggedright Toute la liste « Automatismes » du programme de seconde, en ${nSeconde} types de questions : ${PROGRAMME_AUTOMATISMES.map(b => texte(b.titre).toLowerCase()).join(", ")}.\\par}
+\\end{tcolorbox}
 \\begin{tcolorbox}[enhanced,arc=8pt,boxrule=.9pt,colframe=sable2,colback=white,left=12pt,right=12pt,top=9pt,bottom=9pt,before skip=6pt,after skip=6pt]
 {\\small\\bfseries\\color{encre2}PREMIÈRE \\textperiodcentered{} ÉPREUVE ANTICIPÉE}\\par{\\titremoyen\\large Sujets blancs d'automatismes}\\par\\vspace{5pt}
 {\\small\\raggedright ${FAMILLES.map(f => texte(f.titre)).join(" \\textperiodcentered{} ")}\\par}
