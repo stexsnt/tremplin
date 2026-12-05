@@ -86,6 +86,14 @@ Contact : jean-marc.kraeber@ac-poitiers.fr
 - `guide-enseignant.tex` : tout le contenu, les erreurs repérées, les corrigés, trois sujets blancs corrigés.
   Le guide complet n'est pas publié.
 
-Gabarit : T1 + lmodern sans fontspec, impression en noir et blanc (couleur seulement en fond des titres),
-grilles foncées. Les figures sont converties en PDF par `rsvg-convert` dans `figures/`.
+Gabarit : LuaLaTeX + fontspec, aux couleurs du site : Bricolage Grotesque pour les titres, Atkinson Hyperlegible
+pour le texte (fichiers dans `tools/polices-tex/`, licence SIL OFL), couverture sur papier crème quadrillé,
+encadrés repris de la page « Comprendre ». Pensé pour l'impression en noir et blanc : le texte reste à l'encre,
+l'orange ne sert qu'aux pastilles, aux filets et aux fonds clairs. Grilles des figures foncées pour la photocopie.
+Le script copie polices et captures à côté des `.tex` : le dossier se compile tel quel (Overleaf compris, avec LuaLaTeX).
+
+Les captures d'écran (`tools/captures/`) se refont avec le site servi en local :
+
+    python3 -m http.server 8767 &   python3 tools/captures.py
+
 Remplacer `documents/livret-eleve.pdf` et `documents/guide-prise-en-main.pdf` après une mise à jour du contenu.
