@@ -5,8 +5,8 @@
 // Usage : node tests/verifier.js   (code de sortie 1 en cas d'échec)
 const fs = require("fs"), path = require("path");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
-const M = new Function(src("moteur.js") + src("capacites.js") + "; return { verifier, lire, Q, CAPACITES, DOMAINES, Alea };")();
-const { verifier, CAPACITES, DOMAINES, Alea, Q } = M;
+const M = new Function(src("moteur.js") + src("capacites.js") + src("automatismes.js") + "; return { verifier, lire, Q, CAPACITES, DOMAINES, Alea, FAMILLES, PROFILS, composerSujet, NIVEAUX_GENS };")();
+const { verifier, CAPACITES, DOMAINES, Alea, Q, FAMILLES, PROFILS, composerSujet } = M;
 
 let echecs = 0, avert = 0;
 const echec = (...m) => { echecs++; if (echecs < 60) console.log("ECHEC", ...m); };
@@ -89,6 +89,24 @@ for (const c of CAPACITES) {
   const taux = stats.degeneres / stats.total;
   if (taux > 0.05) { avert++; console.log(`AVERTISSEMENT ${c.id} : ${stats.degeneres} erreurs prévues égales à la bonne réponse sur ${stats.total} exercices.`); }
   console.log(`${c.id.padEnd(14)} ${stats.total} exercices vérifiés${stats.degeneres ? `, ${stats.degeneres} erreur(s) prévue(s) sans effet` : ""}`);
+}
+/* ---------- 3. Automatismes de l'épreuve anticipée ---------- */
+for (const f of FAMILLES) {
+  const stats = { degeneres: 0, total: 0 };
+  f.gens.forEach((g, i) => {
+    if (g.cap && !CAPACITES.some(c => c.id === g.cap)) echec(f.id, "capacité inconnue", g.cap);
+    for (let k = 0; k < N; k++) {
+      try { stats.total++; controle(g.f.call(g, Alea(k * 104729 + i)), `${f.id}.${i}#${k}`, stats); }
+      catch (e) { echec(f.id, "générateur", i, "tirage", k, "plante :", e.stack.split("\n").slice(0, 3).join(" ")); }
+    }
+  });
+  console.log(`${("bac." + f.id).padEnd(18)} ${stats.total} questions vérifiées${stats.degeneres ? `, ${stats.degeneres} erreur(s) prévue(s) sans effet` : ""}`);
+}
+for (const f of FAMILLES) if (!M.NIVEAUX_GENS[f.id] || M.NIVEAUX_GENS[f.id].length !== f.gens.length) echec("NIVEAUX_GENS", f.id, "ne correspond pas au nombre de générateurs", f.gens.length);
+for (const p of Object.keys(PROFILS)) for (let k = 0; k < 60; k++) {
+  const n = 5 + (k % 20), niv = ["tous", "2", "1"][k % 3], sujet = composerSujet(Alea(k), p, n, k % 4 ? null : ["fonctions", "probabilites"], niv);
+  if (niv !== "tous" && sujet.some(q => String(q.niv) !== niv)) echec("sujet de niveau", niv, "contient une question d'un autre niveau");
+  if (sujet.length !== n) echec("sujet", p, "contient", sujet.length, "questions au lieu de", n);
 }
 console.log(echecs ? `\n${echecs} échec(s).` : "\nTout est bon.");
 process.exitCode = echecs ? 1 : 0;

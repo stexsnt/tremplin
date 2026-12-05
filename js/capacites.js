@@ -370,7 +370,7 @@ const CAPACITES = [
       const t = r.choix([5, 10, 15, 20, 25, 30, 40, 60, 75]), N0 = r.choix([20, 40, 60, 80, 120, 200, 240, 300, 360, 400, 600]);
       const res = qMul(Q(N0), Q(t, 100));
       return {
-        enonce: `Dans un lycée de ${N0} élèves de seconde, ${t} % sont demi-pensionnaires. Combien d'élèves cela représente-t-il ?`,
+        enonce: `Dans un groupe de ${N0} élèves, ${t} % sont demi-pensionnaires. Combien d'élèves cela représente-t-il ?`,
         attendu: N(texDec(res), "fini", [er(String(N0 * t), "N'oublie pas de diviser par 100 : t % = t/100."), er(texDec(Q(N0, t)), T`Prendre $t\,\%$ de $N$, c'est $N\times\frac{t}{100}$.`)]),
         indices: [T`Prendre $t\,\%$ de $N$ : $N\times\frac{t}{100}$.`, T`Calcule $${N0}\times\frac{${t}}{100}$.`],
         correction: T`$${N0}\times\frac{${t}}{100}=${texDec(res)}$ élèves.`

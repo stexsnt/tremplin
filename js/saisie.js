@@ -31,7 +31,7 @@ if (ML && typeof MathfieldElement !== "undefined") {
         [t("x"), { latex: "x^{\\square}", insert: "#@^{#?}", class: "small" }, "[7]", "[8]", "[9]", { latex: "\\times", insert: "\\times" }, "[backspace]"],
         ["[(]", "[)]", "[4]", "[5]", "[6]", "[-]", { latex: "\\frac{\\square}{\\square}", insert: "\\frac{#@}{#?}", class: "small" }],
         [t(";"), { latex: "\\infty", insert: "\\infty" }, "[1]", "[2]", "[3]", "[+]", { latex: "\\%", insert: "\\%" }],
-        [{ label: "x²", latex: "^2", insert: "^2", class: "small" }, { label: ",", insert: "{,}" }, "[0]", "[left]", "[right]", "[return]", "[hide-keyboard]"]
+        [{ latex: "\\pi", insert: "\\pi" }, { label: ",", insert: "{,}" }, "[0]", "[left]", "[right]", "[return]", "[hide-keyboard]"]
       ]
     }];
     mathVirtualKeyboard.editToolbar = "none";
@@ -142,6 +142,7 @@ function Question(hote, item, opts = {}) {
   const indices = item.indices || (item.indice ? [item.indice] : []);
   let essais = 0, aides = 0, forme = false, fini = false;
   const q = document.createElement("div"); q.className = "question q-" + mode;
+  if (mode === "copie") return copie(hote, q, item);
   q.innerHTML = `${item.enonce || item.consigne ? `<div class="enonce">${rendre(item.enonce || item.consigne)}</div>` : ""}
     <div class="saisie"></div>
     <div class="actions q-actions">
@@ -206,4 +207,34 @@ function Question(hote, item, opts = {}) {
   q._item = item;                          // utile aux tests automatiques
   if (opts.focus !== false && !TACTILE) setTimeout(() => zone.focus(), 60);
   return { el: q, terminer, valider };
+}
+
+/* Mode « copie » (épreuve blanche) : seulement l'énoncé et la zone de réponse ; la correction vient à la fin.
+   corriger() renvoie "juste", "presque", "faux" ou "vide" et affiche le verdict et la correction. */
+function copie(hote, q, item) {
+  const att = item.attendu;
+  q.innerHTML = `<div class="enonce">${rendre(item.enonce)}</div><div class="saisie"></div><div class="verdict" aria-live="polite"></div><div class="correction" hidden></div>`;
+  hote.appendChild(q);
+  const zone = zonePour(att)(att, () => {});
+  q.querySelector(".saisie").appendChild(zone.el);
+  q._item = item;
+  return {
+    el: q,
+    corriger() {
+      let etat = "vide", msg = "Pas de réponse.";
+      if (!zone.vide()) {
+        const r = verifier(att, zone.valeur());
+        etat = r.etat === "juste" ? "juste" : r.etat === "forme" ? "presque" : "faux";
+        msg = r.etat === "juste" ? "Juste." : r.etat === "illisible" ? "Réponse illisible : " + esc(r.msg) : r.msg;
+      }
+      zone.bloquer();
+      const v = q.querySelector(".verdict");
+      v.className = "verdict " + (etat === "juste" ? "ok" : etat === "presque" ? "presque" : "ko");
+      v.innerHTML = `<strong>${etat === "juste" ? "✓" : etat === "presque" ? "Presque :" : "✗"}</strong> ${rendre(msg)}`;
+      const c = q.querySelector(".correction"); c.hidden = false;
+      c.innerHTML = `<strong>Correction</strong><div>${rendre(item.correction || "")}</div>${item.correction ? "" : texReponse(att)}`;
+      q.classList.add("finie", "c-" + etat);
+      return etat;
+    }
+  };
 }

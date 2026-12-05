@@ -91,7 +91,7 @@ function vueToutes(z) {
 }
 function vueClasse(z, cl) {
   const K = B.classes[cl], liste = eleves(cl), N = liste.length, manq = manquants(cl), autres = nomsClasses().filter(c => c !== cl);
-  const val = (o, col) => col === "nom" ? o.nom.toLowerCase() : col === "date" ? o.d : col === "delta" ? (o.delta === null ? -1 : o.delta) : col === "exos" ? o.exos : col === "flash" ? (o.f || 0) : col === "acq" ? CAPS.filter(c => niveauCode(o, c) >= 3).length : (niveauCode(o, CAPS[+col]) ?? -1);
+  const val = (o, col) => col === "nom" ? o.nom.toLowerCase() : col === "date" ? o.d : col === "delta" ? (o.delta === null ? -1 : o.delta) : col === "exos" ? o.exos : col === "flash" ? (o.f || 0) : col === "bac" ? (o.e ? +o.e.split("/")[0] / +o.e.split("/")[1] : -1) : col === "acq" ? CAPS.filter(c => niveauCode(o, c) >= 3).length : (niveauCode(o, CAPS[+col]) ?? -1);
   const lignes = [...liste].sort((a, b) => { const x = val(a, tri.col), y = val(b, tri.col); return (x < y ? -1 : x > y ? 1 : 0) * tri.sens || a.nom.localeCompare(b.nom); });
   const entete = (col, txt, titre = "") => `<th scope="col" ${titre ? `title="${h(titre)}"` : ""} ${tri.col === String(col) ? `aria-sort="${tri.sens > 0 ? "ascending" : "descending"}"` : ""}><button data-tri="${col}">${txt}${tri.col === String(col) ? (tri.sens > 0 ? " ▲" : " ▼") : ""}</button></th>`;
   const outils = o => edition ? `<span class="ligne-outils">${autres.length ? `<select class="mini" data-deplacer="${h(o.cle)}" aria-label="Déplacer ${h(o.nom)}"><option value="">Déplacer vers…</option>${autres.map(c => `<option value="${h(c)}">${h(nomClasse(c))}</option>`).join("")}</select>` : ""}<button class="mini" data-retirer="${h(o.cle)}">Retirer</button></span>` : "";
@@ -113,9 +113,9 @@ function vueClasse(z, cl) {
   ${N ? `<div class="actions"><button class="btn secondaire" id="csv">Exporter pour le tableur (CSV)</button></div>
   <div class="defile" tabindex="0" role="region" aria-label="Tableau de la classe">
   <table class="classe">
-    <thead><tr>${entete("nom", "Élève")}${entete("date", "Code du")}${entete("delta", "Progrès", "Capacités dont le niveau a monté depuis le code précédent")}${entete("acq", "Acquises")}${entete("exos", "Exercices")}${entete("flash", "Autom.", "Meilleur score aux automatismes, sur 10")}${CAPS.map((c, k) => entete(k, enteteCap(c), c.titre)).join("")}</tr></thead>
-    <tbody>${lignes.map(o => `<tr><th scope="row">${h(o.nom)}${outils(o)}</th><td>${jour(o.d)}<span class="sous">série ${+o.s || 0} j</span></td><td class="delta">${o.delta === null ? "—" : "+" + o.delta}<span class="sous">${o.prec ? "depuis le " + jour(o.prec.d) : "premier code"}</span></td><td>${CAPS.filter(c => niveauCode(o, c) >= 3).length}/${CAPS.length}</td><td>${o.exos}</td><td>${o.f ? o.f + "/10" : "—"}</td>${CAPS.map(c => caseNiveau(o, c)).join("")}</tr>`).join("")}</tbody>
-    <tfoot><tr><th scope="row">Acquis dans la classe</th><td></td><td></td><td></td><td></td><td></td>${CAPS.map(c => casePc(pc(acquis(liste, c), N))).join("")}</tr></tfoot>
+    <thead><tr>${entete("nom", "Élève")}${entete("date", "Code du")}${entete("delta", "Progrès", "Capacités dont le niveau a monté depuis le code précédent")}${entete("acq", "Acquises")}${entete("exos", "Exercices")}${entete("flash", "Autom.", "Meilleur score aux automatismes, sur 10")}${entete("bac", "Bac 1re", "Dernière épreuve blanche d'automatismes")}${CAPS.map((c, k) => entete(k, enteteCap(c), c.titre)).join("")}</tr></thead>
+    <tbody>${lignes.map(o => `<tr><th scope="row">${h(o.nom)}${outils(o)}</th><td>${jour(o.d)}<span class="sous">série ${+o.s || 0} j</span></td><td class="delta">${o.delta === null ? "—" : "+" + o.delta}<span class="sous">${o.prec ? "depuis le " + jour(o.prec.d) : "premier code"}</span></td><td>${CAPS.filter(c => niveauCode(o, c) >= 3).length}/${CAPS.length}</td><td>${o.exos}</td><td>${o.f ? o.f + "/10" : "—"}</td><td>${o.e ? o.e.split("/").slice(0, 2).join("/") + `<span class="sous">${h((PROFILS[o.e.split("/")[2]] || { court: "" }).court)}</span>` : "—"}</td>${CAPS.map(c => caseNiveau(o, c)).join("")}</tr>`).join("")}</tbody>
+    <tfoot><tr><th scope="row">Acquis dans la classe</th><td></td><td></td><td></td><td></td><td></td><td></td>${CAPS.map(c => casePc(pc(acquis(liste, c), N))).join("")}</tr></tfoot>
   </table></div>
   <p class="muet">Survolez une case pour voir le nombre d'exercices faits. Cliquez sur un en-tête pour trier : trier par une capacité regroupe les élèves qui en ont besoin.</p>
   ${groupes(liste)}` : `<p class="muet">Aucun code reçu pour cette classe pour le moment.</p>`}`;
@@ -140,8 +140,8 @@ function groupes(liste) {
 }
 function csv() {
   const q = s => `"${String(s).replace(/"/g, '""')}"`;
-  const lignes = [["Classe", "Élève", "Date du code", "Capacités acquises", "Exercices faits", "Automatismes (meilleur /10)", ...CAPS.map(c => `${c.num + 1}. ${c.titre}`)].map(q).join(";"),
-    ...eleves(onglet).sort((a, b) => a.cl.localeCompare(b.cl) || a.nom.localeCompare(b.nom)).map(o => [q(nomClasse(o.cl)), q(o.nom), o.d, CAPS.filter(c => niveauCode(o, c) >= 3).length, o.exos, o.f || 0, ...CAPS.map(c => q(STATUTS[statutDe(niveauCode(o, c))].nom))].join(";"))];
+  const lignes = [["Classe", "Élève", "Date du code", "Capacités acquises", "Exercices faits", "Automatismes (meilleur /10)", "Épreuve blanche (dernière)", ...CAPS.map(c => `${c.num + 1}. ${c.titre}`)].map(q).join(";"),
+    ...eleves(onglet).sort((a, b) => a.cl.localeCompare(b.cl) || a.nom.localeCompare(b.nom)).map(o => [q(nomClasse(o.cl)), q(o.nom), o.d, CAPS.filter(c => niveauCode(o, c) >= 3).length, o.exos, o.f || 0, q(o.e ? o.e.split("/").slice(0, 2).join("/") : ""), ...CAPS.map(c => q(STATUTS[statutDe(niveauCode(o, c))].nom))].join(";"))];
   telecharger(`tremplin-${onglet === "*" ? "toutes-classes" : (onglet || "sans-classe").toLowerCase()}.csv`, "﻿" + lignes.join("\r\n"), "text/csv");
 }
 function telecharger(nom, contenu, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([contenu], { type })); a.download = nom; a.click(); }
@@ -168,7 +168,7 @@ function exemple() {
       const b = v > .85 ? 5 : v > .7 ? 4 : v > .5 ? 3 : v > .38 ? 2 : v > .25 ? 1 : 0;
       caps[c.id] = { b, n: 2 + Math.floor(r.reel() * 14) };
     });
-    return `${p} : ` + coderBilan({ pseudo: p, classe: cl, caps, serie: { n: k % 5 }, flash: { meilleur: Math.min(10, Math.round(force * 11 + r.ent(-2, 2))) }, test: "2026-11-20" }, date);
+    return `${p} : ` + coderBilan({ pseudo: p, classe: cl, caps, serie: { n: k % 5 }, flash: { meilleur: Math.min(10, Math.round(force * 11 + r.ent(-2, 2))) }, bac: { dernier: { s: Math.max(0, Math.min(8, Math.round(force * 9 + r.ent(-2, 1)))), n: 8, p: "spe" } }, test: "2026-11-20" }, date);
   };
   const A = ["Adèle M.", "Bilal K.", "Chloé D.", "Driss A.", "Emma L.", "Farid B.", "Gabin R.", "Hana S.", "Inès T.", "Jules P.", "Kenza O.", "Léo V."], Bn = ["Maya C.", "Nolan F.", "Oriane G.", "Paul H.", "Qays J.", "Rose N.", "Sacha U.", "Thaïs W.", "Ugo Y.", "Zoé E."];
   const texte = [...A.map((p, k) => fabrique(p, k, "DEMO-A", .3 + (k * 7 % 11) / 18, "2026-11-24")), ...A.slice(0, 8).map((p, k) => fabrique(p, k, "DEMO-A", .45 + (k * 7 % 11) / 15, "2026-12-01")),

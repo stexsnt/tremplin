@@ -14,6 +14,22 @@ Dix capacités : fractions, puissances, pourcentages et évolutions, développer
 factoriser par un facteur commun, factoriser avec une identité, équations du premier degré, équation
 produit nul, inéquations (avec intervalles).
 
+## Épreuve anticipée de première : sujets blancs d'automatismes
+
+Onglet « Bac 1re » (`js/automatismes.js`) : un générateur de sujets de questions à réponses courtes, au format de
+la première partie de l'épreuve anticipée (note de service du 11 septembre 2026, BO spécial n° 4 : 6 points,
+sans calculatrice). Réglages : enseignement (spécialité, maths spécifiques, voie technologique), niveau des
+automatismes (seconde et première, seconde seulement, première seulement), nombre de questions (5 à 30),
+familles d'automatismes (ou tout mélangé), durée. Par défaut : le format des sujets de juin 2026, soit
+8 questions en voie générale et 12 en voie technologique, toutes familles, seconde et première mélangées.
+
+Les automatismes suivent les programmes du BO du 2 avril 2026 : la liste de première, identique dans les trois
+programmes, à laquelle s'ajoute celle de seconde (« qui doivent être entretenus en classe de première »).
+Chaque générateur porte son niveau (`NIVEAUX_GENS`). Huit familles : calcul numérique, calcul algébrique,
+proportions et pourcentages, évolutions et variations, fonctions et représentations (courbes, droites),
+statistiques (diagrammes, boîtes à moustaches), probabilités (tableaux croisés, arbres), géométrie.
+La copie n'est corrigée qu'à la fin ; le dernier résultat figure dans le code envoyé au professeur.
+
 ## Comment ça marche
 
 - `js/moteur.js` : le moteur mathématique. Il lit la réponse de l'élève (LaTeX du clavier mathématique

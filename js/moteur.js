@@ -99,7 +99,7 @@ function normaliser(s) {
     .replace(/\\(lt)(?![a-zA-Z])/g, "<").replace(/\\(gt)(?![a-zA-Z])/g, ">")
     .replace(/\\(varnothing|emptyset)(?![a-zA-Z])|∅/g, "∅")
     .replace(/\\text\{[^}]*\}/g, " ").replace(/\\[,;:! ]|\\q?quad|~/g, " ")
-    .replace(/²/g, "^2").replace(/³/g, "^3");
+    .replace(/²/g, "^2").replace(/³/g, "^3").replace(/(^|[^\\a-zA-Z])pi(?![a-zA-Z])/g, "$1π");
   return accolades(s);
 }
 function jetons(s) {
@@ -112,11 +112,11 @@ function jetons(s) {
     if ((m = s.slice(i).match(/^\\[a-zA-Z]+/))) {
       const nom = m[0].slice(1); i += m[0].length;
       if (nom === "frac" || nom === "sqrt") t.push({ k: nom });
-      else if (nom === "pi") throw new ErreurLecture("Le nombre π n'est pas attendu ici.");
+      else if (nom === "pi") t.push({ k: "v", v: "π" });
       else throw new ErreurLecture(`Je ne sais pas lire « ${m[0]} » dans ta réponse.`);
       continue;
     }
-    if (/[a-zA-Z]/.test(c)) { t.push({ k: "v", v: c }); i++; continue; }
+    if (/[a-zA-Zπ]/.test(c)) { t.push({ k: "v", v: c }); i++; continue; }
     if ("+-*/^(){}[]%∞=;<>≤≥∅".includes(c)) { t.push({ k: c }); i++; continue; }
     throw new ErreurLecture(`Je ne sais pas lire le caractère « ${c} ».`);
   }
@@ -221,7 +221,7 @@ function evaluer(n, x) {
     case "n": return pConst(n.v);
     case "v":
       if (x && n.n === x) return P({ 1: Q(1) });
-      throw new ErreurLecture(x ? `La lettre ${n.n} n'est pas attendue : l'expression s'écrit avec ${x}.` : `La réponse est un nombre : la lettre ${n.n} n'a rien à faire ici.`);
+      throw new ErreurLecture(n.n === "π" ? (x ? `Le nombre π n'est pas attendu ici.` : `Donne une valeur sans π : le résultat est un nombre décimal ou une fraction.`) : x ? `La lettre ${n.n} n'est pas attendue : l'expression s'écrit avec ${x === "π" ? "le nombre π" : x}.` : `La réponse est un nombre : la lettre ${n.n} n'a rien à faire ici.`);
     case "+": return n.t.reduce((s, e) => pAdd(s, evaluer(e, x)), P());
     case "-": return pNeg(evaluer(n.a, x));
     case "*": return n.f.reduce((s, e) => pMul(s, evaluer(e, x)), pConst(Q(1)));

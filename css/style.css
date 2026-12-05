@@ -357,3 +357,63 @@ dialog.projection form { margin-top: 1.2rem; }
   .question { padding: 1rem; }
   .enonce { font-size: 1.08rem; }
 }
+
+/* ----- Épreuve anticipée : réglages, copie, graphiques ----- */
+.reglages fieldset { border: 2px solid var(--trait); border-radius: var(--rayon); background: var(--carte); padding: 1rem 1.2rem 1.1rem; margin: 0 0 1rem; }
+.reglages legend { font: 800 1.1rem var(--titre); padding: 0 .4rem; }
+.profils { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .6rem; }
+.profil-choix { margin: 0; cursor: pointer; }
+.profil-choix input { position: absolute; opacity: 0; }
+.profil-choix span { display: flex; flex-direction: column; gap: .15rem; height: 100%; padding: .8rem 1rem; border: 2px solid var(--trait2); border-radius: 12px; background: var(--fond); font-weight: 400; }
+.profil-choix small { color: var(--encre2); font-size: .85rem; line-height: 1.35; }
+.profil-choix input:checked + span { border-color: var(--accent); background: var(--accent-pale); box-shadow: 0 3px 0 var(--accent); }
+.profil-choix input:focus-visible + span { outline: 3px solid var(--bleu); outline-offset: 2px; }
+.compteur { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.compteur input { width: 5rem; font: 700 1.3rem var(--texte); text-align: center; padding: .4rem; border: 2px solid var(--encre2); border-radius: 10px; background: var(--fond); color: var(--encre); }
+.compteur .btn.mini { width: 2.9rem; min-height: 2.9rem; font-size: 1.3rem; }
+.familles { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .3rem 1rem; margin-top: .4rem; }
+.case.fam { align-items: flex-start; font-weight: 400; margin-top: .4rem; }
+.case.fam input { margin-top: .2rem; flex: none; }
+.case.fam span { display: flex; flex-direction: column; }
+.case.fam small { color: var(--encre2); font-size: .85rem; }
+.reglages select { font-size: 1.05rem; }
+.barre-copie { position: sticky; top: 4.2rem; z-index: 4; display: flex; align-items: center; gap: .8rem 1.2rem; flex-wrap: wrap; padding: .7rem 1rem; margin-bottom: 1.2rem; background: var(--encre); color: var(--fond); border-radius: var(--rayon); box-shadow: var(--ombre); }
+.barre-copie .btn { margin-left: auto; background: var(--accent); border-color: var(--accent); color: var(--sur-accent); box-shadow: none; min-height: 2.5rem; }
+.chrono-copie { font: 800 1.3rem var(--titre); font-variant-numeric: tabular-nums; }
+.chrono-copie.urgent { color: var(--accent); }
+@media (max-width: 560px) { .barre-copie { position: fixed; top: auto; bottom: 0; left: 0; right: 0; margin: 0; border-radius: 16px 16px 0 0; padding: .6rem 1rem calc(.6rem + env(safe-area-inset-bottom)); } .copie { padding-bottom: 4.5rem; } .barre-copie > span:first-child { display: none; } .barre-copie .btn { flex: 0 0 auto; } }
+.consigne { padding: .8rem 1rem; border-left: 5px solid var(--encre); background: var(--carte); border-radius: 0 12px 12px 0; }
+.liste-copie { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.num-q { font: 800 1rem var(--titre); margin: 0 0 .4rem; color: var(--accent-fonce); }
+.q-copie .enonce { margin-bottom: .8rem; }
+.q-copie.c-juste { border-color: var(--st-ac); }
+.q-copie.c-faux, .q-copie.c-vide { border-color: var(--st-tr); }
+.q-copie.c-presque { border-color: var(--st-ec); }
+.bilan-copie { padding: 1.2rem 1.4rem; margin-bottom: 1.5rem; background: var(--carte); border: 2px solid var(--encre); border-radius: var(--rayon); box-shadow: 6px 6px 0 var(--accent); }
+.bilan-copie h2 { margin-top: 0; }
+.note-bac { font-size: 1.2rem; margin: .2rem 0 .6rem; }
+.note-bac strong { font: 800 2.6rem var(--titre); color: var(--accent-fonce); }
+svg.graphe { display: block; max-width: 100%; height: auto; margin: .8rem 0 .2rem; font: 12px var(--texte); }
+svg.graphe.large { width: 100%; max-width: 26rem; }
+.graphe text { fill: var(--encre2); }
+.g-grille { stroke: var(--trait); stroke-width: 1; }
+.g-axe { stroke: var(--encre2); stroke-width: 1.4; }
+.g-fleche { fill: var(--encre2); }
+.g-courbe { stroke: var(--accent); stroke-width: 2.6; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.g-aide { stroke: var(--bleu); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.graphe .g-nom { fill: var(--accent-fonce); font-weight: 700; font-size: 13px; }
+.g-boite { stroke: var(--encre); stroke-width: 2; fill: none; }
+.g-corps { fill: var(--accent-pale); }
+.g-med { stroke: var(--accent); stroke-width: 3; }
+.g-barre { fill: var(--accent); opacity: .85; }
+.graphe .g-ev { fill: var(--encre); font: 700 15px var(--texte); }
+.graphe .g-p { fill: var(--accent-fonce); font: 700 12px var(--texte); }
+.tab-enonce { border-collapse: collapse; margin: .8rem 0; font-size: .98rem; background: var(--fond); }
+.tab-enonce th, .tab-enonce td { border: 1.5px solid var(--trait2); padding: .35rem .7rem; text-align: center; }
+.tab-enonce thead th, .tab-enonce tbody th { background: var(--carte); }
+.menu sup { font-size: .65em; }
+@media (max-width: 400px) { .menu a { padding: .35rem .4rem; font-size: .9rem; } }
+@media print { .barre-copie, .reglages .actions { display: none; } .question { break-inside: avoid; box-shadow: none; } }
+.niveaux { display: grid; gap: .2rem; }
+.niveaux .case { margin-top: .3rem; font-weight: 400; }
+label.eteint { opacity: .4; }

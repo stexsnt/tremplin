@@ -31,7 +31,7 @@ function coderBilan(etat, date) {
     if (s.b !== undefined && s.b !== null) m[c.num] = String(s.b);
     k[c.num] = Math.min(35, s.n || 0).toString(36);
   });
-  const corps = versB64(JSON.stringify({ p: etat.pseudo, c: normClasse(etat.classe) || undefined, d: date, m: m.join(""), k: k.join(""), s: etat.serie.n, f: etat.flash.meilleur, t: etat.test || undefined }));
+  const corps = versB64(JSON.stringify({ p: etat.pseudo, c: normClasse(etat.classe) || undefined, d: date, m: m.join(""), k: k.join(""), s: etat.serie.n, f: etat.flash.meilleur, t: etat.test || undefined, e: etat.bac && etat.bac.dernier ? `${etat.bac.dernier.s}/${etat.bac.dernier.n}/${etat.bac.dernier.p}` : undefined }));
   return `${PREFIXE_CODE}.${corps}.${hacher(corps + SEL_BILAN)}`;
 }
 function decoderBilan(code) {

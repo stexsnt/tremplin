@@ -13,7 +13,7 @@ const pluriel = (n, mot, pl) => `${n} ${n > 1 ? (pl || mot + "s") : mot}`;
 const graine = () => (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
 
 /* ---------- État enregistré dans ce navigateur ---------- */
-const etatVide = () => ({ v: 1, pseudo: "", classe: "", caps: {}, serie: { n: 0, jour: "" }, flash: { meilleur: 0, n: 0 }, test: "", total: 0, sauvegarde: 0 });
+const etatVide = () => ({ v: 1, pseudo: "", classe: "", caps: {}, serie: { n: 0, jour: "" }, flash: { meilleur: 0, n: 0 }, test: "", total: 0, sauvegarde: 0, bac: { n: 0, dernier: null, reglages: null } });
 function charger() { try { return Object.assign(etatVide(), JSON.parse(localStorage.getItem(CLE) || "{}")); } catch (e) { return etatVide(); } }
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { /* stockage indisponible : la progression reste en mémoire */ } majPastille(); }
 let S = charger();
@@ -75,7 +75,7 @@ function prochaineEtape() {
   if (dues.length) return { texte: `Tu as ${pluriel(dues.length, "révision")} à faire aujourd'hui : c'est ce qui ancre ce que tu as appris.`, lien: "#/seance", bouton: "Séance du jour" };
   const atrav = ids.find(id => { const b = niveau(id); return b !== undefined && b < 3; }) || ids.find(id => niveau(id) === undefined);
   if (atrav) { const c = capParId(atrav); return { texte: `Prochaine capacité à travailler : <strong>${c.titre.toLowerCase()}</strong>.`, lien: "#/cap/" + atrav, bouton: "C'est parti" }; }
-  return { texte: "Toutes les capacités du domaine sont acquises. Entretiens tes automatismes avec une série rapide.", lien: "#/flash", bouton: "Automatismes" };
+  return { texte: "Toutes les capacités du domaine sont acquises. Entretiens tes automatismes avec une série rapide.", lien: "#/flash", bouton: "Série flash" };
 }
 
 /* ---------- Pages ---------- */
@@ -108,7 +108,7 @@ V.accueil = z => {
     </a>
     <div class="domaine bientot"><span class="niveau-scol">Seconde</span><strong>Fonctions</strong><span class="muet">Bientôt</span></div>
     <div class="domaine bientot"><span class="niveau-scol">Seconde</span><strong>Statistiques et probabilités</strong><span class="muet">Bientôt</span></div>
-    <div class="domaine bientot"><span class="niveau-scol">Première</span><strong>Automatismes de l'épreuve anticipée</strong><span class="muet">Bientôt</span></div>
+    <a class="domaine" href="#/bac"><span class="niveau-scol">Première</span><strong>Épreuve anticipée : automatismes</strong><span class="muet">Sujets blancs chronométrés · spécialité, maths spécifiques, voie technologique</span></a>
   </section>
   ${S.serie.n > 1 && S.serie.jour >= plusJours(-1) ? `<p class="serie">🔥 ${S.serie.n} jours d'affilée. Continue !</p>` : ""}`;
 };
@@ -278,7 +278,7 @@ V.seance = z => {
   }
   if (!plan.length) {
     const prochaine = ids.map(id => S.caps[id] && S.caps[id].next).filter(Boolean).sort()[0];
-    z.innerHTML = `<div class="etroit"><h1>Séance du jour</h1><p class="intro">Rien à réviser aujourd'hui${prochaine ? ` : prochaine révision le ${dateFr(prochaine)}` : ""}. Tu peux entretenir tes automatismes avec une série rapide.</p><div class="actions"><a class="btn grand" href="#/flash">Automatismes</a></div></div>`;
+    z.innerHTML = `<div class="etroit"><h1>Séance du jour</h1><p class="intro">Rien à réviser aujourd'hui${prochaine ? ` : prochaine révision le ${dateFr(prochaine)}` : ""}. Tu peux entretenir tes automatismes avec une série rapide.</p><div class="actions"><a class="btn grand" href="#/flash">Série flash</a></div></div>`;
     return;
   }
   z.innerHTML = `<div class="etroit"><h1>Séance du jour</h1>
@@ -289,7 +289,7 @@ V.seance = z => {
     const suivante = () => {
       if (k >= plan.length) {
         z.innerHTML = `<div class="etroit"><h1>Séance terminée</h1><ul class="bilan-seance">${bilan.map(([id, q]) => `<li class="r-${q}"><a href="#/cap/${id}">${capParId(id).titre}</a> <span>${q === "franc" ? "réussi du premier coup" : q === "aide" ? "réussi avec de l'aide" : "à retravailler"}</span></li>`).join("")}</ul>
-          <div class="actions fin"><a class="btn" href="#/carte">Voir ma carte</a><a class="btn secondaire" href="#/flash">Automatismes</a></div></div>`;
+          <div class="actions fin"><a class="btn" href="#/carte">Voir ma carte</a><a class="btn secondaire" href="#/flash">Série flash</a></div></div>`;
         return;
       }
       const id = plan[k], c = capParId(id), item = c.exos[Math.floor(r.reel() * c.exos.length)](r);
@@ -309,12 +309,12 @@ V.seance = z => {
 
 /* ---------- Automatismes ---------- */
 V.flash = z => {
-  z.innerHTML = `<div class="etroit"><h1>Automatismes</h1>
-    <p class="intro">10 questions courtes, sans calculatrice, comme dans la première partie de l'épreuve anticipée de mathématiques. Une seule réponse par question ; la correction s'affiche aussitôt.</p>
+  z.innerHTML = `<div class="etroit"><h1>Série flash</h1>
+    <p class="intro">10 questions courtes sur les automatismes de seconde (calcul, pourcentages, fonctions, géométrie, statistiques, probabilités), sans calculatrice. Une seule réponse par question ; la correction s'affiche aussitôt. Pour un sujet blanc au format de l'épreuve anticipée de première, va dans l'onglet <a href="#/bac">Bac 1<sup>re</sup></a>.</p>
     ${S.flash.n ? `<p>Ton meilleur score : <strong>${S.flash.meilleur}/10</strong>.</p>` : ""}
     ${aideClavier()}<div class="actions"><button class="btn grand" id="go">Lancer la série</button></div></div>`;
   $("#go").onclick = () => {
-    const r = Alea(graine()), ids = r.melange(DOMAINES[0].capacites).slice(0, 10), t0 = Date.now(), res = [];
+    const r = Alea(graine()), serie = composerSujet(r, "spe", 10, null, "2"), ids = serie.map(q => q.cap), t0 = Date.now(), res = [];
     let k = 0, chrono;
     const suivante = () => {
       if (k >= ids.length) {
@@ -322,19 +322,19 @@ V.flash = z => {
         const score = res.filter(x => x.q === "franc").length, duree = Math.round((Date.now() - t0) / 1000);
         S.flash.n++; S.flash.meilleur = Math.max(S.flash.meilleur, score); sauver();
         z.innerHTML = `<div class="etroit"><h1>${score}/10</h1><p class="intro">En ${Math.floor(duree / 60)} min ${String(duree % 60).padStart(2, "0")} s. ${score >= 8 ? "Excellent, tes automatismes sont solides." : score >= 5 ? "C'est en bonne voie : retravaille les capacités ci-dessous." : "Les capacités ci-dessous sont à reprendre une par une : c'est comme ça qu'on progresse."}</p>
-          ${res.some(x => x.q !== "franc") ? `<h2>À revoir</h2><ul class="bilan-seance">${res.filter(x => x.q !== "franc").map(x => `<li class="r-echec"><a href="#/cap/${x.id}">${capParId(x.id).titre}</a></li>`).join("")}</ul>` : ""}
+          ${res.some(x => x.q !== "franc") ? `<h2>À revoir</h2><ul class="bilan-seance">${res.filter(x => x.q !== "franc").map(x => `<li class="r-echec">${x.id ? `<a href="#/cap/${x.id}">${capParId(x.id).titre}</a>` : FAMILLES.find(f => f.id === x.fam).titre}</li>`).join("")}</ul>` : ""}
           <div class="actions fin"><button class="btn" id="encore">Une autre série</button><a class="btn secondaire" href="#/carte">Ma carte</a></div></div>`;
         $("#encore").onclick = () => V.flash(z);
         return;
       }
-      const id = ids[k], item = capParId(id).flash(r);
+      const id = ids[k], item = serie[k].item;
       z.innerHTML = `<div class="etroit"><div class="progression"><i style="width:${100 * k / ids.length}%"></i></div>
         <p class="sur-titre">Question ${k + 1} sur 10 <span class="chrono" id="chrono"></span></p><div id="q"></div></div>`;
       const tic = () => { const s = Math.round((Date.now() - t0) / 1000), c = $("#chrono"); if (c) c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
       tic(); clearInterval(chrono); chrono = setInterval(tic, 1000);
       Question($("#q"), item, {
         mode: "flash", fin: ({ qualite }) => {
-          res.push({ id, q: qualite }); k++;
+          res.push({ id, fam: serie[k].famille, q: qualite }); k++;
           $("#q").insertAdjacentHTML("beforeend", `<div class="actions suite"><button class="btn" id="suivant">${k < ids.length ? "Question suivante" : "Résultat"}</button></div>`);
           $("#suivant").focus(); $("#suivant").onclick = suivante;
         }
@@ -343,6 +343,98 @@ V.flash = z => {
     suivante();
   };
 };
+
+/* ---------- Épreuve anticipée : automatismes (questions à réponses courtes) ---------- */
+const reglagesDefaut = p => ({ profil: p, n: PROFILS[p].questions, minutes: PROFILS[p].minutes, familles: [], niveau: "tous" });
+const famillesDuNiveau = niv => FAMILLES.filter(f => f.gens.some(g => niv === "tous" || String(g.niv) === niv)).map(f => f.id);
+let copieEnCours = null;                    // minuterie de l'épreuve en cours
+V.bac = z => {
+  const R = Object.assign(reglagesDefaut("spe"), S.bac && S.bac.reglages);
+  const tout = !R.familles.length;
+  z.innerHTML = `<div class="etroit">
+    <p class="sur-titre">Première · Spécialité, maths spécifiques ou voie technologique</p>
+    <h1>Épreuve anticipée : automatismes</h1>
+    <p class="intro">Un sujet de questions à réponses courtes, tiré au hasard, au format de la première partie de l'épreuve (note de service du 11 septembre 2026) : <strong>sans calculatrice</strong>, sans correction pendant l'épreuve, notée sur 6 points. Par défaut, le sujet reprend le format de juin 2026 : 8 questions en voie générale, 12 en voie technologique.</p>
+    <form id="reglages" class="reglages">
+      <fieldset><legend>Ton enseignement de mathématiques</legend>
+        <div class="profils">${Object.entries(PROFILS).map(([k, p]) => `<label class="profil-choix"><input type="radio" name="profil" value="${k}" ${R.profil === k ? "checked" : ""}><span><strong>${p.court}</strong><small>${p.detail}</small><small>Par défaut : ${p.questions} questions, ${p.minutes} min</small></span></label>`).join("")}</div>
+      </fieldset>
+      <fieldset><legend>Niveau des automatismes</legend>
+        <div class="niveaux">${Object.entries(NIVEAUX).map(([k, t]) => `<label class="case"><input type="radio" name="niveau" value="${k}" ${R.niveau === k ? "checked" : ""}> <span>${t}</span></label>`).join("")}</div>
+        <p class="muet">L'épreuve porte sur les automatismes de première <em>et</em> sur ceux de seconde, que les programmes de première demandent d'entretenir.</p>
+      </fieldset>
+      <fieldset><legend>Nombre de questions</legend>
+        <div class="compteur"><button type="button" class="btn secondaire mini" data-n="-1" aria-label="Une question de moins">−</button><input id="nq" type="number" min="5" max="30" value="${R.n}" inputmode="numeric" aria-label="Nombre de questions"><button type="button" class="btn secondaire mini" data-n="1" aria-label="Une question de plus">+</button><span class="muet">de 5 à 30</span></div>
+      </fieldset>
+      <fieldset><legend>Types d'automatismes</legend>
+        <label class="case"><input type="checkbox" id="tout" ${tout ? "checked" : ""}> <span><strong>Tout mélangé</strong>, comme le jour de l'épreuve</span></label>
+        <div class="familles">${FAMILLES.map(f => `<label class="case fam"><input type="checkbox" name="fam" value="${f.id}" ${tout || R.familles.includes(f.id) ? "checked" : ""}> <span><strong>${f.titre}</strong><small>${f.resume}</small></span></label>`).join("")}</div>
+      </fieldset>
+      <fieldset><legend>Temps</legend>
+        <select id="duree" aria-label="Durée de l'épreuve">${[0, 5, 10, 15, 20, 25, 30, 40, 50, 60].map(m => `<option value="${m}" ${R.minutes === m ? "selected" : ""}>${m ? m + " minutes" : "Sans limite de temps"}</option>`).join("")}</select>
+        <p class="muet" id="rythme"></p>
+      </fieldset>
+      <div class="actions"><button class="btn grand" type="submit">Commencer l'épreuve</button><button class="btn lien" type="button" id="officiel">Revenir au format par défaut</button></div>
+    </form>
+    ${S.bac && S.bac.dernier ? `<p class="muet">Dernière épreuve : ${S.bac.dernier.s}/${S.bac.dernier.n} (${PROFILS[S.bac.dernier.p].court}, le ${dateFr(S.bac.dernier.d)}).</p>` : ""}
+  </div>`;
+  const f = $("#reglages", z), nq = $("#nq", z);
+  const lire = () => ({ profil: f.profil.value, niveau: f.niveau.value, n: Math.max(5, Math.min(30, +nq.value || 5)), minutes: +$("#duree", z).value, familles: $("#tout", z).checked ? [] : $$('[name="fam"]:checked', z).map(c => c.value) });
+  const majFamilles = () => { const ok = famillesDuNiveau(f.niveau.value); $$('[name="fam"]', z).forEach(c => { c.disabled = !ok.includes(c.value); c.closest("label").classList.toggle("eteint", c.disabled); }); };
+  const rythme = () => { const r = lire(); $("#rythme", z).textContent = r.minutes ? `Soit environ ${txtDec(Q(Math.round(60 * r.minutes / r.n), 60))} min par question.` : "Le chronomètre affichera le temps passé."; };
+  f.addEventListener("change", ev => {
+    if (ev.target.name === "profil") { const d = reglagesDefaut(ev.target.value); nq.value = d.n; $("#duree", z).value = d.minutes; }
+    if (ev.target.name === "niveau") majFamilles();
+    if (ev.target.id === "tout") $$('[name="fam"]', z).forEach(c => { c.checked = ev.target.checked; });
+    if (ev.target.name === "fam") { const cs = $$('[name="fam"]', z); if (!cs.some(c => c.checked)) ev.target.checked = true; $("#tout", z).checked = cs.every(c => c.checked); }
+    rythme();
+  });
+  nq.addEventListener("input", rythme);
+  $$("[data-n]", z).forEach(b => b.onclick = () => { nq.value = Math.max(5, Math.min(30, (+nq.value || 5) + +b.dataset.n)); rythme(); });
+  $("#officiel", z).onclick = () => { const d = reglagesDefaut(f.profil.value); nq.value = d.n; $("#duree", z).value = d.minutes; $("#tout", z).checked = true; $$('[name="fam"]', z).forEach(c => { c.checked = true; }); f.niveau.value = "tous"; majFamilles(); rythme(); };
+  f.onsubmit = ev => { ev.preventDefault(); const r = lire(); if (r.familles.length && !r.familles.some(id => famillesDuNiveau(r.niveau).includes(id))) r.familles = []; S.bac = Object.assign(S.bac || {}, { reglages: r }); sauver(); epreuve(z, r); };
+  majFamilles(); rythme();
+};
+function epreuve(z, R) {
+  const r = Alea(graine()), sujet = composerSujet(r, R.profil, R.n, R.familles, R.niveau || "tous"), t0 = Date.now(), fin = R.minutes ? t0 + R.minutes * 60000 : 0;
+  const nomsFam = [...new Set(sujet.map(q => q.famille))].map(id => FAMILLES.find(f => f.id === id).titre.toLowerCase());
+  z.innerHTML = `<div class="etroit copie">
+    <div class="barre-copie"><span><strong>${PROFILS[R.profil].court}</strong> · ${R.n} questions${R.niveau && R.niveau !== "tous" ? ` · ${R.niveau === "2" ? "seconde" : "première"}` : ""}</span><span class="chrono-copie" id="chrono" role="timer" aria-live="off"></span><button class="btn" id="rendre">Rendre ma copie</button></div>
+    <h1>Automatismes</h1>
+    <p class="consigne">Calculatrice interdite. Aucune justification n'est demandée : écris seulement le résultat. Tu peux répondre dans l'ordre que tu veux et revenir sur une question.${R.familles.length ? ` Thèmes : ${nomsFam.join(", ")}.` : ""}</p>
+    <ol class="liste-copie" id="liste"></ol>
+    <div class="actions fin"><button class="btn grand" id="rendre2">Rendre ma copie</button></div>
+  </div>`;
+  const qs = sujet.map((q, i) => { const li = document.createElement("li"); li.innerHTML = `<p class="num-q">Question ${i + 1}</p>`; $("#liste", z).appendChild(li); return Question(li, q.item, { mode: "copie" }); });
+  const tic = () => {
+    const c = $("#chrono"); if (!c) return clearInterval(copieEnCours);
+    const ms = fin ? fin - Date.now() : Date.now() - t0, s = Math.max(0, Math.round(ms / 1000));
+    c.textContent = `${fin ? "Reste " : ""}${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    c.classList.toggle("urgent", !!fin && s <= 60);
+    if (fin && s <= 0) rendre(true);
+  };
+  let rendue = false;
+  const rendre = (temps) => {
+    if (rendue) return; rendue = true; clearInterval(copieEnCours);
+    try { if (window.mathVirtualKeyboard) mathVirtualKeyboard.hide(); } catch (e) { /* rien */ }
+    const etats = qs.map(q => q.corriger()), justes = etats.filter(e => e === "juste").length, duree = Math.round((Date.now() - t0) / 1000);
+    const exacte = Q(6 * justes, R.n), note = qEstDecimal(exacte) && (100 % exacte.d === 0) ? exacte : Q(Math.round(4 * qVal(exacte)), 4);
+    S.bac = Object.assign(S.bac || {}, { n: ((S.bac && S.bac.n) || 0) + 1, dernier: { p: R.profil, s: justes, n: R.n, d: aujourdhui() } }); sauver();
+    const aRevoir = [...new Set(sujet.filter((q, i) => etats[i] !== "juste" && q.cap).map(q => q.cap))];
+    const bilan = document.createElement("section"); bilan.className = "bilan-copie";
+    bilan.innerHTML = `<h2>${temps ? "Temps écoulé ! " : ""}${justes}/${R.n} réponses justes</h2>
+      <p class="note-bac"><strong>${txtDec(note)}</strong> / 6 points${qEq(note, exacte) ? "" : " (arrondi au quart de point)"}</p>
+      <p class="muet">Durée : ${Math.floor(duree / 60)} min ${String(duree % 60).padStart(2, "0")} s. Le détail et la correction de chaque question sont ci-dessous.</p>
+      ${aRevoir.length ? `<p>À retravailler sur Tremplin : ${aRevoir.map(id => `<a href="#/cap/${id}">${capParId(id).court}</a>`).join(" · ")}</p>` : ""}
+      <div class="actions"><button class="btn" id="encore">Un nouveau sujet, mêmes réglages</button><a class="btn secondaire" href="#/bac">Changer les réglages</a></div>`;
+    $(".barre-copie", z).replaceWith(bilan);
+    $$("#rendre2", z).forEach(b => b.closest(".actions").remove());
+    $("#encore", z).onclick = () => epreuve(z, R);
+    window.scrollTo(0, 0);
+  };
+  $("#rendre", z).onclick = () => rendre(false); $("#rendre2", z).onclick = () => rendre(false);
+  clearInterval(copieEnCours); copieEnCours = setInterval(tic, 1000); tic();
+}
 
 /* ---------- Profil ---------- */
 V.profil = z => {
@@ -395,6 +487,7 @@ V.profil = z => {
 
 /* ---------- Routeur ---------- */
 function aller() {
+  clearInterval(copieEnCours);
   const z = $("#app"), [page, a, b] = location.hash.replace(/^#\/?/, "").split("/");
   try { if (window.mathVirtualKeyboard) mathVirtualKeyboard.hide(); } catch (e) { /* rien */ }
   $$(".menu a").forEach(l => l.toggleAttribute("aria-current", l.dataset.nav === page || (page === "cap" && l.dataset.nav === "carte")));
@@ -404,6 +497,7 @@ function aller() {
   else if (page === "seance") V.seance(z);
   else if (page === "flash") V.flash(z);
   else if (page === "profil") V.profil(z);
+  else if (page === "bac") V.bac(z);
   else V.accueil(z);
   const titre = $("h1", z); document.title = (titre && page ? titre.textContent.replace(/\s+/g, " ").trim() + " · " : "") + "Tremplin";
   window.scrollTo(0, 0);
@@ -414,6 +508,8 @@ document.addEventListener("DOMContentLoaded", () => {
   if (p && normClasse(p)) { S.classe = normClasse(p); sauver(); }
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
   window.addEventListener("hashchange", aller);
+  // Un lien vers la page déjà affichée (par exemple « Bac 1re » pendant une épreuve) la recharge.
+  document.addEventListener("click", ev => { const a = ev.target.closest('a[href^="#/"]'); if (a && a.getAttribute("href") === location.hash) { ev.preventDefault(); aller(); } });
   majPastille();
   aller();
 });
