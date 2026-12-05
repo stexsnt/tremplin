@@ -463,9 +463,14 @@ label.eteint { opacity: .4; }
   .feuille .g-med { stroke: #000; }
   .feuille .graphe text, .feuille .graphe .g-p, .feuille .graphe .g-nom { fill: #000; }
   .feuille .g-aide { stroke: #000; }
-  .feuille svg.graphe { max-width: 13rem; }
-  .feuille svg.graphe.large { max-width: 17rem; }
-  .questions-papier > li { margin-bottom: .7rem; }
-  .feuille .enonce { font-size: 10.5pt; }
+  .feuille { font-size: 10pt; line-height: 1.35; }
+  .feuille svg.graphe { max-width: 10.5rem; margin: .3rem 0; }
+  .feuille svg.graphe.large { max-width: 14rem; }
+  .feuille svg.graphe.tv { max-width: 13rem; }
+  .questions-papier > li { margin-bottom: .55rem; }
+  .feuille .enonce { font-size: 10pt; margin-bottom: .2rem; }
+  .feuille .tab-enonce { margin: .3rem 0; font-size: 9.5pt; }
+  .tete-feuille { margin-bottom: .5rem; }
+  .consigne-papier { margin: 0 0 .4rem; }
   @page { size: A4; margin: 14mm; }
 }

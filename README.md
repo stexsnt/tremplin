@@ -74,3 +74,18 @@ Tout est dans le dépôt : MathLive 0.111.4 (`vendor/mathlive/`, licence MIT) et
 Le site n'appelle aucun service externe et fonctionne hors connexion après une première visite (`sw.js`).
 
 Contact : jean-marc.kraeber@ac-poitiers.fr
+
+## Livret de l'élève et guides (LuaLaTeX)
+
+`tools/livrets.js` produit les documents à partir du contenu du site, qui restent ainsi synchronisés :
+
+    node tools/livrets.js dossier-de-sortie      # puis, dans ce dossier : lualatex (deux passes) sur chaque .tex
+
+- `livret-eleve.tex` : utilisation du site, fiches, exemples résolus, exercices papier (sans corrigé), un sujet blanc ;
+- `guide-prise-en-main.tex` : principes, mise en œuvre, espace professeur (publié dans `documents/`) ;
+- `guide-enseignant.tex` : tout le contenu, les erreurs repérées, les corrigés, trois sujets blancs corrigés.
+  Le guide complet n'est pas publié.
+
+Gabarit : T1 + lmodern sans fontspec, impression en noir et blanc (couleur seulement en fond des titres),
+grilles foncées. Les figures sont converties en PDF par `rsvg-convert` dans `figures/`.
+Remplacer `documents/livret-eleve.pdf` et `documents/guide-prise-en-main.pdf` après une mise à jour du contenu.

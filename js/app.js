@@ -459,7 +459,7 @@ function papier(z, R, n, avecCorrige) {
     ${corr ? "" : `<p class="identite">Nom : <span></span> Prénom : <span></span> Classe : <span class="court"></span></p>`}</header>`;
   const rep = att => att.type === "intervalle" ? "S = ............................" : att.type === "solutions" ? "S = { ........................ }" : `${att.prefixe ? formule(att.prefixe) : "Réponse :"} ........................${att.suffixe ? formule(att.suffixe) : ""}`;
   z.innerHTML = `<div class="barre-papier"><button class="btn" id="imprimer">Imprimer</button><button class="btn secondaire" id="retirer">Nouveaux tirages</button><a class="btn lien" href="#/bac">Retour aux réglages</a>
-      <p class="muet">${pluriel(n, "sujet")} de ${R.n} questions${avecCorrige ? ", suivis des corrigés" : ""}. Conseil : imprimez en recto seul, une feuille par sujet.</p></div>
+      <p class="muet">${pluriel(n, "sujet")} de ${R.n} questions${avecCorrige ? ", suivis des corrigés" : ""}. En général, un sujet de 8 questions tient sur une page (deux pages à partir de 12 questions).</p></div>
     ${sujets.map((sj, k) => `<section class="feuille">${entete(k, false)}
       <p class="consigne-papier">Aucune justification n'est demandée. Écrire seulement le résultat sur la ligne prévue.</p>
       <ol class="questions-papier">${sj.map(q => `<li><div class="enonce">${rendre(q.item.enonce)}</div><p class="ligne-rep">${rep(q.item.attendu)}</p></li>`).join("")}</ol></section>`).join("")}
