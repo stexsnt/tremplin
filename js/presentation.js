@@ -173,3 +173,95 @@ function tracerParcours(z) {
   window.addEventListener("resize", tracerParcours.surRedim);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(dessiner);
 }
+
+/* ---------- Recherche d'une capacité (accueil, carte, index) ---------- */
+const sansAccents = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const texteBrut = t => String(t || "").replace(/<[^>]+>/g, " ").replace(/\$[^$]*\$/g, " ").replace(/\\[a-zA-Z]+/g, " ");
+/* Index : titre et nom court (poids fort), domaine, ligne du programme et l'essentiel de la fiche. */
+let INDEX_CAPS = null;
+function indexCaps() {
+  return INDEX_CAPS || (INDEX_CAPS = DOMAINES.flatMap(d => d.capacites.map((id, i) => {
+    const c = capParId(id);
+    return { c, d, i, fort: sansAccents(`${c.titre} ${c.court}`), faible: sansAccents(`${d.titre} ${texteBrut(c.bo)} ${c.fiche.essentiel.map(texteBrut).join(" ")}`) };
+  })));
+}
+function chercherCaps(q) {
+  const mots = sansAccents(q).split(/[^a-z0-9²]+/).filter(m => m.length > 1);
+  if (!mots.length) return [];
+  return indexCaps().map(e => {
+    let score = 0;
+    for (const m of mots) { const racine = m.length > 4 ? m.slice(0, -1) : m; if (e.fort.includes(racine)) score += 3; else if (e.faible.includes(racine)) score += 1; else return null; }
+    return { ...e, score: score + (e.d.niveau === niveauCourant() ? .5 : 0) };
+  }).filter(Boolean).sort((a, b) => b.score - a.score);
+}
+const ligneCap = e => `<li><a class="res-cap" href="#/cap/${e.c.id}"><span class="res-titre">${e.c.titre}</span><span class="res-dom">${NOM_NIVEAU[e.d.niveau] || e.d.niveau} · ${e.d.titre}</span><span class="res-etat">${puce(e.c.id)}${aReviser(e.c.id) ? `<span class="puce st-rev">À réviser</span>` : ""}</span></a></li>`;
+function boiteRecherche(id) {
+  return `<div class="recherche" role="search"><label for="${id}" class="sr">Chercher une capacité</label>
+    <input id="${id}" type="search" placeholder="Chercher une capacité : fraction, dérivée, cercle…" autocomplete="off" spellcheck="false">
+    <ul class="res-liste" hidden aria-live="polite"></ul></div>`;
+}
+function brancherRecherche(z, id) {
+  const champ = z.querySelector("#" + id), liste = champ && champ.nextElementSibling;
+  if (!champ) return;
+  champ.oninput = () => {
+    const q = champ.value.trim(), r = chercherCaps(q);
+    liste.hidden = !q;
+    liste.innerHTML = r.length ? r.slice(0, 8).map(ligneCap).join("") + (r.length > 8 ? `<li class="res-plus"><a href="#/capacites">Voir toutes les capacités</a></li>` : "")
+      : `<li class="res-vide">Aucune capacité ne correspond à « ${esc(q)} ». Essaie un autre mot ou <a href="#/capacites">parcours la liste complète</a>. Si c'est un automatisme (Pythagore, Thalès, conversions…), il est dans les <a href="#/flash">séries Flash</a>.</li>`;
+  };
+  champ.onkeydown = ev => { if (ev.key === "Enter") { const a = liste.querySelector("a.res-cap"); if (a) location.hash = a.getAttribute("href"); } if (ev.key === "Escape") { champ.value = ""; champ.oninput(); } };
+}
+const lienIndex = () => `<p class="lien-index"><a href="#/capacites">Toutes les capacités (${CAPACITES.length}) →</a></p>`;
+
+/* L'accueil et la carte reçoivent la recherche et le lien vers l'index. */
+const accueilParcours = V.accueil;
+V.accueil = z => {
+  accueilParcours(z);
+  const sec = z.querySelector(".parcours-niveaux"); if (!sec) return;
+  const poser = () => {
+    if (!sec.querySelector(".recherche")) sec.querySelector(".pn-tete").insertAdjacentHTML("afterend", boiteRecherche("q-accueil"));
+    if (!sec.querySelector(".lien-index")) sec.insertAdjacentHTML("beforeend", lienIndex());
+    brancherRecherche(sec, "q-accueil");
+  };
+  poser();
+  new MutationObserver(() => { if (!sec.querySelector(".recherche")) poser(); }).observe(sec, { childList: true });   // après un changement de niveau
+};
+const carteParcours = V.carte;
+V.carte = (z, idDom) => {
+  carteParcours(z, idDom);
+  const v = z.querySelector(".vignettes"); if (!v) return;
+  v.insertAdjacentHTML("beforebegin", boiteRecherche("q-carte"));
+  v.insertAdjacentHTML("afterend", lienIndex());
+  brancherRecherche(z, "q-carte");
+};
+
+/* ---------- Index : toutes les capacités, par niveau et par domaine, avec filtres ---------- */
+const FILTRES_INDEX = [["tout", "Toutes"], ["tr", "À travailler"], ["ec", "En cours"], ["rev", "À réviser"], ["ac", "Acquises"], ["nv", "Non évaluées"]];
+const filtreOk = (id, f) => f === "tout" || (f === "rev" ? aReviser(id) : f === "ac" ? ["ac", "co"].includes(statut(id)) : statut(id) === f);
+V.capacites = z => {
+  let filtre = "tout", q = "";
+  z.innerHTML = `<div class="carte-tete"><h1>Toutes les capacités</h1><button type="button" class="btn secondaire" id="imprimer-index">Imprimer</button></div>
+    <p class="intro">${CAPACITES.length} capacités : ${NIVEAUX_SCOL().map(nv => `${domainesDu(nv).reduce((n, d) => n + d.capacites.length, 0)} en ${(NOM_NIVEAU[nv] || nv).toLowerCase()}`).join(" et ")}. Touche une capacité pour ouvrir sa fiche, son exercice guidé et ses exercices.</p>
+    <div class="index-outils"><input id="q-index" type="search" placeholder="Filtrer : fraction, dérivée, cercle…" autocomplete="off" aria-label="Filtrer les capacités">
+    <div class="filtres" role="group" aria-label="Filtrer par état">${FILTRES_INDEX.map(([k, t]) => `<button type="button" class="filtre" data-f="${k}" aria-pressed="${k === "tout"}">${t}<span class="nb"></span></button>`).join("")}</div></div>
+    <div id="index-corps"></div>`;
+  const dessiner = () => {
+    const trouves = q ? new Set(chercherCaps(q).map(e => e.c.id)) : null;
+    const ok = id => filtreOk(id, filtre) && (!trouves || trouves.has(id));
+    z.querySelectorAll(".filtre").forEach(b => { const n = TOUTES().filter(id => filtreOk(id, b.dataset.f) && (!trouves || trouves.has(id))).length; b.querySelector(".nb").textContent = n; b.setAttribute("aria-pressed", b.dataset.f === filtre); });
+    const html = NIVEAUX_SCOL().map(nv => {
+      const blocs = domainesDu(nv).map(d => {
+        const ids = d.capacites.filter(ok); if (!ids.length) return "";
+        return `<section class="index-dom"><h3><a href="#/carte/${d.id}">${d.titre}</a><span class="muet">${progression(d).ac}/${d.capacites.length} acquises</span></h3>
+          <ol class="index-liste">${ids.map(id => { const c = capParId(id), s = S.caps[id]; return `<li><a href="#/cap/${id}"><span class="ix-num">${d.capacites.indexOf(id) + 1}</span><span class="ix-titre">${c.titre}</span><span class="ix-etat">${puce(id)}${aReviser(id) ? `<span class="puce st-rev">À réviser</span>` : ""}</span>${jauge(s ? s.b : undefined)}</a></li>`; }).join("")}</ol></section>`;
+      }).join("");
+      return blocs ? `<h2 class="index-niv">${NOM_NIVEAU[nv] || nv}</h2>${blocs}` : "";
+    }).join("");
+    z.querySelector("#index-corps").innerHTML = html || `<p class="muet">Aucune capacité ne correspond. <button type="button" class="btn lien" id="tout-voir">Tout afficher</button></p>`;
+    const tv = z.querySelector("#tout-voir"); if (tv) tv.onclick = () => { filtre = "tout"; q = ""; z.querySelector("#q-index").value = ""; dessiner(); };
+  };
+  z.querySelectorAll(".filtre").forEach(b => b.onclick = () => { filtre = b.dataset.f; dessiner(); });
+  z.querySelector("#q-index").oninput = ev => { q = ev.target.value.trim(); dessiner(); };
+  z.querySelector("#imprimer-index").onclick = () => window.print();
+  dessiner();
+};

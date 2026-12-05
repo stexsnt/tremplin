@@ -136,10 +136,28 @@ function groupes(liste) {
     <p class="muet">Pour chaque capacité, les élèves à faire travailler en priorité. Sur le site, la page de la capacité propose une fiche méthode, un exercice guidé et des exercices corrigés.</p>
     <div class="groupes">${parCap.map(g => `<article class="groupe">
       <h3><span class="num-cap">${g.c.num + 1}</span> ${h(g.c.titre)}</h3>
+      <button type="button" class="btn lien petit" data-lien-cap="${g.c.id}">Lien et QR code de cette capacité</button>
+      <div class="lien-cap" hidden></div>
       ${g.tr.length ? `<p><span class="puce st-tr">À travailler · ${g.tr.length}</span> ${noms(g.tr)}</p>` : ""}
       ${g.ec.length ? `<p><span class="puce st-ec">En cours · ${g.ec.length}</span> ${noms(g.ec)}</p>` : ""}
       ${g.nv.length ? `<p class="muet">Non évalués : ${noms(g.nv)}</p>` : ""}
     </article>`).join("")}</div>`;
+}
+/* Lien direct vers la page d'une capacité (à envoyer par l'ENT à un groupe de besoin), avec son QR code. */
+const urlCap = id => new URL("index.html#/cap/" + id, location.href).href;
+function qrSvg(texte) {
+  if (typeof qrcode !== "function") return "";
+  const q = qrcode(0, "M"); q.addData(texte); q.make();
+  const n = q.getModuleCount(), m = 4, t = n + 2 * m; let d = "";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + m} ${y + m}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" shape-rendering="crispEdges" role="img" aria-label="QR code du lien de la capacité"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+function partagerCap(bouton) {
+  const id = bouton.dataset.lienCap, c = capParId(id), z = bouton.nextElementSibling, url = urlCap(id);
+  if (!z.hidden) { z.hidden = true; return; }
+  z.hidden = false;
+  z.innerHTML = `<span class="qr">${qrSvg(url)}</span><span><strong>Lien copié.</strong> Il ouvre directement « ${h(c.titre)} » : fiche, exercice guidé, exercices.<br><code>${h(url)}</code></span>`;
+  if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
 }
 function csv() {
   const q = s => `"${String(s).replace(/"/g, '""')}"`;
@@ -230,6 +248,7 @@ document.addEventListener("DOMContentLoaded", () => {
       B.classes[n] = B.classes[onglet]; delete B.classes[onglet]; onglet = n; sauver(); dire(`Classe renommée en ${n}. Les élèves doivent écrire ce nom dans leur profil.`); dessiner();
     }
     else if (t.id === "supprimer") confirmer(t, "Confirmer la suppression", () => { const n = nomClasse(onglet); delete B.classes[onglet]; onglet = "*"; edition = false; sauver(); dire(`Classe ${n} supprimée.`); dessiner(); });
+    else if (t.dataset.lienCap) partagerCap(t);
     else if (t.dataset.retirer) { delete B.classes[onglet].eleves[t.dataset.retirer]; sauver(); dessiner(); }
   });
   document.addEventListener("change", ev => {

@@ -545,7 +545,7 @@ function aller() {
   clearInterval(copieEnCours);
   const z = $("#app"), [page, a, b] = location.hash.replace(/^#\/?/, "").split("/");
   try { if (window.mathVirtualKeyboard) mathVirtualKeyboard.hide(); } catch (e) { /* rien */ }
-  $$(".menu a").forEach(l => l.toggleAttribute("aria-current", l.dataset.nav === page || (page === "cap" && l.dataset.nav === "carte")));
+  $$(".menu a").forEach(l => l.toggleAttribute("aria-current", l.dataset.nav === page || ((page === "cap" || page === "capacites") && l.dataset.nav === "carte")));
   if (page === "carte") V.carte(z, a);
   else if (page === "test") V.test(z, a);
   else if (page === "cap") V.cap(z, a, b);
@@ -553,6 +553,7 @@ function aller() {
   else if (page === "flash") V.flash(z);
   else if (page === "profil") V.profil(z);
   else if (page === "bac") V.bac(z);
+  else if (page === "capacites") V.capacites(z);
   else V.accueil(z);
   const titre = $("h1", z); document.title = (titre && page ? titre.textContent.replace(/\s+/g, " ").trim() + " · " : "") + "Tremplin";
   window.scrollTo(0, 0);
