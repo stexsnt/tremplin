@@ -67,32 +67,43 @@ function majPastille() {
 }
 const logoSaut = `<svg class="saut" viewBox="0 -8 120 78" aria-hidden="true"><path class="rampe" d="M4 64h34c18 0 28-12 34-34"/><path class="arc" d="M72 30c6-18 18-26 32-26"/><circle class="balle" cx="106" cy="6" r="5"/></svg>`;
 
+/* Toutes les capacités, domaine par domaine ; domaine d'une capacité. */
+const TOUTES = () => DOMAINES.flatMap(d => d.capacites);
+const domaineDe = id => DOMAINES.find(d => d.capacites.includes(id)) || DOMAINES[0];
+const evalue = d => d.capacites.some(id => niveau(id) !== undefined);
+
 /* Ce que l'élève a de mieux à faire maintenant. */
 function prochaineEtape() {
-  const ids = DOMAINES[0].capacites;
-  if (!ids.some(id => niveau(id) !== undefined)) return { texte: "Fais le point en 10 questions : une par capacité. Tu sauras exactement quoi travailler.", lien: "#/test/calcul", bouton: "Faire le point" };
-  const dues = ids.filter(aReviser);
+  if (!DOMAINES.some(evalue)) return { texte: "Fais le point en quelques questions : une par capacité. Tu sauras exactement quoi travailler.", lien: "#/test/calcul", bouton: "Faire le point" };
+  const dues = TOUTES().filter(aReviser);
   if (dues.length) return { texte: `Tu as ${pluriel(dues.length, "révision")} à faire aujourd'hui : c'est ce qui ancre ce que tu as appris.`, lien: "#/seance", bouton: "Séance du jour" };
-  const atrav = ids.find(id => { const b = niveau(id); return b !== undefined && b < 3; }) || ids.find(id => niveau(id) === undefined);
+  const atrav = DOMAINES.filter(evalue).flatMap(d => d.capacites).find(id => { const b = niveau(id); return b !== undefined && b < 3; });
   if (atrav) { const c = capParId(atrav); return { texte: `Prochaine capacité à travailler : <strong>${c.titre.toLowerCase()}</strong>.`, lien: "#/cap/" + atrav, bouton: "C'est parti" }; }
-  return { texte: "Toutes les capacités du domaine sont acquises. Entretiens tes automatismes avec une série rapide.", lien: "#/flash", bouton: "Série flash" };
+  const neuf = DOMAINES.find(d => !evalue(d));
+  if (neuf) return { texte: `Bravo pour ce que tu as déjà acquis ! Fais maintenant le point sur un nouveau domaine : <strong>${neuf.titre.toLowerCase()}</strong>.`, lien: "#/test/" + neuf.id, bouton: "Faire le point" };
+  const reste = TOUTES().find(id => niveau(id) === undefined);
+  if (reste) { const c = capParId(reste); return { texte: `Il te reste une capacité à découvrir : <strong>${c.titre.toLowerCase()}</strong>.`, lien: "#/cap/" + reste, bouton: "C'est parti" }; }
+  return { texte: "Toutes les capacités sont acquises. Entretiens tes automatismes avec une série rapide.", lien: "#/flash", bouton: "Série flash" };
 }
 
 /* ---------- Pages ---------- */
 const V = {};
 V.accueil = z => {
-  const ids = DOMAINES[0].capacites, et = prochaineEtape(), evalue = ids.some(id => niveau(id) !== undefined);
-  const compte = st => ids.filter(id => statut(id) === st).length;
+  const et = prochaineEtape(), dejaVu = DOMAINES.some(evalue);
+  const carteDom = d => { const acq = d.capacites.filter(id => niveau(id) >= 3).length; return `<a class="domaine" href="#/carte/${d.id}">
+      <span class="niveau-scol">${d.niveau}</span><strong>${d.titre}</strong>
+      <span class="muet">${pluriel(d.capacites.length, "capacité")}${evalue(d) ? ` · ${acq} acquise${acq > 1 ? "s" : ""}` : ""}</span>
+      <span class="barre-dom">${d.capacites.map(id => `<i class="${STATUTS[statut(id)].classe}"></i>`).join("")}</span></a>`; };
   z.innerHTML = `
   <section class="hero">
     <div class="hero-texte">
       <h1>Reprendre pied<br>en maths.</h1>
       <p>Faire le point, comprendre ses erreurs, puis ancrer les bons réflexes. Une capacité à la fois, à ton rythme.</p>
-      <div class="actions"><a class="btn grand" href="${et.lien}">${et.bouton}</a>${evalue ? `<a class="btn secondaire grand" href="#/carte">Ma carte</a>` : `<a class="btn secondaire grand" href="#/carte">Voir les capacités</a>`}</div>
+      <div class="actions"><a class="btn grand" href="${et.lien}">${et.bouton}</a><a class="btn secondaire grand" href="#/carte">${dejaVu ? "Ma carte" : "Voir les capacités"}</a></div>
     </div>
     <div class="hero-visuel">${logoSaut}</div>
   </section>
-  ${evalue ? `<section class="bandeau-etape"><p>${et.texte}</p><a class="btn" href="${et.lien}">${et.bouton}</a></section>` : ""}
+  ${dejaVu ? `<section class="bandeau-etape"><p>${et.texte}</p><a class="btn" href="${et.lien}">${et.bouton}</a></section>` : ""}
   <section class="trois">
     <article><span class="num">1</span><h2>Évaluer</h2><p>Un test court, sans note, repère ce qui est acquis et ce qui coince.</p></article>
     <article><span class="num">2</span><h2>Remédier</h2><p>Fiche méthode, exemple résolu, exercice guidé pas à pas : chaque erreur reçoit une explication ciblée.</p></article>
@@ -100,33 +111,30 @@ V.accueil = z => {
   </section>
   <section class="domaines">
     <h2>Les domaines</h2>
-    <a class="domaine" href="#/carte">
-      <span class="niveau-scol">${DOMAINES[0].niveau}</span>
-      <strong>${DOMAINES[0].titre}</strong>
-      <span class="muet">${pluriel(ids.length, "capacité")}${evalue ? ` · ${compte("ac") + compte("co")} acquise${compte("ac") + compte("co") > 1 ? "s" : ""}` : ""}</span>
-      <span class="barre-dom">${ids.map(id => `<i class="${STATUTS[statut(id)].classe}"></i>`).join("")}</span>
-    </a>
-    <div class="domaine bientot"><span class="niveau-scol">Seconde</span><strong>Fonctions</strong><span class="muet">Bientôt</span></div>
-    <div class="domaine bientot"><span class="niveau-scol">Seconde</span><strong>Statistiques et probabilités</strong><span class="muet">Bientôt</span></div>
-    <a class="domaine" href="#/bac"><span class="niveau-scol">Première</span><strong>Épreuve anticipée : automatismes</strong><span class="muet">Sujets blancs chronométrés · spécialité, maths spécifiques, voie technologique</span></a>
+    ${DOMAINES.map(carteDom).join("")}
+    <a class="domaine" href="#/bac"><span class="niveau-scol">Première</span><strong>Épreuve anticipée : automatismes</strong><span class="muet">Sujets blancs chronométrés ou à imprimer · spécialité, maths spécifiques, voie technologique</span></a>
   </section>
   ${S.serie.n > 1 && S.serie.jour >= plusJours(-1) ? `<p class="serie">🔥 ${S.serie.n} jours d'affilée. Continue !</p>` : ""}`;
 };
 
-V.carte = z => {
-  const d = DOMAINES[0];
+V.carte = (z, idDom) => {
+  const doms = idDom ? DOMAINES.filter(d => d.id === idDom) : DOMAINES;
   z.innerHTML = `
   <h1>Ma carte</h1>
-  <p class="intro">${d.niveau} · ${d.titre}. ${d.resume}</p>
+  <nav class="choix-dom" aria-label="Domaines"><a href="#/carte" ${!idDom ? 'aria-current="page"' : ""}>Tous les domaines</a>${DOMAINES.map(d => `<a href="#/carte/${d.id}" ${idDom === d.id ? 'aria-current="page"' : ""}>${d.titre}</a>`).join("")}</nav>
   <div class="legende">${["nv", "tr", "ec", "ac", "co"].map(st => `<span class="puce ${STATUTS[st].classe}">${STATUTS[st].nom}</span>`).join("")}</div>
-  <ol class="carte">${d.capacites.map((id, i) => {
-    const c = capParId(id), s = S.caps[id];
-    return `<li><a href="#/cap/${id}" class="carte-cap ${STATUTS[statut(id)].classe}">
-      <span class="rang">${i + 1}</span>
-      <span class="corps"><strong>${c.titre}</strong><span class="etat">${puce(id)}${aReviser(id) ? `<span class="puce st-rev">À réviser</span>` : ""}</span></span>
-      ${jauge(s ? s.b : undefined)}</a></li>`;
-  }).join("")}</ol>
-  <div class="actions fin">${d.capacites.some(id => niveau(id) !== undefined) ? `<a class="btn secondaire" href="#/test/calcul">Refaire le test</a>` : `<a class="btn" href="#/test/calcul">Faire le point (10 questions)</a>`}</div>`;
+  ${doms.map(d => `<section class="dom-carte">
+    <h2><span class="niveau-scol">${d.niveau}</span> ${d.titre}</h2>
+    <p class="intro">${d.resume}</p>
+    <ol class="carte">${d.capacites.map((id, i) => {
+      const c = capParId(id), s = S.caps[id];
+      return `<li><a href="#/cap/${id}" class="carte-cap ${STATUTS[statut(id)].classe}">
+        <span class="rang">${i + 1}</span>
+        <span class="corps"><strong>${c.titre}</strong><span class="etat">${puce(id)}${aReviser(id) ? `<span class="puce st-rev">À réviser</span>` : ""}</span></span>
+        ${jauge(s ? s.b : undefined)}</a></li>`;
+    }).join("")}</ol>
+    <div class="actions">${evalue(d) ? `<a class="btn secondaire" href="#/test/${d.id}">Refaire le test</a>` : `<a class="btn" href="#/test/${d.id}">Faire le point (${pluriel(d.capacites.length, "question")})</a>`}</div>
+  </section>`).join("")}`;
 };
 
 /* ---------- Test de positionnement ---------- */
@@ -134,12 +142,12 @@ V.test = (z, idDom) => {
   const d = DOMAINES.find(x => x.id === idDom) || DOMAINES[0];
   z.innerHTML = `
   <div class="etroit">
-    <h1>Faire le point</h1>
+    <p class="sur-titre">${d.niveau} · ${d.titre}</p><h1>Faire le point</h1>
     <p class="intro">${pluriel(d.capacites.length, "question")}, une par capacité. Il n'y a pas de note et pas de piège : réponds comme tu peux, sans calculatrice, avec un brouillon.</p>
     <ul class="prose">
       <li>Si tu ne sais pas, touche « Je ne sais pas » : c'est une information utile, pas un échec.</li>
       <li>Les réponses ne sont pas corrigées pendant le test : tu verras le bilan à la fin.</li>
-      <li>Compte environ 15 minutes.</li>
+      <li>Compte environ ${Math.max(5, Math.round(d.capacites.length * 1.5))} minutes.</li>
     </ul>
     ${aideClavier()}
     <div class="actions"><button class="btn grand" id="go">Commencer</button></div>
@@ -170,7 +178,7 @@ function bilanTest(z, d, res) {
     ${groupes.echec.length ? `<section class="bilan st-tr"><h2>À travailler</h2><ul>${liste(groupes.echec)}</ul></section>` : ""}
     ${groupes.aide.length ? `<section class="bilan st-ec"><h2>Presque : le calcul est juste, la présentation est à revoir</h2><ul>${liste(groupes.aide)}</ul></section>` : ""}
     ${groupes.franc.length ? `<section class="bilan st-ac"><h2>Acquis (à confirmer par une révision)</h2><ul>${liste(groupes.franc)}</ul></section>` : ""}
-    <div class="actions fin"><a class="btn grand" href="${et.lien}">${et.bouton}</a><a class="btn secondaire" href="#/carte">Voir ma carte</a></div>
+    <div class="actions fin"><a class="btn grand" href="${et.lien}">${et.bouton}</a><a class="btn secondaire" href="#/carte/${d.id}">Voir ma carte</a></div>
   </div>`;
 }
 const aideClavier = () => `<details class="aide-clavier"><summary>Comment écrire une réponse ?</summary>
@@ -186,9 +194,9 @@ V.cap = (z, id, onglet) => {
   onglet = onglet || (b === undefined || b < 1 ? "comprendre" : "entrainer");
   const ong = [["comprendre", "Comprendre"], ["guide", "Pas à pas"], ["entrainer", "S'entraîner"]];
   z.innerHTML = `
-  <a class="retour" href="#/carte">Ma carte</a>
+  <a class="retour" href="#/carte/${domaineDe(id).id}">Ma carte</a>
   <header class="tete-cap">
-    <div><p class="sur-titre">${DOMAINES[0].niveau} · ${c.court}</p><h1>${c.titre}</h1>
+    <div><p class="sur-titre">${domaineDe(id).niveau} · ${domaineDe(id).titre}</p><h1>${c.titre}</h1>
     <p class="programme"><span>Programme</span> ${rendre(c.bo)}</p></div>
     <div class="niveau-cap" id="niv">${jauge(b)}${puce(id)}<p>${messageNiveau(id)}</p></div>
   </header>
@@ -269,10 +277,10 @@ function entrainer(z, c) {
 
 /* ---------- Séance du jour ---------- */
 V.seance = z => {
-  const ids = DOMAINES[0].capacites, r = Alea(graine());
+  const ids = TOUTES(), r = Alea(graine());
   const dues = ids.filter(aReviser), encours = ids.filter(id => { const b = niveau(id); return b >= 1 && b <= 2; }), atrav = ids.filter(id => niveau(id) === 0);
   const plan = [...r.melange(dues).slice(0, 4), ...r.melange(encours).slice(0, 3), ...r.melange(atrav).slice(0, 2)].slice(0, 6);
-  if (!ids.some(id => niveau(id) !== undefined)) {
+  if (!DOMAINES.some(evalue)) {
     z.innerHTML = `<div class="etroit"><h1>Séance du jour</h1><p class="intro">La séance du jour mélange tes révisions et les capacités en cours. Commence par faire le point pour qu'elle soit adaptée à toi.</p><div class="actions"><a class="btn grand" href="#/test/calcul">Faire le point</a></div></div>`;
     return;
   }
@@ -375,6 +383,12 @@ V.bac = z => {
         <p class="muet" id="rythme"></p>
       </fieldset>
       <div class="actions"><button class="btn grand" type="submit">Commencer l'épreuve</button><button class="btn lien" type="button" id="officiel">Revenir au format par défaut</button></div>
+      <details class="papier-reglage"><summary>Version papier, pour la classe</summary>
+        <p class="muet">Avec les réglages ci-dessus, Tremplin tire un ou plusieurs sujets différents (A, B, C…) et leurs corrigés, prêts à imprimer.</p>
+        <div class="actions"><label for="variantes" class="en-ligne">Sujets différents</label><select id="variantes">${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === 2 ? "selected" : ""}>${n}</option>`).join("")}</select>
+        <label class="case"><input type="checkbox" id="avec-corrige" checked> <span>avec le corrigé</span></label>
+        <button class="btn secondaire" type="button" id="papier">Préparer la version papier</button></div>
+      </details>
     </form>
     ${S.bac && S.bac.dernier ? `<p class="muet">Dernière épreuve : ${S.bac.dernier.s}/${S.bac.dernier.n} (${PROFILS[S.bac.dernier.p].court}, le ${dateFr(S.bac.dernier.d)}).</p>` : ""}
   </div>`;
@@ -392,6 +406,7 @@ V.bac = z => {
   nq.addEventListener("input", rythme);
   $$("[data-n]", z).forEach(b => b.onclick = () => { nq.value = Math.max(5, Math.min(30, (+nq.value || 5) + +b.dataset.n)); rythme(); });
   $("#officiel", z).onclick = () => { const d = reglagesDefaut(f.profil.value); nq.value = d.n; $("#duree", z).value = d.minutes; $("#tout", z).checked = true; $$('[name="fam"]', z).forEach(c => { c.checked = true; }); f.niveau.value = "tous"; majFamilles(); rythme(); };
+  $("#papier", z).onclick = () => { const r = lire(); S.bac = Object.assign(S.bac || {}, { reglages: r }); sauver(); papier(z, r, +$("#variantes", z).value, $("#avec-corrige", z).checked); };
   f.onsubmit = ev => { ev.preventDefault(); const r = lire(); if (r.familles.length && !r.familles.some(id => famillesDuNiveau(r.niveau).includes(id))) r.familles = []; S.bac = Object.assign(S.bac || {}, { reglages: r }); sauver(); epreuve(z, r); };
   majFamilles(); rythme();
 };
@@ -436,9 +451,28 @@ function epreuve(z, R) {
   clearInterval(copieEnCours); copieEnCours = setInterval(tic, 1000); tic();
 }
 
+/* Version papier : n sujets différents, puis leurs corrigés. Les zones de réponse sont des lignes à remplir. */
+function papier(z, R, n, avecCorrige) {
+  const r = Alea(graine()), L = "ABCDEFGH", sujets = Array.from({ length: n }, () => composerSujet(r, R.profil, R.n, R.familles, R.niveau || "tous"));
+  const entete = (k, corr) => `<header class="tete-feuille"><p class="titre-feuille">Épreuve anticipée de mathématiques · Automatismes${corr ? " · Corrigé" : ""}</p>
+    <p><strong>Sujet ${L[k]}</strong> · ${PROFILS[R.profil].court} · ${R.n} questions${R.minutes ? ` · ${R.minutes} min` : ""} · calculatrice interdite</p>
+    ${corr ? "" : `<p class="identite">Nom : <span></span> Prénom : <span></span> Classe : <span class="court"></span></p>`}</header>`;
+  const rep = att => att.type === "intervalle" ? "S = ............................" : att.type === "solutions" ? "S = { ........................ }" : `${att.prefixe ? formule(att.prefixe) : "Réponse :"} ........................${att.suffixe ? formule(att.suffixe) : ""}`;
+  z.innerHTML = `<div class="barre-papier"><button class="btn" id="imprimer">Imprimer</button><button class="btn secondaire" id="retirer">Nouveaux tirages</button><a class="btn lien" href="#/bac">Retour aux réglages</a>
+      <p class="muet">${pluriel(n, "sujet")} de ${R.n} questions${avecCorrige ? ", suivis des corrigés" : ""}. Conseil : imprimez en recto seul, une feuille par sujet.</p></div>
+    ${sujets.map((sj, k) => `<section class="feuille">${entete(k, false)}
+      <p class="consigne-papier">Aucune justification n'est demandée. Écrire seulement le résultat sur la ligne prévue.</p>
+      <ol class="questions-papier">${sj.map(q => `<li><div class="enonce">${rendre(q.item.enonce)}</div><p class="ligne-rep">${rep(q.item.attendu)}</p></li>`).join("")}</ol></section>`).join("")}
+    ${avecCorrige ? sujets.map((sj, k) => `<section class="feuille corrige">${entete(k, true)}
+      <ol class="questions-papier">${sj.map(q => `<li><p class="rep-attendue"><strong>Réponse :</strong> ${texReponse(q.item.attendu)}</p><div class="detail">${rendre(q.item.correction || "")}</div></li>`).join("")}</ol></section>`).join("") : ""}`;
+  $("#imprimer", z).onclick = () => window.print();
+  $("#retirer", z).onclick = () => papier(z, R, n, avecCorrige);
+  window.scrollTo(0, 0);
+}
+
 /* ---------- Profil ---------- */
 V.profil = z => {
-  const ids = DOMAINES[0].capacites, acquis = ids.filter(id => niveau(id) >= 3).length;
+  const ids = TOUTES(), acquis = ids.filter(id => niveau(id) >= 3).length;
   z.innerHTML = `<div class="etroit">
     <h1>Mon profil</h1>
     <p class="intro">${pluriel(S.total, "exercice")} fait${S.total > 1 ? "s" : ""} · ${pluriel(acquis, "capacité")} acquise${acquis > 1 ? "s" : ""} · meilleur score d'automatismes : ${S.flash.meilleur}/10</p>
@@ -491,7 +525,7 @@ function aller() {
   const z = $("#app"), [page, a, b] = location.hash.replace(/^#\/?/, "").split("/");
   try { if (window.mathVirtualKeyboard) mathVirtualKeyboard.hide(); } catch (e) { /* rien */ }
   $$(".menu a").forEach(l => l.toggleAttribute("aria-current", l.dataset.nav === page || (page === "cap" && l.dataset.nav === "carte")));
-  if (page === "carte") V.carte(z);
+  if (page === "carte") V.carte(z, a);
   else if (page === "test") V.test(z, a);
   else if (page === "cap") V.cap(z, a, b);
   else if (page === "seance") V.seance(z);

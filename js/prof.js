@@ -5,6 +5,9 @@ const CLE = "tremplin.prof.v1", SANS = "";
 const $ = (s, r = document) => r.querySelector(s);
 const h = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const CAPS = DOMAINES.flatMap(d => d.capacites.map(capParId));
+let filtreDom = "";                                  // domaine affiché dans les tableaux ("" : tous)
+const vues = () => CAPS.filter(c => !filtreDom || DOMAINES.find(d => d.id === filtreDom).capacites.includes(c.id));
+const selDom = () => `<label for="dom" class="en-ligne">Domaine</label><select id="dom"><option value="">Tous les domaines</option>${DOMAINES.map(d => `<option value="${d.id}" ${filtreDom === d.id ? "selected" : ""}>${h(d.niveau + " · " + d.titre)}</option>`).join("")}</select>`;
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 const jour = d => String(d).slice(8, 10) + "/" + String(d).slice(5, 7);
 const nomClasse = cl => cl === SANS ? "Sans classe" : cl;
@@ -21,7 +24,7 @@ const nomsClasses = () => Object.keys(B.classes).sort((a, b) => (a === SANS) - (
 function menage() { const s = B.classes[SANS]; if (s && !Object.keys(s.eleves).length && !s.attendus.length) delete B.classes[SANS]; if (onglet !== "*" && !B.classes[onglet]) onglet = "*"; }
 
 /* ---------- Réception des codes ---------- */
-const somme = o => CAPS.reduce((a, c) => a + (niveauCode(o, c) || 0), 0);
+const sommeNiv = o => CAPS.reduce((a, c) => a + (niveauCode(o, c) || 0), 0);
 function integrer(cl, code, bilan) {
   const o = decoderBilan(code); if (!o) return "invalide";
   const cle = (String(o.p || "").trim() || "(sans prénom)").toLowerCase(), K = classe(cl), sans = B.classes[SANS];
@@ -80,12 +83,12 @@ function vueToutes(z) {
   const noms = nomsClasses(), tous = eleves("*");
   z.innerHTML = `
   <h2>Toutes les classes : ${pluriel(tous.length, "élève")}</h2>
-  <div class="actions"><button class="btn secondaire" id="csv">Exporter pour le tableur (CSV)</button></div>
+  <div class="actions">${selDom()}<button class="btn secondaire" id="csv">Exporter pour le tableur (CSV)</button></div>
   <div class="defile" tabindex="0" role="region" aria-label="Comparaison des classes">
   <table class="classe">
-    <thead><tr><th scope="col">Classe</th><th scope="col">Élèves</th><th scope="col">Sans code</th><th scope="col">Dernier code</th>${CAPS.map(c => `<th scope="col" title="${h(c.titre)}">${enteteCap(c)}</th>`).join("")}</tr></thead>
+    <thead><tr><th scope="col">Classe</th><th scope="col">Élèves</th><th scope="col">Sans code</th><th scope="col">Dernier code</th>${vues().map(c => `<th scope="col" title="${h(c.titre)}">${enteteCap(c)}</th>`).join("")}</tr></thead>
     <tbody>${noms.map(cl => { const l = eleves(cl), att = B.classes[cl].attendus.length;
-      return `<tr><th scope="row"><button class="btn lien" data-onglet="${h(cl)}">${h(nomClasse(cl))}</button></th><td>${l.length}</td><td>${att ? manquants(cl).length : "—"}</td><td>${l.length ? jour(l.map(o => o.d).sort().pop()) : "—"}</td>${CAPS.map(c => l.length ? casePc(pc(acquis(l, c), l.length)) : `<td>—</td>`).join("")}</tr>`; }).join("")}</tbody>
+      return `<tr><th scope="row"><button class="btn lien" data-onglet="${h(cl)}">${h(nomClasse(cl))}</button></th><td>${l.length}</td><td>${att ? manquants(cl).length : "—"}</td><td>${l.length ? jour(l.map(o => o.d).sort().pop()) : "—"}</td>${vues().map(c => l.length ? casePc(pc(acquis(l, c), l.length)) : `<td>—</td>`).join("")}</tr>`; }).join("")}</tbody>
   </table></div>
   <p class="muet">Chaque case donne la part des élèves de la classe qui ont acquis ou consolidé la capacité. Cliquez sur une classe pour voir le détail et les groupes de besoin.</p>`;
 }
@@ -110,19 +113,19 @@ function vueClasse(z, cl) {
     <label for="attendus">Un élève par ligne, comme il l'écrit dans son profil (prénom et initiale). Sert à repérer ceux qui n'ont pas envoyé de code.</label>
     <textarea id="attendus" class="code-prof" rows="6" spellcheck="false">${h(K.attendus.join("\n"))}</textarea>
     <div class="actions"><button class="btn secondaire" id="ok-attendus">Enregistrer la liste</button></div></details>
-  ${N ? `<div class="actions"><button class="btn secondaire" id="csv">Exporter pour le tableur (CSV)</button></div>
+  ${N ? `<div class="actions">${selDom()}<button class="btn secondaire" id="csv">Exporter pour le tableur (CSV)</button></div>
   <div class="defile" tabindex="0" role="region" aria-label="Tableau de la classe">
   <table class="classe">
-    <thead><tr>${entete("nom", "Élève")}${entete("date", "Code du")}${entete("delta", "Progrès", "Capacités dont le niveau a monté depuis le code précédent")}${entete("acq", "Acquises")}${entete("exos", "Exercices")}${entete("flash", "Autom.", "Meilleur score aux automatismes, sur 10")}${entete("bac", "Bac 1re", "Dernière épreuve blanche d'automatismes")}${CAPS.map((c, k) => entete(k, enteteCap(c), c.titre)).join("")}</tr></thead>
-    <tbody>${lignes.map(o => `<tr><th scope="row">${h(o.nom)}${outils(o)}</th><td>${jour(o.d)}<span class="sous">série ${+o.s || 0} j</span></td><td class="delta">${o.delta === null ? "—" : "+" + o.delta}<span class="sous">${o.prec ? "depuis le " + jour(o.prec.d) : "premier code"}</span></td><td>${CAPS.filter(c => niveauCode(o, c) >= 3).length}/${CAPS.length}</td><td>${o.exos}</td><td>${o.f ? o.f + "/10" : "—"}</td><td>${o.e ? o.e.split("/").slice(0, 2).join("/") + `<span class="sous">${h((PROFILS[o.e.split("/")[2]] || { court: "" }).court)}</span>` : "—"}</td>${CAPS.map(c => caseNiveau(o, c)).join("")}</tr>`).join("")}</tbody>
-    <tfoot><tr><th scope="row">Acquis dans la classe</th><td></td><td></td><td></td><td></td><td></td><td></td>${CAPS.map(c => casePc(pc(acquis(liste, c), N))).join("")}</tr></tfoot>
+    <thead><tr>${entete("nom", "Élève")}${entete("date", "Code du")}${entete("delta", "Progrès", "Capacités dont le niveau a monté depuis le code précédent")}${entete("acq", "Acquises")}${entete("exos", "Exercices")}${entete("flash", "Autom.", "Meilleur score aux automatismes, sur 10")}${entete("bac", "Bac 1re", "Dernière épreuve blanche d'automatismes")}${vues().map(c => entete(CAPS.indexOf(c), enteteCap(c), c.titre)).join("")}</tr></thead>
+    <tbody>${lignes.map(o => `<tr><th scope="row">${h(o.nom)}${outils(o)}</th><td>${jour(o.d)}<span class="sous">série ${+o.s || 0} j</span></td><td class="delta">${o.delta === null ? "—" : "+" + o.delta}<span class="sous">${o.prec ? "depuis le " + jour(o.prec.d) : "premier code"}</span></td><td>${CAPS.filter(c => niveauCode(o, c) >= 3).length}/${CAPS.length}</td><td>${o.exos}</td><td>${o.f ? o.f + "/10" : "—"}</td><td>${o.e ? o.e.split("/").slice(0, 2).join("/") + `<span class="sous">${h((PROFILS[o.e.split("/")[2]] || { court: "" }).court)}</span>` : "—"}</td>${vues().map(c => caseNiveau(o, c)).join("")}</tr>`).join("")}</tbody>
+    <tfoot><tr><th scope="row">Acquis dans la classe</th><td></td><td></td><td></td><td></td><td></td><td></td>${vues().map(c => casePc(pc(acquis(liste, c), N))).join("")}</tr></tfoot>
   </table></div>
   <p class="muet">Survolez une case pour voir le nombre d'exercices faits. Cliquez sur un en-tête pour trier : trier par une capacité regroupe les élèves qui en ont besoin.</p>
   ${groupes(liste)}` : `<p class="muet">Aucun code reçu pour cette classe pour le moment.</p>`}`;
 }
 /* Groupes de besoin : pour chaque capacité, qui doit la travailler. Les capacités les plus problématiques d'abord. */
 function groupes(liste) {
-  const parCap = CAPS.map(c => ({
+  const parCap = vues().map(c => ({
     c,
     tr: liste.filter(o => niveauCode(o, c) === 0), ec: liste.filter(o => { const b = niveauCode(o, c); return b >= 1 && b <= 2; }),
     nv: liste.filter(o => niveauCode(o, c) === undefined)
@@ -231,6 +234,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   document.addEventListener("change", ev => {
     const t = ev.target;
+    if (t.id === "dom") { filtreDom = t.value; dessiner(); $("#dom").focus(); return; }
     if (t.dataset.deplacer && t.selectedIndex > 0) {
       const cle = t.dataset.deplacer, e = B.classes[onglet].eleves[cle], cible = classe(t.value);
       delete B.classes[onglet].eleves[cle]; [e.a, e.c].forEach(code => { if (code) integrer(t.value, code); });

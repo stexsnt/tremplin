@@ -29,6 +29,16 @@ function repere({ xmin, xmax, ymin, ymax, u = 32, pas = 1 }, dessin, legende) {
 }
 const courbe = (pts, X, Y, nom) => `<polyline class="g-courbe" points="${pts.map(([x, y]) => X(x) + "," + Y(y)).join(" ")}"/>` + (nom ? `<text class="g-nom" x="${X(pts[0][0]) + 8}" y="${Y(pts[0][1]) + (pts[1][1] > pts[0][1] ? 16 : -8)}">${nom}</text>` : "");
 
+/* Droite d'équation y = mx + p dans un repère [-5 ; 5]². */
+function droiteSVG(m, p) {
+  return repere({ xmin: -5, xmax: 5, ymin: -5, ymax: 5 }, (X, Y) => {
+    const mv = qVal(m), bouts = [];
+    for (const x of [-5, 5]) { const y = mv * x + p; if (y >= -5 && y <= 5) bouts.push([x, y]); }
+    for (const y of [-5, 5]) { const x = (y - p) / mv; if (x > -5 && x < 5) bouts.push([x, y]); }
+    bouts.sort((u, v) => u[0] - v[0]); const [u, v] = [bouts[0], bouts[bouts.length - 1]];
+    return `<line class="g-courbe" x1="${X(u[0])}" y1="${Y(u[1])}" x2="${X(v[0])}" y2="${Y(v[1])}"/><text class="g-nom" x="${X(v[0]) - 6}" y="${Y(v[1]) + (mv > 0 ? 16 : -6)}" text-anchor="end">d</text>`;
+  }, "Droite d");
+}
 /* Fonction affine par morceaux à nœuds entiers, sans palier, entre deux valeurs. */
 function marche(r, xmin, xmax, ymin, ymax) {
   const pts = [[xmin, r.ent(ymin + 1, ymax - 1)]];
@@ -241,13 +251,7 @@ const FAMILLES = [
     { f(r) {
       const m = r.choix([Q(2), Q(-1), Q(3), Q(-2), Q(1, 2), Q(-1, 2), Q(1), Q(1, 3), Q(-3)]), p = r.ent(-3, 3);
             const att = texPoly({ 1: m, 0: p });
-      return { enonce: T`Donne l'équation réduite de la droite $d$ tracée ci-dessous.` + repere({ xmin: -5, xmax: 5, ymin: -5, ymax: 5 }, (X, Y) => {
-        const mv = qVal(m), bouts = [];
-        for (const x of [-5, 5]) { const y = mv * x + p; if (y >= -5 && y <= 5) bouts.push([x, y]); }
-        for (const y of [-5, 5]) { const x = (y - p) / mv; if (x > -5 && x < 5) bouts.push([x, y]); }
-        bouts.sort((u, v) => u[0] - v[0]); const [u, v] = [bouts[0], bouts[bouts.length - 1]];
-        return `<line class="g-courbe" x1="${X(u[0])}" y1="${Y(u[1])}" x2="${X(v[0])}" y2="${Y(v[1])}"/><text class="g-nom" x="${X(v[0]) - 6}" y="${Y(v[1]) + (mv > 0 ? 16 : -6)}" text-anchor="end">d</text>`;
-      }, "Droite d"),
+      return { enonce: T`Donne l'équation réduite de la droite $d$ tracée ci-dessous.` + droiteSVG(m, p),
         attendu: E(att, "", [er(texPoly({ 1: Q(m.d, m.n), 0: p }), "Le coefficient directeur est l'accroissement vertical pour une avancée de 1 vers la droite (Δy/Δx), pas l'inverse."), er(texPoly({ 1: m, 0: -p }), "L'ordonnée à l'origine se lit là où la droite coupe l'axe des ordonnées."), er(texPoly({ 1: qNeg(m), 0: p }), "Regarde le sens : si la droite descend, le coefficient directeur est négatif.")], { prefixe: "y=" }), correction: T`La droite coupe l'axe des ordonnées en ${p} et monte de ${txtDec(m)} quand $x$ augmente de 1 : $y=${att}$.` };
     } },
     { f(r) {
@@ -396,6 +400,14 @@ const NIVEAUX_GENS = {
   geometrie: [2, 2, 2, 2, 2, 2]
 };
 FAMILLES.forEach(f => f.gens.forEach((g, i) => { g.niv = (NIVEAUX_GENS[f.id] || [])[i] || 2; }));
+/* Capacité de Tremplin à retravailler après une erreur, pour les familles qui n'en indiquent pas. */
+const CAP_FAMILLES = {
+  fonctions: ["images", "images", "resolution-graphique", "variations", "affines", "affines", "images", "resolution-graphique"],
+  statistiques: ["indicateurs", "indicateurs", "indicateurs", "indicateurs", "indicateurs", "proportions"],
+  probabilites: ["proba-cond", "proba-cond", "proba-cond", "proba-cond", "proba-cond"],
+  proportions: ["evolutions", "proportions", "proportions", "proportions", "proportions"]
+};
+FAMILLES.forEach(f => f.gens.forEach((g, i) => { if (!g.cap && CAP_FAMILLES[f.id]) g.cap = CAP_FAMILLES[f.id][i]; }));
 const NIVEAUX = { tous: "Seconde et première (comme à l'épreuve)", "2": "Automatismes de seconde", "1": "Automatismes de première" };
 
 /* Poids par défaut des familles dans un sujet (proche des sujets de juin 2026). */
