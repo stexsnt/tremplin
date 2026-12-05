@@ -1,5 +1,5 @@
 "use strict";
-/* Compléments de l'espace professeur, communs aux sites de la famille (Mue, Synapse, Périple, Sésame, Tremplin). Se charge après prof.js.
+/* Compléments de l'espace professeur, communs aux quatre sites. Se charge après prof.js.
    - QR code du lien de classe, à projeter : l'élève qui le scanne voit sa classe préremplie ;
    - impression du tableau de classe. */
 (function () {
