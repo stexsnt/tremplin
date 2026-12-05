@@ -7,7 +7,7 @@
 // par tools/captures.py). Pensé pour l'impression en noir et blanc : le texte reste à l'encre, l'orange habille.
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
-const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("automatismes.js") +
+const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("automatismes.js") +
   "; return { CAPACITES, DOMAINES, FAMILLES, PROFILS, NIVEAUX_GENS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions };")();
 const { CAPACITES, DOMAINES, FAMILLES, PROFILS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions } = M;
 const OUT = path.resolve(process.argv[2] || "livrets"), FIG = path.join(OUT, "figures");
@@ -36,7 +36,7 @@ function convertir(html) {   // HTML du site (texte, $…$, <svg>, <table>) → 
   const r = s.split(/(?<!\\)\$/).map((x, i) => i % 2 ? `$${formuleTex(x)}$` : texte(x)).join("");
   return r.replace(/\u0001(\d+)\u0001/g, (_, k) => morceaux[k]);
 }
-const STYLE_SVG = `<style>text{font-family:"DejaVu Sans",sans-serif;font-size:12px;fill:#172033}.g-grille{stroke:#7a7a7a;stroke-width:1}.g-axe{stroke:#172033;stroke-width:1.4}.g-fleche{fill:#000}.g-courbe{stroke:#172033;stroke-width:2.4;fill:none}.g-aide{stroke:#000;stroke-width:1.2;stroke-dasharray:5 4}.g-nom{font-weight:bold;font-size:13px}.g-boite{stroke:#000;stroke-width:2;fill:none}.g-corps{fill:#e2e2e2}.g-med{stroke:#000;stroke-width:3}.g-barre{fill:#9a9a9a}.g-ev{font-weight:bold;font-size:15px}.g-p{font-weight:bold}.g-point{fill:#000}.tv-cadre{fill:none;stroke:#000;stroke-width:1.2}.tv-fl{stroke:#000;stroke-width:1.5}.tv-t{font-style:italic;font-weight:bold}.tv text{font-size:14px}.g-s1{fill:#9a9a9a}.g-s2{fill:#e2e2e2}.g-s3{fill:#c4c4c4}.g-s4{fill:#f2f2f2}path[class^="g-s"]{stroke:#172033;stroke-width:1.2}</style>`;
+const STYLE_SVG = `<style>text{font-family:"DejaVu Sans",sans-serif;font-size:12px;fill:#172033}.g-grille{stroke:#7a7a7a;stroke-width:1}.g-axe{stroke:#172033;stroke-width:1.4}.g-fleche{fill:#000}.g-courbe{stroke:#172033;stroke-width:2.4;fill:none}.g-aide{stroke:#000;stroke-width:1.2;stroke-dasharray:5 4}.g-nom{font-weight:bold;font-size:13px}.g-boite{stroke:#000;stroke-width:2;fill:none}.g-corps{fill:#e2e2e2}.g-med{stroke:#000;stroke-width:3}.g-barre{fill:#9a9a9a}.g-ev{font-weight:bold;font-size:15px}.g-p{font-weight:bold}.g-point{fill:#000}.tv-cadre{fill:none;stroke:#000;stroke-width:1.2}.tv-fl{stroke:#000;stroke-width:1.5}.tv-t{font-style:italic;font-weight:bold}.tv text{font-size:14px}.g-s1{fill:#9a9a9a}.g-s2{fill:#e2e2e2}.g-s3{fill:#c4c4c4}.g-s4{fill:#f2f2f2}path[class^="g-s"]{stroke:#172033;stroke-width:1.2}.g-vecteur{stroke:#172033;stroke-width:2.6}.g-fleche-v{fill:#172033}</style>`;
 function figure(svg) {
   const n = ++nFig, f = path.join(FIG, `fig-${n}`);
   const vb = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), large = vb ? +vb[1] : 300;
@@ -57,9 +57,10 @@ function reponse(att) {
   if (att.type === "intervalle") return `$S=${texIntervalle(att.valeur)}$`;
   if (att.type === "solutions") return `$S=${texEnsemble(lireSolutions(att.valeur, att.lettre || "x"))}$`;
   if (att.type === "qcm") return convertir(att.choix[att.valeur]);
+  if (att.type === "couple") return `$${pre}\\left(${formuleTex(att.valeur).replace(";", "\\,;\\,")}\\right)$`;
   return `$${pre}${formuleTex(att.valeur)}${suf}$`;
 }
-const ligneRep = att => att.type === "qcm" ? att.choix.map(c => `$\\square$~${convertir(c)}`).join("\\qquad ") : att.type === "intervalle" ? "$S=$ \\dotfill" : att.type === "solutions" ? "$S=\\{$ \\dotfill $\\}$" : `${att.prefixe ? "$" + formuleTex(att.prefixe) + "$" : "Réponse :"} \\dotfill${att.suffixe ? " $" + formuleTex(att.suffixe) + "$" : ""}`;
+const ligneRep = att => att.type === "couple" ? `${att.prefixe ? "$" + formuleTex(att.prefixe) + "$" : ""}$\\bigl($ \\makebox[3cm]{\\dotfill} ; \\makebox[3cm]{\\dotfill} $\\bigr)$` : att.type === "qcm" ? att.choix.map(c => `$\\square$~${convertir(c)}`).join("\\qquad ") : att.type === "intervalle" ? "$S=$ \\dotfill" : att.type === "solutions" ? "$S=\\{$ \\dotfill $\\}$" : `${att.prefixe ? "$" + formuleTex(att.prefixe) + "$" : "Réponse :"} \\dotfill${att.suffixe ? " $" + formuleTex(att.suffixe) + "$" : ""}`;
 
 /* ---------- Préambule commun : le gabarit aux couleurs de Tremplin ----------
    Polices du site (Bricolage Grotesque pour les titres, Atkinson Hyperlegible pour le texte), papier crème

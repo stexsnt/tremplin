@@ -377,6 +377,16 @@ function verifier(att, saisie) {
       if (v.length > bon.length && bon.every(a => v.some(b => qEq(a, b)))) return { etat: "faux", msg: "Tu as trop de valeurs : vérifie chacune en la remplaçant dans l'équation." };
       return { etat: "faux", msg: "Ce ne sont pas les bonnes solutions." };
     }
+    if (att.type === "couple") {           // coordonnées (x ; y) : chaque nombre est comparé à sa place
+      const lireC = c => { const t = typeof c === "string" ? c.split(";") : [c.x, c.y]; if (t.length !== 2 || !String(t[0]).trim() || !String(t[1]).trim()) throw new ErreurLecture("Il faut écrire les deux coordonnées."); return t.map(u => pVal0(evaluer(lire(u), null))); };
+      const [a, b] = lireC(saisie), [A, B] = att._c || (att._c = lireC(att.valeur));
+      if (qEq(a, A) && qEq(b, B)) return { etat: "juste" };
+      for (const e of att.erreurs || []) { try { const [u, v] = lireC(e.valeur); if (qEq(a, u) && qEq(b, v)) return { etat: e.etat || "faux", msg: e.msg }; } catch (z) { /* ignorée */ } }
+      if (qEq(a, B) && qEq(b, A)) return { etat: "faux", msg: "Tu as inversé les deux coordonnées : l'abscisse d'abord, l'ordonnée ensuite." };
+      if (qEq(a, A)) return { etat: "faux", msg: "La première coordonnée est juste, pas la seconde." };
+      if (qEq(b, B)) return { etat: "faux", msg: "La seconde coordonnée est juste, pas la première." };
+      return { etat: "faux", msg: att.msgFaux || "Ce ne sont pas les bonnes coordonnées." };
+    }
     if (att.type === "intervalle") {
       const I = { a: lireBorne(saisie.a), b: lireBorne(saisie.b), ao: saisie.ao, bo: saisie.bo }, J = att.valeur;
       if (valB(I.a) >= valB(I.b)) return { etat: "faux", msg: "Dans un intervalle, la plus petite borne s'écrit à gauche." };

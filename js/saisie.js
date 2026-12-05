@@ -114,6 +114,14 @@ const ZONES = {
       bloquer: () => { a.readOnly = b.readOnly = true; el.querySelectorAll("button").forEach(x => x.disabled = true); }
     };
   },
+  couple(att, valider) {
+    const el = document.createElement("div"); el.className = "zone-math zone-couple";
+    const x = champMath("Première coordonnée"), y = champMath("Seconde coordonnée");
+    el.innerHTML = `${att.prefixe ? `<span class="prefixe">${formule(att.prefixe)}</span>` : ""}<span class="paren">(</span><span class="c-x"></span><span class="pv">;</span><span class="c-y"></span><span class="paren">)</span>`;
+    el.querySelector(".c-x").appendChild(x); el.querySelector(".c-y").appendChild(y);
+    surEntree(x, () => y.focus()); surEntree(y, valider);
+    return { el, valeur: () => ({ x: valeurChamp(x), y: valeurChamp(y) }), vide: () => !valeurChamp(x).trim() || !valeurChamp(y).trim(), focus: () => x.focus(), bloquer: () => { x.readOnly = y.readOnly = true; } };
+  },
   qcm(att, valider) {
     const el = document.createElement("div"); el.className = "zone-qcm"; el.setAttribute("role", "group");
     let choisi = null;
@@ -122,13 +130,14 @@ const ZONES = {
     return { el, valeur: () => choisi, vide: () => choisi === null, focus: () => el.querySelector(".choix").focus(), bloquer: () => el.querySelectorAll(".choix").forEach(x => x.disabled = true), marquer: ok => { const b = el.querySelector(`[data-i="${choisi}"]`); if (b) b.classList.add(ok ? "bon" : "faux"); } };
   }
 };
-const zonePour = att => att.type === "solutions" ? ZONES.solutions : att.type === "intervalle" ? ZONES.intervalle : att.type === "qcm" ? ZONES.qcm : ZONES.math;
+const zonePour = att => att.type === "couple" ? ZONES.couple : att.type === "solutions" ? ZONES.solutions : att.type === "intervalle" ? ZONES.intervalle : att.type === "qcm" ? ZONES.qcm : ZONES.math;
 
 /* Écriture de la bonne réponse, pour l'afficher. */
 function texReponse(att) {
   if (att.type === "intervalle") return formule(texIntervalle(att.valeur));
   if (att.type === "solutions") return formule("S=" + texEnsemble(lireSolutions(att.valeur, att.lettre || "x")));
   if (att.type === "qcm") return rendre(att.choix[att.valeur]);
+  if (att.type === "couple") return formule((att.prefixe || "") + "\\left(" + att.valeur.replace(";", "\\,;\\,") + "\\right)");
   return formule((att.prefixe || "") + att.valeur + (att.suffixe || ""));
 }
 

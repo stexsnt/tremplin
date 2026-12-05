@@ -8,8 +8,8 @@ const pct = q => texDec(qMul(q, Q(100)));            // fraction → pourcentage
 
 DOMAINES.push({
   id: "statistiques", niveau: "Seconde", titre: "Statistiques et probabilités",
-  resume: "Proportions, indicateurs d'une série, séries regroupées en classes, tableaux croisés, probabilités conditionnelles et arbres.",
-  capacites: ["proportions", "indicateurs", "classes", "croises", "proba-cond"]
+  resume: "Proportions, indicateurs d'une série, séries regroupées en classes, dispersion et comparaison de séries, tableaux croisés, probabilités conditionnelles et arbres.",
+  capacites: ["proportions", "indicateurs", "classes", "dispersion", "croises", "proba-cond"]
 });
 
 CAPACITES.push(
@@ -315,6 +315,97 @@ CAPACITES.push(
   flash(r) { return this.exos[r.ent(0, 1)](r); }
 }
 );
+
+/* ===================================================================== 33. Dispersion */
+CAPACITES.push({
+  id: "dispersion", num: 33, titre: "Écart type et comparaison de séries", court: "Dispersion",
+  bo: "Linéarité de la moyenne ; écart type ; influence sur la moyenne et la médiane de l'ajout ou de la suppression d'une valeur ; décrire les différences entre deux séries à l'aide d'indicateurs.",
+  prerequis: ["indicateurs"],
+  fiche: {
+    essentiel: [
+      "L'écart type mesure la dispersion des valeurs autour de la moyenne : plus il est grand, plus les valeurs sont éloignées de la moyenne.",
+      "Si on ajoute un même nombre k à toutes les valeurs, la moyenne augmente de k et l'écart type ne change pas.",
+      "Si on multiplie toutes les valeurs par un nombre a > 0, la moyenne et l'écart type sont multipliés par a.",
+      "Ajouter une valeur très grande fait beaucoup bouger la moyenne, mais peu la médiane : la médiane résiste aux valeurs extrêmes."
+    ],
+    methode: [
+      "Pour une nouvelle moyenne après ajout d'une valeur : calcule la somme totale (moyenne × effectif), ajoute la valeur, divise par le nouvel effectif.",
+      "Pour comparer deux séries : compare les moyennes (le niveau), puis les écarts types (la régularité).",
+      "La série la plus homogène est celle qui a le plus petit écart type."
+    ],
+    piege: "Ajouter 2 points à toutes les notes ne change pas l'écart type : les notes sont décalées, mais pas plus dispersées."
+  },
+  exemple: {
+    enonce: "Un élève a 12 de moyenne sur 4 devoirs. Il obtient 17 au cinquième. Quelle est sa nouvelle moyenne ?",
+    etapes: [
+      T`Somme des 4 premières notes : $12\times4=48$.`,
+      T`Nouvelle somme : $48+17=65$, pour 5 notes.`,
+      T`Nouvelle moyenne : $\frac{65}{5}=13$.`
+    ]
+  },
+  guide(r) {
+    const n = r.ent(3, 6), m = r.ent(8, 14), v = r.ent(5, 20), tot = m * n + v, nm = Q(tot, n + 1);
+    if (!qEstDecimal(nm) || v === m) return this.guide(r);
+    return {
+      enonce: `Une série de ${n} notes a pour moyenne ${m}. On ajoute la note ${v}. On veut la nouvelle moyenne.`,
+      etapes: [
+        { consigne: `Quelle est la somme des ${n} premières notes ?`, attendu: N(String(m * n), "fini", [er(String(m + n), "La somme est moyenne × effectif.")]), indice: T`$${m}\times${n}$` },
+        { consigne: "Quelle est la nouvelle somme ?", attendu: N(String(tot)), indice: `Ajoute ${v}.` },
+        { consigne: "Quelle est la nouvelle moyenne ?", attendu: N(texDec(nm), "fini", [er(texQ(Q(tot, n)), `Il y a maintenant ${n + 1} notes.`), er(texQ(Q(m + v, 2)), "On ne fait pas la moyenne de l'ancienne moyenne et de la nouvelle note : les effectifs ne sont pas les mêmes.")]), indice: `Divise par ${n + 1}.` }
+      ]
+    };
+  },
+  exos: [
+    function ajout(r) {
+      const n = r.ent(4, 9), m = r.ent(8, 15), v = r.ent(2, 20), nm = Q(m * n + v, n + 1);
+      if (!qEstDecimal(nm) || v === m) return ajout(r);
+      return {
+        enonce: `La moyenne de ${n} valeurs est ${m}. On ajoute la valeur ${v}. Quelle est la nouvelle moyenne ?`,
+        attendu: N(texDec(nm), "fini", [er(texDec(Q(m + v, 2)), "On ne fait pas la moyenne de l'ancienne moyenne et de la nouvelle valeur : il y avait " + n + " valeurs."), er(texDec(Q(m * n + v, n)), `Il y a maintenant ${n + 1} valeurs.`)]),
+        indices: [T`Somme : $${m}\times${n}=${m * n}$.`, T`Nouvelle somme : $${m * n + v}$, pour ${n + 1} valeurs.`],
+        correction: T`$\frac{${m}\times${n}+${v}}{${n + 1}}=\frac{${m * n + v}}{${n + 1}}=${texDec(nm)}$`
+      };
+    },
+    function lineariteMoyenne(r) {
+      const m = Q(r.ent(80, 150), 10), s = Q(r.ent(10, 40), 10), k = r.ent(0, 1), b = r.choix([1, 2, 3]), a = r.choix([2, 3]);
+      const q = r.oui();
+      if (k === 0) return {
+        enonce: T`Une série a pour moyenne $${texDec(m)}$ et pour écart type $${texDec(s)}$. On ajoute ${b} à toutes les valeurs. ${q ? "Quelle est la nouvelle moyenne" : "Quel est le nouvel écart type"} ?`,
+        attendu: N(texDec(q ? qAdd(m, Q(b)) : s), "fini", q ? [er(texDec(m), "Toutes les valeurs augmentent de " + b + " : la moyenne aussi.")] : [er(texDec(qAdd(s, Q(b))), "Les valeurs sont toutes décalées de la même quantité : elles ne sont pas plus dispersées, l'écart type ne change pas.")]),
+        indices: [q ? "Si toutes les valeurs augmentent de k, la moyenne augmente de k." : "Décaler toutes les valeurs ne change pas leur dispersion."],
+        correction: q ? T`$${texDec(m)}+${b}=${texDec(qAdd(m, Q(b)))}$` : T`L'écart type reste $${texDec(s)}$.`
+      };
+      return {
+        enonce: T`Une série a pour moyenne $${texDec(m)}$ et pour écart type $${texDec(s)}$. On multiplie toutes les valeurs par ${a}. ${q ? "Quelle est la nouvelle moyenne" : "Quel est le nouvel écart type"} ?`,
+        attendu: N(texDec(qMul(q ? m : s, Q(a))), "fini", q ? [] : [er(texDec(s), "Multiplier toutes les valeurs par " + a + " multiplie aussi les écarts à la moyenne : l'écart type est multiplié par " + a + ".")]),
+        indices: ["Multiplier toutes les valeurs par a > 0 multiplie la moyenne et l'écart type par a."],
+        correction: T`$${texDec(q ? m : s)}\times${a}=${texDec(qMul(q ? m : s, Q(a)))}$`
+      };
+    },
+    function comparer(r) {
+      const m1 = r.ent(10, 13), m2 = m1 + r.choix([-1, 0, 1]), s1 = Q(r.ent(10, 45), 10), s2 = Q(r.ent(10, 45), 10);
+      if (qEq(s1, s2)) return comparer(r);
+      const bonne = qVal(s1) < qVal(s2) ? "La classe A" : "La classe B";
+      return {
+        enonce: T`Deux classes ont passé le même contrôle. Classe A : moyenne $${m1}$, écart type $${texDec(s1)}$. Classe B : moyenne $${m2}$, écart type $${texDec(s2)}$. Quelle classe a les résultats les plus homogènes ?`,
+        attendu: qcm(r, bonne, [[bonne === "La classe A" ? "La classe B" : "La classe A", "L'homogénéité se lit sur l'écart type : le plus petit écart type indique des notes plus regroupées."], ["On ne peut pas savoir", "L'écart type mesure justement la dispersion : on peut comparer."]]),
+        indices: ["Homogène : les notes sont proches les unes des autres.", "Compare les écarts types, pas les moyennes."],
+        correction: `L'écart type le plus petit est celui de ${bonne.replace("La", "la")} : ses notes sont plus regroupées autour de la moyenne.`
+      };
+    },
+    function ecartType(r) {
+      const m = r.ent(8, 14), d = r.ent(1, 5), n = r.ent(2, 5);
+      const vals = [...Array(n).fill(m - d), ...Array(n).fill(m + d)];
+      return {
+        enonce: `Voici une série : ${r.melange(vals).join(" ; ")}. Sa moyenne est ${m}. Quel est son écart type ?`,
+        attendu: N(String(d), "fini", [er(String(d * d), "C'est la variance (moyenne des carrés des écarts) : l'écart type en est la racine carrée."), er(String(2 * d), "Ça, c'est l'étendue. L'écart type mesure l'écart moyen à la moyenne.")]),
+        indices: [`Chaque valeur est à la même distance ${d} de la moyenne.`, "L'écart type est la racine carrée de la moyenne des carrés des écarts."],
+        correction: T`Tous les écarts à la moyenne valent $\pm${d}$ : la variance est $${d * d}$ et l'écart type $\sqrt{${d * d}}=${d}$.`
+      };
+    }
+  ],
+  flash(r) { return this.exos[r.ent(0, 3)](r); }
+});
 
 /* Proportion ayant au plus deux décimales (pratique pour des pourcentages entiers ou à une décimale). */
 function qEst2(q) { return qEstDecimal(q) && 100 % q.d === 0 || (qEstDecimal(q) && 1000 % q.d === 0 && q.d <= 200); }

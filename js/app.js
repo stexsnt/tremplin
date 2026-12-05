@@ -67,6 +67,11 @@ function majPastille() {
 }
 const logoSaut = `<svg class="saut" viewBox="0 -8 120 78" aria-hidden="true"><path class="rampe" d="M4 64h34c18 0 28-12 34-34"/><path class="arc" d="M72 30c6-18 18-26 32-26"/><circle class="balle" cx="106" cy="6" r="5"/></svg>`;
 
+/* Niveaux scolaires (Seconde, Première…) et niveau choisi par l'élève. */
+const NIVEAUX_SCOL = () => [...new Set(DOMAINES.map(d => d.niveau))];
+const niveauCourant = () => NIVEAUX_SCOL().includes(S.niveau) ? S.niveau : NIVEAUX_SCOL()[0];
+const domainesDu = niv => DOMAINES.filter(d => d.niveau === niv);
+const NOM_NIVEAU = { "Seconde": "Seconde", "Première": "Première spécialité" };
 /* Toutes les capacités, domaine par domaine ; domaine d'une capacité. */
 const TOUTES = () => DOMAINES.flatMap(d => d.capacites);
 const domaineDe = id => DOMAINES.find(d => d.capacites.includes(id)) || DOMAINES[0];
@@ -74,14 +79,15 @@ const evalue = d => d.capacites.some(id => niveau(id) !== undefined);
 
 /* Ce que l'élève a de mieux à faire maintenant. */
 function prochaineEtape() {
-  if (!DOMAINES.some(evalue)) return { texte: "Fais le point en quelques questions : une par capacité. Tu sauras exactement quoi travailler.", lien: "#/test/calcul", bouton: "Faire le point" };
+  const doms = domainesDu(niveauCourant());
+  if (!doms.some(evalue)) return { texte: "Fais le point en quelques questions : une par capacité. Tu sauras exactement quoi travailler.", lien: "#/test/" + doms[0].id, bouton: "Faire le point" };
   const dues = TOUTES().filter(aReviser);
   if (dues.length) return { texte: `Tu as ${pluriel(dues.length, "révision")} à faire aujourd'hui : c'est ce qui ancre ce que tu as appris.`, lien: "#/seance", bouton: "Séance du jour" };
-  const atrav = DOMAINES.filter(evalue).flatMap(d => d.capacites).find(id => { const b = niveau(id); return b !== undefined && b < 3; });
+  const atrav = doms.filter(evalue).flatMap(d => d.capacites).find(id => { const b = niveau(id); return b !== undefined && b < 3; });
   if (atrav) { const c = capParId(atrav); return { texte: `Prochaine capacité à travailler : <strong>${c.titre.toLowerCase()}</strong>.`, lien: "#/cap/" + atrav, bouton: "C'est parti" }; }
-  const neuf = DOMAINES.find(d => !evalue(d));
+  const neuf = doms.find(d => !evalue(d));
   if (neuf) return { texte: `Bravo pour ce que tu as déjà acquis ! Fais maintenant le point sur un nouveau domaine : <strong>${neuf.titre.toLowerCase()}</strong>.`, lien: "#/test/" + neuf.id, bouton: "Faire le point" };
-  const reste = TOUTES().find(id => niveau(id) === undefined);
+  const reste = doms.flatMap(d => d.capacites).find(id => niveau(id) === undefined);
   if (reste) { const c = capParId(reste); return { texte: `Il te reste une capacité à découvrir : <strong>${c.titre.toLowerCase()}</strong>.`, lien: "#/cap/" + reste, bouton: "C'est parti" }; }
   return { texte: "Toutes les capacités sont acquises. Entretiens tes automatismes avec une série rapide.", lien: "#/flash", bouton: "Série flash" };
 }

@@ -493,3 +493,106 @@ label.eteint { opacity: .4; }
 .revoir-q { color: var(--encre); }
 .revoir-r { margin-top: .3rem; font-size: .95rem; }
 .revoir-r span { font-weight: 700; color: var(--encre2); }
+.zone-couple { align-items: center; }
+.zone-couple .paren { font: 400 2rem/1 var(--texte); color: var(--encre2); }
+.zone-couple .c-x, .zone-couple .c-y { flex: 1 1 6rem; min-width: 5.5rem; }
+.zone-couple .pv { font-weight: 700; font-size: 1.3rem; }
+.g-vecteur { stroke: var(--accent); stroke-width: 2.8; stroke-linecap: round; }
+.g-fleche-v { fill: var(--accent); }
+
+/* ===================== Parcours par niveau : tuiles, bannières, tremplins ===================== */
+.st-ici { --st: var(--accent); --pale: var(--accent-pale); }
+.parcours-niveaux { margin: 1rem 0 2rem; }
+.pn-tete, .carte-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.5rem; margin-bottom: 1.2rem; }
+.pn-tete h2 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.2rem); }
+.carte-tete h1 { margin: 0; }
+.onglets-niveau { display: inline-flex; padding: .3rem; gap: .3rem; background: var(--carte); border: 2px solid var(--trait); border-radius: 999px; }
+.onglets-niveau button { display: flex; flex-direction: column; align-items: center; line-height: 1.15; padding: .45rem 1.1rem; border: 0; border-radius: 999px; background: transparent; color: var(--encre); cursor: pointer; font: inherit; }
+.onglets-niveau .on-nom { font: 800 1rem var(--titre); }
+.onglets-niveau .on-nb { font-size: .78rem; color: var(--encre2); }
+.onglets-niveau button[aria-selected="true"] { background: var(--encre); color: var(--fond); box-shadow: 0 3px 0 var(--accent); }
+.onglets-niveau button[aria-selected="true"] .on-nb { color: var(--fond); opacity: .8; }
+.tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.1rem; }
+.tuile { display: flex; flex-direction: column; background: var(--carte); border: 2px solid var(--trait); border-radius: 20px; overflow: hidden; color: var(--encre); text-decoration: none; box-shadow: var(--ombre); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.tuile:hover, .tuile:focus-visible { transform: translateY(-4px); border-color: var(--encre); box-shadow: 0 2px 0 rgba(23, 32, 51, .06), 0 18px 34px -16px rgba(23, 32, 51, .35); }
+.tuile-illus { display: grid; place-items: center; height: 9.5rem; background-color: var(--accent-pale);
+  background-image: linear-gradient(var(--carreau) 1px, transparent 1px), linear-gradient(90deg, var(--carreau) 1px, transparent 1px); background-size: 18px 18px; border-bottom: 2px solid var(--trait); }
+.tuile:nth-child(3n+2) .tuile-illus { background-color: var(--bleu-pale); }
+.tuile:nth-child(3n) .tuile-illus { background-color: var(--pale-ac); }
+.tuile-illus .illus { width: 9.5rem; height: auto; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.tuile:hover .illus { transform: scale(1.08) rotate(-2deg); }
+.tuile-corps { display: flex; flex-direction: column; gap: .3rem; padding: 1rem 1.1rem 1.1rem; flex: 1; }
+.tuile-corps strong { font: 800 1.25rem/1.15 var(--titre); }
+.tuile-resume { color: var(--encre2); font-size: .93rem; line-height: 1.45; }
+.tuile-pied { display: flex; align-items: center; gap: .8rem; margin-top: auto; padding-top: .6rem; }
+.tuile-pied .barre-dom { flex: 1; margin: 0; }
+.tuile-go { font: 800 1.4rem var(--titre); color: var(--accent); transition: transform .2s ease; }
+.tuile:hover .tuile-go { transform: translateX(4px); }
+.tuile-extra { border-style: dashed; }
+/* Illustrations */
+.illus .il-encre { fill: var(--encre); } .illus .il-accent { fill: var(--accent); } .illus .il-pale { fill: var(--carte); stroke: var(--encre); stroke-width: 2.5; }
+.illus .il-trait { stroke: var(--encre2); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.illus .il-axe { stroke: var(--encre); stroke-width: 3; fill: none; stroke-linecap: round; }
+.illus .il-courbe { stroke: var(--accent); stroke-width: 5; fill: none; stroke-linecap: round; }
+.illus .il-pointille { stroke: var(--accent); stroke-width: 3; fill: none; stroke-dasharray: 2 7; stroke-linecap: round; }
+.illus .il-txt { fill: var(--encre); font: 800 24px var(--titre); }
+.illus .il-grand { font-size: 40px; }
+.illus .il-boite { fill: var(--carte); stroke: var(--encre); stroke-width: 2.5; }
+.illus .il-med { stroke: var(--accent); stroke-width: 3.5; }
+.illus .il-crochet { stroke: var(--encre); stroke-width: 4; fill: none; stroke-linejoin: round; }
+.illus .il-grille path { stroke: var(--trait2); stroke-width: 1.2; }
+.illus .il-vec { stroke: var(--encre); stroke-width: 4.5; stroke-linecap: round; fill: none; }
+.illus .il-vec2 { stroke: var(--bleu); stroke-width: 4.5; stroke-linecap: round; }
+.illus .il-acc { stroke: var(--accent); }
+.illus .il-tangente { stroke: var(--bleu); stroke-width: 3.5; stroke-linecap: round; }
+.illus .il-aiguille { stroke: var(--carte); stroke-width: 3.5; stroke-linecap: round; }
+.illus .il-eclair { fill: var(--accent); stroke: var(--encre); stroke-width: 3.5; stroke-linejoin: round; }
+/* Anneau de progression */
+.anneau { flex: none; transform: rotate(-90deg); }
+.anneau circle { fill: none; stroke-width: 7; stroke-linecap: round; }
+.anneau .an-fond { stroke: var(--trait); }
+.anneau .an-ec { stroke: var(--st-ec); }
+.anneau .an-ac { stroke: var(--st-ac); }
+.anneau text { transform: rotate(90deg); transform-origin: 32px 32px; fill: var(--encre); }
+.anneau .an-n { font: 800 20px var(--titre); }
+.anneau .an-sur { font: 700 9px var(--texte); fill: var(--encre2); }
+/* Bannière d'un domaine sur la carte */
+.dom-carte { margin-top: 2.5rem; }
+.banniere { display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; gap: 1.2rem 1.6rem; align-items: center; padding: 1.2rem 1.4rem; background: var(--carte); border: 2px solid var(--encre); border-radius: 22px; box-shadow: 0 4px 0 var(--accent); }
+.ban-illus { background: var(--accent-pale); border-radius: 16px; padding: .4rem; display: grid; place-items: center; }
+.ban-illus .illus { width: 100%; height: auto; }
+.ban-texte h2 { margin: .1rem 0 .3rem; font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem); }
+.ban-texte p { margin: 0 0 .8rem; color: var(--encre2); }
+.ban-texte .actions { margin: 0; }
+.ban-anneau { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-weight: 700; color: var(--encre2); font-size: .9rem; }
+@media (max-width: 760px) { .banniere { grid-template-columns: 5.5rem minmax(0, 1fr); } .ban-anneau { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: .8rem; } .ban-anneau .anneau { width: 64px; height: 64px; } }
+/* Parcours en tremplins */
+.parcours { --pas: clamp(1.2rem, 9vw, 7.5rem); position: relative; list-style: none; padding: 1.6rem 0 .6rem; margin: 0; display: grid; gap: 1.5rem; }
+.parcours svg.trajet { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.parcours svg.trajet path { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-dasharray: 1 10; stroke-linecap: round; opacity: .75; }
+.etape-p { position: relative; padding-left: calc(var(--dec) * var(--pas)); }
+.noeud { position: relative; display: inline-flex; align-items: center; gap: 1rem; color: var(--encre); text-decoration: none; max-width: 100%; }
+.noeud-rond { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 4.4rem; height: 4.4rem; border-radius: 50%; background: var(--pale); border: 4px solid var(--st); font: 800 1.6rem var(--titre); color: var(--encre);
+  box-shadow: 0 5px 0 var(--st); transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); }
+.noeud.st-ac .noeud-rond, .noeud.st-co .noeud-rond { background: var(--st); color: #fff; box-shadow: 0 5px 0 color-mix(in srgb, var(--st) 70%, #000); }
+.noeud:hover .noeud-rond, .noeud:focus-visible .noeud-rond { transform: translateY(-4px) scale(1.06); }
+.noeud-carte { display: flex; flex-direction: column; gap: .35rem; padding: .75rem 1rem; background: var(--carte); border: 2px solid var(--trait); border-radius: 16px; min-width: 0; max-width: 27rem; transition: border-color .15s ease; }
+.noeud:hover .noeud-carte { border-color: var(--st); }
+.noeud-carte strong { font-size: 1.04rem; line-height: 1.25; }
+.noeud-carte .etat { display: flex; gap: .35rem; flex-wrap: wrap; }
+.noeud.ici .noeud-rond { border-color: var(--accent); box-shadow: 0 5px 0 var(--accent-fonce), 0 0 0 6px var(--accent-pale); }
+.noeud.ici .noeud-rond::after { content: ""; position: absolute; top: -.55rem; right: -.35rem; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--accent); animation: rebond 1.3s cubic-bezier(.3, 0, .4, 1) infinite; }
+@keyframes rebond { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-.7rem); } 60% { transform: translateY(-.55rem); } }
+@media (prefers-reduced-motion: reduce) { .noeud.ici .noeud-rond::after { animation: none; } .tuile, .tuile .illus, .noeud-rond { transition: none; } }
+@media (max-width: 560px) { .noeud-rond { width: 3.4rem; height: 3.4rem; font-size: 1.3rem; } .parcours { --pas: .9rem; gap: 1.1rem; } .noeud { gap: .7rem; } }
+@media (max-width: 560px) {
+  .carte-tete .choix-dom, .choix-dom { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1rem; padding-inline: 1rem; }
+  .choix-dom::-webkit-scrollbar { display: none; }
+  .choix-dom a { white-space: nowrap; }
+  .banniere { grid-template-columns: 4.2rem minmax(0, 1fr); padding: 1rem; gap: .8rem 1rem; }
+  .ban-illus { align-self: start; padding: .2rem; border-radius: 12px; }
+  .ban-texte h2 { font-size: 1.3rem; }
+  .ban-texte p { font-size: .95rem; }
+  .onglets-niveau button { padding: .35rem .8rem; }
+  .noeud-carte { padding: .6rem .75rem; }
+}
