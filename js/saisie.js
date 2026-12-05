@@ -21,7 +21,7 @@ function rendre(t) {
 /* ---------- Clavier mathématique ---------- */
 if (ML && typeof MathfieldElement !== "undefined") {
   MathfieldElement.decimalSeparator = ",";
-  MathfieldElement.fontsDirectory = "vendor/mathlive/fonts";
+  MathfieldElement.fontsDirectory = (typeof window !== "undefined" && window.ML_POLICES) || "vendor/mathlive/fonts";
   MathfieldElement.soundsDirectory = null;
   try {
     const t = (latex, insert, cls) => ({ latex, insert: insert || latex, class: cls || "" });
