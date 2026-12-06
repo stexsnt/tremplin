@@ -29,7 +29,7 @@ const plusT = c => c ? (c < 0 ? "-" : "+") + Math.abs(c) : "";
 
 DOMAINES.push({
   id: "analyse", niveau: "Première", titre: "Dérivation, exponentielle, trigonométrie",
-  resume: "Nombre dérivé et tangente, calcul de dérivées, variations et extremums, fonction exponentielle, cosinus et sinus.",
+  resume: "Nombre dérivé et tangente, calcul de dérivées, variations et extremums, fonction exponentielle, cercle trigonométrique.",
   capacites: ["nombre-derive", "derivees", "variations-derivee", "exponentielle", "trigonometrie"]
 });
 
@@ -112,11 +112,11 @@ CAPACITES.push(
 /* ===================================================================== 43. Calcul de dérivées */
 {
   id: "derivees", num: 43, titre: "Calculer une dérivée", court: "Dérivées",
-  bo: "Fonctions dérivées des fonctions usuelles (puissances, inverse, racine carrée, exponentielle, cosinus, sinus). Dérivée d'une somme, d'un produit, d'un inverse, d'un quotient ; dérivée de x ↦ g(ax + b).",
+  bo: "Fonctions dérivées des fonctions usuelles (puissances, inverse, racine carrée, exponentielle). Dérivée d'une somme, d'un produit, d'un inverse, d'un quotient ; dérivée de x ↦ g(ax + b).",
   prerequis: ["nombre-derive", "developper"],
   fiche: {
     essentiel: [
-      T`$(x^n)'=nx^{n-1}$ ; $\left(\frac{1}{x}\right)'=-\frac{1}{x^2}$ ; $(\sqrt{x})'=\frac{1}{2\sqrt{x}}$ ; $(e^x)'=e^x$ ; $(\cos x)'=-\sin x$ ; $(\sin x)'=\cos x$.`,
+      T`$(x^n)'=nx^{n-1}$ ; $\left(\frac{1}{x}\right)'=-\frac{1}{x^2}$ ; $(\sqrt{x})'=\frac{1}{2\sqrt{x}}$ ; $(e^x)'=e^x$.`,
       T`$(u+v)'=u'+v'$ ; $(ku)'=ku'$ ; $(uv)'=u'v+uv'$.`,
       T`$\left(\frac{1}{v}\right)'=-\frac{v'}{v^2}$ ; $\left(\frac{u}{v}\right)'=\frac{u'v-uv'}{v^2}$.`,
       T`$\big(g(ax+b)\big)'=a\,g'(ax+b)$ : par exemple $(e^{3x+1})'=3e^{3x+1}$.`
@@ -124,7 +124,7 @@ CAPACITES.push(
     methode: [
       "Reconnais la forme : somme, produit, quotient, ou fonction de ax + b.",
       "Écris u, v, u' et v' à part avant d'appliquer la formule.",
-      T`Au clavier, $e^x$ se tape avec la touche $e^{\square}$, et la racine avec $\sqrt{\square}$ : elles sont dans l'onglet « e, √, cos », avec cos et sin.`
+      T`Au clavier, $e^x$ se tape avec la touche $e^{\square}$, et la racine avec $\sqrt{\square}$ : elles sont dans l'onglet « e, √, π » du clavier.`
     ],
     piege: T`$(uv)'\neq u'v'$ : la dérivée de $x\,e^x$ est $e^x+xe^x$, pas $e^x$.`
   },
@@ -154,7 +154,7 @@ CAPACITES.push(
       };
     },
     function usuelles(r) {
-      const k = r.nz(-6, 6), c = r.ent(2, 5), cas = r.ent(0, 3);
+      const k = r.nz(-6, 6), c = r.ent(2, 5), cas = r.ent(0, 2);
       if (cas === 0) return {
         enonce: T`Calcule la dérivée de $f(x)=${k === 1 ? "" : k === -1 ? "-" : k}\frac{1}{x}$ sur $]0\,;+\infty[$.`,
         attendu: FN(T`${-k}\frac{1}{x^2}`.replace(/^1\\frac/, "\\frac").replace(/^-1\\frac/, "-\\frac"), [er(T`${k}\frac{1}{x^2}`, T`$\left(\frac{1}{x}\right)'=-\frac{1}{x^2}$ : attention au signe moins.`), er(T`${k}x`, T`$\frac{1}{x}$ n'est pas $x$ : sa dérivée est $-\frac{1}{x^2}$.`)], { prefixe: "f'(x)=" }),
@@ -165,12 +165,11 @@ CAPACITES.push(
         attendu: FN(T`\frac{${k}}{2\sqrt{x}}+${c}`, [er(T`\frac{${k}}{\sqrt{x}}+${c}`, T`$(\sqrt{x})'=\frac{1}{2\sqrt{x}}$ : il y a un 2 au dénominateur.`), er(T`\frac{${k}}{2\sqrt{x}}`, T`La dérivée de $${c}x$ est $${c}$.`)], { prefixe: "f'(x)=" }),
         indices: [T`$(\sqrt{x})'=\frac{1}{2\sqrt{x}}$ et $(${c}x)'=${c}$.`], correction: T`$f'(x)=${k}\times\frac{1}{2\sqrt{x}}+${c}=\frac{${k}}{2\sqrt{x}}+${c}$`
       };
-      const cosinus = cas === 2;
       return {
-        enonce: T`Calcule la dérivée de $f(x)=${k === 1 ? "" : k === -1 ? "-" : k}${cosinus ? "\\cos " : "\\sin "}(x)${plusT(c)}x^2$.`,
-        attendu: FN(cosinus ? T`${coefT(-k)}\sin(x)+${2 * c}x` : T`${coefT(k)}\cos(x)+${2 * c}x`, [er(cosinus ? T`${coefT(k)}\sin(x)+${2 * c}x` : T`${coefT(-k)}\cos(x)+${2 * c}x`, cosinus ? T`$(\cos x)'=-\sin x$ : attention au signe.` : T`$(\sin x)'=\cos x$, sans signe moins.`), er(cosinus ? T`${coefT(-k)}\sin(x)+${c}x` : T`${coefT(k)}\cos(x)+${c}x`, T`$(x^2)'=2x$.`)], { prefixe: "f'(x)=" }),
-        indices: [cosinus ? T`$(\cos x)'=-\sin x$` : T`$(\sin x)'=\cos x$`, T`$(x^2)'=2x$`],
-        correction: T`$f'(x)=${cosinus ? T`${k === 1 ? "-" : k === -1 ? "" : -k}\sin(x)` : T`${k === 1 ? "" : k === -1 ? "-" : k}\cos(x)`}+${2 * c}x$`
+        enonce: T`Calcule la dérivée de $f(x)=${coefT(k)}e^{x}${plusT(c)}x^2$.`,
+        attendu: FN(T`${coefT(k)}e^{x}+${2 * c}x`, [er(T`${coefT(k)}xe^{x-1}+${2 * c}x`, T`L'exponentielle n'est pas une puissance de $x$ : $(e^x)'=e^x$.`), er(T`${coefT(k)}e^{x}+${c}x`, T`$(x^2)'=2x$.`)], { prefixe: "f'(x)=" }),
+        indices: [T`$(e^x)'=e^x$ et $(x^2)'=2x$.`],
+        correction: T`$f'(x)=${coefT(k)}e^{x}+${2 * c}x$`
       };
     },
     function produit(r) {
@@ -198,16 +197,11 @@ CAPACITES.push(
       };
     },
     function composee(r) {
-      const k = r.choix([2, 3, -1, -2, 4, 5]), m = r.ent(-4, 4), exp = r.oui(.6);
-      if (exp) return {
+      const k = r.choix([2, 3, -1, -2, 4, 5]), m = r.ent(-4, 4);
+      return {
         enonce: T`Calcule la dérivée de $f(x)=e^{${affine(k, m)}}$.`,
         attendu: FN(T`${coefT(k)}e^{${affine(k, m)}}`, [er(T`e^{${affine(k, m)}}`, T`$\big(e^{ax+b}\big)'=a\,e^{ax+b}$ : il manque le facteur $${k}$.`), er(T`(${affine(k, m)})e^{${affine(k - 1, m)}}`, "L'exponentielle n'est pas une puissance de x.")], { prefixe: "f'(x)=" }),
         indices: [T`$\big(e^{ax+b}\big)'=a\,e^{ax+b}$`], correction: T`$f'(x)=${coefT(k)}e^{${affine(k, m)}}$`
-      };
-      return {
-        enonce: T`Calcule la dérivée de $f(x)=\cos(${affine(k, 0)})$.`,
-        attendu: FN(T`${coefT(-k)}\sin(${affine(k, 0)})`, [er(T`-\sin(${affine(k, 0)})`, T`$\big(g(ax+b)\big)'=a\,g'(ax+b)$ : il manque le facteur $${k}$.`), er(T`${coefT(k)}\sin(${affine(k, 0)})`, T`$(\cos)'=-\sin$ : attention au signe.`)], { prefixe: "f'(x)=" }),
-        indices: [T`$(\cos u)'$ avec $u=${affine(k, 0)}$ : $\big(\cos(ax)\big)'=-a\sin(ax)$.`], correction: T`$f'(x)=-${par(k)}\sin(${affine(k, 0)})=${coefT(-k)}\sin(${affine(k, 0)})$`
       };
     }
   ],
@@ -398,7 +392,7 @@ CAPACITES.push(
     methode: [
       "Place le point sur le cercle : le signe du cosinus se lit sur l'axe horizontal, celui du sinus sur l'axe vertical.",
       T`Pour la mesure principale (dans $]-\pi\,;\pi]$), enlève ou ajoute des tours complets $2\pi$.`,
-      "Au clavier, √ et π sont dans l'onglet « e, √, cos »."
+      "Au clavier, √ et π sont dans l'onglet « e, √, π »."
     ],
     piege: T`$\frac{\sqrt3}{2}\approx0{,}87$ est le plus grand des trois : c'est le cosinus du <em>petit</em> angle $\frac{\pi}{6}$.`
   },
