@@ -18,7 +18,11 @@ sens de variation) ; second degré (discriminant, forme canonique, factorisation
 exponentielle, trigonométrie ; produit scalaire et géométrie repérée (vecteur normal, cercles) ; probabilités
 totales, indépendance et variables aléatoires.
 
-L'élève choisit son niveau (onglets Seconde / Première spécialité) ; chaque domaine se présente comme un
+**Maths spécifiques** (1re générale sans spécialité, 10 capacités) et **Première technologique**, STMG comprise
+(15 capacités) : programmes du BO du 2 avril 2026, sans discriminant ni terme général hors programme. Ces parcours
+partagent des capacités avec la seconde et la spécialité (`js/capacites-premiere-tronc.js`).
+
+L'élève choisit son parcours (onglets Seconde / Première spécialité / Maths spécifiques / Première techno) ; chaque domaine se présente comme un
 parcours illustré, capacité par capacité (`js/presentation.js`).
 
 ## Épreuve anticipée de première : sujets blancs d'automatismes

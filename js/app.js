@@ -71,10 +71,12 @@ const logoSaut = `<svg class="saut" viewBox="0 -8 120 78" aria-hidden="true"><pa
 const NIVEAUX_SCOL = () => [...new Set(DOMAINES.map(d => d.niveau))];
 const niveauCourant = () => NIVEAUX_SCOL().includes(S.niveau) ? S.niveau : NIVEAUX_SCOL()[0];
 const domainesDu = niv => DOMAINES.filter(d => d.niveau === niv);
-const NOM_NIVEAU = { "Seconde": "Seconde", "Première": "Première spécialité" };
+const NOM_NIVEAU = { "Seconde": "Seconde", "Première": "Première spécialité", "Première spécifique": "Maths spécifiques", "Première techno": "Première STMG, techno" };
+/* Profil d'épreuve anticipée qui correspond à chaque niveau. */
+const PROFIL_NIVEAU = { "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" };
 /* Toutes les capacités, domaine par domaine ; domaine d'une capacité. */
-const TOUTES = () => DOMAINES.flatMap(d => d.capacites);
-const domaineDe = id => DOMAINES.find(d => d.capacites.includes(id)) || DOMAINES[0];
+const TOUTES = () => [...new Set(DOMAINES.flatMap(d => d.capacites))];   // une capacité peut être partagée par plusieurs niveaux
+const domaineDe = id => DOMAINES.find(d => d.niveau === niveauCourant() && d.capacites.includes(id)) || DOMAINES.find(d => d.capacites.includes(id)) || DOMAINES[0];
 const evalue = d => d.capacites.some(id => niveau(id) !== undefined);
 
 /* Ce que l'élève a de mieux à faire maintenant. */
@@ -97,7 +99,7 @@ const V = {};
 V.accueil = z => {
   const et = prochaineEtape(), dejaVu = DOMAINES.some(evalue);
   const carteDom = d => { const acq = d.capacites.filter(id => niveau(id) >= 3).length; return `<a class="domaine" href="#/carte/${d.id}">
-      <span class="niveau-scol">${d.niveau}</span><strong>${d.titre}</strong>
+      <span class="niveau-scol">${NOM_NIVEAU[d.niveau] || d.niveau}</span><strong>${d.titre}</strong>
       <span class="muet">${pluriel(d.capacites.length, "capacité")}${evalue(d) ? ` · ${acq} acquise${acq > 1 ? "s" : ""}` : ""}</span>
       <span class="barre-dom">${d.capacites.map(id => `<i class="${STATUTS[statut(id)].classe}"></i>`).join("")}</span></a>`; };
   z.innerHTML = `
@@ -130,7 +132,7 @@ V.carte = (z, idDom) => {
   <nav class="choix-dom" aria-label="Domaines"><a href="#/carte" ${!idDom ? 'aria-current="page"' : ""}>Tous les domaines</a>${DOMAINES.map(d => `<a href="#/carte/${d.id}" ${idDom === d.id ? 'aria-current="page"' : ""}>${d.titre}</a>`).join("")}</nav>
   <div class="legende">${["nv", "tr", "ec", "ac", "co"].map(st => `<span class="puce ${STATUTS[st].classe}">${STATUTS[st].nom}</span>`).join("")}</div>
   ${doms.map(d => `<section class="dom-carte">
-    <h2><span class="niveau-scol">${d.niveau}</span> ${d.titre}</h2>
+    <h2><span class="niveau-scol">${NOM_NIVEAU[d.niveau] || d.niveau}</span> ${d.titre}</h2>
     <p class="intro">${d.resume}</p>
     <ol class="carte">${d.capacites.map((id, i) => {
       const c = capParId(id), s = S.caps[id];
@@ -148,7 +150,7 @@ V.test = (z, idDom) => {
   const d = DOMAINES.find(x => x.id === idDom) || DOMAINES[0];
   z.innerHTML = `
   <div class="etroit">
-    <p class="sur-titre">${d.niveau} · ${d.titre}</p><h1>Faire le point</h1>
+    <p class="sur-titre">${NOM_NIVEAU[d.niveau] || d.niveau} · ${d.titre}</p><h1>Faire le point</h1>
     <p class="intro">${pluriel(d.capacites.length, "question")}, une par capacité. Il n'y a pas de note et pas de piège : réponds comme tu peux, sans calculatrice, avec un brouillon.</p>
     <ul class="prose">
       <li>Si tu ne sais pas, touche « Je ne sais pas » : c'est une information utile, pas un échec.</li>
@@ -202,7 +204,7 @@ V.cap = (z, id, onglet) => {
   z.innerHTML = `
   <a class="retour" href="#/carte/${domaineDe(id).id}">Ma carte</a>
   <header class="tete-cap">
-    <div><p class="sur-titre">${domaineDe(id).niveau} · ${domaineDe(id).titre}</p><h1>${c.titre}</h1>
+    <div><p class="sur-titre">${NOM_NIVEAU[domaineDe(id).niveau] || domaineDe(id).niveau} · ${domaineDe(id).titre}</p><h1>${c.titre}</h1>
     <p class="programme"><span class="etiquette-bo">Programme</span> ${rendre(c.bo)}</p></div>
     <div class="niveau-cap" id="niv">${jauge(b)}${puce(id)}<p>${messageNiveau(id)}</p></div>
   </header>
@@ -378,7 +380,7 @@ const reglagesDefaut = p => ({ profil: p, n: PROFILS[p].questions, minutes: PROF
 const famillesDuNiveau = niv => FAMILLES.filter(f => f.gens.some(g => niv === "tous" || String(g.niv) === niv)).map(f => f.id);
 let copieEnCours = null;                    // minuterie de l'épreuve en cours
 V.bac = z => {
-  const R = Object.assign(reglagesDefaut("spe"), S.bac && S.bac.reglages);
+  const R = Object.assign(reglagesDefaut(PROFIL_NIVEAU[niveauCourant()] || "spe"), S.bac && S.bac.reglages);
   const tout = !R.familles.length;
   z.innerHTML = `<div class="etroit">
     <p class="sur-titre">Première · Spécialité, maths spécifiques ou voie technologique</p>

@@ -4,7 +4,7 @@
 const CLE = "tremplin.prof.v1", SANS = "";
 const $ = (s, r = document) => r.querySelector(s);
 const h = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const CAPS = DOMAINES.flatMap(d => d.capacites.map(capParId));
+const CAPS = [...new Set(DOMAINES.flatMap(d => d.capacites))].map(capParId);   // sans doublon : des capacités sont partagées entre niveaux
 let filtreDom = "";                                  // domaine affiché dans les tableaux ("" : tous)
 const vues = () => CAPS.filter(c => !filtreDom || DOMAINES.find(d => d.id === filtreDom).capacites.includes(c.id));
 const selDom = () => `<label for="dom" class="en-ligne">Domaine</label><select id="dom"><option value="">Tous les domaines</option>${DOMAINES.map(d => `<option value="${d.id}" ${filtreDom === d.id ? "selected" : ""}>${h(d.niveau + " · " + d.titre)}</option>`).join("")}</select>`;

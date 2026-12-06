@@ -24,14 +24,20 @@ const ILLUS = {
     <path class="il-pointille" d="M42 24H90M66 72L90 24"/>${fleche(18, 72, 42, 24, "")}${fleche(18, 72, 66, 72, "il-bleu")}${fleche(18, 72, 90, 24, "il-acc")}<circle class="il-encre" cx="18" cy="72" r="4.5"/>`,
   suites: `<path class="il-axe" d="M10 82h102M14 86V6"/><path class="il-pointille" d="M${PTS_SUITE.map(p => p.join(" ")).join("L")}"/>${PTS_SUITE.map(([x, y], k) => `<circle class="${k === 5 ? "il-accent" : "il-encre"}" cx="${x}" cy="${y}" r="${k === 5 ? 6.5 : 4.5}"/>`).join("")}`,
   "second-degre": `<path class="il-axe" d="M8 56h104M20 86V6"/><path class="il-pointille" d="M60 10V78"/><path class="il-courbe" d="M18 28.5Q60 127.5 102 28.5"/><circle class="il-encre" cx="32" cy="56" r="5"/><circle class="il-encre" cx="88" cy="56" r="5"/><circle class="il-accent" cx="60" cy="78" r="6"/><text class="il-txt" x="96" y="84" text-anchor="middle">Δ</text>`,
+  polynomes: `<path class="il-axe" d="M8 56h104M20 86V6"/><path class="il-pointille" d="M60 10V78"/><path class="il-courbe" d="M18 28.5Q60 127.5 102 28.5"/><circle class="il-encre" cx="32" cy="56" r="5"/><circle class="il-encre" cx="88" cy="56" r="5"/><circle class="il-accent" cx="60" cy="78" r="6"/><text class="il-txt" x="96" y="84" text-anchor="middle">x³</text>`,
   analyse: `<path class="il-axe" d="M10 80h102M18 86V6"/><path class="il-courbe" d="M22 76C52 74 74 54 108 12"/><path class="il-tangente" d="M40 79L100 28.3"/><circle class="il-encre" cx="67.6" cy="55.7" r="5"/>`,
   "geometrie-1": `<path class="il-pointille" d="M70 18V70"/><path class="il-trait" d="M62 70v-8h8"/>${fleche(18, 70, 100, 70, "")}${fleche(18, 70, 70, 18, "il-acc")}<circle class="il-encre" cx="18" cy="70" r="4.5"/><text class="il-txt" x="96" y="40" text-anchor="middle">u·v</text>`,
   probas: `<path class="il-trait" d="M14 46L55 20M14 46L55 72M55 20L100 8M55 20L100 32M55 72L100 60M55 72L100 84"/><circle class="il-encre" cx="14" cy="46" r="5"/><circle class="il-accent" cx="55" cy="20" r="6"/><circle class="il-pale" cx="55" cy="72" r="6"/>
     <circle class="il-accent" cx="100" cy="8" r="4"/><circle class="il-pale" cx="100" cy="32" r="4"/><circle class="il-pale" cx="100" cy="60" r="4"/><circle class="il-encre" cx="100" cy="84" r="4"/>`,
+  evolutions: `<path class="il-axe" d="M10 80h100"/><rect class="il-pale" x="16" y="54" width="18" height="26" rx="3"/><rect class="il-pale" x="40" y="47.5" width="18" height="32.5" rx="3"/><rect class="il-pale" x="64" y="39.4" width="18" height="40.6" rx="3"/><rect class="il-accent" x="88" y="29.200000000000003" width="18" height="50.8" rx="3"/>
+    ${fleche(22, 44, 96, 18, "il-acc")}<text class="il-txt il-petit" x="34" y="22" text-anchor="middle">×1,25</text>`,
+  nuage: `<path class="il-axe" d="M10 82h102M16 86V6"/><path class="il-tangente" d="M20 73.9L110 24.8"/>${[[26, 66], [36, 70], [44, 58], [54, 60], [62, 48], [72, 50], [80, 38], [90, 40], [100, 26]].map(([x, y]) => `<circle class="il-encre" cx="${x}" cy="${y}" r="4"/>`).join("")}<circle class="il-accent" cx="62.7" cy="50.7" r="6.5"/>`,
   bac: `<rect class="il-pale" x="20" y="8" width="62" height="76" rx="8"/><path class="il-trait" d="M32 26h38M32 40h38M32 54h24"/><circle class="il-accent" cx="86" cy="62" r="18"/><path class="il-aiguille" d="M86 62V50M86 62l8 5"/>`,
   flash: `<path class="il-eclair" d="M66 6L30 50h26l-8 34 40-48H62z"/>`
 };
-const illus = id => `<svg class="illus" viewBox="0 0 120 90" aria-hidden="true">${ILLUS[id] || ILLUS.calcul}</svg>`;
+/* Domaines des premières spécifique et techno : illustrations communes. */
+const ILLUS_ALIAS = { "ms-info": "nuage", "ms-alea": "probas", "ms-evolution": "suites", "ms-variation": "analyse", "tt-evolutions": "evolutions", "tt-suites": "suites", "tt-fonctions": "polynomes", "tt-derivation": "analyse", "tt-stats": "nuage", "tt-probas": "probas" };
+const illus = id => `<svg class="illus" viewBox="0 0 120 90" aria-hidden="true">${ILLUS[id] || ILLUS[ILLUS_ALIAS[id]] || ILLUS.calcul}</svg>`;
 
 /* Progression d'un domaine : capacités acquises (ou consolidées) et en cours. */
 function progression(d) {
@@ -64,7 +70,7 @@ function tuile(d) {
   const p = progression(d);
   return `<a class="tuile" href="#/carte/${d.id}" style="--teinte:var(--t-${d.id}, var(--accent))">
     <span class="tuile-illus">${illus(d.id)}</span>
-    <span class="tuile-corps"><span class="niveau-scol">${d.niveau}</span><strong>${d.titre}</strong>
+    <span class="tuile-corps"><span class="niveau-scol">${NOM_NIVEAU[d.niveau] || d.niveau}</span><strong>${d.titre}</strong>
     <span class="tuile-resume">${d.resume}</span>
     <span class="tuile-pied">${anneau(d, 52)}<span class="barre-dom">${d.capacites.map(id => `<i class="${STATUTS[statut(id)].classe}"></i>`).join("")}</span><span class="tuile-go" aria-hidden="true">→</span></span></span></a>`;
 }
@@ -140,7 +146,7 @@ V.carte = (z, idDom) => {
   <section class="dom-carte" id="parcours">
     <header class="banniere ${teinte(d)}">
       <div class="ban-illus">${illus(d.id)}</div>
-      <div class="ban-texte"><span class="niveau-scol">${d.niveau}</span><h2>${d.titre}</h2><p>${d.resume}</p>
+      <div class="ban-texte"><span class="niveau-scol">${NOM_NIVEAU[d.niveau] || d.niveau}</span><h2>${d.titre}</h2><p>${d.resume}</p>
         <div class="actions">${evalue(d) ? `<a class="btn secondaire" href="#/test/${d.id}">Refaire le test</a>` : `<a class="btn" href="#/test/${d.id}">Faire le point (${pluriel(d.capacites.length, "question")})</a>`}</div></div>
       <div class="ban-anneau">${anneau(d, 96)}<span>${p.ac ? `${p.pct} % acquis` : evalue(d) ? "En route !" : "Pas encore évalué"}</span></div>
     </header>
@@ -187,6 +193,8 @@ function indexCaps() {
     return { c, d, i, fort: sansAccents(`${c.titre} ${c.court}`), faible: sansAccents(`${d.titre} ${texteBrut(c.bo)} ${c.fiche.essentiel.map(texteBrut).join(" ")}`) };
   })));
 }
+/* Une capacité partagée entre niveaux n'apparaît qu'une fois : dans le niveau choisi si elle en fait partie. */
+const entreesUniques = es => { const vu = new Map(); for (const e of es) { const d = vu.get(e.c.id); if (!d || (d.d.niveau !== niveauCourant() && e.d.niveau === niveauCourant())) vu.set(e.c.id, e); } return [...vu.values()]; };
 function chercherCaps(q) {
   const mots = sansAccents(q).split(/[^a-z0-9²]+/).filter(m => m.length > 1);
   if (!mots.length) return [];
@@ -194,7 +202,7 @@ function chercherCaps(q) {
     let score = 0;
     for (const m of mots) { const racine = m.length > 4 ? m.slice(0, -1) : m; if (e.fort.includes(racine)) score += 3; else if (e.faible.includes(racine)) score += 1; else return null; }
     return { ...e, score: score + (e.d.niveau === niveauCourant() ? .5 : 0) };
-  }).filter(Boolean).sort((a, b) => b.score - a.score);
+  }).filter(Boolean).sort((a, b) => b.score - a.score).filter((e, i, t) => t.findIndex(f => f.c.id === e.c.id) === i);
 }
 const ligneCap = e => `<li><a class="res-cap" href="#/cap/${e.c.id}"><span class="res-titre">${e.c.titre}</span><span class="res-dom">${NOM_NIVEAU[e.d.niveau] || e.d.niveau} · ${e.d.titre}</span><span class="res-etat">${puce(e.c.id)}${aReviser(e.c.id) ? `<span class="puce st-rev">À réviser</span>` : ""}</span></a></li>`;
 function boiteRecherche(id) {
@@ -243,7 +251,7 @@ const filtreOk = (id, f) => f === "tout" || (f === "rev" ? aReviser(id) : f === 
 V.capacites = z => {
   let filtre = "tout", q = "";
   z.innerHTML = `<div class="carte-tete"><h1>Toutes les capacités</h1><button type="button" class="btn secondaire" id="imprimer-index">Imprimer</button></div>
-    <p class="intro">${CAPACITES.length} capacités : ${NIVEAUX_SCOL().map(nv => `${domainesDu(nv).reduce((n, d) => n + d.capacites.length, 0)} en ${(NOM_NIVEAU[nv] || nv).toLowerCase()}`).join(" et ")}. Touche une capacité pour ouvrir sa fiche, son exercice guidé et ses exercices.</p>
+    <p class="intro">${CAPACITES.length} capacités, réparties en ${NIVEAUX_SCOL().length} parcours : ${NIVEAUX_SCOL().map(nv => `${NOM_NIVEAU[nv] || nv} (${domainesDu(nv).reduce((n, d) => n + d.capacites.length, 0)})`).join(", ")}. Certaines sont communes à plusieurs parcours. Touche une capacité pour ouvrir sa fiche, son exercice guidé et ses exercices.</p>
     <div class="index-outils"><input id="q-index" type="search" placeholder="Filtrer : fraction, dérivée, cercle…" autocomplete="off" aria-label="Filtrer les capacités">
     <div class="filtres" role="group" aria-label="Filtrer par état">${FILTRES_INDEX.map(([k, t]) => `<button type="button" class="filtre" data-f="${k}" aria-pressed="${k === "tout"}">${t}<span class="nb"></span></button>`).join("")}</div></div>
     <div id="index-corps"></div>`;

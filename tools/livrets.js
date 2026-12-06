@@ -8,7 +8,7 @@
 // par tools/captures.py). Pensé pour l'impression en noir et blanc : le texte reste à l'encre, l'orange habille.
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
-const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("automatismes.js") +
+const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("automatismes.js") +
   "; return { CAPACITES, DOMAINES, FAMILLES, PROFILS, NIVEAUX_GENS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions };")();
 const { CAPACITES, DOMAINES, FAMILLES, PROFILS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions } = M;
 const OUT = path.resolve(process.argv[2] || "livrets"), FIG = path.join(OUT, "figures");
@@ -422,7 +422,7 @@ const miseEnOeuvre = String.raw`\chapitre[Tremplin s'adresse d'abord aux élève
 \section{Correction automatique}
 Les réponses sont vérifiées exactement (calcul sur les fractions et les polynômes, sans arrondi), et leur \textbf{forme} est contrôlée : développée et réduite, factorisée complètement, fraction irréductible, une seule puissance, écriture décimale, crochets d'un intervalle. Une valeur juste mais mal présentée reçoit « Presque », avec ce qu'il reste à faire. Les ensembles de solutions et les intervalles ont leur propre zone de saisie.
 \section{Conformité aux programmes}
-Les ${nbNiv("Seconde")} capacités de seconde suivent le programme du BO n\textsuperscript{o}~14 du 2 avril 2026 : calcul numérique et algébrique, nombres réels, fonctions, vecteurs et géométrie repérée, statistiques et probabilités. Comme le précise ce programme, le calcul d'une probabilité à l'aide d'une partition de l'univers n'est pas proposé en seconde : il arrive en première. Les ${nbNiv("Première")} capacités de première suivent le programme de l'enseignement de spécialité : suites, second degré, dérivation, exponentielle, trigonométrie, produit scalaire, probabilités conditionnelles et variables aléatoires. Chaque élève choisit son niveau sur sa carte.
+Les ${nbNiv("Seconde")} capacités de seconde suivent le programme du BO n\textsuperscript{o}~14 du 2 avril 2026 : calcul numérique et algébrique, nombres réels, fonctions, vecteurs et géométrie repérée, statistiques et probabilités. Comme le précise ce programme, le calcul d'une probabilité à l'aide d'une partition de l'univers n'est pas proposé en seconde : il arrive en première. Les ${nbNiv("Première")} capacités de première suivent le programme de l'enseignement de spécialité : suites, second degré, dérivation, exponentielle, trigonométrie, produit scalaire, probabilités conditionnelles et variables aléatoires. Deux autres parcours suivent les programmes de première du même BO : les mathématiques spécifiques intégrées à l'enseignement scientifique (${nbNiv("Première spécifique")} capacités) et la première technologique, STMG comprise (${nbNiv("Première techno")} capacités) ; ils partagent certaines capacités avec la seconde et la spécialité, sans discriminant ni formule hors programme. Chaque élève choisit son parcours sur sa carte.
 
 L'onglet \textbf{Bac 1\textsuperscript{re}} suit la note de service du 11 septembre 2026 (BO spécial n\textsuperscript{o}~4) : première partie notée sur 6 points, questions à réponses courtes, sans calculatrice. Les automatismes sont ceux des programmes de première (liste identique en spécialité, en mathématiques spécifiques et en voie technologique), auxquels s'ajoutent ceux de seconde que ces programmes demandent d'entretenir. Par défaut, un sujet reprend le format des sujets de juin 2026 : 8 questions en voie générale, 12 en voie technologique. Le professeur peut choisir le niveau (seconde, première ou les deux), les familles, le nombre de questions et la durée.
 L'onglet \textbf{Flash} couvre toute la liste « Automatismes » du programme de seconde (${nSeconde} types de questions aux nombres tirés au hasard) : séries de 10 questions sur un thème ou tout mélangé, liste du programme bloc par bloc avec une série par bloc, bilan qui rappelle chaque question manquée et sa réponse.
@@ -449,26 +449,32 @@ Lien « Espace professeur » en bas du site. Les élèves vous envoient leur cod
 /* ---------- Écriture des trois documents ---------- */
 function livretEleve(niveau) {
   const doms = DOMAINES.filter(d => d.niveau === niveau), seconde = niveau === "Seconde";
-  let t = preambule("Livret de l'élève") + couverture({ type: seconde ? "Livret de l'élève · Seconde" : "Livret de l'élève · Première", capture: "capacite.png",
-    chapo: seconde ? "Faire le point, comprendre ses erreurs, puis ancrer les bons réflexes. Une capacité à la fois, à ton rythme : sur le site, et sur papier avec ce livret."
-      : "Suites, second degré, dérivation, exponentielle, trigonométrie, produit scalaire, probabilités : reprendre chaque capacité de première spécialité à ton rythme, et préparer l'épreuve anticipée.",
+  const INFO = {
+    "Seconde": ["Livret de l'élève · Seconde", "Faire le point, comprendre ses erreurs, puis ancrer les bons réflexes. Une capacité à la fois, à ton rythme : sur le site, et sur papier avec ce livret."],
+    "Première": ["Livret de l'élève · Première", "Suites, second degré, dérivation, exponentielle, trigonométrie, produit scalaire, probabilités : reprendre chaque capacité de première spécialité à ton rythme, et préparer l'épreuve anticipée."],
+    "Première spécifique": ["Livret · Maths spécifiques", "Évolutions, données croisées, ajustement, hasard, suites, fonctions et dérivées : les mathématiques de l'enseignement scientifique, capacité par capacité, et l'épreuve anticipée."],
+    "Première techno": ["Livret · Première STMG, techno", "Évolutions et indices, suites, polynômes, dérivation, statistiques et probabilités : le programme de première technologique, capacité par capacité, et l'épreuve anticipée."]
+  }[niveau];
+  let t = preambule("Livret de l'élève") + couverture({ type: INFO[0], capture: "capacite.png",
+    chapo: INFO[1],
     bas: troisTemps }) + sommaire(true) + utiliser("Utiliser Tremplin", true, doms);
   doms.forEach((d, k) => {
     t += ouvertureDomaine(d, k + 1);
     d.capacites.forEach(id => { const c = capParId(id); t += "\\needspace{0.42\\textheight}\\vspace{14pt}\n" + fiche(c) + exercicesPapier(c, 4, 1000 + c.num * 17, false); });
   });
   if (seconde) t += automatismesSeconde(false);
-  else t += `\\chapitre[Un sujet au format de la première partie de l'épreuve anticipée de mathématiques. Pour en avoir d'autres, corrigés automatiquement, va dans l'onglet \\textbf{Bac 1\\textsuperscript{re}} du site.]{Première \\textperiodcentered{} épreuve anticipée}{Un sujet blanc d'automatismes}\n` + sujet("spe", 2027, false);
+  else t += `\\chapitre[Un sujet au format de la première partie de l'épreuve anticipée de mathématiques. Pour en avoir d'autres, corrigés automatiquement, va dans l'onglet \\textbf{Bac 1\\textsuperscript{re}} du site.]{Première \\textperiodcentered{} épreuve anticipée}{Un sujet blanc d'automatismes}\n` + sujet({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau], 2027, false);
   return t + "\\end{document}\n";
 }
 function guideEnseignant() {
+  const dejaVus = new Set();   // une capacité partagée entre niveaux n'a qu'une fiche dans le guide
   let t = preambule("Guide de l'enseignant") + couverture({ type: "Guide de l'enseignant", capture: "prof.png",
     chapo: "Tout le contenu du site : fiches, exemples, erreurs repérées automatiquement, exercices papier corrigés et sujets blancs d'automatismes corrigés.",
     bas: troisTemps }) + sommaire(false) + miseEnOeuvre + utiliser("Ce que voit l'élève", false);
   DOMAINES.forEach((d, k) => {
     if (d === DOMAINES.find(e => e.niveau === "Première")) t += automatismesSeconde(true);
     t += ouvertureDomaine(d, DOMAINES.filter(e => e.niveau === d.niveau).indexOf(d) + 1);
-    d.capacites.forEach(id => { const c = capParId(id); t += "\\needspace{0.42\\textheight}\\vspace{14pt}\n" + fiche(c) + erreursReperees(c) + exercicesPapier(c, 4, 1000 + c.num * 17, true); });
+    d.capacites.filter(id => !dejaVus.has(id) && dejaVus.add(id)).forEach(id => { const c = capParId(id); t += "\\needspace{0.42\\textheight}\\vspace{14pt}\n" + fiche(c) + erreursReperees(c) + exercicesPapier(c, 4, 1000 + c.num * 17, true); });
   });
   t += `\\chapitre[Trois sujets au format par défaut, un par enseignement. Le sujet de spécialité est celui du livret de l'élève : son corrigé est ici.]{Première \\textperiodcentered{} épreuve anticipée}{Sujets blancs corrigés}\n`;
   t += sujet("spe", 2027, true) + "\\clearpage\n" + sujet("spec", 2028, true) + "\\clearpage\n" + sujet("techno", 2029, true);
@@ -486,7 +492,7 @@ function priseEnMain() {
   return preambule("Guide de prise en main") + couverture({ type: "Guide de prise en main", capture: "prof.png",
     chapo: "Pour l'enseignant : principes, mise en œuvre en classe et espace professeur. Un site pour l'accompagnement personnalisé, sans compte ni serveur.",
     bas: troisTemps }) + sommaire(false) + miseEnOeuvre + utiliser("Ce que voit l'élève", false) +
-    `\\chapitre[${nbNiv("Seconde")} capacités de seconde et ${nbNiv("Première")} capacités de première spécialité, les automatismes de seconde en séries flash, et des sujets blancs d'automatismes pour l'épreuve anticipée de première.]{Vue d'ensemble}{Le contenu}\n${contenu}
+    `\\chapitre[${nbNiv("Seconde")} capacités de seconde, ${nbNiv("Première")} de première spécialité, ${nbNiv("Première spécifique")} de maths spécifiques et ${nbNiv("Première techno")} de première technologique, les automatismes de seconde en séries flash, et des sujets blancs d'automatismes pour l'épreuve anticipée de première.]{Vue d'ensemble}{Le contenu}\n${contenu}
 \\begin{tcolorbox}[enhanced,arc=8pt,boxrule=.9pt,colframe=sable2,colback=white,left=12pt,right=12pt,top=9pt,bottom=9pt,before skip=6pt,after skip=6pt]
 {\\small\\bfseries\\color{encre2}SECONDE \\textperiodcentered{} AUTOMATISMES}\\par{\\titremoyen\\large Séries flash}\\par\\vspace{5pt}
 {\\small\\raggedright Toute la liste « Automatismes » du programme de seconde, en ${nSeconde} types de questions : ${PROGRAMME_AUTOMATISMES.map(b => texte(b.titre).toLowerCase()).join(", ")}.\\par}
@@ -507,6 +513,8 @@ for (const [dos, motif] of [["polices-tex", /\.(ttf|txt)$/], ["captures", /\.png
 }
 fs.writeFileSync(path.join(OUT, "livret-eleve.tex"), finir(livretEleve("Seconde")));
 fs.writeFileSync(path.join(OUT, "livret-eleve-premiere.tex"), finir(livretEleve("Première")));
+fs.writeFileSync(path.join(OUT, "livret-eleve-specifique.tex"), finir(livretEleve("Première spécifique")));
+fs.writeFileSync(path.join(OUT, "livret-eleve-techno.tex"), finir(livretEleve("Première techno")));
 fs.writeFileSync(path.join(OUT, "guide-enseignant.tex"), finir(guideEnseignant()));
 fs.writeFileSync(path.join(OUT, "guide-prise-en-main.tex"), finir(priseEnMain()));
 console.log(`Documents écrits dans ${OUT} (${nFig} figures).`);

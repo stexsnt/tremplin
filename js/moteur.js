@@ -283,6 +283,11 @@ function memesValeurs(a, b, x, points) {
   }
   return k >= 3 ? true : null;
 }
+/* Une seule puissance d'une base numérique donnée : 2^{3x}. */
+function formeUnePuissance(n, base) {
+  const s = sansPar(n), b = s.k === "^" ? sansPar(s.a) : null;
+  return b && b.k === "n" && !b.dec && b.v.n === base && b.v.d === 1 ? "" : "puissance";
+}
 /* Une seule exponentielle : e^{…} ou exp(…), éventuellement précédée d'un signe moins. */
 function formeExpSeule(n) {
   let s = sansPar(n); if (s.k === "-") s = sansPar(s.a);
@@ -447,7 +452,7 @@ function verifier(att, saisie) {
       const ok = memesValeurs(a, b, x, att.points);
       if (ok === null) throw new ErreurLecture("Je n'arrive pas à calculer ta réponse.");
       if (ok) {
-        const raison = att.forme === "exp-seule" ? formeExpSeule(a) : "";
+        const raison = att.forme === "exp-seule" ? formeExpSeule(a) : att.forme === "une-puissance" ? formeUnePuissance(a, att.base) : "";
         return raison ? { etat: "forme", msg: (att.msgForme && att.msgForme[raison]) || MSG_FORME[raison] } : { etat: "juste" };
       }
       for (const e of att.erreurs || []) { try { if (memesValeurs(a, lire(e.valeur), x, att.points)) return { etat: e.etat || "faux", msg: e.msg }; } catch (z) { /* ignorée */ } }
