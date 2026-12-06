@@ -581,8 +581,8 @@ label.eteint { opacity: .4; }
 .noeud-carte strong { font-size: 1.04rem; line-height: 1.25; }
 .noeud-carte .etat { display: flex; gap: .35rem; flex-wrap: wrap; }
 .noeud.ici .noeud-rond { border-color: var(--accent); box-shadow: 0 5px 0 var(--accent-fonce), 0 0 0 6px var(--accent-pale); }
-.noeud.ici .noeud-rond::after { content: ""; position: absolute; top: -.55rem; right: -.35rem; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--accent); animation: rebond 1.3s cubic-bezier(.3, 0, .4, 1) infinite; }
-@keyframes rebond { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-.7rem); } 60% { transform: translateY(-.55rem); } }
+.noeud.ici .noeud-rond::after { content: ""; position: absolute; top: -.55rem; right: -.35rem; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--accent); animation: rebond-etape 1.3s cubic-bezier(.3, 0, .4, 1) infinite; }
+@keyframes rebond-etape { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-.7rem); } 60% { transform: translateY(-.55rem); } }
 @media (prefers-reduced-motion: reduce) { .noeud.ici .noeud-rond::after { animation: none; } .tuile, .tuile .illus, .noeud-rond { transition: none; } }
 @media (max-width: 560px) { .noeud-rond { width: 3.4rem; height: 3.4rem; font-size: 1.3rem; } .parcours { --pas: .9rem; gap: 1.1rem; } .noeud { gap: .7rem; } }
 @media (max-width: 560px) {
