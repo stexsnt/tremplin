@@ -71,7 +71,7 @@ const logoSaut = `<svg class="saut" viewBox="0 -8 120 78" aria-hidden="true"><pa
 const NIVEAUX_SCOL = () => [...new Set(DOMAINES.map(d => d.niveau))];
 const niveauCourant = () => NIVEAUX_SCOL().includes(S.niveau) ? S.niveau : NIVEAUX_SCOL()[0];
 const domainesDu = niv => DOMAINES.filter(d => d.niveau === niv);
-const NOM_NIVEAU = { "Seconde": "Seconde", "Première": "Première spécialité", "Première spécifique": "Maths spécifiques", "Première techno": "Première STMG, techno" };
+const NOM_NIVEAU = { "Seconde": "Seconde", "Première": "Première spécialité", "Première spécifique": "Maths spécifiques", "Première techno": "Première STMG, techno", "Terminale": "Terminale spécialité", "Maths expertes": "Maths expertes", "Maths complémentaires": "Maths complémentaires" };
 /* Profil d'épreuve anticipée qui correspond à chaque niveau. */
 const PROFIL_NIVEAU = { "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" };
 /* Toutes les capacités, domaine par domaine ; domaine d'une capacité. */

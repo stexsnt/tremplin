@@ -35,8 +35,25 @@ const ILLUS = {
   bac: `<rect class="il-pale" x="20" y="8" width="62" height="76" rx="8"/><path class="il-trait" d="M32 26h38M32 40h38M32 54h24"/><circle class="il-accent" cx="86" cy="62" r="18"/><path class="il-aiguille" d="M86 62V50M86 62l8 5"/>`,
   flash: `<path class="il-eclair" d="M66 6L30 50h26l-8 34 40-48H62z"/>`
 };
+/* Terminale : courbes calculées point par point pour rester exactes. */
+const traceF = (f, x0, x1, pas = 2) => { const t = []; for (let x = x0; x <= x1 + 1e-9; x += pas) t.push(`${+x.toFixed(1)} ${+f(x).toFixed(1)}`); return "M" + t.join("L"); };
+const F_LIM = x => 26 + 52 * Math.exp(-(x - 20) / 18);                    // tend vers l'asymptote y = 26
+const F_LN = x => 62 - 20 * Math.log((x - 12) / 24);                      // ln, nul en x = 36
+const F_AIRE = x => 60 - 30 * Math.sin((x - 14) * Math.PI / 100);
+const BINO = [1, 6, 15, 20, 15, 6, 1];
+const HEPTA = Array.from({ length: 7 }, (_, k) => [+(60 + 32 * Math.sin(2 * k * Math.PI / 7)).toFixed(1), +(46 - 32 * Math.cos(2 * k * Math.PI / 7)).toFixed(1)]);
+Object.assign(ILLUS, {
+  limites: `<path class="il-axe" d="M10 82h102M18 86V6"/><path class="il-pointille" d="M18 26H112"/><path class="il-courbe" d="${traceF(F_LIM, 20, 110)}"/><text class="il-txt il-petit" x="104" y="20" text-anchor="end">ℓ</text>`,
+  logarithme: `<path class="il-axe" d="M8 62h104M12 86V6"/><path class="il-courbe" d="${traceF(F_LN, 13.5, 110, 1.5)}"/><circle class="il-accent" cx="36" cy="62" r="5.5"/><text class="il-txt il-petit" x="98" y="28" text-anchor="middle">ln</text>`,
+  integrales: `<path class="il-aire" d="M34 80${traceF(F_AIRE, 34, 94).replace("M", "L")}L94 80Z"/><path class="il-axe" d="M10 80h102M18 86V6"/><path class="il-courbe" d="${traceF(F_AIRE, 20, 108)}"/><path class="il-trait" d="M34 80V${F_AIRE(34).toFixed(1)}M94 80V${F_AIRE(94).toFixed(1)}"/><text class="il-txt" x="64" y="66" text-anchor="middle">∫</text>`,
+  espace: `<path class="il-cache" d="M18 78L48 60H96M48 60V12"/><path class="il-trait" d="M18 30h48v48H18zM18 30L48 12h48L66 30M96 12v48L66 78"/>${fleche(18, 78, 96, 12, "il-acc")}<circle class="il-encre" cx="18" cy="78" r="5"/>`,
+  binomiale: `<path class="il-axe" d="M10 82h100"/>${BINO.map((b, k) => `<rect class="${k === 3 ? "il-accent" : "il-pale"}" x="${16 + k * 13}" y="${82 - b * 3.2}" width="10" height="${b * 3.2}" rx="2"/>`).join("")}`,
+  complexes: `<path class="il-axe" d="M8 48h106M54 86V6"/><circle class="il-trait" cx="54" cy="48" r="30"/><path class="il-trait" d="M70 48A16 16 0 0 0 62 34.1"/>${fleche(54, 48, 69, 22, "il-acc")}<circle class="il-encre" cx="69" cy="22" r="4"/><text class="il-txt il-petit" x="80" y="18">z</text>`,
+  arithmetique: `<circle class="il-trait" cx="60" cy="46" r="32"/><path class="il-pointille" d="M${[0, 3, 6, 2, 5, 1, 4, 0].map(k => HEPTA[k].join(" ")).join("L")}"/>${HEPTA.map(([x, y], k) => `<circle class="${k ? "il-encre" : "il-accent"}" cx="${x}" cy="${y}" r="${k ? 4 : 6}"/>`).join("")}`,
+  graphes: `<path class="il-trait" d="M20 26L60 12L100 32L84 74L36 72L20 26M60 12L36 72M60 12L84 74"/><path class="il-tangente" d="M20 26L60 12L84 74"/>${[[20, 26], [60, 12], [100, 32], [84, 74], [36, 72]].map(([x, y], k) => `<circle class="${k === 0 || k === 3 ? "il-accent" : "il-encre"}" cx="${x}" cy="${y}" r="6"/>`).join("")}`
+});
 /* Domaines des premières spécifique et techno : illustrations communes. */
-const ILLUS_ALIAS = { "ms-info": "nuage", "ms-alea": "probas", "ms-evolution": "suites", "ms-variation": "analyse", "tt-evolutions": "evolutions", "tt-suites": "suites", "tt-fonctions": "polynomes", "tt-derivation": "analyse", "tt-stats": "nuage", "tt-probas": "probas" };
+const ILLUS_ALIAS = { "ms-info": "nuage", "ms-alea": "probas", "ms-evolution": "suites", "ms-variation": "analyse", "tt-evolutions": "evolutions", "tt-suites": "suites", "tt-fonctions": "polynomes", "tt-derivation": "analyse", "tt-stats": "nuage", "tt-probas": "probas", "t-suites": "suites", "t-fonctions": "limites", "t-log-trigo": "logarithme", "t-integrales": "integrales", "t-espace": "espace", "t-probas": "binomiale", "x-complexes": "complexes", "x-arithmetique": "arithmetique", "x-graphes": "graphes", "c-suites": "suites", "c-fonctions": "logarithme", "c-integrales": "integrales", "c-probas": "binomiale", "c-stats": "nuage" };
 const illus = id => `<svg class="illus" viewBox="0 0 120 90" aria-hidden="true">${ILLUS[id] || ILLUS[ILLUS_ALIAS[id]] || ILLUS.calcul}</svg>`;
 
 /* Progression d'un domaine : capacités acquises (ou consolidées) et en cours. */
@@ -54,12 +71,20 @@ function anneau(d, taille = 64) {
     <text x="32" y="31" text-anchor="middle" class="an-n">${ac}</text><text x="32" y="44" text-anchor="middle" class="an-sur">sur ${n}</text></svg>`;
 }
 
-/* ---------- Onglets de niveau ---------- */
+/* ---------- Onglets de niveau, regroupés par classe ---------- */
+const CLASSE_NIVEAU = { "Seconde": "Seconde", "Première": "Première", "Première spécifique": "Première", "Première techno": "Première", "Terminale": "Terminale", "Maths expertes": "Terminale", "Maths complémentaires": "Terminale" };
+const ONGLET_NIVEAU = { "Seconde": "Tronc commun", "Première": "Spécialité", "Première spécifique": "Maths spécifiques", "Première techno": "STMG, techno", "Terminale": "Spécialité", "Maths expertes": "Expertes", "Maths complémentaires": "Complé\u00admentaires" };
 function ongletsNiveau(courant, cible) {
-  return `<div class="onglets-niveau" role="tablist" aria-label="Niveau">${NIVEAUX_SCOL().map(nv => {
+  const groupes = [];
+  for (const nv of NIVEAUX_SCOL()) {
+    const cl = CLASSE_NIVEAU[nv] || nv, g = groupes.find(x => x.cl === cl);
+    g ? g.nvs.push(nv) : groupes.push({ cl, nvs: [nv] });
+  }
+  const bouton = nv => {
     const nb = domainesDu(nv).reduce((t, d) => t + d.capacites.length, 0);
-    return `<button type="button" role="tab" aria-selected="${nv === courant}" data-niveau="${nv}" data-cible="${cible}"><span class="on-nom">${NOM_NIVEAU[nv] || nv}</span><span class="on-nb">${nb} capacités</span></button>`;
-  }).join("")}</div>`;
+    return `<button type="button" role="tab" aria-selected="${nv === courant}" data-niveau="${nv}" data-cible="${cible}" aria-label="${NOM_NIVEAU[nv] || nv}"><span class="on-nom">${ONGLET_NIVEAU[nv] || NOM_NIVEAU[nv] || nv}</span><span class="on-nb">${nb} capacités</span></button>`;
+  };
+  return `<div class="onglets-niveau" role="tablist" aria-label="Niveau">${groupes.map(g => `<div class="on-groupe"><span class="on-classe">${g.cl}</span><div class="on-boutons">${g.nvs.map(bouton).join("")}</div></div>`).join("")}</div>`;
 }
 function brancherNiveau(z, rendu) {
   z.querySelectorAll("[data-niveau]").forEach(b => b.onclick = () => { S.niveau = b.dataset.niveau; sauver(); rendu(); });

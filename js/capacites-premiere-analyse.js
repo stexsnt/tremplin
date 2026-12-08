@@ -124,7 +124,7 @@ CAPACITES.push(
     methode: [
       "Reconnais la forme : somme, produit, quotient, ou fonction de ax + b.",
       "Écris u, v, u' et v' à part avant d'appliquer la formule.",
-      T`Au clavier, $e^x$ se tape avec la touche $e^{\square}$, et la racine avec $\sqrt{\square}$ : elles sont dans l'onglet « e, √, π » du clavier.`
+      T`Au clavier, $e^x$ se tape avec la touche $e^{\square}$, et la racine avec $\sqrt{\square}$ : elles sont dans l'onglet « e, ln, √, ∞ » du clavier.`
     ],
     piege: T`$(uv)'\neq u'v'$ : la dérivée de $x\,e^x$ est $e^x+xe^x$, pas $e^x$.`
   },
@@ -392,7 +392,7 @@ CAPACITES.push(
     methode: [
       "Place le point sur le cercle : le signe du cosinus se lit sur l'axe horizontal, celui du sinus sur l'axe vertical.",
       T`Pour la mesure principale (dans $]-\pi\,;\pi]$), enlève ou ajoute des tours complets $2\pi$.`,
-      "Au clavier, √ et π sont dans l'onglet « e, √, π »."
+      "Au clavier, √ et π sont dans l'onglet « e, ln, √, ∞ »."
     ],
     piege: T`$\frac{\sqrt3}{2}\approx0{,}87$ est le plus grand des trois : c'est le cosinus du <em>petit</em> angle $\frac{\pi}{6}$.`
   },

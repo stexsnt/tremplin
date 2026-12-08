@@ -22,7 +22,17 @@ totales, indépendance et variables aléatoires.
 (15 capacités) : programmes du BO du 2 avril 2026, sans discriminant ni terme général hors programme. Ces parcours
 partagent des capacités avec la seconde et la spécialité (`js/capacites-premiere-tronc.js`).
 
-L'élève choisit son parcours (onglets Seconde / Première spécialité / Maths spécifiques / Première techno) ; chaque domaine se présente comme un
+**Terminale spécialité** (nouveau programme, BO du 2 avril 2026, rentrée 2027), six domaines, 16 capacités :
+récurrence et limites de suites, limites de fonctions, continuité et TVI, dérivée d'une composée, convexité,
+logarithme, fonctions trigonométriques (qui arrivent en terminale), primitives, équations différentielles,
+intégrales, géométrie dans l'espace, dénombrement, loi binomiale, sommes de variables aléatoires et concentration
+(`js/capacites-terminale-analyse.js`, `js/capacites-terminale-2.js`). **Maths expertes** (programme de 2020,
+toujours en vigueur), 9 capacités : nombres complexes, arithmétique, graphes et matrices. **Maths complémentaires**,
+12 capacités : reprend des capacités de la spécialité et ajoute les lois à densité et l'ajustement exponentiel.
+Le moteur accepte les limites (±∞), les nombres complexes (formes algébrique et exponentielle), les n-uplets
+et les matrices (saisie en grille), les couples de Bézout, les décompositions en facteurs premiers, n! et (n k).
+
+L'élève choisit son parcours (onglets regroupés par classe : seconde ; première spécialité, maths spécifiques, techno ; terminale spécialité, expertes, complémentaires) ; chaque domaine se présente comme un
 parcours illustré, capacité par capacité (`js/presentation.js`).
 
 ## Épreuve anticipée de première : sujets blancs d'automatismes

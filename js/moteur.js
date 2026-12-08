@@ -89,7 +89,7 @@ function accolades(s) {
 function normaliser(s) {
   s = String(s == null ? "" : s);
   if (/\\placeholder|□/.test(s)) throw new ErreurLecture("Une case de ta réponse est restée vide.");
-  s = s.replace(/\\operatorname\{(\w+)\}/g, "\\$1").replace(/\\exponentialE(?![a-zA-Z])/g, "e").replace(/\\mathrm\{e\}/g, "e")
+  s = s.replace(/\\operatorname\{(\w+)\}/g, "\\$1").replace(/\\exponentialE(?![a-zA-Z])/g, "e").replace(/\\imaginaryI(?![a-zA-Z])/g, "i").replace(/\\mathrm\{i\}/g, "i").replace(/\\mathrm\{e\}/g, "e")
     .replace(/\\[dt]frac/g, "\\frac").replace(/\\(left|right|displaystyle|mathrm|bigl|bigr|Bigl|Bigr)(?![a-zA-Z])/g, "")
     .replace(/\\lbrace|\\\{/g, "{").replace(/\\rbrace|\\\}/g, "}")
     .replace(/\\(lparen)/g, "(").replace(/\\(rparen)/g, ")")
@@ -103,7 +103,7 @@ function normaliser(s) {
     .replace(/²/g, "^2").replace(/³/g, "^3").replace(/(^|[^\\a-zA-Z])pi(?![a-zA-Z])/g, "$1π");
   return accolades(s);
 }
-const FONCTIONS_USUELLES = ["exp", "cos", "sin"];
+const FONCTIONS_USUELLES = ["exp", "cos", "sin", "ln"];
 function jetons(s) {
   const t = []; let i = 0;
   while (i < s.length) {
@@ -113,15 +113,15 @@ function jetons(s) {
     if ((m = s.slice(i).match(/^(\d+\.?\d*|\.\d+)/))) { t.push({ k: "n", v: m[0] }); i += m[0].length; continue; }
     if ((m = s.slice(i).match(/^\\[a-zA-Z]+/))) {
       const nom = m[0].slice(1); i += m[0].length;
-      if (nom === "frac" || nom === "sqrt") t.push({ k: nom });
+      if (nom === "frac" || nom === "sqrt" || nom === "binom") t.push({ k: nom });
       else if (FONCTIONS_USUELLES.includes(nom)) t.push({ k: "fn", v: nom });
       else if (nom === "pi") t.push({ k: "v", v: "π" });
       else throw new ErreurLecture(`Je ne sais pas lire « ${m[0]} » dans ta réponse.`);
       continue;
     }
-    if ((m = s.slice(i).match(/^(exp|cos|sin|sqrt)/))) { t.push(m[1] === "sqrt" ? { k: "sqrt" } : { k: "fn", v: m[1] }); i += m[0].length; continue; }
+    if ((m = s.slice(i).match(/^(exp|cos|sin|sqrt|ln)/))) { t.push(m[1] === "sqrt" ? { k: "sqrt" } : { k: "fn", v: m[1] }); i += m[0].length; continue; }
     if (/[a-zA-Zπ]/.test(c)) { t.push({ k: "v", v: c }); i++; continue; }
-    if ("+-*/^(){}[]%∞=;<>≤≥∅".includes(c)) { t.push({ k: c }); i++; continue; }
+    if ("+-*/^(){}[]%∞=;<>≤≥∅!".includes(c)) { t.push({ k: c }); i++; continue; }
     throw new ErreurLecture(`Je ne sais pas lire le caractère « ${c} ».`);
   }
   return t;
@@ -133,7 +133,7 @@ function lire(s) {
   if (!t.length) throw new ErreurLecture("Ta réponse est vide.");
   const voit = k => p < t.length && t[p].k === k;
   const prend = k => { if (!voit(k)) throw new ErreurLecture(k === ")" ? "Une parenthèse n'est pas fermée." : k === "}" ? "Une accolade n'est pas fermée." : "Ta réponse est incomplète."); return t[p++]; };
-  const debutFacteur = () => p < t.length && ["v", "(", "{", "frac", "sqrt", "∞", "fn"].includes(t[p].k);
+  const debutFacteur = () => p < t.length && ["v", "(", "{", "frac", "sqrt", "∞", "fn", "binom"].includes(t[p].k);
   function somme() {
     const termes = [terme()];
     while (voit("+") || voit("-")) { const op = t[p++].k; const x = terme(); termes.push(op === "-" ? { k: "-", a: x, sous: true } : x); }
@@ -163,6 +163,7 @@ function lire(s) {
       else e = primaire();
       b = { k: "^", a: b, b: e };
     }
+    while (voit("!")) { p++; b = { k: "!", a: b }; }       // factorielle
     while (voit("%")) { p++; b = { k: "%", a: b }; }
     return b;
   }
@@ -174,6 +175,7 @@ function lire(s) {
     if (j.k === "(") { const e = somme(); prend(")"); return { k: "()", a: e }; }
     if (j.k === "{") { if (voit("}")) throw new ErreurLecture("Une case de ta réponse est restée vide."); const e = somme(); prend("}"); return e.k === "*" ? Object.assign(e, { ferme: true }) : e; }
     if (j.k === "frac") { prend("{"); const a = somme(); prend("}"); prend("{"); const b = somme(); prend("}"); return { k: "/", a, b, frac: true }; }
+    if (j.k === "binom") { prend("{"); const a = somme(); prend("}"); prend("{"); const b = somme(); prend("}"); return { k: "C", a, b }; }
     if (j.k === "sqrt") { if (voit("(")) return { k: "√", a: primaire() }; prend("{"); const a = somme(); prend("}"); return { k: "√", a }; }
     if (j.k === "∞") return { k: "∞" };
     if (j.k === "fn") {                      // \cos(x), \exp{2x}, \sin x
@@ -243,11 +245,19 @@ function evaluer(n, x) {
       throw new ErreurLecture("Je ne sais pas vérifier une racine carrée ici : donne la valeur exacte sans racine.");
     }
     case "∞": throw new ErreurLecture("Le symbole ∞ n'est pas attendu ici.");
-    case "fn": throw new ErreurLecture(`La fonction ${n.f} n'est pas attendue ici.`);
+    case "fn": throw new ErreurLecture(`La fonction ${n.f === "ln" ? "ln" : n.f} n'est pas attendue ici.`);
+    case "!": case "C": { const v = entierDe(n); return pConst(Q(v)); }
   }
   throw new ErreurLecture("Je n'arrive pas à lire ta réponse.");
 }
 
+/* Factorielle et coefficient binomial d'entiers naturels (constants). */
+const fact = k => { let r = 1; for (let i = 2; i <= k; i++) r *= i; return r; };
+const binom = (n, k) => k < 0 || k > n ? 0 : Math.round(fact(n) / (fact(k) * fact(n - k)));
+function entierDe(n) {
+  const val = a => { const v = evaluer(a, null); if (!pEstConst(v) || pVal0(v).d !== 1 || pVal0(v).n < 0 || pVal0(v).n > 20) throw new ErreurLecture("La factorielle et les coefficients binomiaux portent sur des entiers naturels."); return pVal0(v).n; };
+  return n.k === "!" ? fact(val(n.a)) : binom(val(n.a), val(n.b));
+}
 /* Valeur numérique (nombre flottant) d'un arbre, la lettre x valant v : sert aux réponses avec
    exponentielle, cosinus, sinus ou racine carrée, comparées en plusieurs points. La lettre e est le nombre e. */
 function evalNum(n, x, v) {
@@ -266,10 +276,57 @@ function evalNum(n, x, v) {
     case "()": return evalNum(n.a, x, v);
     case "%": return evalNum(n.a, x, v) / 100;
     case "√": return Math.sqrt(evalNum(n.a, x, v));
-    case "fn": return Math[n.f](evalNum(n.a, x, v));
+    case "fn": return Math[n.f === "ln" ? "log" : n.f](evalNum(n.a, x, v));
+    case "!": return fact(Math.round(evalNum(n.a, x, v)));
+    case "C": return binom(Math.round(evalNum(n.a, x, v)), Math.round(evalNum(n.b, x, v)));
     case "∞": throw new ErreurLecture("Le symbole ∞ n'est pas attendu ici.");
   }
   throw new ErreurLecture("Je n'arrive pas à lire ta réponse.");
+}
+/* ---------- Nombres complexes : [partie réelle, partie imaginaire] ; la lettre i est l'unité imaginaire ---------- */
+const cMul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+const cDiv = (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
+function evalC(n) {
+  switch (n.k) {
+    case "n": return [qVal(n.v), 0];
+    case "v": if (n.n === "i") return [0, 1]; if (n.n === "e") return [Math.E, 0]; if (n.n === "π") return [Math.PI, 0];
+      throw new ErreurLecture(`La lettre ${n.n} n'a rien à faire ici : un nombre complexe s'écrit avec i.`);
+    case "+": return n.t.reduce((s, e) => { const z = evalC(e); return [s[0] + z[0], s[1] + z[1]]; }, [0, 0]);
+    case "-": { const z = evalC(n.a); return [-z[0], -z[1]]; }
+    case "*": return n.f.reduce((s, e) => cMul(s, evalC(e)), [1, 0]);
+    case "/": return cDiv(evalC(n.a), evalC(n.b));
+    case "()": return evalC(n.a);
+    case "√": { const z = evalC(n.a); if (Math.abs(z[1]) > 1e-12 || z[0] < 0) throw new ErreurLecture("La racine carrée ne s'applique qu'à un réel positif."); return [Math.sqrt(z[0]), 0]; }
+    case "^": {
+      const b = evalC(n.a), e = evalC(n.b);
+      if (n.a.k === "v" && n.a.n === "e") { const r = Math.exp(e[0]); return [r * Math.cos(e[1]), r * Math.sin(e[1])]; }   // e^{iθ}
+      if (Math.abs(e[1]) > 1e-12 || !Number.isInteger(Math.round(e[0] * 1e9) / 1e9)) throw new ErreurLecture("Seules les puissances entières d'un complexe sont attendues ici.");
+      let k = Math.round(e[0]), z = [1, 0]; const base = k < 0 ? cDiv([1, 0], b) : b; k = Math.abs(k);
+      for (let j = 0; j < k; j++) z = cMul(z, base); return z;
+    }
+    case "fn": { const z = evalC(n.a); if (n.f === "exp") { const r = Math.exp(z[0]); return [r * Math.cos(z[1]), r * Math.sin(z[1])]; }
+      if (Math.abs(z[1]) > 1e-12) throw new ErreurLecture(`${n.f} ne s'applique ici qu'à un réel.`); return [Math[n.f === "ln" ? "log" : n.f](z[0]), 0]; }
+    case "!": case "C": return [evalNum(n, null, 0), 0];
+    case "%": { const z = evalC(n.a); return [z[0] / 100, z[1] / 100]; }
+  }
+  throw new ErreurLecture("Je n'arrive pas à lire ce nombre complexe.");
+}
+const procheC = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) <= 1e-8 * (1 + Math.hypot(b[0], b[1]));
+/* Forme algébrique a + ib : la lettre i n'apparaît qu'une fois, hors parenthèse, quotient et puissance. */
+function formeAlgebrique(n) {
+  if (nbLettres(n, "i") > 1) return "algebrique";
+  const mauvais = m => m.k === "()" || m.k === "^" || (m.k === "/" && nbLettres(m.b, "i") > 0) || m.k === "fn";
+  const voitI = m => nbLettres(m, "i") > 0;
+  const fouille = m => (voitI(m) && mauvais(m)) || [m.a, m.b, ...(m.t || m.f || [])].filter(Boolean).some(fouille);
+  return fouille(n) && !(n.k === "/" && !voitI(n.b) && !fouille(n.a)) ? "algebrique" : "";
+}
+/* Forme exponentielle r e^{iθ} : une exponentielle de base e dont l'exposant contient i, éventuellement multipliée par un réel. */
+function formeExponentielle(n) {
+  let s = sansPar(n); if (s.k === "-") s = sansPar(s.a);
+  const estExp = m => (m.k === "^" && m.a.k === "v" && m.a.n === "e" && nbLettres(m.b, "i") > 0) || (m.k === "fn" && m.f === "exp");
+  if (estExp(s)) return "";
+  if (s.k === "*" && s.f.filter(estExp).length === 1 && s.f.filter(f => !estExp(f)).every(f => nbLettres(f, "i") === 0)) return "";
+  return "exponentielle";
 }
 const procheNum = (a, b) => Math.abs(a - b) <= 1e-8 * (1 + Math.abs(b));
 const POINTS_TEST = [-1.73, -0.91, -0.37, 0.43, 1.21, 1.87, 2.69, 3.31];
@@ -279,6 +336,17 @@ function memesValeurs(a, b, x, points) {
   for (const t of points || POINTS_TEST) {
     const vb = evalNum(b, x, t); if (!isFinite(vb)) continue;
     const va = evalNum(a, x, t); if (!isFinite(va) || !procheNum(va, vb)) return false;
+    k++;
+  }
+  return k >= 3 ? true : null;
+}
+/* Égales à une constante près (primitives) : la différence prend la même valeur en tous les points. */
+function aUneConstantePres(a, b, x, points) {
+  let k = 0, c = null;
+  for (const t of points || POINTS_TEST) {
+    const vb = evalNum(b, x, t); if (!isFinite(vb)) continue;
+    const va = evalNum(a, x, t); if (!isFinite(va)) return false;
+    if (c === null) c = va - vb; else if (!procheNum(va - vb, c)) return false;
     k++;
   }
   return k >= 3 ? true : null;
@@ -306,6 +374,13 @@ function estMonome(n) {
   if (n.k === "/" && n.b.k === "n" && aLettre(n.a)) { const a = n.a; return a.k === "v" || estPuissLettre(a) || (a.k === "*" && a.f.length === 2 && a.f[0].k === "n" && (a.f[1].k === "v" || estPuissLettre(a.f[1]))); }
   if (n.k === "*" && n.f.length === 2) { const [a, b] = n.f; return estNombre(a) && (b.k === "v" || estPuissLettre(b)); }
   return false;
+}
+/* Produit de puissances de nombres premiers : 2^3 × 3 × 5^2. */
+const estPremier = n => n > 1 && Array.from({ length: Math.floor(Math.sqrt(n)) - 1 }, (_, k) => k + 2).every(d => n % d);
+function formePremiers(n) {
+  const s = sansPar(n), fs = s.k === "*" ? s.f : [s];
+  const ok = f => { f = sansPar(f); if (f.k === "^") return f.a.k === "n" && estPremier(qVal(f.a.v)) && f.b.k === "n"; return f.k === "n" && !f.dec && estPremier(qVal(f.v)); };
+  return fs.every(ok) ? "" : "premiers";
 }
 /* Nombre d'apparitions de la lettre : la forme canonique a(x−α)²+β ne l'écrit qu'une fois. */
 const nbLettres = (n, x) => (n.k === "v" && n.n === x ? 1 : 0) + (n.a ? nbLettres(n.a, x) : 0) + (n.b ? nbLettres(n.b, x) : 0) + (n.t || n.f || []).reduce((s, e) => s + nbLettres(e, x), 0);
@@ -387,12 +462,17 @@ function lireSolutions(s, x = "x") {
     m = m.replace(new RegExp("^" + x + "\\s*="), "").trim();
     if (!m) throw new ErreurLecture("Une valeur manque dans ta liste.");
     if (m.includes("∅")) throw new ErreurLecture("L'ensemble vide s'écrit seul.");
-    const v = evaluer(lire(m), null); return pVal0(v);
+    const arbre = lire(m);
+    try { const v = evaluer(arbre, null); if (pEstConst(v)) return pVal0(v); } catch (e) { if (!(e instanceof ErreurLecture)) throw e; }
+    const f = evalNum(arbre, null, 0); if (!isFinite(f)) throw new ErreurLecture("Une des valeurs ne se calcule pas.");
+    return { num: f, tex: m };                // valeur exacte non rationnelle (ln 3, √2, π/3…)
   });
-  return vals.filter((v, i) => vals.findIndex(w => qEq(v, w)) === i);
+  return vals.filter((v, i) => vals.findIndex(w => eqSol(v, w)) === i);
 }
-const memesEnsembles = (a, b) => a.length === b.length && a.every(v => b.some(w => qEq(v, w)));
-const texEnsemble = vals => vals.length ? `\\left\\{${[...vals].sort((a, b) => qVal(a) - qVal(b)).map(texQ).join(" ; ")}\\right\\}` : "\\varnothing";
+const valSol = v => v.num !== undefined ? v.num : qVal(v);
+const eqSol = (a, b) => a.num === undefined && b.num === undefined ? qEq(a, b) : procheNum(valSol(a), valSol(b));
+const memesEnsembles = (a, b) => a.length === b.length && a.every(v => b.some(w => eqSol(v, w)));
+const texEnsemble = vals => vals.length ? `\\left\\{${[...vals].sort((a, b) => valSol(a) - valSol(b)).map(v => v.num !== undefined ? v.tex : texQ(v)).join(" ; ")}\\right\\}` : "\\varnothing";
 /* Intervalle : { a, b } valant un rationnel ou ±Infinity, { ao, bo } = crochet ouvert. */
 function lireBorne(s) {
   const t = sansPar(lire(s));
@@ -423,6 +503,10 @@ const MSG_FORME = {
   calcul: "C'est la bonne valeur, mais le calcul n'est pas terminé : donne un seul nombre.",
   puissance: "C'est la bonne valeur, mais on attend l'écriture sous la forme d'une seule puissance.",
   canonique: "C'est bien égal, mais ce n'est pas la forme canonique : on attend a(x − α)² + β, où x n'apparaît qu'une fois.",
+  premiers: "C'est bien égal, mais on attend un produit de nombres premiers (avec des puissances), comme 2^3 × 3 × 5.",
+  "un-ln": "C'est bien égal, mais on attend un seul logarithme, de la forme ln(a) : utilise les propriétés de ln.",
+  algebrique: "C'est bien le bon nombre, mais on attend la forme algébrique a + ib : développe et regroupe.",
+  exponentielle: "C'est bien le bon nombre, mais on attend la forme exponentielle r e^{iθ}.",
   "exp-seule": "C'est bien égal, mais on attend une seule exponentielle : utilise les règles de calcul pour regrouper.",
   approchee: "C'est une valeur approchée : on attend la valeur exacte (avec une fraction, une racine carrée ou π)."
 };
@@ -433,8 +517,8 @@ function verifier(att, saisie) {
       const v = lireSolutions(saisie, att.lettre || "x"), bon = att._v || (att._v = lireSolutions(att.valeur, att.lettre || "x"));
       if (memesEnsembles(v, bon)) return { etat: "juste" };
       for (const e of att.erreurs || []) if (memesEnsembles(v, lireSolutions(e.valeur, att.lettre || "x"))) return { etat: e.etat || "faux", msg: e.msg };
-      if (v.length < bon.length && v.every(a => bon.some(b => qEq(a, b)))) return { etat: "faux", msg: `Il manque ${bon.length - v.length > 1 ? "des solutions" : "une solution"} : chaque facteur nul donne une solution.` };
-      if (v.length > bon.length && bon.every(a => v.some(b => qEq(a, b)))) return { etat: "faux", msg: "Tu as trop de valeurs : vérifie chacune en la remplaçant dans l'équation." };
+      if (v.length < bon.length && v.every(a => bon.some(b => eqSol(a, b)))) return { etat: "faux", msg: `Il manque ${bon.length - v.length > 1 ? "des solutions" : "une solution"} : chaque facteur nul donne une solution.` };
+      if (v.length > bon.length && bon.every(a => v.some(b => eqSol(a, b)))) return { etat: "faux", msg: "Tu as trop de valeurs : vérifie chacune en la remplaçant dans l'équation." };
       return { etat: "faux", msg: "Ce ne sont pas les bonnes solutions." };
     }
     if (att.type === "couple") {           // coordonnées (x ; y) : chaque nombre est comparé à sa place
@@ -449,7 +533,7 @@ function verifier(att, saisie) {
     }
     if (att.type === "fonction") {          // expression avec exp, cos, sin ou √ : comparaison en plusieurs points
       const x = att.lettre || "x", a = lire(saisie), b = att._a || (att._a = lire(att.valeur));
-      const ok = memesValeurs(a, b, x, att.points);
+      const ok = att.constante ? aUneConstantePres(a, b, x, att.points) : memesValeurs(a, b, x, att.points);
       if (ok === null) throw new ErreurLecture("Je n'arrive pas à calculer ta réponse.");
       if (ok) {
         const raison = att.forme === "exp-seule" ? formeExpSeule(a) : att.forme === "une-puissance" ? formeUnePuissance(a, att.base) : "";
@@ -459,10 +543,56 @@ function verifier(att, saisie) {
       if (memesValeurs(a, { k: "-", a: b }, x, att.points)) return { etat: "faux", msg: "Presque : tous les signes sont inversés. Vérifie la règle des signes." };
       return { etat: "faux", msg: att.msgFaux || "Ce n'est pas la bonne expression." };
     }
+    if (att.type === "complexe") {           // un ou plusieurs complexes (liste séparée par ;)
+      const liste = c => String(c).replace(/^\s*S\s*=\s*/, "").replace(/^\\left\\\{|\\right\\\}$/g, "").split(";").map(u => u.trim()).filter(Boolean);
+      const vals = c => liste(c).map(u => evalC(lire(u))), a = vals(saisie), b = att._z || (att._z = vals(att.valeur));
+      if (!a.length) throw new ErreurLecture("Ta réponse est vide.");
+      const memes = (u, w) => u.length === w.length && u.every(z => w.some(y => procheC(z, y))) && w.every(y => u.some(z => procheC(z, y)));
+      if (memes(a, b)) {
+        if (att.forme && a.length === 1) { const t = lire(liste(saisie)[0]), raison = att.forme === "algebrique" ? formeAlgebrique(t) : formeExponentielle(t); if (raison) return { etat: "forme", msg: MSG_FORME[raison] }; }
+        return { etat: "juste" };
+      }
+      for (const e of att.erreurs || []) { try { if (memes(a, vals(e.valeur))) return { etat: e.etat || "faux", msg: e.msg }; } catch (z) { /* ignorée */ } }
+      if (a.length === 1 && b.length === 1 && procheC(a[0], [b[0][0], -b[0][1]]) && Math.abs(b[0][1]) > 1e-9) return { etat: "faux", msg: "Presque : c'est le conjugué. Vérifie le signe de la partie imaginaire." };
+      if (b.length > 1 && a.length < b.length && a.every(z => b.some(y => procheC(z, y)))) return { etat: "faux", msg: "Il manque une solution : pense au conjugué." };
+      return { etat: "faux", msg: att.msgFaux || "Ce n'est pas le bon nombre." };
+    }
+    if (att.type === "limite") {             // +∞, −∞ ou un nombre réel
+      const lim = c => { const t = sansPar(lire(c)); if (t.k === "∞") return Infinity; if (t.k === "-" && sansPar(t.a).k === "∞") return -Infinity; if (cherche(t, "∞")) throw new ErreurLecture("Écris +∞, −∞ ou un nombre."); return evalNum(t, null, 0); };
+      const a = lim(saisie), b = att._l !== undefined ? att._l : (att._l = lim(att.valeur));
+      const egal = (u, w) => isFinite(w) ? isFinite(u) && procheNum(u, w) : u === w;
+      if (egal(a, b)) return { etat: "juste" };
+      for (const e of att.erreurs || []) { try { if (egal(a, lim(e.valeur))) return { etat: e.etat || "faux", msg: e.msg }; } catch (z) { /* ignorée */ } }
+      if (!isFinite(b) && a === -b) return { etat: "faux", msg: "Presque : c'est l'infini de l'autre signe." };
+      return { etat: "faux", msg: att.msgFaux || (isFinite(b) && !isFinite(a) ? "La limite est finie ici." : !isFinite(b) && isFinite(a) ? "La limite n'est pas finie ici." : "Ce n'est pas la bonne limite.") };
+    }
+    if (att.type === "bezout") {             // un couple (u ; v) d'entiers tel que a·u + b·v = d (il y en a une infinité)
+      const t = Array.isArray(saisie) ? saisie : typeof saisie === "string" ? saisie.split(";") : [saisie.x, saisie.y];
+      if (t.length !== 2 || t.some(u => !String(u).trim())) throw new ErreurLecture("Il faut écrire les deux nombres u et v.");
+      const [u, v] = t.map(w => evalNum(lire(String(w)), null, 0));
+      if (![u, v].every(Number.isInteger)) return { etat: "faux", msg: "u et v doivent être des entiers relatifs." };
+      const val = att.a * u + att.b * v;
+      if (val === att.d) return { etat: "juste" };
+      if (val === -att.d) return { etat: "faux", msg: `On obtient ${val} : change le signe de u et de v.` };
+      return { etat: "faux", msg: `Avec ces valeurs, ${att.a} × u + ${att.b} × v vaut ${val}, pas ${att.d}.` };
+    }
+    if (att.type === "nuplet") {             // coordonnées dans l'espace (x ; y ; z), matrice (case par case)
+      const lireN = c => { const t = Array.isArray(c) ? c : String(c).split(";"); if (t.some(u => !String(u).trim())) throw new ErreurLecture("Une case est restée vide."); return t.map(u => evalNum(lire(String(u)), null, 0)); };
+      const a = lireN(saisie), b = att._n || (att._n = lireN(att.valeur));
+      if (a.length !== b.length) throw new ErreurLecture(`Il faut ${b.length} nombres.`);
+      const ok = (u, w) => u.every((z, k) => procheNum(z, w[k]));
+      if (ok(a, b)) return { etat: "juste" };
+      for (const e of att.erreurs || []) { try { if (ok(a, lireN(e.valeur))) return { etat: e.etat || "faux", msg: e.msg }; } catch (z) { /* ignorée */ } }
+      const justes = a.filter((z, k) => procheNum(z, b[k])).length;
+      return { etat: "faux", msg: att.msgFaux || (justes ? `${justes} ${justes > 1 ? "nombres sont justes" : "nombre est juste"} sur ${b.length} : vérifie les autres.` : "Ce ne sont pas les bons nombres.") };
+    }
     if (att.type === "reel") {              // nombre réel exact : racines carrées, π, cosinus…
       const a = lire(saisie), va = evalNum(a, null, 0), vb = att._r !== undefined ? att._r : (att._r = evalNum(lire(att.valeur), null, 0));
       if (!isFinite(va)) throw new ErreurLecture("Ta réponse ne se calcule pas.");
-      if (procheNum(va, vb)) return { etat: "juste" };
+      if (procheNum(va, vb)) {
+        if (att.forme === "un-ln") { const t = sansPar(a); if (!(t.k === "fn" && t.f === "ln")) return { etat: "forme", msg: MSG_FORME["un-ln"] }; }
+        return { etat: "juste" };
+      }
       for (const e of att.erreurs || []) { try { if (procheNum(va, evalNum(lire(e.valeur), null, 0))) return { etat: e.etat || "faux", msg: e.msg }; } catch (z) { /* ignorée */ } }
       if (vb !== 0 && Math.abs(va - vb) <= 0.006 * Math.max(1, Math.abs(vb)) && cherche(a, "n") && JSON.stringify(a).includes('"dec":true')) return { etat: "faux", msg: MSG_FORME.approchee };
       if (vb !== 0 && procheNum(va, -vb)) return { etat: "faux", msg: "Presque : c'est le signe qui ne va pas." };
@@ -497,6 +627,7 @@ function verifier(att, saisie) {
       else if (att.forme === "factorisee") { const f = formeFactorisee(arbre, x); raison = f.raison; remarque = f.remarque; }
       else if (att.forme === "puissance") raison = formePuissance(arbre, att.base, x);
       else if (att.forme === "canonique") raison = nbLettres(arbre, x) === 1 ? "" : "canonique";
+      else if (att.forme === "premiers") raison = formePremiers(arbre);
       else if (att.type === "nombre") raison = formeNombre(arbre, att.forme || "fini");
       if (raison) return { etat: "forme", msg: (att.msgForme && att.msgForme[raison]) || MSG_FORME[raison] };
       return { etat: "juste", remarque };
@@ -529,3 +660,5 @@ function Alea(graine = Date.now()) {
   };
   return r;
 }
+/* Matrice écrite ligne par ligne « a;b;c;d » en LaTeX. */
+const texMatrice = (v, c) => { const t = String(v).split(";"), l = []; for (let k = 0; k < t.length; k += c) l.push(t.slice(k, k + c).join(" & ")); return "\\begin{pmatrix}" + l.join("\\\\") + "\\end{pmatrix}"; };

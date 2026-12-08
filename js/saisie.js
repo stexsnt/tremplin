@@ -34,9 +34,9 @@ if (ML && typeof MathfieldElement !== "undefined") {
         [{ latex: "\\pi", insert: "\\pi" }, { label: ",", insert: "{,}" }, "[0]", "[left]", "[right]", "[return]", "[hide-keyboard]"]
       ]
     }, {
-      label: "e, √, π", tooltip: "Exponentielle, racine carrée, π",
+      label: "e, ln, √, ∞", tooltip: "Exponentielle, logarithme, racine, π, infini, complexes, dénombrement",
       rows: [
-        [{ latex: "e^{\\square}", insert: "e^{#?}" }, { latex: "\\sqrt{\\square}", insert: "\\sqrt{#?}" }, { latex: "\\pi", insert: "\\pi" }, "[backspace]"],
+        [{ latex: "e^{\\square}", insert: "e^{#?}" }, { latex: "\\sqrt{\\square}", insert: "\\sqrt{#?}" }, { latex: "\\ln", insert: "\\ln(#?)" }, { latex: "\\pi", insert: "\\pi" }, { latex: "\\infty", insert: "\\infty" }, { latex: "i", insert: "i" }, { latex: "!", insert: "!" }, { latex: "\\binom{\\square}{\\square}", insert: "\\binom{#@}{#?}", class: "small" }, "[backspace]"],
         [t("x"), t("n"), { latex: "x^{\\square}", insert: "#@^{#?}", class: "small" }, { latex: "\\frac{\\square}{\\square}", insert: "\\frac{#@}{#?}", class: "small" }, "[(]", "[)]"],
         ["[1]", "[2]", "[3]", "[4]", "[5]", "[6]", "[7]", "[8]", "[9]", "[0]"],
         ["[-]", "[+]", { latex: "\\times", insert: "\\times" }, { label: ",", insert: "{,}" }, "[left]", "[right]", "[return]"]
@@ -130,6 +130,21 @@ const ZONES = {
     surEntree(x, () => y.focus()); surEntree(y, valider);
     return { el, valeur: () => ({ x: valeurChamp(x), y: valeurChamp(y) }), vide: () => !valeurChamp(x).trim() || !valeurChamp(y).trim(), focus: () => x.focus(), bloquer: () => { x.readOnly = y.readOnly = true; } };
   },
+  nuplet(att, valider) {                    // (x ; y ; z) dans l'espace, ou matrice ligne par ligne
+    const n = String(att.valeur).split(";").length, el = document.createElement("div");
+    const champs = Array.from({ length: n }, (_, k) => champMath(att.matrice ? `Coefficient ${Math.floor(k / att.matrice) + 1}, ${k % att.matrice + 1}` : `Coordonnée ${k + 1}`));
+    if (att.matrice) {
+      el.className = "zone-math zone-matrice";
+      el.innerHTML = `${att.prefixe ? `<span class="prefixe">${formule(att.prefixe)}</span>` : ""}<span class="mat" style="--col:${att.matrice}"></span>`;
+      champs.forEach(c => el.querySelector(".mat").appendChild(c));
+    } else {
+      el.className = "zone-math zone-couple";
+      el.innerHTML = `${att.prefixe ? `<span class="prefixe">${formule(att.prefixe)}</span>` : ""}<span class="paren">(</span>${champs.map((_, k) => `${k ? '<span class="pv">;</span>' : ""}<span class="c-${k}"></span>`).join("")}<span class="paren">)</span>`;
+      champs.forEach((c, k) => el.querySelector(".c-" + k).appendChild(c));
+    }
+    champs.forEach((c, k) => surEntree(c, k < n - 1 ? () => champs[k + 1].focus() : valider));
+    return { el, valeur: () => champs.map(valeurChamp), vide: () => champs.some(c => !valeurChamp(c).trim()), focus: () => champs[0].focus(), bloquer: () => champs.forEach(c => { c.readOnly = true; }) };
+  },
   qcm(att, valider) {
     const el = document.createElement("div"); el.className = "zone-qcm"; el.setAttribute("role", "group");
     let choisi = null;
@@ -138,7 +153,7 @@ const ZONES = {
     return { el, valeur: () => choisi, vide: () => choisi === null, focus: () => el.querySelector(".choix").focus(), bloquer: () => el.querySelectorAll(".choix").forEach(x => x.disabled = true), marquer: ok => { const b = el.querySelector(`[data-i="${choisi}"]`); if (b) b.classList.add(ok ? "bon" : "faux"); } };
   }
 };
-const zonePour = att => att.type === "couple" ? ZONES.couple : att.type === "solutions" ? ZONES.solutions : att.type === "intervalle" ? ZONES.intervalle : att.type === "qcm" ? ZONES.qcm : ZONES.math;
+const zonePour = att => att.type === "couple" || att.type === "bezout" ? ZONES.couple : att.type === "nuplet" ? ZONES.nuplet : att.type === "solutions" ? ZONES.solutions : att.type === "intervalle" ? ZONES.intervalle : att.type === "qcm" ? ZONES.qcm : ZONES.math;
 
 /* Écriture de la bonne réponse, pour l'afficher. */
 function texReponse(att) {
@@ -146,6 +161,9 @@ function texReponse(att) {
   if (att.type === "solutions") return formule("S=" + texEnsemble(lireSolutions(att.valeur, att.lettre || "x")));
   if (att.type === "qcm") return rendre(att.choix[att.valeur]);
   if (att.type === "couple") return formule((att.prefixe || "") + "\\left(" + att.valeur.replace(";", "\\,;\\,") + "\\right)");
+  if (att.type === "bezout") return formule(`(u\\,;\\,v)=\\left(${att.valeur.replace(";", "\\,;\\,")}\\right)`) + " (par exemple)";
+  if (att.type === "nuplet") return formule((att.prefixe || "") + (att.matrice ? texMatrice(att.valeur, att.matrice) : "\\left(" + att.valeur.split(";").join("\\,;\\,") + "\\right)"));
+  if (att.type === "complexe" && att.valeur.includes(";")) return formule("S=\\left\\{" + att.valeur.split(";").join("\\,;\\,") + "\\right\\}");
   return formule((att.prefixe || "") + att.valeur + (att.suffixe || ""));
 }
 

@@ -506,7 +506,12 @@ label.eteint { opacity: .4; }
 .pn-tete, .carte-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.5rem; margin-bottom: 1.2rem; }
 .pn-tete h2 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.2rem); }
 .carte-tete h1 { margin: 0; }
-.onglets-niveau { display: inline-flex; padding: .3rem; gap: .3rem; background: var(--carte); border: 2px solid var(--trait); border-radius: 999px; }
+.onglets-niveau { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; padding: .45rem .4rem .35rem; gap: .5rem 0; background: var(--carte); border: 2px solid var(--trait); border-radius: 24px; }
+.on-groupe { display: flex; flex-direction: column; gap: .15rem; padding: 0 .45rem; }
+.on-groupe + .on-groupe { border-left: 2px solid var(--trait); }
+.on-classe { font: 800 .7rem var(--titre); text-transform: uppercase; letter-spacing: .07em; color: var(--encre2); padding-left: .8rem; }
+.on-boutons { display: flex; gap: .2rem; }
+.onglets-niveau .on-boutons button { padding: .45rem .75rem; }
 .onglets-niveau button { display: flex; flex-direction: column; align-items: center; line-height: 1.15; padding: .45rem 1.1rem; border: 0; border-radius: 999px; background: transparent; color: var(--encre); cursor: pointer; font: inherit; }
 .onglets-niveau .on-nom { font: 800 1rem var(--titre); }
 .onglets-niveau .on-nb { font-size: .78rem; color: var(--encre2); }
@@ -605,6 +610,8 @@ label.eteint { opacity: .4; }
 .illus .il-accent-fond { fill: var(--accent); }
 .illus .il-blanc { fill: #fff; }
 .illus .il-petit { font-size: 16px; fill: var(--encre2); }
+.illus .il-aire { fill: var(--accent); opacity: .28; }
+.illus .il-cache { stroke: var(--encre2); stroke-width: 2.5; stroke-dasharray: 5 5; fill: none; }
 /* ---------- Carte : que faire maintenant, vignettes des domaines, légende discrète ---------- */
 .panneau-guide { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1rem; margin: 0 0 1.4rem; }
 .pg-go, .pg-rev { border-radius: 20px; padding: 1.2rem 1.4rem; }
@@ -706,9 +713,15 @@ label.eteint { opacity: .4; }
 .vignette.actif .vi-illus { background: var(--carte); }
 .filtre[aria-pressed="true"] { background: var(--accent-pale); color: var(--encre); border-color: var(--accent); }
 .pg-rev .btn { background: var(--bleu); border-color: var(--bleu); color: #fff; box-shadow: 0 3px 0 var(--encre2); }
-/* Quatre parcours : sur petit écran, les onglets de niveau passent en grille 2 × 2. */
+/* Sept parcours : sur petit écran, une ligne par classe. */
 @media (max-width: 760px) {
-  .onglets-niveau { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: 18px; }
+  .onglets-niveau { display: flex; flex-direction: column; align-items: stretch; width: 100%; border-radius: 18px; gap: .45rem; }
+  .on-groupe { padding: 0; }
+  .on-groupe + .on-groupe { border-left: 0; border-top: 2px solid var(--trait); padding-top: .4rem; }
+  .on-boutons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .on-groupe:first-child .on-boutons { grid-template-columns: minmax(0, 1fr); }
+  .onglets-niveau .on-boutons button { padding: .45rem .3rem; }
   .onglets-niveau button { border-radius: 12px; padding: .5rem .6rem; }
   .onglets-niveau .on-nom { font-size: .95rem; line-height: 1.15; }
 }
+.zone-matrice .mat { display: inline-grid; grid-template-columns: repeat(var(--col), minmax(4.5rem, 1fr)); gap: .35rem; padding: .35rem .6rem; border-left: 3px solid var(--encre); border-right: 3px solid var(--encre); border-radius: 12px; }
