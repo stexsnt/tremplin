@@ -120,7 +120,7 @@ V.accueil = z => {
   <section class="domaines">
     <h2>Les domaines</h2>
     ${DOMAINES.map(carteDom).join("")}
-    <a class="domaine" href="#/bac"><span class="niveau-scol">Première</span><strong>Épreuve anticipée : automatismes</strong><span class="muet">Sujets blancs chronométrés ou à imprimer · spécialité, maths spécifiques, voie technologique</span></a>
+    <a class="domaine" href="#/bac"><span class="niveau-scol">Première</span><strong>Épreuve anticipée : automatismes et exercices</strong><span class="muet">Sujets blancs des deux parties, exercices à plusieurs questions · spécialité, maths spécifiques, voie technologique</span></a>
   </section>
   ${S.serie.n > 1 && S.serie.jour >= plusJours(-1) ? `<p class="serie">🔥 ${S.serie.n} jours d'affilée. Continue !</p>` : ""}`;
 };
@@ -547,7 +547,7 @@ function aller() {
   clearInterval(copieEnCours);
   const z = $("#app"), [page, a, b] = location.hash.replace(/^#\/?/, "").split("/");
   try { if (window.mathVirtualKeyboard) mathVirtualKeyboard.hide(); } catch (e) { /* rien */ }
-  $$(".menu a").forEach(l => l.toggleAttribute("aria-current", l.dataset.nav === page || ((page === "cap" || page === "capacites") && l.dataset.nav === "carte")));
+  $$(".menu a").forEach(l => l.toggleAttribute("aria-current", l.dataset.nav === page || ((page === "cap" || page === "capacites" || page === "devoir") && l.dataset.nav === "carte") || (page === "epreuve2" && l.dataset.nav === "bac")));
   if (page === "carte") V.carte(z, a);
   else if (page === "test") V.test(z, a);
   else if (page === "cap") V.cap(z, a, b);

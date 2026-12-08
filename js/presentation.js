@@ -102,7 +102,7 @@ function tuile(d) {
 function tuilesNiveau(nv) {
   const extra = nv === "Seconde"
     ? `<a class="tuile tuile-extra" href="#/flash"><span class="tuile-illus">${illus("flash")}</span><span class="tuile-corps"><span class="niveau-scol">Seconde</span><strong>Automatismes en séries flash</strong><span class="tuile-resume">Toute la liste « Automatismes » du programme, en séries de 10 questions corrigées aussitôt.</span></span></a>`
-    : `<a class="tuile tuile-extra" href="#/bac"><span class="tuile-illus">${illus("bac")}</span><span class="tuile-corps"><span class="niveau-scol">Première</span><strong>Épreuve anticipée : automatismes</strong><span class="tuile-resume">Sujets blancs chronométrés ou à imprimer : spécialité, maths spécifiques, voie technologique.</span></span></a>`;
+    : `<a class="tuile tuile-extra" href="#/bac"><span class="tuile-illus">${illus("bac")}</span><span class="tuile-corps"><span class="niveau-scol">Première</span><strong>Épreuve anticipée : automatismes et exercices</strong><span class="tuile-resume">Les deux parties de l'épreuve : automatismes chronométrés ou à imprimer, et exercices à plusieurs questions sur 14 points.</span></span></a>`;
   return `<div class="tuiles">${domainesDu(nv).map(tuile).join("")}${extra}</div>`;
 }
 /* L'accueil garde son héros ; la section des domaines devient le parcours par niveau. */

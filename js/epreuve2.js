@@ -1,0 +1,111 @@
+"use strict";
+/* Deuxième partie de l'épreuve anticipée : exercices à plusieurs questions enchaînées (problemes.js).
+   #/epreuve2 : choix de l'enseignement, sujet blanc de deux exercices, liste des exercices pour s'entraîner.
+   #/epreuve2/<id> : un exercice en entraînement, question par question, avec indices et corrections. */
+
+const profilBac = () => (S.bac && S.bac.profil2) || PROFIL_NIVEAU[niveauCourant()] || (S.bac && S.bac.reglages && S.bac.reglages.profil) || "spe";
+const navBac = actif => `<nav class="onglets-bac" aria-label="Parties de l'épreuve"><a href="#/bac" ${actif === 1 ? 'aria-current="page"' : ""}><span>1</span>Automatismes <small>6 points</small></a><a href="#/epreuve2" ${actif === 2 ? 'aria-current="page"' : ""}><span>2</span>Exercices <small>14 points</small></a></nav>`;
+const boiteContexte = g => `<div class="contexte-pb">${rendre(g.contexte)}</div>${g.aide ? `<p class="aide-calcul"><strong>Aide au calcul</strong> ${rendre(g.aide)}</p>` : ""}`;
+const pointsQ = (p, g) => Q(p.points, g.questions.length);
+const arrondiQuart = v => Math.round(v * 4) / 4;
+
+{
+  const bacAvant = V.bac;
+  V.bac = z => {
+    bacAvant(z);
+    const ref = z.querySelector(".etroit > .sur-titre") || z.querySelector("h1"); if (ref) ref.insertAdjacentHTML("beforebegin", navBac(1));
+  };
+}
+
+V.epreuve2 = (z, id) => {
+  if (id) return exercicePb(z, PROBLEMES.find(p => p.id === id) || PROBLEMES[0]);
+  const prof = profilBac(), liste = PROBLEMES.filter(p => p.profils.includes(prof)), dernier = S.bac && S.bac.dernier2;
+  z.innerHTML = `<div class="etroit">
+    ${navBac(2)}
+    <p class="sur-titre">Première · épreuve anticipée de mathématiques</p>
+    <h1>Deuxième partie : exercices</h1>
+    <p class="intro">La deuxième partie est notée sur <strong>14 points</strong> : deux ou trois exercices indépendants, à plusieurs questions qui s'enchaînent, <strong>sans calculatrice</strong> (une aide au calcul est donnée quand il le faut). Sur ta copie, chaque réponse doit être justifiée ; ici, Tremplin vérifie tes résultats, question par question.</p>
+    <fieldset class="reglages"><legend>Ton enseignement de mathématiques</legend>
+      <div class="profils">${Object.entries(PROFILS).map(([k, p]) => `<label class="profil-choix"><input type="radio" name="profil2" value="${k}" ${prof === k ? "checked" : ""}><span><strong>${p.court}</strong><small>${p.detail}</small><small>${PROBLEMES.filter(x => x.profils.includes(k)).length} exercices</small></span></label>`).join("")}</div>
+    </fieldset>
+    <section class="bloc-sujet2">
+      <h2>Sujet blanc de deuxième partie</h2>
+      <p>Deux exercices tirés au hasard, 7 points chacun. Tu réponds à tout, puis tu rends ta copie : correction et note sur 14.</p>
+      <div class="actions"><button class="btn grand" id="sujet2">Commencer un sujet blanc</button></div>
+      ${dernier ? `<p class="muet">Dernier sujet blanc : ${txtDec(Q(Math.round(dernier.s * 4), 4))}/14, le ${dateFr(dernier.d)}.</p>` : ""}
+    </section>
+    <h2>S'entraîner exercice par exercice</h2>
+    <p class="muet">Les nombres changent à chaque fois. Indices et correction à chaque question.</p>
+    <div class="liste-pb">${liste.map(p => `<a class="carte-pb" href="#/epreuve2/${p.id}"><span class="cpb-theme">${p.theme}</span><strong>${p.titre}</strong><span class="muet">${p.points} points · ${p.caps.filter(id => capParId(id)).slice(0, 3).map(id => capParId(id).court).join(", ")}</span></a>`).join("")}</div>
+  </div>`;
+  z.querySelectorAll('[name="profil2"]').forEach(i => i.onchange = () => { S.bac = Object.assign(S.bac || {}, { profil2: i.value }); sauver(); V.epreuve2(z); });
+  $("#sujet2", z).onclick = () => sujet2(z, prof);
+};
+
+/* Un exercice en entraînement : les questions arrivent l'une après l'autre. */
+function exercicePb(z, p) {
+  const g = p.gen(Alea(graine())), pq = pointsQ(p, g), res = [];
+  z.innerHTML = `<div class="etroit exercice-pb">
+    ${navBac(2)}
+    <a class="retour" href="#/epreuve2">Tous les exercices</a>
+    <p class="sur-titre">${p.theme} · ${p.points} points</p>
+    <h1>${p.titre}</h1>
+    ${boiteContexte(g)}
+    <ol class="questions-pb" id="qpb"></ol>
+    <div id="fin-pb"></div>
+  </div>`;
+  const ol = $("#qpb", z);
+  const suivante = k => {
+    if (k >= g.questions.length) return finPb();
+    const li = document.createElement("li"); li.innerHTML = `<p class="num-q">Question ${k + 1}</p>`; ol.appendChild(li);
+    Question(li, g.questions[k], { mode: "entrainement", focus: k > 0, fin: ({ qualite }) => { res.push(qualite); setTimeout(() => suivante(k + 1), 400); } });
+  };
+  const finPb = () => {
+    const pts = res.reduce((t, q) => t + (q === "franc" ? 1 : q === "aide" ? .5 : 0), 0) * qVal(pq);
+    const revoir = [...new Set(g.questions.filter((q, i) => res[i] !== "franc" && q.cap).map(q => q.cap))].filter(id => capParId(id));
+    $("#fin-pb", z).innerHTML = `<section class="felicitations bilan-pb"><h2>Exercice terminé : ${txtDec(Q(Math.round(arrondiQuart(pts) * 4), 4))} / ${p.points}</h2>
+      <p class="muet">Point plein pour une réponse juste du premier coup, la moitié avec un indice ou un second essai.</p>
+      ${revoir.length ? `<p>À retravailler sur Tremplin : ${revoir.map(id => `<a href="#/cap/${id}">${capParId(id).court}</a>`).join(" · ")}</p>` : `<p class="cap-ok">Tout juste du premier coup : bravo !</p>`}
+      <div class="actions"><button class="btn" id="encore-pb">Le même exercice, d'autres nombres</button><a class="btn secondaire" href="#/epreuve2">Un autre exercice</a></div></section>`;
+    $("#encore-pb", z).onclick = () => exercicePb(z, p);
+    $("#fin-pb", z).scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  suivante(0);
+  window.scrollTo(0, 0);
+}
+
+/* Sujet blanc : deux exercices en mode copie, corrigés quand l'élève rend sa copie. */
+function sujet2(z, prof) {
+  const r = Alea(graine()), exos = sujetProblemes(r, prof).map(p => ({ p, g: p.gen(r) })), t0 = Date.now();
+  z.innerHTML = `<div class="etroit copie">
+    <div class="barre-copie"><span><strong>${PROFILS[prof].court}</strong> · deuxième partie · 14 points</span><span class="chrono-copie" id="chrono2" role="timer" aria-live="off"></span><button class="btn" id="rendre-pb">Rendre ma copie</button></div>
+    <h1>Exercices</h1>
+    <p class="consigne">Calculatrice interdite. Les exercices sont indépendants ; dans un exercice, tu peux utiliser le résultat d'une question précédente, même si tu ne l'as pas trouvé. Sur une vraie copie, chaque réponse serait justifiée.</p>
+    ${exos.map(({ p, g }, e) => `<section class="exo-copie"><h2>Exercice ${e + 1} <small>(${p.points} points)</small> · ${p.titre}</h2>${boiteContexte(g)}<ol class="liste-copie" data-exo="${e}"></ol></section>`).join("")}
+    <div class="actions fin"><button class="btn grand" id="rendre-pb2">Rendre ma copie</button></div>
+  </div>`;
+  const qs = exos.map(({ g }, e) => g.questions.map((q, i) => { const li = document.createElement("li"); li.innerHTML = `<p class="num-q">Question ${i + 1}</p>`; z.querySelector(`[data-exo="${e}"]`).appendChild(li); return Question(li, Object.assign({}, q, { enonce: q.consigne }), { mode: "copie" }); }));
+  const tic = () => { const c = $("#chrono2"); if (!c) return clearInterval(copieEnCours); const s = Math.round((Date.now() - t0) / 1000); c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+  clearInterval(copieEnCours); copieEnCours = setInterval(tic, 1000); tic();
+  let rendue = false;
+  const rendre2 = () => {
+    if (rendue) return; rendue = true; clearInterval(copieEnCours);
+    try { if (window.mathVirtualKeyboard) mathVirtualKeyboard.hide(); } catch (e) { /* rien */ }
+    const parExo = exos.map(({ p, g }, e) => { const et = qs[e].map(q => q.corriger()); return { p, g, et, pts: et.filter(x => x === "juste").length * qVal(pointsQ(p, g)) }; });
+    const total = arrondiQuart(parExo.reduce((t, x) => t + x.pts, 0));
+    S.bac = Object.assign(S.bac || {}, { dernier2: { s: total, d: aujourdhui(), p: prof } }); sauver();
+    const revoir = [...new Set(parExo.flatMap(x => x.g.questions.filter((q, i) => x.et[i] !== "juste" && q.cap).map(q => q.cap)))].filter(id => capParId(id));
+    const bilan = document.createElement("section"); bilan.className = "bilan-copie";
+    bilan.innerHTML = `<h2>${txtDec(Q(Math.round(total * 4), 4))} / 14 points</h2>
+      <p>${parExo.map((x, e) => `Exercice ${e + 1} : ${txtDec(Q(Math.round(arrondiQuart(x.pts) * 4), 4))}/${x.p.points}`).join(" · ")}</p>
+      <p class="muet">Chaque question juste rapporte sa part des points de l'exercice. La correction est sous chaque question.</p>
+      ${revoir.length ? `<p>À retravailler sur Tremplin : ${revoir.map(id => `<a href="#/cap/${id}">${capParId(id).court}</a>`).join(" · ")}</p>` : ""}
+      <div class="actions"><button class="btn" id="encore2">Un nouveau sujet</button><a class="btn secondaire" href="#/epreuve2">Retour</a></div>`;
+    $(".barre-copie", z).replaceWith(bilan);
+    $("#rendre-pb2", z).closest(".actions").remove();
+    $("#encore2", z).onclick = () => sujet2(z, prof);
+    window.scrollTo(0, 0);
+  };
+  $("#rendre-pb", z).onclick = rendre2; $("#rendre-pb2", z).onclick = rendre2;
+  window.scrollTo(0, 0);
+}

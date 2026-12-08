@@ -825,3 +825,27 @@ label.eteint { opacity: .4; }
 .outils-caps input[type=search] { font: 1rem var(--texte); padding: .5rem .7rem; border: 2px solid var(--encre2); border-radius: 10px; background: var(--carte); color: var(--encre); }
 .doms-devoir .case span { font-weight: 400; }
 .form-devoir + h3 { margin-top: 1.4rem; }
+
+/* ---------- Épreuve anticipée : deuxième partie ---------- */
+.onglets-bac { display: flex; gap: .4rem; margin: 0 0 1.4rem; border-bottom: 2px solid var(--trait); }
+.onglets-bac a { display: flex; align-items: center; gap: .5rem; padding: .55rem .9rem; margin-bottom: -2px; border: 2px solid transparent; border-bottom: 0; border-radius: 10px 10px 0 0; color: var(--encre2); font-weight: 700; text-decoration: none; }
+.onglets-bac a span { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 999px; border: 2px solid currentColor; font-size: .85rem; }
+.onglets-bac a small { font-weight: 400; color: var(--encre2); }
+.onglets-bac a[aria-current] { color: var(--encre); background: var(--carte); border-color: var(--trait); }
+.onglets-bac a[aria-current] span { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
+.contexte-pb { background: var(--carte); border: 2px solid var(--trait); border-left: 6px solid var(--accent); border-radius: 12px; padding: .9rem 1.1rem; margin: 1rem 0; line-height: 1.6; }
+.contexte-pb .tab-enonce { margin: .8rem 0 .2rem; }
+.aide-calcul { background: var(--bleu-pale); border-radius: 10px; padding: .6rem .9rem; font-size: .95rem; }
+.aide-calcul strong { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--bleu); }
+.questions-pb { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.bloc-sujet2 { background: var(--carte); border: 2px solid var(--trait); border-radius: var(--rayon); padding: 1rem 1.2rem; margin: 1.4rem 0; }
+.bloc-sujet2 h2 { margin-top: 0; }
+.liste-pb { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .8rem; margin: .8rem 0 2rem; }
+.carte-pb { display: flex; flex-direction: column; gap: .25rem; padding: .9rem 1rem; background: var(--carte); border: 2px solid var(--trait); border-radius: var(--rayon); color: var(--encre); text-decoration: none; box-shadow: var(--ombre); }
+.carte-pb:hover { border-color: var(--accent); }
+.carte-pb strong { font: 800 1.1rem var(--titre); }
+.cpb-theme { font: 800 .72rem var(--titre); text-transform: uppercase; letter-spacing: .07em; color: var(--accent-fonce); }
+.carte-pb .muet { font-size: .85rem; }
+.exo-copie { margin: 2rem 0; }
+.exo-copie h2 small { font-weight: 400; color: var(--encre2); font-size: .9rem; }
+.bilan-pb h2 { margin-top: 0; }

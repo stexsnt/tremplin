@@ -8,9 +8,9 @@
 // par tools/captures.py). Pensé pour l'impression en noir et blanc : le texte reste à l'encre, l'orange habille.
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
-const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("capacites-graphiques.js") + src("automatismes.js") +
-  "; return { CAPACITES, DOMAINES, FAMILLES, PROFILS, NIVEAUX_GENS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere };")();
-const { CAPACITES, DOMAINES, FAMILLES, PROFILS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere } = M;
+const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("capacites-graphiques.js") + src("automatismes.js") + src("problemes.js") +
+  "; return { CAPACITES, DOMAINES, FAMILLES, PROFILS, NIVEAUX_GENS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes };")();
+const { CAPACITES, DOMAINES, FAMILLES, PROFILS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes } = M;
 const OUT = path.resolve(process.argv[2] || "livrets"), FIG = path.join(OUT, "figures");
 fs.mkdirSync(FIG, { recursive: true });
 const SITE = "https://stexsnt.github.io/tremplin/";
@@ -292,6 +292,17 @@ function erreursReperees(c) {      // messages d'erreur distincts produits par l
   const formes = new Set(), t = [...vus].filter(m => { const f = m.replace(/\$[^$]*\$/g, "").replace(/\d+/g, ""); return formes.has(f) ? false : formes.add(f); }).slice(0, 8);
   return t.length ? `\\begin{erreurs}\n${listeTex(t)}\n\\end{erreurs}\n` : "";
 }
+/* Deuxième partie de l'épreuve : deux exercices à plusieurs questions, 7 points chacun. */
+function sujet2(profil, graine, corrige) {
+  const r = Alea(graine), exos = sujetProblemes(r, profil).map(p => ({ p, g: p.gen(r) }));
+  TAILLE_MAX = 5.8;
+  const t = exos.map(({ p, g }, e) => `\\needspace{14\\baselineskip}\\begin{sujetblanc}{Exercice ${e + 1} \\textperiodcentered{} ${texte(p.titre)}}{${p.points} points \\textperiodcentered{} sans calculatrice}
+${convertir(g.contexte)}\\par\\smallskip
+${g.aide ? `{\\small\\textbf{Aide au calcul :} ${convertir(g.aide)}\\par}\\smallskip\n` : ""}${listeQuestions(g.questions.map(q => Object.assign({}, q, { enonce: q.consigne })), corrige)}
+\\end{sujetblanc}\n`).join("");
+  TAILLE_MAX = 7.5;
+  return t;
+}
 function sujet(profil, graine, corrige, niveau = "tous") {
   const P = PROFILS[profil], sj = composerSujet(Alea(graine), profil, P.questions, null, niveau);
   TAILLE_MAX = 5.8;
@@ -475,10 +486,13 @@ function livretEleve(niveau) {
   });
   if (seconde) t += automatismesSeconde(false);
   else if (niveau.startsWith("Première")) t += `\\chapitre[Un sujet au format de la première partie de l'épreuve anticipée de mathématiques. Pour en avoir d'autres, corrigés automatiquement, va dans l'onglet \\textbf{Bac 1\\textsuperscript{re}} du site.]{Première \\textperiodcentered{} épreuve anticipée}{Un sujet blanc d'automatismes}\n` + sujet({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau], 2027, false);
+  if (niveau.startsWith("Première")) t += `\\chapitre[Deux exercices au format de la deuxième partie de l'épreuve (14 points). Sur ta copie, justifie chaque réponse. Sur le site, onglet \\textbf{Bac 1\\textsuperscript{re}}, puis \\textbf{Exercices} : d'autres sujets, corrigés question par question.]{Première \\textperiodcentered{} épreuve anticipée}{Deuxième partie : exercices}\n` + sujet2({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau], 3027, false);
   return t + "\\end{document}\n";
 }
 const sujetsCorriges = () => `\\chapitre[Trois sujets au format par défaut, un par enseignement. Le sujet de spécialité est celui du livret de l'élève : son corrigé est ici.]{Première \\textperiodcentered{} épreuve anticipée}{Sujets blancs corrigés}\n` +
-  sujet("spe", 2027, true) + "\\clearpage\n" + sujet("spec", 2028, true) + "\\clearpage\n" + sujet("techno", 2029, true);
+  sujet("spe", 2027, true) + "\\clearpage\n" + sujet("spec", 2028, true) + "\\clearpage\n" + sujet("techno", 2029, true) +
+  `\\chapitre[Le sujet de deuxième partie de chaque livret de première, avec ses réponses et ses corrections.]{Première \\textperiodcentered{} épreuve anticipée}{Deuxième partie corrigée}\n` +
+  sujet2("spe", 3027, true) + "\\clearpage\n" + sujet2("spec", 3027, true) + "\\clearpage\n" + sujet2("techno", 3027, true);
 function guideEnseignant() {
   const dejaVus = new Set();   // une capacité partagée entre niveaux n'a qu'une fiche dans le guide
   let t = preambule("Guide de l'enseignant") + couverture({ type: "Guide de l'enseignant", capture: "prof.png",

@@ -5,8 +5,8 @@
 // Usage : node tests/verifier.js   (code de sortie 1 en cas d'échec)
 const fs = require("fs"), path = require("path");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
-const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("capacites-graphiques.js") + src("automatismes.js") + src("objectifs.js") + "; return { OBJECTIFS, verifier, lire, Q, CAPACITES, DOMAINES, Alea, FAMILLES, PROFILS, composerSujet, NIVEAUX_GENS };")();
-const { OBJECTIFS, verifier, CAPACITES, DOMAINES, Alea, Q, FAMILLES, PROFILS, composerSujet } = M;
+const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("capacites-graphiques.js") + src("automatismes.js") + src("problemes.js") + src("objectifs.js") + "; return { PROBLEMES, OBJECTIFS, verifier, lire, Q, CAPACITES, DOMAINES, Alea, FAMILLES, PROFILS, composerSujet, NIVEAUX_GENS };")();
+const { PROBLEMES, OBJECTIFS, verifier, CAPACITES, DOMAINES, Alea, Q, FAMILLES, PROFILS, composerSujet } = M;
 
 let echecs = 0, avert = 0;
 const echec = (...m) => { echecs++; if (echecs < 60) console.log("ECHEC", ...m); };
@@ -110,6 +110,18 @@ for (const p of Object.keys(PROFILS)) for (let k = 0; k < 60; k++) {
   const n = 5 + (k % 20), niv = ["tous", "2", "1"][k % 3], sujet = composerSujet(Alea(k), p, n, k % 4 ? null : ["fonctions", "probabilites"], niv);
   if (niv !== "tous" && sujet.some(q => String(q.niv) !== niv)) echec("sujet de niveau", niv, "contient une question d'un autre niveau");
   if (sujet.length !== n) echec("sujet", p, "contient", sujet.length, "questions au lieu de", n);
+}
+/* ---------- 4. Exercices de la deuxième partie de l'épreuve anticipée ---------- */
+for (const p of SEUL ? PROBLEMES.filter(p => SEUL.includes("pb:" + p.id)) : PROBLEMES) {
+  const stats = { degeneres: 0, total: 0 };
+  p.caps.forEach(id => { if (!CAPACITES.some(c => c.id === id)) echec("problème", p.id, "capacité inconnue", id); });
+  for (let k = 0; k < N; k++) {
+    try {
+      const g = p.gen(Alea(k * 7177 + 3)); propre(g.contexte, p.id + " contexte"); propre(g.aide, p.id + " aide");
+      g.questions.forEach((q, i) => { stats.total++; if (q.cap && !CAPACITES.some(c => c.id === q.cap)) echec(p.id, "capacité inconnue", q.cap); controle(q, `${p.id}#${k}.${i + 1}`, stats); });
+    } catch (e) { echec("problème", p.id, "tirage", k, "plante :", e.stack.split("\n").slice(0, 3).join(" ")); }
+  }
+  console.log(`${("pb." + p.id).padEnd(18)} ${stats.total} questions vérifiées${stats.degeneres ? `, ${stats.degeneres} erreur(s) prévue(s) sans effet` : ""}`);
 }
 console.log(echecs ? `\n${echecs} échec(s).` : "\nTout est bon.");
 process.exitCode = echecs ? 1 : 0;
