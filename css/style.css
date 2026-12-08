@@ -849,3 +849,11 @@ label.eteint { opacity: .4; }
 .exo-copie { margin: 2rem 0; }
 .exo-copie h2 small { font-weight: 400; color: var(--encre2); font-size: .9rem; }
 .bilan-pb h2 { margin-top: 0; }
+.exo-papier h2 { font-size: 1.15rem; margin: 1.2rem 0 .4rem; color: #111; }
+.exo-papier h2 small { font-weight: 400; font-size: .9rem; }
+.contexte-papier { margin: .3rem 0 .6rem; line-height: 1.55; }
+.feuille .aide-calcul { background: #f2f2f2; color: #111; }
+.feuille .aide-calcul strong { color: #111; }
+.lignes-redac { display: grid; gap: 1.45rem; margin: .6rem 0 .3rem; }
+.lignes-redac span { border-bottom: 1px dotted #888; height: 0; }
+.choix-papier { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: .3rem 0; }

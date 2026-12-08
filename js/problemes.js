@@ -263,6 +263,117 @@ probleme("prix-indices", "Le prix d'un article", ["spec", "techno"], "Évolution
   };
 });
 
+/* 10. Ajustement affine d'un nuage de points */
+probleme("ajustement", "Le nombre d'abonnés d'un club", ["spec", "techno"], "Statistiques à deux variables, ajustement affine", ["ajustement-affine", "indicateurs"], r => {
+  const a = r.choix([Q(3, 2), Q(2), Q(5, 2), Q(3), Q(4)]), b = r.ent(4, 9) * 10, bruit = r.melange([1, -1, 2, -2, 0, 0]);
+  const xs = [0, 1, 2, 3, 4, 5], ys = xs.map((x, i) => qAdd(qAdd(qMul(a, Q(x)), Q(b)), Q(bruit[i])));
+  const xm = Q(5, 2), ym = qAdd(qMul(a, xm), Q(b)), f = x => qAdd(qMul(a, Q(x)), Q(b));
+  let K = r.ent(Math.ceil(qVal(f(7))) + 1, Math.floor(qVal(f(11)))), n = 0; while (qVal(f(n)) <= K) n++;
+  const eq = T`y=${texDec(a)}x+${b}`;
+  return {
+    contexte: T`Le tableau donne le nombre $y_i$ d'abonnés d'un club, $x_i$ années après son ouverture en 2020.${tab2("Rang $x_i$", xs, "Abonnés $y_i$", ys.map(texDec))}Un logiciel donne, pour ce nuage de points, la droite d'ajustement $d$ d'équation $${eq}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Donne les coordonnées du point moyen $G$ du nuage.`, cap: "indicateurs",
+        attendu: C(cpl(xm, ym), [er(cpl(Q(5), ym), "L'abscisse du point moyen est la moyenne des rangs, pas le plus grand rang.")], { prefixe: "G" }),
+        indices: [T`$\bar x=\frac{0+1+2+3+4+5}{6}$`, T`$\bar y$ : additionne les six nombres d'abonnés, puis divise par 6.`], correction: T`$\bar x=${texDec(xm)}$ et $\bar y=\frac{${texDec(qMul(ym, Q(6)))}}{6}=${texDec(ym)}$ : $G(${texDec(xm)}\,;${texDec(ym)})$.` },
+      { consigne: T`Calcule $${texDec(a)}\times${texDec(xm)}+${b}$. Que peut-on en déduire ?`, cap: "ajustement-affine",
+        attendu: N(texDec(ym)), indices: ["La droite d'ajustement passe par le point moyen."], correction: T`$${texDec(a)}\times${texDec(xm)}+${b}=${texDec(ym)}=\bar y$ : $G$ est sur la droite $d$.` },
+      { consigne: "Selon ce modèle, combien le club compterait-il d'abonnés en 2028 ?", cap: "ajustement-affine",
+        attendu: N(texDec(f(8)), "fini", [er(texDec(f(2028)), "x est le rang de l'année depuis 2020 : en 2028, x = 8."), er(texDec(f(7)), "En 2028, le rang est 8 (2020 a le rang 0).")]),
+        indices: [T`2028 correspond à $x=8$.`], correction: T`$${texDec(a)}\times8+${b}=${texDec(f(8))}$ abonnés.` },
+      { consigne: T`Selon ce modèle, en quelle année le club dépassera-t-il $${K}$ abonnés ?`, cap: "ajustement-affine",
+        attendu: N(String(2020 + n), "fini", [er(String(n), `Le rang ${n} correspond à l'année 2020 + ${n}.`), er(String(2019 + n), `En ${2019 + n}, le modèle donne au plus ${K} abonnés.`)]),
+        indices: [T`Résous $${texDec(a)}x+${b}>${K}$, puis prends le premier rang entier.`], correction: T`$${texDec(a)}x+${b}>${K}\iff x>${texDec(qDiv(Q(K - b), a))}$ : premier rang $${n}$, soit en $${2020 + n}$.` },
+      { consigne: T`Que représente le coefficient $${texDec(a)}$ de l'équation ?`, cap: "ajustement-affine",
+        attendu: qcm(r, `Le club gagne environ ${txtDec(a)} abonnés par an`, [[`Le club comptait ${txtDec(a)} abonnés en 2020`, "Le nombre d'abonnés en 2020 (x = 0) est donné par l'ordonnée à l'origine."], [`Le nombre d'abonnés augmente de ${txtDec(a)} % par an`, "Le modèle est affine : la hausse est un nombre d'abonnés, pas un pourcentage."]]),
+        indices: ["Quand x augmente de 1, de combien y augmente-t-il ?"], correction: T`Quand $x$ augmente de 1, $y$ augmente de $${texDec(a)}$ : environ $${texDec(a)}$ abonnés de plus chaque année.` }
+    ]
+  };
+});
+
+/* 11. Test de dépistage : probabilités conditionnelles */
+probleme("depistage", "Un test de dépistage", ["spe", "spec", "techno"], "Probabilités conditionnelles, arbre", ["proba-cond", "probas-totales"], r => {
+  const p = r.choix([Q(2, 100), Q(5, 100), Q(1, 10)]), s = r.choix([Q(9, 10), Q(95, 100), Q(98, 100)]), f = r.choix([Q(5, 100), Q(1, 10)]);
+  const MT = qMul(p, s), NT = qMul(qSub(Q(1), p), f), PT = qAdd(MT, NT), PMT = qDiv(MT, PT), arr = Math.round(qVal(PMT) * 100) / 100;
+  const d = texDec;
+  return {
+    contexte: T`Dans une population, $${d(qMul(p, Q(100)))}\,\%$ des personnes sont atteintes d'une maladie. Un test de dépistage est positif chez $${d(qMul(s, Q(100)))}\,\%$ des malades, et aussi, à tort, chez $${d(qMul(f, Q(100)))}\,\%$ des personnes non malades. On choisit une personne au hasard ; on note $M$ « elle est malade » et $T$ « son test est positif ».`,
+    aide: aideCalcul([[`${d(MT)}\\div${d(PT)}`, `${d(Q(Math.round(qVal(PMT) * 1000), 1000))}\\ldots`]]),
+    questions: [
+      { consigne: T`Calcule $P(M\cap T)$.`, cap: "proba-cond",
+        attendu: N(d(MT), "fini", [er(d(s), T`$P_M(T)$ est la probabilité sachant $M$ ; pour $M\cap T$, on multiplie par $P(M)$.`)]),
+        indices: [T`$P(M\cap T)=P(M)\times P_M(T)$`], correction: T`$${d(p)}\times${d(s)}=${d(MT)}$` },
+      { consigne: T`Calcule $P(\overline{M}\cap T)$.`, cap: "proba-cond",
+        attendu: N(d(NT), "fini", [er(d(qMul(p, f)), T`$P(\overline{M})=1-${d(p)}$.`)]),
+        indices: [T`$P(\overline{M})=${d(qSub(Q(1), p))}$`], correction: T`$${d(qSub(Q(1), p))}\times${d(f)}=${d(NT)}$` },
+      { consigne: T`Calcule $P(T)$.`, cap: "probas-totales",
+        attendu: N(d(PT), "fini", [er(d(MT), "Un test peut être positif chez un malade ou chez une personne non malade : formule des probabilités totales.")]),
+        indices: ["Formule des probabilités totales : additionne les deux chemins qui mènent à T."], correction: T`$P(T)=${d(MT)}+${d(NT)}=${d(PT)}$` },
+      { consigne: T`Le test d'une personne est positif. Quelle est la probabilité qu'elle soit malade ? Arrondis au centième.`, cap: "proba-cond",
+        attendu: N(d(Q(Math.round(arr * 100), 100)), "fini", [er(d(s), T`Ça, c'est $P_M(T)$. On cherche $P_T(M)$ : l'ordre compte.`), er(d(MT), T`Ça, c'est $P(M\cap T)$ : il faut diviser par $P(T)$.`)]),
+        indices: [T`$P_T(M)=\frac{P(M\cap T)}{P(T)}$`, "Utilise l'aide au calcul."], correction: T`$P_T(M)=\frac{${d(MT)}}{${d(PT)}}\approx${d(Q(Math.round(arr * 100), 100))}$` },
+      { consigne: "Que peut-on en conclure ?", cap: "proba-cond",
+        attendu: qcm(r, arr < .5 ? "Un test positif ne suffit pas : la personne a plus de chances de ne pas être malade" : "Un test positif rend la maladie probable, mais pas certaine", [[arr < .5 ? "Un test positif prouve que la personne est malade" : "Un test positif prouve que la personne est malade", "Une probabilité inférieure à 1 ne prouve rien avec certitude."], ["Le test ne sert à rien", "Sans test, la probabilité d'être malade n'est que P(M) : un test positif l'augmente beaucoup."]]),
+        indices: [T`Compare $P_T(M)$ à $0{,}5$ et à $P(M)$.`], correction: T`$P_T(M)\approx${d(Q(Math.round(arr * 100), 100))}$, bien plus que $P(M)=${d(p)}$, mais ${arr < .5 ? "moins de 0,5" : "moins de 1"}.` }
+    ]
+  };
+});
+
+/* 12. Bénéfice d'une entreprise : second degré factorisé et dérivée */
+probleme("benefice", "Le bénéfice d'un atelier", ["spec", "techno"], "Second degré factorisé, dérivée", ["degre2-factorise", "derivee-polynome", "signes"], r => {
+  const k = r.choix([1, 2, 5]), a = r.ent(1, 4) * 2, b = a + 2 * r.ent(3, 8), B = x => -k * (x - a) * (x - b), m = (a + b) / 2;
+  const dev = texPoly({ 2: -k, 1: k * (a + b), 0: -k * a * b });
+  return {
+    contexte: T`Un atelier fabrique entre $0$ et $${b + 4}$ objets par jour. Son bénéfice, en euros, pour $x$ objets est $B(x)=${-k === -1 ? "-" : -k}(x-${a})(x-${b})$, c'est-à-dire $B(x)=${dev}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $B(0)$ et interprète : donne $B(0)$.`, cap: "degre2-factorise",
+        attendu: N(String(B(0)), "fini", [er(String(-B(0)), T`$B(0)=${-k === -1 ? "-" : -k}\times(-${a})\times(-${b})$ : compte les signes « moins ».`)], { suffixe: T`\text{ €}` }),
+        indices: [T`Remplace $x$ par $0$ dans la forme factorisée.`], correction: T`$B(0)=${B(0)}$ : sans production, l'atelier perd $${-B(0)}$ € (les frais fixes).` },
+      { consigne: T`Pour combien d'objets le bénéfice est-il nul ? Résous $B(x)=0$.`, cap: "degre2-factorise",
+        attendu: SOL(`${a};${b}`, [er(`${-a};${-b}`, T`$x-${a}=0$ donne $x=${a}$.`)]),
+        indices: ["Un produit est nul si l'un de ses facteurs est nul."], correction: T`$S=\{${a}\,;${b}\}$` },
+      { consigne: T`Pour quelles quantités l'atelier fait-il un bénéfice positif ? Donne l'intervalle des $x$ tels que $B(x)>0$.`, cap: "signes",
+        attendu: INT(I(a, b, true, true), [er(I(a, b, false, false), "En a et en b, le bénéfice est nul, pas positif : les crochets sont ouverts."), er(I(0, a, false, true), "Avant la première racine, le bénéfice est négatif : regarde le signe du coefficient de x².")]),
+        indices: [T`Le coefficient de $x^2$ est $${-k}$ : la parabole est tournée vers le bas, positive entre les racines.`], correction: T`$B(x)>0$ pour $x\in\,]${a}\,;${b}[$.` },
+      { consigne: T`Calcule $B'(x)$.`, cap: "derivee-polynome",
+        attendu: FN(texPoly({ 1: -2 * k, 0: k * (a + b) }), [er(texPoly({ 1: -k, 0: k * (a + b) }), T`La dérivée de $x^2$ est $2x$.`)], { prefixe: "B'(x)=" }),
+        indices: [T`Pars de la forme développée $B(x)=${dev}$.`], correction: T`$B'(x)=${texPoly({ 1: -2 * k, 0: k * (a + b) })}$` },
+      { consigne: "Combien d'objets faut-il fabriquer pour un bénéfice maximal, et quel est ce bénéfice ? Donne le bénéfice maximal.", cap: "derivee-polynome",
+        attendu: N(String(B(m)), "fini", [er(String(m), `${m} est le nombre d'objets ; on demande le bénéfice B(${m}).`)].filter(e => m !== B(m)), { suffixe: T`\text{ €}` }),
+        indices: [T`$B'(x)=0$ pour $x=${m}$, le milieu des racines.`], correction: T`$B'(x)>0$ avant $${m}$ et $B'(x)<0$ après : maximum pour $${m}$ objets, $B(${m})=${B(m)}$ €.` }
+    ]
+  };
+});
+
+/* 13. Répondre au hasard à un QCM : épreuves de Bernoulli répétées */
+probleme("qcm-hasard", "Répondre au hasard à un QCM", ["spe", "spec", "techno"], "Épreuves indépendantes, arbre", ["bernoulli-repetition", "probas-totales", "proba-cond"], r => {
+  const k = r.choix([2, 3, 4, 5]), p = Q(1, k), q = Q(k - 1, k), tQ = texQ;
+  const tout = qPow(p, 3), rien = qPow(q, 3), un = qMul(Q(3), qMul(p, qMul(q, q)));
+  return {
+    contexte: T`Un questionnaire comporte trois questions. Pour chacune, ${k === 2 ? "deux réponses sont proposées" : `$${k}$ réponses sont proposées`}, dont une seule est juste. Un élève répond au hasard à chaque question, de façon indépendante. On s'intéresse au nombre de bonnes réponses.`,
+    aide: "",
+    questions: [
+      { consigne: "Quelle est la probabilité que l'élève réponde juste aux trois questions ? (fraction)", cap: "bernoulli-repetition",
+        attendu: N(tQ(tout), "fini", [er(tQ(qMul(Q(3), p)), "Les trois réponses justes, c'est un seul chemin de l'arbre : on multiplie les probabilités.")]),
+        indices: [T`Chaque réponse est juste avec la probabilité $${tQ(p)}$.`], correction: T`$\left(${tQ(p)}\right)^3=${tQ(tout)}$` },
+      { consigne: "Quelle est la probabilité qu'il ne donne aucune bonne réponse ?", cap: "bernoulli-repetition",
+        attendu: N(tQ(rien), "fini", [er(tQ(qSub(Q(1), tout)), "Ça, c'est le contraire de « trois bonnes réponses ». « Aucune » : trois fausses.")]),
+        indices: [T`Une réponse est fausse avec la probabilité $${tQ(q)}$.`], correction: T`$\left(${tQ(q)}\right)^3=${tQ(rien)}$` },
+      { consigne: "Quelle est la probabilité qu'il donne au moins une bonne réponse ?", cap: "probas-totales",
+        attendu: N(tQ(qSub(Q(1), rien)), "fini", [er(tQ(rien), "« Au moins une » est l'événement contraire de « aucune ».")]),
+        indices: ["Passe par l'événement contraire."], correction: T`$1-${tQ(rien)}=${tQ(qSub(Q(1), rien))}$` },
+      { consigne: "Quelle est la probabilité qu'il donne exactement une bonne réponse ?", cap: "bernoulli-repetition",
+        attendu: N(tQ(un), "fini", [er(tQ(qMul(p, qMul(q, q))), "Trois chemins mènent à une seule bonne réponse : elle peut être la première, la deuxième ou la troisième.")]),
+        indices: ["Combien de chemins de l'arbre donnent une seule bonne réponse ?"], correction: T`$3\times${tQ(p)}\times\left(${tQ(q)}\right)^2=${tQ(un)}$` },
+      { consigne: "Répondre au hasard donne-t-il plus de chances d'avoir au moins une bonne réponse que de n'en avoir aucune ?", cap: "probas-totales",
+        attendu: ouiNon(qVal(rien) < .5, qVal(rien) < .5 ? "P(au moins une) est supérieure à 1/2." : "P(aucune) est supérieure à 1/2 : avec autant de choix, on a plus de chances de tout rater."),
+        indices: ["Compare les deux probabilités, ou compare P(aucune) à 1/2."], correction: T`$P(\text{aucune})=${tQ(rien)}$ et $P(\text{au moins une})=${tQ(qSub(Q(1), rien))}$.` }
+    ]
+  };
+});
+
 /* Sujet de deuxième partie : deux exercices différents du profil, 14 points. */
 function sujetProblemes(r, profil) {
   const l = r.melange(PROBLEMES.filter(p => p.profils.includes(profil)));

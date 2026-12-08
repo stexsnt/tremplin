@@ -32,6 +32,12 @@ V.epreuve2 = (z, id) => {
       <h2>Sujet blanc de deuxième partie</h2>
       <p>Deux exercices tirés au hasard, 7 points chacun. Tu réponds à tout, puis tu rends ta copie : correction et note sur 14.</p>
       <div class="actions"><button class="btn grand" id="sujet2">Commencer un sujet blanc</button></div>
+      <details class="papier-reglage"><summary>Version papier, pour la classe</summary>
+        <p class="muet">Tremplin tire un ou plusieurs sujets différents (A, B, C…) de deux exercices, avec de la place pour rédiger, et leurs corrigés.</p>
+        <div class="actions"><label for="variantes2" class="en-ligne">Sujets différents</label><select id="variantes2">${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === 2 ? "selected" : ""}>${n}</option>`).join("")}</select>
+        <label class="case"><input type="checkbox" id="avec-corrige2" checked> <span>avec le corrigé</span></label>
+        <button class="btn secondaire" type="button" id="papier2">Préparer la version papier</button></div>
+      </details>
       ${dernier ? `<p class="muet">Dernier sujet blanc : ${txtDec(Q(Math.round(dernier.s * 4), 4))}/14, le ${dateFr(dernier.d)}.</p>` : ""}
     </section>
     <h2>S'entraîner exercice par exercice</h2>
@@ -40,6 +46,7 @@ V.epreuve2 = (z, id) => {
   </div>`;
   z.querySelectorAll('[name="profil2"]').forEach(i => i.onchange = () => { S.bac = Object.assign(S.bac || {}, { profil2: i.value }); sauver(); V.epreuve2(z); });
   $("#sujet2", z).onclick = () => sujet2(z, prof);
+  $("#papier2", z).onclick = () => papier2(z, prof, +$("#variantes2", z).value, $("#avec-corrige2", z).checked);
 };
 
 /* Un exercice en entraînement : les questions arrivent l'une après l'autre. */
@@ -107,5 +114,23 @@ function sujet2(z, prof) {
     window.scrollTo(0, 0);
   };
   $("#rendre-pb", z).onclick = rendre2; $("#rendre-pb2", z).onclick = rendre2;
+  window.scrollTo(0, 0);
+}
+
+/* Version papier : n sujets différents de deux exercices, lignes pour rédiger, puis les corrigés. */
+function papier2(z, prof, n, avecCorrige) {
+  const r = Alea(graine()), L = "ABCD", sujets = Array.from({ length: n }, () => sujetProblemes(r, prof).map(p => ({ p, g: p.gen(r) })));
+  const entete = (k, corr) => `<header class="tete-feuille"><p class="titre-feuille">Épreuve anticipée de mathématiques · Deuxième partie${corr ? " · Corrigé" : ""}</p>
+    <p><strong>Sujet ${L[k]}</strong> · ${PROFILS[prof].court} · 14 points · calculatrice interdite</p>
+    ${corr ? "" : `<p class="identite">Nom : <span></span> Prénom : <span></span> Classe : <span class="court"></span></p>`}</header>`;
+  const exo = ({ p, g }, e, corr) => `<section class="exo-papier"><h2>Exercice ${e + 1} <small>(${p.points} points)</small></h2>${corr ? "" : `<div class="contexte-papier">${rendre(g.contexte)}</div>${g.aide ? `<p class="aide-calcul"><strong>Aide au calcul</strong> ${rendre(g.aide)}</p>` : ""}`}
+    <ol class="questions-papier">${g.questions.map(q => corr ? `<li><p class="rep-attendue"><strong>Réponse :</strong> ${texReponse(q.attendu)}</p><div class="detail">${rendre(q.correction || "")}</div></li>`
+      : `<li><div class="enonce">${rendre(q.consigne)}</div>${q.attendu.type === "qcm" ? `<p class="choix-papier">${q.attendu.choix.map(c => `<span>☐ ${rendre(c)}</span>`).join("")}</p>` : ""}<div class="lignes-redac" aria-hidden="true"><span></span><span></span>${q.attendu.type === "qcm" ? "" : "<span></span>"}</div></li>`).join("")}</ol></section>`;
+  z.innerHTML = `<div class="barre-papier"><button class="btn" id="imprimer">Imprimer</button><button class="btn secondaire" id="retirer">Nouveaux tirages</button><a class="btn lien" href="#/epreuve2">Retour</a>
+      <p class="muet">${pluriel(n, "sujet")} de deux exercices${avecCorrige ? ", suivis des corrigés" : ""}. Chaque sujet tient en général sur deux pages.</p></div>
+    ${sujets.map((sj, k) => `<section class="feuille">${entete(k, false)}<p class="consigne-papier">Les deux exercices sont indépendants. Toute réponse doit être justifiée.</p>${sj.map((x, e) => exo(x, e, false)).join("")}</section>`).join("")}
+    ${avecCorrige ? sujets.map((sj, k) => `<section class="feuille corrige">${entete(k, true)}${sj.map((x, e) => exo(x, e, true)).join("")}</section>`).join("") : ""}`;
+  $("#imprimer", z).onclick = () => window.print();
+  $("#retirer", z).onclick = () => papier2(z, prof, n, avecCorrige);
   window.scrollTo(0, 0);
 }

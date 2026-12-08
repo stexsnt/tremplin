@@ -112,3 +112,69 @@ function tracerTangente(r) {
 }
 capParId("nombre-derive").exos.push(tracerTangente);
 capParId("tangente").exos.push(tracerTangente);
+
+/* ---------- Terminale ---------- */
+/* Courbe de f dans le cadre [-5 ; 5]², coupée là où elle sort du cadre (asymptotes comprises). */
+let nClip = 0;
+function courbeCadre(f, X, Y, x0 = -5, x1 = 5) {
+  const id = "cadre-g" + (++nClip), seg = []; let cur = [];
+  for (let x = x0; x <= x1 + 1e-9; x += 1 / 32) {
+    const y = f(x);
+    if (isFinite(y) && Math.abs(y) <= 6) cur.push(`${X(+x.toFixed(4))},${Y(+y.toFixed(4))}`); else if (cur.length) { seg.push(cur); cur = []; }
+  }
+  if (cur.length) seg.push(cur);
+  return `<clipPath id="${id}"><rect x="${X(-5)}" y="${Y(5)}" width="${X(5) - X(-5)}" height="${Y(-5) - Y(5)}"/></clipPath><g clip-path="url(#${id})">${seg.filter(c => c.length > 1).map(c => `<polyline class="g-courbe" points="${c.join(" ")}"/>`).join("")}</g>`;
+}
+
+capParId("complexes-algebrique").exos.push(function placerAffixe(r) {
+  const a = r.nz(-4, 4), b = r.nz(-4, 4);
+  return {
+    enonce: T`Dans le plan complexe, place le point $M$ d'affixe $z=${cT(a, b)}$.`,
+    attendu: PT(`${a};${b}`, [er(`${a};${-b}`, T`Tu as placé le conjugué $\bar z$ : la partie imaginaire $${b}$ se lit sur l'axe vertical, vers le ${b > 0 ? "haut" : "bas"}.`), er(`${-a};${-b}`, T`Tu as placé $-z$ : vérifie les signes.`)], { nom: "M" }),
+    indices: [T`Le point d'affixe $a+ib$ a pour coordonnées $(a\,;b)$ : partie réelle en abscisse, partie imaginaire en ordonnée.`],
+    correction: T`$M(${a}\,;${b})$ : partie réelle $${a}$, partie imaginaire $${b}$.`
+  };
+});
+
+capParId("complexes-module").exos.push(function placerTransforme(r) {
+  const a = r.nz(-4, 4), b = r.nz(-4, 4), [nom, P, txt, aide] = r.choix([
+    [T`\bar z`, [a, -b], "le conjugué", "Le conjugué est le symétrique par rapport à l'axe réel."],
+    [T`-z`, [-a, -b], "l'opposé", "L'opposé est le symétrique par rapport à l'origine."],
+    [T`iz`, [-b, a], "iz", T`$i(a+ib)=-b+ia$ : multiplier par $i$, c'est tourner d'un quart de tour dans le sens direct.`]]);
+  const autres = [[a, -b], [-a, -b], [-b, a], [b, -a]].filter(([x, y]) => x !== P[0] || y !== P[1]);
+  return {
+    enonce: T`Le point $A$ a pour affixe $z=${cT(a, b)}$. Place le point $B$ d'affixe $${nom}$.`,
+    attendu: PT(P.join(";"), [
+      ...autres.slice(0, 2).map(Q2 => er(Q2.join(";"), Q2[0] === a && Q2[1] === -b ? "Ce point est le conjugué de z : symétrique par rapport à l'axe réel." : Q2[0] === -a && Q2[1] === -b ? "Ce point est l'opposé de z : symétrique par rapport à l'origine." : "Ce point correspond à une rotation d'un quart de tour, mais dans l'autre sens."))],
+      { nom: "B", figure: ptsDonnes([["A", a, b]]) }),
+    indices: [aide], correction: T`$${nom}=${cT(...P)}$, donc $B(${P[0]}\,;${P[1]})$ : c'est ${txt} de $z$.`
+  };
+});
+
+capParId("limites-fonctions").exos.push(function tracerAsymptote(r) {
+  let a, b, c;
+  do { a = r.nz(-2, 2); c = r.choix([-2, -1, 1, 2]); b = r.ent(-4, 4); } while (a * c + b === 0 || Math.abs(a) === Math.abs(c));
+  const f = x => (a * x + b) / (x - c), hor = r.oui();
+  const H = `-4;${a};4;${a}`, Vt = `${c};-4;${c};4`;
+  return {
+    enonce: T`La courbe représente $f(x)=\dfrac{${affine(a, b)}}{x${plusT(-c)}}$. Trace son asymptote ${hor ? "horizontale" : "verticale"}.`,
+    attendu: DR(hor ? H : Vt, [er(hor ? Vt : H, hor ? "Cette droite est l'asymptote verticale : on cherche celle qui donne la limite en l'infini." : "Cette droite est l'asymptote horizontale : on cherche la valeur interdite.")], {
+      noms: ["P", "Q"], figure: (X, Y) => courbeCadre(f, X, Y)
+    }),
+    indices: [hor ? T`En $\pm\infty$, $f(x)$ se comporte comme $\frac{${a === 1 ? "" : a === -1 ? "-" : a}x}{x}$.` : T`La valeur interdite annule le dénominateur $x${plusT(-c)}$.`],
+    correction: hor ? T`$\lim\limits_{x\to\pm\infty}f(x)=${a}$ : asymptote horizontale d'équation $y=${a}$.` : T`$x=${c}$ annule le dénominateur et pas le numérateur : asymptote verticale d'équation $x=${c}$.`
+  };
+});
+
+capParId("convexite").exos.push(function placerInflexion(r) {
+  const h = r.ent(-2, 2), v = r.ent(-1, 1), f = x => ((x - h) ** 3 - 3 * (x - h)) / 4 + v;
+  const xh = h ? T`(x${plusT(-h)})` : "x";
+  return {
+    enonce: T`La courbe représente $f(x)=\frac{1}{4}${xh}^3-\frac{3}{4}${xh}${v ? plusT(v) : ""}$. Place son point d'inflexion $I$.`,
+    attendu: PT(`${h};${v}`, [er(`${h};0`, T`La bonne abscisse, mais le point d'inflexion est sur la courbe : calcule $f(${h})$.`)].filter(() => v !== 0), {
+      nom: "I", figure: (X, Y) => courbeCadre(f, X, Y)
+    }),
+    indices: [T`$f''(x)=\frac{3}{2}${xh}$ change de signe en $x=${h}$.`, T`Le point d'inflexion est sur la courbe : $I(${h}\,;f(${h}))$.`],
+    correction: T`$f''$ s'annule et change de signe en $${h}$ ; $f(${h})=${v}$, donc $I(${h}\,;${v})$.`
+  };
+});
