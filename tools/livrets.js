@@ -9,8 +9,8 @@
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
 const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("capacites-graphiques.js") + src("automatismes.js") + src("problemes.js") +
-  "; return { CAPACITES, DOMAINES, FAMILLES, PROFILS, NIVEAUX_GENS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes };")();
-const { CAPACITES, DOMAINES, FAMILLES, PROFILS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes } = M;
+  "; return { CAPACITES, DOMAINES, FAMILLES, PROFILS, NIVEAUX_GENS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes, PROBLEMES };")();
+const { CAPACITES, DOMAINES, FAMILLES, PROFILS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes, PROBLEMES } = M;
 const OUT = path.resolve(process.argv[2] || "livrets"), FIG = path.join(OUT, "figures");
 fs.mkdirSync(FIG, { recursive: true });
 const SITE = "https://stexsnt.github.io/tremplin/";
@@ -417,14 +417,23 @@ Une réponse juste mais mal présentée (fraction non simplifiée, expression pa
 \telephone[4.25cm]{telephone.png}\par\vspace{8pt}
 {\small\color{encre2}Oublier le double produit : le site le voit et l'explique.}
 \end{minipage}
+\par\medskip
+\begin{minipage}[c]{.5\linewidth}\centering\ecran[\linewidth]{graphique.png}\end{minipage}\hfill
+\begin{minipage}[c]{.45\linewidth}Certains exercices se répondent \textbf{sur un repère} : placer un point, tracer une droite, une tangente ou une asymptote. Touche le repère (ou clique) : le point se cale sur le quadrillage ; pour une droite, place deux points. Au clavier : les flèches, puis Entrée.\end{minipage}
 \section{Séance du jour, Flash et Bac 1\textsuperscript{re}}
 \begin{itemize}
 \item \textbf{Séance} : les révisions du jour et les capacités en cours, rassemblées pour toi. Quelques minutes suffisent.
 \item \textbf{Flash} : 10 questions sur les automatismes de seconde, corrigées aussitôt, sur un thème au choix ou tout mélangé. Chaque question manquée est rappelée à la fin avec sa réponse. Essaie de battre ton record.
-\item \textbf{Bac 1\textsuperscript{re}} : des sujets blancs au format de la première partie de l'épreuve anticipée de mathématiques (questions à réponses courtes, sans calculatrice, 6 points), avec ou sans chronomètre ; la copie est corrigée à la fin.
+\item \textbf{Bac 1\textsuperscript{re}} : les deux parties de l'épreuve anticipée de mathématiques, sans calculatrice. \textbf{Automatismes} (6 points) : des sujets blancs de questions à réponses courtes, avec ou sans chronomètre, corrigés à la fin. \textbf{Exercices} (14 points) : des exercices à plusieurs questions qui s'enchaînent, à faire question par question avec indices et corrections, ou en sujet blanc de deux exercices noté sur 14.
 \end{itemize}
+\begin{center}\begin{minipage}{\linewidth}\centering\ecran[.8\linewidth]{epreuve2.png}\par\vspace{3pt}{\small\color{encre2}Un exercice de deuxième partie : le contexte, l'aide au calcul, puis les questions une à une.}\end{minipage}\end{center}
+\section{Les devoirs de ton professeur}
+Ton professeur peut te donner un \textbf{devoir} : quelques capacités à acquérir avant une date. Ouvre le lien qu'il t'envoie, ou scanne son QR code : le devoir s'affiche sur ton accueil, avec ce qui est déjà acquis et un bouton pour continuer. Une capacité du devoir compte quand elle est \textbf{acquise}. Quand tu as fini, envoie ton code depuis ton profil : ton professeur verra ton avancée.
+\begin{center}\begin{minipage}{\linewidth}\centering\ecran[.8\linewidth]{devoir.png}\par\vspace{3pt}{\small\color{encre2}Un devoir : la date limite, les capacités, et la suivante à travailler.}\end{minipage}\end{center}
+
 \section{Envoyer sa progression au professeur}
-Dans \textbf{Profil}, indique ton prénom, l'initiale de ton nom et ta classe, puis touche « \textbf{Code pour mon professeur} ». Envoie ce code par l'ENT ou par message.
+Dans \textbf{Profil}, indique ton prénom, l'initiale de ton nom et ta classe, puis touche « \textbf{Code pour mon professeur} ». Envoie ce code par l'ENT ou par message. Toujours dans le profil, « \textbf{Voir et imprimer mon bilan} » donne une page récapitulative : tes points forts, ce qui reste à retravailler, le niveau de chaque capacité. Elle s'imprime ou s'enregistre en PDF, pour un conseil de classe ou un rendez-vous.
+\begin{center}\ecran[.74\linewidth]{bilan.png}\end{center}
 \begin{astuce}\textbf{Ne perds pas ton travail.} Ta progression vit dans ton navigateur : si on le nettoie, elle disparaît. Dans \textbf{Profil}, touche « Enregistrer ma progression » de temps en temps ; le fichier se restaure en un geste, sur n'importe quel appareil.\end{astuce}
 ${carte ? carteProgression(doms) : ""}`;
 
@@ -443,7 +452,7 @@ Les réponses sont vérifiées exactement (calcul sur les fractions et les polyn
 \section{Conformité aux programmes}
 Les ${nbNiv("Seconde")} capacités de seconde suivent le programme du BO n\textsuperscript{o}~14 du 2 avril 2026 : calcul numérique et algébrique, nombres réels, fonctions, vecteurs et géométrie repérée, statistiques et probabilités. Comme le précise ce programme, le calcul d'une probabilité à l'aide d'une partition de l'univers n'est pas proposé en seconde : il arrive en première. Les ${nbNiv("Première")} capacités de première suivent le programme de l'enseignement de spécialité : suites, second degré, dérivation, exponentielle, trigonométrie, produit scalaire, probabilités conditionnelles et variables aléatoires. Deux autres parcours suivent les programmes de première du même BO : les mathématiques spécifiques intégrées à l'enseignement scientifique (${nbNiv("Première spécifique")} capacités) et la première technologique, STMG comprise (${nbNiv("Première techno")} capacités) ; ils partagent certaines capacités avec la seconde et la spécialité, sans discriminant ni formule hors programme. En terminale, ${nbNiv("Terminale")} capacités suivent le nouveau programme de spécialité (BO du 2 avril 2026, en vigueur à la rentrée 2027, où les fonctions trigonométriques arrivent en terminale) ; ${nbNiv("Maths expertes")} capacités couvrent l'option maths expertes (programme de 2020, toujours en vigueur) et ${nbNiv("Maths complémentaires")} l'option maths complémentaires, qui reprend plusieurs capacités de la spécialité. Chaque élève choisit son parcours sur sa carte.
 
-L'onglet \textbf{Bac 1\textsuperscript{re}} suit la note de service du 11 septembre 2026 (BO spécial n\textsuperscript{o}~4) : première partie notée sur 6 points, questions à réponses courtes, sans calculatrice. Les automatismes sont ceux des programmes de première (liste identique en spécialité, en mathématiques spécifiques et en voie technologique), auxquels s'ajoutent ceux de seconde que ces programmes demandent d'entretenir. Par défaut, un sujet reprend le format des sujets de juin 2026 : 8 questions en voie générale, 12 en voie technologique. Le professeur peut choisir le niveau (seconde, première ou les deux), les familles, le nombre de questions et la durée.
+L'onglet \textbf{Bac 1\textsuperscript{re}} suit la note de service du 11 septembre 2026 (BO spécial n\textsuperscript{o}~4) : première partie notée sur 6 points, questions à réponses courtes, sans calculatrice ; deuxième partie notée sur 14 points, des exercices à questions enchaînées (${PROBLEMES.length} exercices aux nombres tirés au hasard, répartis selon l'enseignement, avec une aide au calcul quand il le faut). Les automatismes sont ceux des programmes de première (liste identique en spécialité, en mathématiques spécifiques et en voie technologique), auxquels s'ajoutent ceux de seconde que ces programmes demandent d'entretenir. Par défaut, un sujet reprend le format des sujets de juin 2026 : 8 questions en voie générale, 12 en voie technologique. Le professeur peut choisir le niveau (seconde, première ou les deux), les familles, le nombre de questions et la durée.
 L'onglet \textbf{Flash} couvre toute la liste « Automatismes » du programme de seconde (${nSeconde} types de questions aux nombres tirés au hasard) : séries de 10 questions sur un thème ou tout mélangé, liste du programme bloc par bloc avec une série par bloc, bilan qui rappelle chaque question manquée et sa réponse.
 \begin{center}\ecran[.86\linewidth]{flash.png}\par\vspace{3pt}{\small\color{encre2}L'onglet Flash : un thème, ou un bloc du programme d'automatismes de seconde.}\end{center}
 \begin{center}\ecran[.86\linewidth]{bac.png}\par\vspace{3pt}{\small\color{encre2}L'onglet Bac 1\textsuperscript{re} : enseignement, niveau, familles, nombre de questions, durée.}\end{center}
@@ -452,7 +461,7 @@ L'onglet \textbf{Flash} couvre toute la liste « Automatismes » du programme de
 \item \textbf{En début de chapitre ou d'année} : le test de positionnement d'un domaine (10 minutes environ) donne une carte de la classe.
 \item \textbf{En accompagnement personnalisé} : les \textbf{groupes de besoin} de l'espace professeur indiquent, pour chaque capacité, les élèves à faire travailler ; chacun suit l'onglet Comprendre puis Pas à pas, sur téléphone ou en salle informatique.
 \item \textbf{En rituel} : une série Flash (5 à 10 minutes) sur un bloc du programme d'automatismes, ou un sujet blanc d'automatismes.
-\item \textbf{Sur papier} : l'onglet Bac 1\textsuperscript{re} propose une \textbf{version papier} : 1 à 4 sujets différents (A, B, C, D) et leurs corrigés, prêts à imprimer, grilles foncées pour la photocopie.
+\item \textbf{Sur papier} : l'onglet Bac 1\textsuperscript{re} propose une \textbf{version papier} des deux parties : 1 à 4 sujets différents (A, B, C, D) et leurs corrigés, prêts à imprimer, grilles foncées pour la photocopie ; en deuxième partie, des lignes pour rédiger.
 \end{itemize}
 \section{L'espace professeur}
 Lien « Espace professeur » en bas du site. Les élèves vous envoient leur code (préfixe \texttt{TRE1}) ; vous collez tous les codes reçus, toutes classes mélangées : ils se rangent seuls.
@@ -463,6 +472,7 @@ Lien « Espace professeur » en bas du site. Les élèves vous envoient leur cod
 \item les \textbf{devoirs} : vous choisissez des capacités et une date limite, Tremplin fabrique un lien et un QR code ; l'élève voit le devoir sur son accueil, et le menu « Afficher » du tableau de classe montre qui l'a reçu et où chacun en est ;
 \item un lien et un QR code de classe (la classe est alors préremplie dans le profil de l'élève), l'export CSV, l'impression du tableau, la sauvegarde des classes dans un fichier.
 \end{itemize}
+\begin{center}\begin{minipage}{\linewidth}\centering\ecran[.86\linewidth]{prof-devoir.png}\par\vspace{3pt}{\small\color{encre2}Un devoir créé : son lien et son QR code, à envoyer par l'ENT ou à projeter.}\end{minipage}\end{center}
 \begin{astuce}\textbf{Rien n'est envoyé sur Internet} : pas de compte, pas de serveur. Tout est calculé dans votre navigateur, à partir des codes que les élèves vous transmettent.\end{astuce}
 `;
 
