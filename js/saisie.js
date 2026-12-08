@@ -153,10 +153,74 @@ const ZONES = {
     return { el, valeur: () => choisi, vide: () => choisi === null, focus: () => el.querySelector(".choix").focus(), bloquer: () => el.querySelectorAll(".choix").forEach(x => x.disabled = true), marquer: ok => { const b = el.querySelector(`[data-i="${choisi}"]`); if (b) b.classList.add(ok ? "bon" : "faux"); } };
   }
 };
-const zonePour = att => att.type === "couple" || att.type === "bezout" ? ZONES.couple : att.type === "nuplet" ? ZONES.nuplet : att.type === "solutions" ? ZONES.solutions : att.type === "intervalle" ? ZONES.intervalle : att.type === "qcm" ? ZONES.qcm : ZONES.math;
+/* Saisie graphique : placer un point (type « point ») ou deux points qui définissent une droite (type « droite »)
+   sur un repère. Clic ou toucher : le point se cale sur le quadrillage. Clavier : flèches puis Entrée. */
+ZONES.graphique = function (att, valider) {
+  const R = Object.assign({ xmin: -5, xmax: 5, ymin: -5, ymax: 5, u: 32, cran: 1 }, att.repere), deux = att.type === "droite";
+  const m = 18, X = x => +(m + (x - R.xmin) * R.u).toFixed(1), Y = y => +(m + (R.ymax - y) * R.u).toFixed(1);
+  const noms = deux ? (att.noms || ["P", "Q"]) : [att.nom || "M"];
+  const el = document.createElement("div"); el.className = "zone-graph";
+  el.innerHTML = repere(R, (Xr, Yr) => (att.figure ? att.figure(Xr, Yr) : "") + `<g class="zg-calque"></g><g class="g-curseur" hidden><circle r="9"/></g>`,
+    deux ? "Repère : place deux points pour tracer la droite" : "Repère : place le point " + noms[0]) +
+    `<div class="g-barre"><p class="g-lu" aria-live="polite"></p><button type="button" class="btn lien petit g-effacer" hidden>Effacer</button></div>
+    <p class="aide-saisie">${deux ? "Touche le repère à deux endroits : la droite passe par ces deux points. Touche encore pour déplacer le point le plus proche." : `Touche le repère pour placer le point ${noms[0]} ; touche ailleurs pour le déplacer.`} Au clavier : flèches, puis Entrée.</p>`;
+  const svg = el.querySelector("svg"), calque = el.querySelector(".zg-calque"), curseur = el.querySelector(".g-curseur"), lu = el.querySelector(".g-lu"), eff = el.querySelector(".g-effacer");
+  svg.setAttribute("tabindex", "0"); svg.classList.add("large");
+  let pts = [], bloque = false, cur = { x: 0, y: 0 }, statut = "";
+  const cale = v => Math.round(v / R.cran) * R.cran, borne = (v, a, b) => Math.max(a, Math.min(b, v));
+  const txt = v => String(+v.toFixed(2)).replace(".", ",").replace("-", "−");
+  function droiteEntiere() {                 // segment de la droite (P, Q) coupé au bord du repère
+    const [[a, b], [c, d]] = pts, bouts = [];
+    if (a === c) return [[a, R.ymin], [a, R.ymax]];
+    const k = (d - b) / (c - a), f = x => b + k * (x - a);
+    for (const x of [R.xmin, R.xmax]) { const y = f(x); if (y >= R.ymin - 1e-9 && y <= R.ymax + 1e-9) bouts.push([x, y]); }
+    if (k) for (const y of [R.ymin, R.ymax]) { const x = a + (y - b) / k; if (x > R.xmin && x < R.xmax) bouts.push([x, y]); }
+    bouts.sort((u, v) => u[0] - v[0]); return [bouts[0], bouts[bouts.length - 1]];
+  }
+  function dessiner() {
+    let h = "";
+    if (deux && pts.length === 2) { const [u, v] = droiteEntiere(); h += `<line class="g-trace ${statut}" x1="${X(u[0])}" y1="${Y(u[1])}" x2="${X(v[0])}" y2="${Y(v[1])}"/>`; }
+    pts.forEach(([x, y], i) => { h += `<g class="g-place ${statut}"><circle cx="${X(x)}" cy="${Y(y)}" r="6"/><text x="${X(x) + 9}" y="${Y(y) - 8}">${noms[i]}</text></g>`; });
+    calque.innerHTML = h;
+    lu.textContent = pts.length ? pts.map(([x, y], i) => `${noms[i]} (${txt(x)} ; ${txt(y)})`).join("   ") : "";
+    eff.hidden = !pts.length || bloque;
+  }
+  function placer(x, y) {
+    if (bloque) return;
+    x = borne(cale(x), R.xmin, R.xmax); y = borne(cale(y), R.ymin, R.ymax);
+    if (!deux) pts = [[x, y]];
+    else if (pts.length < 2) { if (!pts.some(p => p[0] === x && p[1] === y)) pts.push([x, y]); }
+    else { const d = pts.map(p => Math.hypot(p[0] - x, p[1] - y)); pts[d[0] <= d[1] ? 0 : 1] = [x, y]; }
+    statut = ""; dessiner();
+  }
+  svg.addEventListener("pointerdown", ev => {
+    if (bloque) return;
+    const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY;
+    const q = p.matrixTransform(svg.getScreenCTM().inverse());
+    placer(R.xmin + (q.x - m) / R.u, R.ymax - (q.y - m) / R.u);
+    ev.preventDefault();
+  });
+  const montreCurseur = () => { curseur.hidden = bloque; curseur.setAttribute("transform", `translate(${X(cur.x)} ${Y(cur.y)})`); };
+  svg.addEventListener("focus", montreCurseur);
+  svg.addEventListener("blur", () => { curseur.hidden = true; });
+  svg.addEventListener("keydown", ev => {
+    const dep = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[ev.key];
+    if (dep) { cur = { x: borne(cur.x + dep[0] * R.cran, R.xmin, R.xmax), y: borne(cur.y + dep[1] * R.cran, R.ymin, R.ymax) }; montreCurseur(); lu.textContent = `Curseur : (${txt(cur.x)} ; ${txt(cur.y)})`; ev.preventDefault(); }
+    else if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); placer(cur.x, cur.y); }
+  });
+  eff.onclick = () => { pts = []; statut = ""; dessiner(); svg.focus(); };
+  return {
+    el, valeur: () => pts.flat().join(";"), vide: () => pts.length < (deux ? 2 : 1), focus: () => { if (!TACTILE) svg.focus({ preventScroll: true }); },
+    bloquer: () => { bloque = true; curseur.hidden = true; eff.hidden = true; svg.removeAttribute("tabindex"); },
+    marquer: ok => { statut = ok ? "bon" : "faux"; dessiner(); }
+  };
+};
+const zonePour = att => att.type === "point" || att.type === "droite" ? ZONES.graphique : att.type === "couple" || att.type === "bezout" ? ZONES.couple : att.type === "nuplet" ? ZONES.nuplet : att.type === "solutions" ? ZONES.solutions : att.type === "intervalle" ? ZONES.intervalle : att.type === "qcm" ? ZONES.qcm : ZONES.math;
 
 /* Écriture de la bonne réponse, pour l'afficher. */
 function texReponse(att) {
+  if (att.type === "point") return formule(`${att.nom || "M"}\\left(${att.valeur.replace(";", "\\,;\\,")}\\right)`);
+  if (att.type === "droite") { const t = att.valeur.split(";"); return `la droite qui passe par ${formule(`(${t[0]}\\,;\\,${t[1]})`)} et ${formule(`(${t[2]}\\,;\\,${t[3]})`)}`; }
   if (att.type === "intervalle") return formule(texIntervalle(att.valeur));
   if (att.type === "solutions") return formule("S=" + texEnsemble(lireSolutions(att.valeur, att.lettre || "x")));
   if (att.type === "qcm") return rendre(att.choix[att.valeur]);

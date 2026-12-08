@@ -5,8 +5,8 @@
 // Usage : node tests/verifier.js   (code de sortie 1 en cas d'échec)
 const fs = require("fs"), path = require("path");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
-const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("automatismes.js") + "; return { verifier, lire, Q, CAPACITES, DOMAINES, Alea, FAMILLES, PROFILS, composerSujet, NIVEAUX_GENS };")();
-const { verifier, CAPACITES, DOMAINES, Alea, Q, FAMILLES, PROFILS, composerSujet } = M;
+const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("capacites-graphiques.js") + src("automatismes.js") + src("objectifs.js") + "; return { OBJECTIFS, verifier, lire, Q, CAPACITES, DOMAINES, Alea, FAMILLES, PROFILS, composerSujet, NIVEAUX_GENS };")();
+const { OBJECTIFS, verifier, CAPACITES, DOMAINES, Alea, Q, FAMILLES, PROFILS, composerSujet } = M;
 
 let echecs = 0, avert = 0;
 const echec = (...m) => { echecs++; if (echecs < 60) console.log("ECHEC", ...m); };
@@ -43,6 +43,7 @@ const numeros = new Set();
 for (const c of CAPACITES) {
   if (numeros.has(c.num)) echec("numéro de capacité en double :", c.num); numeros.add(c.num);
   for (const p of c.prerequis) if (!CAPACITES.some(d => d.id === p)) echec(c.id, "prérequis inconnu", p);
+  if (!OBJECTIFS[c.id]) echec(c.id, "pas d'objectif dans objectifs.js");
 }
 for (const d of DOMAINES) for (const id of d.capacites) if (!CAPACITES.some(c => c.id === id)) echec("domaine", d.id, "capacité inconnue", id);
 

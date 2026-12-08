@@ -8,9 +8,9 @@
 // par tools/captures.py). Pensé pour l'impression en noir et blanc : le texte reste à l'encre, l'orange habille.
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
-const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("automatismes.js") +
-  "; return { CAPACITES, DOMAINES, FAMILLES, PROFILS, NIVEAUX_GENS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice };")();
-const { CAPACITES, DOMAINES, FAMILLES, PROFILS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice } = M;
+const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("capacites-graphiques.js") + src("automatismes.js") +
+  "; return { CAPACITES, DOMAINES, FAMILLES, PROFILS, NIVEAUX_GENS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere };")();
+const { CAPACITES, DOMAINES, FAMILLES, PROFILS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere } = M;
 const OUT = path.resolve(process.argv[2] || "livrets"), FIG = path.join(OUT, "figures");
 fs.mkdirSync(FIG, { recursive: true });
 const SITE = "https://stexsnt.github.io/tremplin/";
@@ -41,7 +41,7 @@ function convertir(html) {   // HTML du site (texte, $…$, <svg>, <table>) → 
   const r = s.split(/(?<!\\)\$/).map((x, i) => i % 2 ? `$${formuleTex(x)}$` : texte(x)).join("");
   return r.replace(/\u0001(\d+)\u0001/g, (_, k) => morceaux[k]);
 }
-const STYLE_SVG = `<style>text{font-family:"DejaVu Sans",sans-serif;font-size:12px;fill:#172033}.g-grille{stroke:#7a7a7a;stroke-width:1}.g-axe{stroke:#172033;stroke-width:1.4}.g-fleche{fill:#000}.g-courbe{stroke:#172033;stroke-width:2.4;fill:none}.g-aide{stroke:#000;stroke-width:1.2;stroke-dasharray:5 4}.g-nom{font-weight:bold;font-size:13px}.g-boite{stroke:#000;stroke-width:2;fill:none}.g-corps{fill:#e2e2e2}.g-med{stroke:#000;stroke-width:3}.g-barre{fill:#9a9a9a}.g-ev{font-weight:bold;font-size:15px}.g-p{font-weight:bold}.g-point{fill:#000}.tv-cadre{fill:none;stroke:#000;stroke-width:1.2}.tv-fl{stroke:#000;stroke-width:1.5}.tv-t{font-style:italic;font-weight:bold}.tv text{font-size:14px}.g-s1{fill:#9a9a9a}.g-s2{fill:#e2e2e2}.g-s3{fill:#c4c4c4}.g-s4{fill:#f2f2f2}path[class^="g-s"]{stroke:#172033;stroke-width:1.2}.g-vecteur{stroke:#172033;stroke-width:2.6}.g-fleche-v{fill:#172033}.g-tangente{stroke:#172033;stroke-width:1.6;stroke-dasharray:7 3}</style>`;
+const STYLE_SVG = `<style>text{font-family:"DejaVu Sans",sans-serif;font-size:12px;fill:#172033}.g-grille{stroke:#7a7a7a;stroke-width:1}.g-axe{stroke:#172033;stroke-width:1.4}.g-fleche{fill:#000}.g-courbe{stroke:#172033;stroke-width:2.4;fill:none}.g-aide{stroke:#000;stroke-width:1.2;stroke-dasharray:5 4}.g-nom{font-weight:bold;font-size:13px}.g-boite{stroke:#000;stroke-width:2;fill:none}.g-corps{fill:#e2e2e2}.g-med{stroke:#000;stroke-width:3}.g-barre{fill:#9a9a9a}.g-ev{font-weight:bold;font-size:15px}.g-p{font-weight:bold}.g-point{fill:#000}.tv-cadre{fill:none;stroke:#000;stroke-width:1.2}.tv-fl{stroke:#000;stroke-width:1.5}.tv-t{font-style:italic;font-weight:bold}.tv text{font-size:14px}.g-s1{fill:#9a9a9a}.g-s2{fill:#e2e2e2}.g-s3{fill:#c4c4c4}.g-s4{fill:#f2f2f2}path[class^="g-s"]{stroke:#172033;stroke-width:1.2}.g-vecteur{stroke:#172033;stroke-width:2.6}.g-fleche-v{fill:#172033}.g-tangente{stroke:#172033;stroke-width:1.6;stroke-dasharray:7 3}.g-donne circle{fill:#172033}.g-donne text{font-weight:700;font-size:14px}</style>`;
 function figure(svg) {
   const n = ++nFig, f = path.join(FIG, `fig-${n}`);
   const vb = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), large = vb ? +vb[1] : 300;
@@ -59,6 +59,8 @@ function tableauTex(html) {
 /* Réponse attendue écrite en LaTeX. */
 function reponse(att) {
   const pre = att.prefixe ? formuleTex(att.prefixe) : "", suf = att.suffixe ? formuleTex(att.suffixe) : "";
+  if (att.type === "point") return `$${att.nom || "M"}\\left(${att.valeur.replace(";", "\\,;\\,")}\\right)$`;
+  if (att.type === "droite") { const t = att.valeur.split(";"); return `la droite qui passe par $(${t[0]}\\,;\\,${t[1]})$ et $(${t[2]}\\,;\\,${t[3]})$`; }
   if (att.type === "intervalle") return `$S=${texIntervalle(att.valeur)}$`;
   if (att.type === "solutions") return `$S=${texEnsemble(lireSolutions(att.valeur, att.lettre || "x"))}$`;
   if (att.type === "qcm") return convertir(att.choix[att.valeur]);
@@ -67,7 +69,7 @@ function reponse(att) {
   if (att.type === "complexe" && att.valeur.includes(";")) return `$S=\\left\\{${att.valeur.split(";").map(formuleTex).join("\\,;\\,")}\\right\\}$`;
   return `$${pre}${formuleTex(att.valeur)}${suf}$`;
 }
-const ligneRep = att => att.type === "nuplet" ? `${att.prefixe ? "$" + formuleTex(att.prefixe) + "$" : ""}${att.matrice ? "\\makebox[6cm]{\\dotfill}" : "$\\bigl($ " + Array(att.valeur.split(";").length).fill("\\makebox[2cm]{\\dotfill}").join(" ; ") + " $\\bigr)$"}` : att.type === "couple" ? `${att.prefixe ? "$" + formuleTex(att.prefixe) + "$" : ""}$\\bigl($ \\makebox[3cm]{\\dotfill} ; \\makebox[3cm]{\\dotfill} $\\bigr)$` : att.type === "qcm" ? att.choix.map(c => `$\\square$~${convertir(c)}`).join("\\qquad ") : att.type === "intervalle" ? "$S=$ \\dotfill" : att.type === "solutions" ? "$S=\\{$ \\dotfill $\\}$" : `${att.prefixe ? "$" + formuleTex(att.prefixe) + "$" : "Réponse :"} \\dotfill${att.suffixe ? " $" + formuleTex(att.suffixe) + "$" : ""}`;
+const ligneRep = att => att.type === "point" ? `\\textit{Place le point ${att.nom || "M"} sur la figure.}` : att.type === "droite" ? "\\textit{Trace la droite sur la figure.}" : att.type === "nuplet" ? `${att.prefixe ? "$" + formuleTex(att.prefixe) + "$" : ""}${att.matrice ? "\\makebox[6cm]{\\dotfill}" : "$\\bigl($ " + Array(att.valeur.split(";").length).fill("\\makebox[2cm]{\\dotfill}").join(" ; ") + " $\\bigr)$"}` : att.type === "couple" ? `${att.prefixe ? "$" + formuleTex(att.prefixe) + "$" : ""}$\\bigl($ \\makebox[3cm]{\\dotfill} ; \\makebox[3cm]{\\dotfill} $\\bigr)$` : att.type === "qcm" ? att.choix.map(c => `$\\square$~${convertir(c)}`).join("\\qquad ") : att.type === "intervalle" ? "$S=$ \\dotfill" : att.type === "solutions" ? "$S=\\{$ \\dotfill $\\}$" : `${att.prefixe ? "$" + formuleTex(att.prefixe) + "$" : "Réponse :"} \\dotfill${att.suffixe ? " $" + formuleTex(att.suffixe) + "$" : ""}`;
 
 /* ---------- Préambule commun : le gabarit aux couleurs de Tremplin ----------
    Polices du site (Bricolage Grotesque pour les titres, Atkinson Hyperlegible pour le texte), papier crème
@@ -278,7 +280,7 @@ function fiche(c) {
 }
 const exercicesDe = (c, n, graine) => { const r = Alea(graine); return Array.from({ length: n }, (_, k) => c.exos[k % c.exos.length](r)); };
 const listeQuestions = (items, corrige) => `\\begin{enumerate}[label={\\numex{\\arabic*}},leftmargin=2.3em,labelsep=.6em,itemsep=9pt]
-${items.map(it => `\\item ${convertir(it.enonce)}\\par\\smallskip ${corrige ? `\\pastille{Réponse}\\ \\ ${reponse(it.attendu)}\\par ${it.correction ? `{\\small\\color{encre2}${convertir(it.correction)}\\par}` : ""}` : `\\vspace{4pt}${ligneRep(it.attendu)}`}`).join("\n")}
+${items.map(it => `\\item ${convertir(it.enonce + (it.attendu.type === "point" || it.attendu.type === "droite" ? repere(Object.assign({ xmin: -5, xmax: 5, ymin: -5, ymax: 5 }, it.attendu.repere), it.attendu.figure || (() => ""), "Repère") : ""))}\\par\\smallskip ${corrige ? `\\pastille{Réponse}\\ \\ ${reponse(it.attendu)}\\par ${it.correction ? `{\\small\\color{encre2}${convertir(it.correction)}\\par}` : ""}` : `\\vspace{4pt}${ligneRep(it.attendu)}`}`).join("\n")}
 \\end{enumerate}`;
 function exercicesPapier(c, n, graine, corrige) {
   return `\\needspace{9\\baselineskip}\\begin{entrainement}${corrige ? "[Exercices papier et corrigés]" : ""}\n${listeQuestions(exercicesDe(c, n, graine), corrige)}\n\\end{entrainement}\n`;

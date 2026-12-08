@@ -725,3 +725,103 @@ label.eteint { opacity: .4; }
   .onglets-niveau .on-nom { font-size: .95rem; line-height: 1.15; }
 }
 .zone-matrice .mat { display: inline-grid; grid-template-columns: repeat(var(--col), minmax(4.5rem, 1fr)); gap: .35rem; padding: .35rem .6rem; border-left: 3px solid var(--encre); border-right: 3px solid var(--encre); border-radius: 12px; }
+
+/* ---------- Saisie graphique : placer un point, tracer une droite ---------- */
+.zone-graph { max-width: 26rem; }
+.zone-graph svg.graphe { cursor: crosshair; touch-action: none; border-radius: 10px; outline-offset: 3px; user-select: none; -webkit-user-select: none; }
+.zone-graph svg.graphe:focus-visible { outline: 3px solid var(--bleu); }
+.graphe .g-place circle { fill: var(--accent); stroke: var(--carte); stroke-width: 2; }
+.graphe .g-place text, .graphe .g-donne text { stroke: var(--carte); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; }
+.graphe .g-place text { fill: var(--accent-fonce); font: 700 15px var(--texte); }
+.graphe .g-trace { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+.graphe .g-place.bon circle, .graphe .g-trace.bon { fill: var(--st-ac); stroke: var(--st-ac); }
+.graphe .g-place.bon circle { stroke: var(--carte); }
+.graphe .g-place.faux circle { fill: var(--st-tr); } .graphe .g-trace.faux { stroke: var(--st-tr); }
+.graphe .g-curseur circle { fill: none; stroke: var(--bleu); stroke-width: 2; stroke-dasharray: 3 3; }
+.graphe .g-donne circle { fill: var(--encre); } .graphe .g-donne text { fill: var(--encre); font: 700 14px var(--texte); }
+.graphe .g-vec { stroke: var(--bleu); stroke-width: 2.5; } .graphe .g-vec-txt { fill: var(--bleu); font: 700 14px var(--texte); }
+.g-barre { display: flex; align-items: center; gap: .8rem; min-height: 1.8rem; }
+.g-lu { margin: 0; font-weight: 700; color: var(--encre); }
+
+/* ---------- Repères d'une capacité : objectif, durée, prérequis ---------- */
+.cap-reperes { display: grid; gap: .35rem; margin: .9rem 0 0; padding: .7rem .9rem; background: var(--carte); border: 2px solid var(--trait); border-radius: 12px; font-size: .95rem; }
+.cap-reperes > div { display: grid; grid-template-columns: 9.5rem 1fr; gap: .6rem; align-items: baseline; }
+.cap-reperes dt { font: 800 .74rem var(--titre); text-transform: uppercase; letter-spacing: .06em; color: var(--encre2); }
+.cap-reperes dd { margin: 0; }
+.cap-reperes .rep-devoir dd a { font-weight: 700; }
+.puce.mini { font-size: .72rem; padding: 0 .45rem; vertical-align: .1em; }
+.conseil-pre { margin: .6rem 0 0; padding: .55rem .9rem; background: var(--pale-ec); border-radius: 10px; font-size: .95rem; }
+@media (max-width: 560px) { .cap-reperes > div { grid-template-columns: 1fr; gap: .1rem; } }
+
+/* ---------- Devoirs ---------- */
+.devoirs-accueil { margin: 1.6rem 0; }
+.devoirs-accueil h2 { margin-bottom: .6rem; }
+.liste-devoirs { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .8rem; }
+.carte-devoir { display: flex; flex-direction: column; gap: .3rem; padding: .9rem 1rem; background: var(--carte); border: 2px solid var(--bleu); border-radius: var(--rayon); color: var(--encre); text-decoration: none; box-shadow: var(--ombre); }
+.carte-devoir:hover { background: var(--bleu-pale); }
+.carte-devoir.retard { border-color: var(--st-tr); }
+.carte-devoir.fini { border-color: var(--st-ac); }
+.cd-tete { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; font-size: .85rem; color: var(--encre2); }
+.cd-etiq { font: 800 .72rem var(--titre); text-transform: uppercase; letter-spacing: .07em; color: var(--bleu); }
+.carte-devoir.retard .cd-date { color: var(--st-tr); font-weight: 700; }
+.carte-devoir strong { font: 800 1.1rem var(--titre); }
+.cd-prog { display: flex; align-items: center; gap: .6rem; font-size: .88rem; }
+.cd-prog .barre-dom { flex: 1; margin: 0; }
+.prog-devoir { display: flex; align-items: center; gap: .8rem; margin: 1rem 0; }
+.prog-devoir .barre-dom { flex: 1; margin: 0; } .prog-devoir .barre-dom i { height: 12px; }
+.caps-devoir { list-style: none; padding: 0; margin: 0 0 1.2rem; display: grid; gap: .5rem; counter-reset: cdv; }
+.caps-devoir li { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .65rem .9rem; background: var(--carte); border: 2px solid var(--trait); border-radius: 12px; counter-increment: cdv; }
+.caps-devoir li::before { content: counter(cdv); font: 800 .9rem var(--titre); color: var(--sur-accent); background: var(--accent); border-radius: 999px; min-width: 1.7rem; height: 1.7rem; display: grid; place-items: center; }
+.caps-devoir a { flex: 1; display: flex; flex-direction: column; text-decoration: none; color: var(--encre); }
+.cdv-titre { font-weight: 700; } .cdv-dom { font-size: .85rem; color: var(--encre2); }
+.avertissement { padding: .7rem 1rem; background: var(--pale-tr); border-radius: 10px; }
+
+/* ---------- Bilan imprimable ---------- */
+.bilan-eleve { max-width: 60rem; margin: 0 auto; }
+.tete-bilan h1 { margin: .2rem 0; }
+.chiffres-bilan { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .6rem; margin: 1.2rem 0; }
+.chiffres-bilan p { margin: 0; padding: .7rem .8rem; background: var(--carte); border: 2px solid var(--trait); border-radius: 12px; display: flex; flex-direction: column; font-size: .88rem; color: var(--encre2); }
+.chiffres-bilan strong { font: 800 1.6rem var(--titre); color: var(--encre); }
+.deux-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+.deux-col ul { padding-left: 1.1rem; margin: .4rem 0; } .deux-col li { margin: .2rem 0; }
+.table-bilan { width: 100%; border-collapse: collapse; margin: .6rem 0 1.2rem; background: var(--carte); font-size: .92rem; }
+.table-bilan caption { text-align: left; font: 800 1rem var(--titre); padding: .3rem 0; }
+.table-bilan th, .table-bilan td { border-bottom: 1px solid var(--trait); padding: .4rem .5rem; text-align: left; }
+.table-bilan thead th { font-size: .78rem; color: var(--encre2); text-transform: uppercase; letter-spacing: .04em; }
+.table-bilan td:nth-child(n+3) { text-align: center; white-space: nowrap; }
+.table-bilan tbody th { font-weight: 400; }
+@media (max-width: 640px) { .deux-col { grid-template-columns: 1fr; } }
+@media print {
+  .pas-imprime, .entete, .pied { display: none !important; }
+  .bilan-eleve { max-width: none; font-size: 10pt; color: #000; }
+  .bilan-eleve .puce { border-width: 1px; }
+  .chiffres-bilan p, .table-bilan { border-color: #999; }
+  .table-bilan { break-inside: auto; } .table-bilan tr { break-inside: avoid; }
+  .bilan-niveau h2, .table-bilan caption { break-after: avoid; }
+  @page { size: A4; margin: 12mm; }
+}
+
+/* ---------- Espace professeur : devoirs ---------- */
+.form-devoir { background: var(--carte); border: 2px solid var(--trait); border-radius: var(--rayon); padding: 1rem 1.1rem; }
+.champs-devoir { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: .8rem; }
+.champs-devoir label { display: flex; flex-direction: column; gap: .25rem; margin: 0; }
+.champs-devoir input, .champs-devoir select { margin: 0; width: 100%; }
+.outils-caps { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 1rem 0 .6rem; }
+.outils-caps input[type=search] { flex: 1; min-width: 12rem; margin: 0; }
+.doms-devoir { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: .6rem; max-height: 24rem; overflow-y: auto; padding: .2rem; }
+.doms-devoir fieldset { border: 1.5px solid var(--trait); border-radius: 10px; padding: .4rem .7rem .6rem; margin: 0; }
+.doms-devoir legend { font-weight: 700; font-size: .9rem; padding: 0 .3rem; }
+.doms-devoir .case { display: flex; gap: .4rem; align-items: flex-start; font-size: .92rem; margin: .25rem 0; }
+.choisies { margin: .8rem 0; line-height: 2; }
+.jeton { font: 700 .85rem var(--texte); background: var(--accent-pale); color: var(--encre); border: 1.5px solid var(--accent); border-radius: 999px; padding: .1rem .6rem; cursor: pointer; }
+.liste-dv { display: grid; gap: .6rem; }
+.dv { background: var(--carte); border: 2px solid var(--trait); border-radius: 12px; padding: .7rem .9rem; }
+.dv .gestion { margin: .4rem 0 0; }
+.sous-dv { margin: .2rem 0 0; font-size: .88rem; color: var(--encre2); }
+.partage-dv code { word-break: break-all; }
+@media (max-width: 700px) { .champs-devoir { grid-template-columns: 1fr; } }
+.table-bilan { table-layout: fixed; }
+.table-bilan thead th:nth-child(2) { width: 9.5rem; } .table-bilan thead th:nth-child(3) { width: 6.5rem; } .table-bilan thead th:nth-child(4) { width: 6.5rem; }
+.outils-caps input[type=search] { font: 1rem var(--texte); padding: .5rem .7rem; border: 2px solid var(--encre2); border-radius: 10px; background: var(--carte); color: var(--encre); }
+.doms-devoir .case span { font-weight: 400; }
+.form-devoir + h3 { margin-top: 1.4rem; }

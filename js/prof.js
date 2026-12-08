@@ -5,20 +5,21 @@ const CLE = "tremplin.prof.v1", SANS = "";
 const $ = (s, r = document) => r.querySelector(s);
 const h = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const CAPS = [...new Set(DOMAINES.flatMap(d => d.capacites))].map(capParId);   // sans doublon : des capacités sont partagées entre niveaux
-let filtreDom = "";                                  // domaine affiché dans les tableaux ("" : tous)
-const vues = () => CAPS.filter(c => !filtreDom || DOMAINES.find(d => d.id === filtreDom).capacites.includes(c.id));
-const selDom = () => `<label for="dom" class="en-ligne">Domaine</label><select id="dom"><option value="">Tous les domaines</option>${DOMAINES.map(d => `<option value="${d.id}" ${filtreDom === d.id ? "selected" : ""}>${h(d.niveau + " · " + d.titre)}</option>`).join("")}</select>`;
+let filtreDom = "";                                  // domaine ("geometrie") ou devoir ("devoir:<id>") affiché ; "" : tout
+const devoirFiltre = () => filtreDom.startsWith("devoir:") ? B.devoirs.find(d => "devoir:" + d.id === filtreDom) : null;
+const vues = () => { const dv = devoirFiltre(); if (dv) return dv.caps.map(capParId); const d = DOMAINES.find(x => x.id === filtreDom); return CAPS.filter(c => !d || d.capacites.includes(c.id)); };
+const selDom = () => `<label for="dom" class="en-ligne">Afficher</label><select id="dom"><option value="">Toutes les capacités</option>${B.devoirs.length ? `<optgroup label="Devoirs">${B.devoirs.map(d => `<option value="devoir:${d.id}" ${filtreDom === "devoir:" + d.id ? "selected" : ""}>${h(d.t)} (pour le ${jour(d.d)})</option>`).join("")}</optgroup>` : ""}<optgroup label="Domaines">${DOMAINES.map(d => `<option value="${d.id}" ${filtreDom === d.id ? "selected" : ""}>${h(d.niveau + " · " + d.titre)}</option>`).join("")}</optgroup></select>`;
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 const jour = d => String(d).slice(8, 10) + "/" + String(d).slice(5, 7);
 const nomClasse = cl => cl === SANS ? "Sans classe" : cl;
 const simple = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
-let B = { classes: {} };          // classes[nom] = { attendus: [noms], eleves: { clé: { c: code, a: code précédent } } }
+let B = { classes: {}, devoirs: [] };   // classes[nom] = { attendus: [noms], eleves: { clé: { c: code, a: code précédent } } } ; devoirs : [{ id, code, t, d, cl, caps }]
 let onglet = "*", tri = { col: "nom", sens: 1 }, edition = false;
 
 /* ---------- Conservation ---------- */
-function sauver() { try { localStorage.setItem(CLE, JSON.stringify({ v: 1, classes: B.classes })); } catch (e) { /* stockage indisponible */ } }
-function charger() { try { const o = JSON.parse(localStorage.getItem(CLE) || "null"); if (o && o.classes) B.classes = o.classes; } catch (e) { /* rien */ } }
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify({ v: 1, classes: B.classes, devoirs: B.devoirs })); } catch (e) { /* stockage indisponible */ } }
+function charger() { try { const o = JSON.parse(localStorage.getItem(CLE) || "null"); if (o && o.classes) B.classes = o.classes; if (o && Array.isArray(o.devoirs)) B.devoirs = o.devoirs; } catch (e) { /* rien */ } }
 const classe = cl => B.classes[cl] || (B.classes[cl] = { attendus: [], eleves: {} });
 const nomsClasses = () => Object.keys(B.classes).sort((a, b) => (a === SANS) - (b === SANS) || a.localeCompare(b, "fr", { numeric: true }));
 function menage() { const s = B.classes[SANS]; if (s && !Object.keys(s.eleves).length && !s.attendus.length) delete B.classes[SANS]; if (onglet !== "*" && !B.classes[onglet]) onglet = "*"; }
@@ -57,6 +58,12 @@ function manquants(cl) {
   return K.attendus.filter(a => { const s = simple(a); return s && !noms.some(n => n === s || (n.length > 2 && s.startsWith(n)) || (s.length > 2 && n.startsWith(s))); });
 }
 const acquis = (liste, c) => liste.filter(o => niveauCode(o, c) >= 3).length;
+const acqDevoir = (o, dv) => dv ? dv.caps.filter(id => niveauCode(o, capParId(id)) >= 3).length : 0;
+const recuDevoir = (o, dv) => String(o.v || "").split(",").includes(dv.id);
+function caseDevoir(o, dv) {
+  const k = acqDevoir(o, dv), N = dv.caps.length, recu = recuDevoir(o, dv);
+  return `<td class="${k === N ? "plein" : k ? "partiel" : "faible"}">${k}/${N}<span class="sous">${recu ? (o.d > dv.d && k < N ? "code après la date" : "reçu") : "pas reçu"}</span></td>`;
+}
 const pc = (n, N) => N ? Math.round(100 * n / N) : 0;
 const casePc = p => `<td class="${p >= 80 ? "plein" : p >= 40 ? "partiel" : "faible"}">${p} %</td>`;
 const caseNiveau = (o, c) => { const b = niveauCode(o, c), st = statutDe(b), k = faitsCode(o, c); return `<td class="niv ${STATUTS[st].classe}" title="${STATUTS[st].nom}${k ? `, ${k}${k >= 35 ? "+" : ""} exercice${k > 1 ? "s" : ""}` : ""}"><span>${STATUTS[st].court}</span></td>`; };
@@ -94,7 +101,7 @@ function vueToutes(z) {
 }
 function vueClasse(z, cl) {
   const K = B.classes[cl], liste = eleves(cl), N = liste.length, manq = manquants(cl), autres = nomsClasses().filter(c => c !== cl);
-  const val = (o, col) => col === "nom" ? o.nom.toLowerCase() : col === "date" ? o.d : col === "delta" ? (o.delta === null ? -1 : o.delta) : col === "exos" ? o.exos : col === "flash" ? (o.f || 0) : col === "bac" ? (o.e ? +o.e.split("/")[0] / +o.e.split("/")[1] : -1) : col === "acq" ? CAPS.filter(c => niveauCode(o, c) >= 3).length : (niveauCode(o, CAPS[+col]) ?? -1);
+  const val = (o, col) => col === "nom" ? o.nom.toLowerCase() : col === "date" ? o.d : col === "delta" ? (o.delta === null ? -1 : o.delta) : col === "exos" ? o.exos : col === "flash" ? (o.f || 0) : col === "bac" ? (o.e ? +o.e.split("/")[0] / +o.e.split("/")[1] : -1) : col === "acq" ? CAPS.filter(c => niveauCode(o, c) >= 3).length : col === "devoir" ? acqDevoir(o, devoirFiltre()) : (niveauCode(o, CAPS[+col]) ?? -1);
   const lignes = [...liste].sort((a, b) => { const x = val(a, tri.col), y = val(b, tri.col); return (x < y ? -1 : x > y ? 1 : 0) * tri.sens || a.nom.localeCompare(b.nom); });
   const entete = (col, txt, titre = "") => `<th scope="col" ${titre ? `title="${h(titre)}"` : ""} ${tri.col === String(col) ? `aria-sort="${tri.sens > 0 ? "ascending" : "descending"}"` : ""}><button data-tri="${col}">${txt}${tri.col === String(col) ? (tri.sens > 0 ? " ▲" : " ▼") : ""}</button></th>`;
   const outils = o => edition ? `<span class="ligne-outils">${autres.length ? `<select class="mini" data-deplacer="${h(o.cle)}" aria-label="Déplacer ${h(o.nom)}"><option value="">Déplacer vers…</option>${autres.map(c => `<option value="${h(c)}">${h(nomClasse(c))}</option>`).join("")}</select>` : ""}<button class="mini" data-retirer="${h(o.cle)}">Retirer</button></span>` : "";
@@ -116,9 +123,9 @@ function vueClasse(z, cl) {
   ${N ? `<div class="actions">${selDom()}<button class="btn secondaire" id="csv">Exporter pour le tableur (CSV)</button></div>
   <div class="defile" tabindex="0" role="region" aria-label="Tableau de la classe">
   <table class="classe">
-    <thead><tr>${entete("nom", "Élève")}${entete("date", "Code du")}${entete("delta", "Progrès", "Capacités dont le niveau a monté depuis le code précédent")}${entete("acq", "Acquises")}${entete("exos", "Exercices")}${entete("flash", "Autom.", "Meilleur score aux automatismes, sur 10")}${entete("bac", "Bac 1re", "Dernière épreuve blanche d'automatismes")}${vues().map(c => entete(CAPS.indexOf(c), enteteCap(c), c.titre)).join("")}</tr></thead>
-    <tbody>${lignes.map(o => `<tr><th scope="row">${h(o.nom)}${outils(o)}</th><td>${jour(o.d)}<span class="sous">série ${+o.s || 0} j</span></td><td class="delta">${o.delta === null ? "—" : "+" + o.delta}<span class="sous">${o.prec ? "depuis le " + jour(o.prec.d) : "premier code"}</span></td><td>${CAPS.filter(c => niveauCode(o, c) >= 3).length}/${CAPS.length}</td><td>${o.exos}</td><td>${o.f ? o.f + "/10" : "—"}</td><td>${o.e ? o.e.split("/").slice(0, 2).join("/") + `<span class="sous">${h((PROFILS[o.e.split("/")[2]] || { court: "" }).court)}</span>` : "—"}</td>${vues().map(c => caseNiveau(o, c)).join("")}</tr>`).join("")}</tbody>
-    <tfoot><tr><th scope="row">Acquis dans la classe</th><td></td><td></td><td></td><td></td><td></td><td></td>${vues().map(c => casePc(pc(acquis(liste, c), N))).join("")}</tr></tfoot>
+    <thead><tr>${entete("nom", "Élève")}${entete("date", "Code du")}${entete("delta", "Progrès", "Capacités dont le niveau a monté depuis le code précédent")}${entete("acq", "Acquises")}${entete("exos", "Exercices")}${entete("flash", "Autom.", "Meilleur score aux automatismes, sur 10")}${entete("bac", "Bac 1re", "Dernière épreuve blanche d'automatismes")}${devoirFiltre() ? entete("devoir", "Devoir", "Capacités du devoir acquises, et devoir reçu ou non par l'élève") : ""}${vues().map(c => entete(CAPS.indexOf(c), enteteCap(c), c.titre)).join("")}</tr></thead>
+    <tbody>${lignes.map(o => `<tr><th scope="row">${h(o.nom)}${outils(o)}</th><td>${jour(o.d)}<span class="sous">série ${+o.s || 0} j</span></td><td class="delta">${o.delta === null ? "—" : "+" + o.delta}<span class="sous">${o.prec ? "depuis le " + jour(o.prec.d) : "premier code"}</span></td><td>${CAPS.filter(c => niveauCode(o, c) >= 3).length}/${CAPS.length}</td><td>${o.exos}</td><td>${o.f ? o.f + "/10" : "—"}</td><td>${o.e ? o.e.split("/").slice(0, 2).join("/") + `<span class="sous">${h((PROFILS[o.e.split("/")[2]] || { court: "" }).court)}</span>` : "—"}</td>${devoirFiltre() ? caseDevoir(o, devoirFiltre()) : ""}${vues().map(c => caseNiveau(o, c)).join("")}</tr>`).join("")}</tbody>
+    <tfoot><tr><th scope="row">Acquis dans la classe</th><td></td><td></td><td></td><td></td><td></td><td></td>${devoirFiltre() ? `<td>${liste.filter(o => acqDevoir(o, devoirFiltre()) === devoirFiltre().caps.length).length}/${N} fini</td>` : ""}${vues().map(c => casePc(pc(acquis(liste, c), N))).join("")}</tr></tfoot>
   </table></div>
   <p class="muet">Survolez une case pour voir le nombre d'exercices faits. Cliquez sur un en-tête pour trier : trier par une capacité regroupe les élèves qui en ont besoin.</p>
   ${groupes(liste)}` : `<p class="muet">Aucun code reçu pour cette classe pour le moment.</p>`}`;
@@ -207,6 +214,7 @@ function restaurer(fichier) {
         const c = classe(cl); c.attendus = [...new Set([...c.attendus, ...(K.attendus || [])])];
         Object.values(K.eleves || {}).forEach(e => [e.a, e.c].forEach(code => { if (code) integrer(cl, code); }));
       });
+      (o.devoirs || []).forEach(d => { if (d && d.id && !B.devoirs.some(x => x.id === d.id)) B.devoirs.push(d); });
       menage(); sauver(); onglet = "*"; dire(`Sauvegarde fusionnée : ${pluriel(Object.keys(o.classes).length, "classe")}. Pour chaque élève, le code le plus récent est gardé.`); dessiner();
     } catch (e) { dire("Ce fichier n'est pas une sauvegarde de l'espace professeur de Tremplin."); }
   };
@@ -224,9 +232,9 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#ajouter").onclick = recevoir;
   $("#codes").addEventListener("paste", () => setTimeout(recevoir, 0));
   $("#exemple").onclick = exemple;
-  $("#exp").onclick = () => telecharger(`tremplin-espace-professeur-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ site: "tremplin", v: 1, date: new Date().toISOString(), classes: B.classes }), "application/json");
+  $("#exp").onclick = () => telecharger(`tremplin-espace-professeur-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ site: "tremplin", v: 1, date: new Date().toISOString(), classes: B.classes, devoirs: B.devoirs }), "application/json");
   $("#imp").onchange = ev => { if (ev.target.files[0]) restaurer(ev.target.files[0]); ev.target.value = ""; };
-  $("#vider").onclick = ev => confirmer(ev.target, "Confirmer : effacer toutes les classes", () => { B.classes = {}; onglet = "*"; sauver(); dire("Toutes les classes ont été effacées de ce navigateur."); dessiner(); });
+  $("#vider").onclick = ev => confirmer(ev.target, "Confirmer : effacer toutes les classes", () => { B.classes = {}; B.devoirs = []; filtreDom = ""; onglet = "*"; sauver(); dire("Toutes les classes ont été effacées de ce navigateur."); dessiner(); });
   document.addEventListener("click", ev => {
     const t = ev.target, o = t.closest("[data-onglet]"), b = t.closest("[data-tri]");
     if (o) {

@@ -538,7 +538,7 @@ V.profil = z => {
   };
   $("#raz").onclick = ev => {
     const b = ev.target; if (!b.dataset.sur) { b.dataset.sur = "1"; b.textContent = "Confirmer : tout effacer"; return; }
-    const { pseudo, classe } = S; S = etatVide(); S.pseudo = pseudo; S.classe = classe; sauver(); V.profil(z);
+    const { pseudo, classe, devoirs } = S; S = etatVide(); S.pseudo = pseudo; S.classe = classe; if (devoirs) S.devoirs = devoirs; sauver(); V.profil(z);
   };
 };
 
@@ -556,6 +556,7 @@ function aller() {
   else if (page === "profil") V.profil(z);
   else if (page === "bac") V.bac(z);
   else if (page === "capacites") V.capacites(z);
+  else if (page && page !== "accueil" && typeof V[page] === "function") V[page](z, a, b);   // pages ajoutées par d'autres fichiers (devoir, bilan)
   else V.accueil(z);
   const titre = $("h1", z); document.title = (titre && page ? titre.textContent.replace(/\s+/g, " ").trim() + " · " : "") + "Tremplin";
   window.scrollTo(0, 0);

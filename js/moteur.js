@@ -521,6 +521,28 @@ function verifier(att, saisie) {
       if (v.length > bon.length && bon.every(a => v.some(b => eqSol(a, b)))) return { etat: "faux", msg: "Tu as trop de valeurs : vérifie chacune en la remplaçant dans l'équation." };
       return { etat: "faux", msg: "Ce ne sont pas les bonnes solutions." };
     }
+    if (att.type === "point") {            // point placé sur un repère (saisie graphique) : « x;y »
+      const nb = c => { const t = (Array.isArray(c) ? c : String(c).split(";")).map(Number); if (t.length !== 2 || t.some(isNaN)) throw new ErreurLecture("Place le point sur le repère."); return t; };
+      const [x, y] = nb(saisie), [X, Y] = nb(att.valeur), eq = (u, v) => Math.abs(u - v) < 1e-6;
+      if (eq(x, X) && eq(y, Y)) return { etat: "juste" };
+      for (const e of att.erreurs || []) { const [u, v] = nb(e.valeur); if (eq(x, u) && eq(y, v)) return { etat: e.etat || "faux", msg: e.msg }; }
+      if (eq(x, Y) && eq(y, X)) return { etat: "faux", msg: "Tu as inversé les coordonnées : l'abscisse se lit sur l'axe horizontal, l'ordonnée sur l'axe vertical." };
+      if (eq(x, X)) return { etat: "faux", msg: "La bonne abscisse, mais pas la bonne ordonnée." };
+      if (eq(y, Y)) return { etat: "faux", msg: "La bonne ordonnée, mais pas la bonne abscisse." };
+      return { etat: "faux", msg: att.msgFaux || "Ce n'est pas le bon point." };
+    }
+    if (att.type === "droite") {           // droite tracée par deux points : « x1;y1;x2;y2 »
+      const nb = c => { const t = (Array.isArray(c) ? c : String(c).split(";")).map(Number); if (t.length !== 4 || t.some(isNaN)) throw new ErreurLecture("Place deux points pour tracer la droite."); if (t[0] === t[2] && t[1] === t[3]) throw new ErreurLecture("Tes deux points sont confondus : place deux points distincts."); return t; };
+      const surD = (x, y, d) => Math.abs((d[2] - d[0]) * (y - d[1]) - (d[3] - d[1]) * (x - d[0])) < 1e-6;
+      const meme = (u, d) => surD(u[0], u[1], d) && surD(u[2], u[3], d);
+      const v = nb(saisie), d = nb(att.valeur);
+      if (meme(v, d)) return { etat: "juste" };
+      for (const e of att.erreurs || []) if (meme(v, nb(e.valeur))) return { etat: e.etat || "faux", msg: e.msg };
+      const pente = t => t[2] === t[0] ? Infinity : (t[3] - t[1]) / (t[2] - t[0]);
+      if (Math.abs(pente(v) - pente(d)) < 1e-9 || (pente(v) === Infinity && pente(d) === Infinity)) return { etat: "faux", msg: "Ta droite a la bonne direction (elle est parallèle à la bonne), mais elle ne passe pas au bon endroit." };
+      if (surD(v[0], v[1], d) || surD(v[2], v[3], d)) return { etat: "faux", msg: "Un de tes deux points est bien sur la droite, pas l'autre : vérifie la direction." };
+      return { etat: "faux", msg: att.msgFaux || "Ce n'est pas la bonne droite." };
+    }
     if (att.type === "couple") {           // coordonnées (x ; y) : chaque nombre est comparé à sa place
       const lireC = c => { const t = typeof c === "string" ? c.split(";") : [c.x, c.y]; if (t.length !== 2 || !String(t[0]).trim() || !String(t[1]).trim()) throw new ErreurLecture("Il faut écrire les deux coordonnées."); return t.map(u => pVal0(evaluer(lire(u), null))); };
       const [a, b] = lireC(saisie), [A, B] = att._c || (att._c = lireC(att.valeur));
