@@ -132,3 +132,18 @@ Les captures d'écran (`tools/captures/`) se refont avec le site servi en local 
     python3 -m http.server 8767 &   python3 tools/captures.py
 
 Remplacer `documents/livret-eleve.pdf`, `documents/livret-eleve-premiere.pdf` et `documents/guide-prise-en-main.pdf` après une mise à jour du contenu.
+
+## Compléments
+
+- **Devoirs** : dans l'espace professeur, « Donner un devoir » fabrique un lien `index.html?devoir=…` et son
+  QR code (capacités, date limite, classe facultative). L'élève voit le devoir sur son accueil (`#/devoir`) ;
+  son code indique qu'il l'a reçu, et le menu « Afficher » du tableau de classe montre l'avancée de chacun
+  (`js/prof-devoirs.js`, `js/parcours.js`, `coderDevoir` dans `js/bilan.js`).
+- **Repères de chaque capacité** : objectif (`js/objectifs.js`), durée indicative, prérequis avec leur niveau,
+  conseil de revoir d'abord un prérequis fragile.
+- **Saisie graphique** : types de réponse `point` et `droite` (placer un point, tracer une droite sur un repère,
+  à la souris, au doigt ou au clavier) ; exercices dans `js/capacites-graphiques.js`.
+- **Épreuve anticipée, deuxième partie** : exercices de 7 points à questions enchaînées, sans calculatrice
+  (`js/problemes.js`, interface `js/epreuve2.js`, route `#/epreuve2`) ; entraînement ou sujet blanc noté sur 14.
+- **Bilan imprimable** de l'élève : `#/bilan`, depuis le profil.
+

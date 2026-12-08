@@ -460,6 +460,7 @@ Lien « Espace professeur » en bas du site. Les élèves vous envoient leur cod
 \begin{itemize}
 \item un tableau élèves $\times$ capacités (niveau de chaque capacité, exercices faits, progrès depuis le code précédent, meilleur score Flash, dernier sujet blanc), filtrable par domaine et triable par colonne ;
 \item les \textbf{groupes de besoin} : pour chaque capacité, les élèves « à travailler » et « en cours », les capacités les plus problématiques en premier, avec un lien et un QR code qui ouvrent directement la capacité (à envoyer par l'ENT au groupe) ;
+\item les \textbf{devoirs} : vous choisissez des capacités et une date limite, Tremplin fabrique un lien et un QR code ; l'élève voit le devoir sur son accueil, et le menu « Afficher » du tableau de classe montre qui l'a reçu et où chacun en est ;
 \item un lien et un QR code de classe (la classe est alors préremplie dans le profil de l'élève), l'export CSV, l'impression du tableau, la sauvegarde des classes dans un fichier.
 \end{itemize}
 \begin{astuce}\textbf{Rien n'est envoyé sur Internet} : pas de compte, pas de serveur. Tout est calculé dans votre navigateur, à partir des codes que les élèves vous transmettent.\end{astuce}

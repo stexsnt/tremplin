@@ -718,6 +718,7 @@ CAPACITES.push(
     function moyenne(r) {
       const a = 0, b = r.choix([2, 3, 4, 6]), p = r.nz(-2, 3) * 3, c = r.ent(-4, 4);
       const F = x => p / 3 * x ** 3 + c * x, m = Q(F(b) - F(a), b - a);
+      if (F(b) === 0) return moyenne(r);
       return {
         enonce: T`Calcule la valeur moyenne de $f(x)=${texPoly({ 2: p, 0: c })}$ sur $[0\,;${b}]$.`,
         attendu: N(texQ(m), "irreductible", [er(String(F(b) - F(a)), T`Il faut diviser l'intégrale par la longueur de l'intervalle, $${b}$.`)]),
