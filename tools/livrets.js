@@ -300,6 +300,8 @@ function erreursReperees(c) {      // messages d'erreur distincts produits par l
   const formes = new Set(), t = [...vus].filter(m => { const f = m.replace(/\$[^$]*\$/g, "").replace(/\d+/g, ""); return formes.has(f) ? false : formes.add(f); }).slice(0, 8);
   return t.length ? `\\begin{erreurs}\n${listeTex(t)}\n\\end{erreurs}\n` : "";
 }
+/* Graine du sujet de deuxième partie de chaque livret de première (différente par profil : sujets différents). */
+const GRAINE_1RE = { spe: 3030, spec: 3127, techno: 3027 };
 /* Deuxième partie de l'épreuve : deux ou trois exercices à plusieurs questions, 14 points en tout. */
 function sujet2(profil, graine, corrige, calc = false) {
   const r = Alea(graine), exos = sujetProblemes(r, profil).map(p => ({ p, g: p.gen(r) }));
@@ -434,7 +436,7 @@ Une réponse juste mais mal présentée (fraction non simplifiée, expression pa
 \item \textbf{Flash} : 10 questions sur les automatismes de seconde, corrigées aussitôt, sur un thème au choix ou tout mélangé. Chaque question manquée est rappelée à la fin avec sa réponse. Essaie de battre ton record.
 \item \textbf{Bac} : les deux parties de l'épreuve anticipée de mathématiques, sans calculatrice. \textbf{Automatismes} (6 points) : des sujets blancs de questions à réponses courtes, avec ou sans chronomètre, corrigés à la fin. \textbf{Exercices} (14 points) : des exercices à plusieurs questions qui s'enchaînent, à faire question par question avec indices et corrections, ou en sujet blanc de deux exercices noté sur 14.
 \end{itemize}
-\begin{center}\begin{minipage}{\linewidth}\centering\ecran[.8\linewidth]{epreuve2.png}\par\vspace{3pt}{\small\color{encre2}Un exercice de deuxième partie : le contexte, l'aide au calcul, puis les questions une à une.}\end{minipage}\end{center}
+\begin{center}\begin{minipage}{\linewidth}\centering\ecran[.8\linewidth]{epreuve2.png}\par\vspace{3pt}{\small\color{encre2}Un sujet blanc de deuxième partie : comme en 2026, deux ou trois exercices pour 14 points (ici 5 + 5 + 4), avec un chronomètre.}\end{minipage}\end{center}
 \section{Les devoirs de ton professeur}
 Ton professeur peut te donner un \textbf{devoir} : quelques capacités à acquérir avant une date. Ouvre le lien qu'il t'envoie, ou scanne son QR code : le devoir s'affiche sur ton accueil, avec ce qui est déjà acquis et un bouton pour continuer. Une capacité du devoir compte quand elle est \textbf{acquise}. Quand tu as fini, envoie ton code depuis ton profil : ton professeur verra ton avancée.
 \begin{center}\begin{minipage}{\linewidth}\centering\ecran[.8\linewidth]{devoir.png}\par\vspace{3pt}{\small\color{encre2}Un devoir : la date limite, les capacités, et la suivante à travailler.}\end{minipage}\end{center}
@@ -507,13 +509,13 @@ function livretEleve(niveau) {
   else if (niveau.startsWith("Première")) t += `\\chapitre[Un sujet au format de la première partie de l'épreuve anticipée de mathématiques. Pour en avoir d'autres, corrigés automatiquement, va dans l'onglet \\textbf{Bac} du site.]{Première \\textperiodcentered{} épreuve anticipée}{Un sujet blanc d'automatismes}\n` + sujet({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau], 2027, false);
   const PROF_T = { "Terminale": "tspe", "Maths expertes": "texp", "Maths complémentaires": "tcomp" }[niveau];
   if (PROF_T) t += `\\chapitre[Deux exercices à questions enchaînées, comme à l'épreuve écrite de terminale (calculatrice autorisée). Sur ta copie, justifie chaque réponse. Sur le site, onglet \\textbf{Bac}, puis \\textbf{Terminale} : d'autres exercices, corrigés question par question.]{Terminale \\textperiodcentered{} vers l'épreuve écrite}{Deux exercices longs}\n` + sujet2(PROF_T, 4027, false, true);
-  if (niveau.startsWith("Première")) t += `\\chapitre[Les exercices au format de la deuxième partie de l'épreuve (14 points). Sur ta copie, justifie chaque réponse. Sur le site, onglet \\textbf{Bac}, puis \\textbf{Exercices} : d'autres sujets, corrigés question par question.]{Première \\textperiodcentered{} épreuve anticipée}{Deuxième partie : exercices}\n` + sujet2({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau], 3027, false);
+  if (niveau.startsWith("Première")) t += `\\chapitre[Les exercices au format de la deuxième partie de l'épreuve (14 points). Sur ta copie, justifie chaque réponse. Sur le site, onglet \\textbf{Bac}, puis \\textbf{Exercices} : d'autres sujets, corrigés question par question.]{Première \\textperiodcentered{} épreuve anticipée}{Deuxième partie : exercices}\n` + ((pr) => sujet2(pr, GRAINE_1RE[pr], false))({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau]);
   return t + "\\end{document}\n";
 }
 const sujetsCorriges = () => `\\chapitre[Trois sujets au format par défaut, un par enseignement. Le sujet de spécialité est celui du livret de l'élève : son corrigé est ici.]{Première \\textperiodcentered{} épreuve anticipée}{Sujets blancs corrigés}\n` +
   sujet("spe", 2027, true) + "\\clearpage\n" + sujet("spec", 2028, true) + "\\clearpage\n" + sujet("techno", 2029, true) +
   `\\chapitre[Le sujet de deuxième partie de chaque livret de première, avec ses réponses et ses corrections.]{Première \\textperiodcentered{} épreuve anticipée}{Deuxième partie corrigée}\n` +
-  sujet2("spe", 3027, true) + "\\clearpage\n" + sujet2("spec", 3027, true) + "\\clearpage\n" + sujet2("techno", 3027, true) +
+  sujet2("spe", GRAINE_1RE.spe, true) + "\\clearpage\n" + sujet2("spec", GRAINE_1RE.spec, true) + "\\clearpage\n" + sujet2("techno", GRAINE_1RE.techno, true) +
   `\\chapitre[Les deux exercices longs de chaque livret de terminale, avec leurs réponses et leurs corrections.]{Terminale \\textperiodcentered{} vers l'épreuve écrite}{Exercices longs corrigés}\n` +
   sujet2("tspe", 4027, true, true) + "\\clearpage\n" + sujet2("tcomp", 4027, true, true) + "\\clearpage\n" + sujet2("texp", 4027, true, true);
 function guideEnseignant() {

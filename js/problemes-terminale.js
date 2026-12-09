@@ -421,9 +421,12 @@ const AFFIRMATIONS = [
   r => { const v = r.oui(); return { t: T`La suite définie par $u_1=1$ et $u_{n+1}=u_n+2n+1$ vérifie $u_n=${v ? "n^2" : "n^2+1"}$ pour tout $n\geqslant1$.`, vrai: v, msg: v ? T`Par récurrence : $n^2+2n+1=(n+1)^2$.` : T`Pour $n=1$, $u_1=1\neq1^2+1$.`, cap: "recurrence" }; },
   r => { const k = r.ent(2, 5), v = r.oui(); return { t: T`$\displaystyle\int_0^1 e^{${k}x}\,dx=${v ? T`\frac{e^{${k}}-1}{${k}}` : T`\frac{e^{${k}}}{${k}}`}$.`, vrai: v, msg: T`Une primitive de $e^{${k}x}$ est $\frac{1}{${k}}e^{${k}x}$ : l'intégrale vaut $\frac{e^{${k}}-1}{${k}}$.`, cap: "integrales" }; },
   r => { const n = r.choix([10, 12, 16]), c = r.choix([2, 3, 4]), v = r.oui(); return { t: T`Il y a $${v ? `${c}^{${n}}` : `${n}^{${c}}`}$ façons de colorier ${n} cases alignées avec ${c} couleurs (chaque case d'une seule couleur).`, vrai: v, msg: T`On choisit une couleur parmi ${c} pour chacune des ${n} cases : $${c}^{${n}}$ coloriages.`, cap: "denombrement" }; },
-  r => { const p = r.choix([Q(1, 2), Q(1, 3), Q(1, 4)]), v = r.oui(), q = qSub(Q(1), p), bon = qMul(Q(3), qMul(p, qMul(q, q))), val = v ? bon : qMul(p, qMul(q, q)); return { t: T`Si $X\sim\mathcal{B}\left(3\,;${texQ(p)}\right)$, alors $P(X=1)=${texQ(val)}$.`, vrai: v, msg: T`$P(X=1)=\binom{3}{1}\times${texQ(p)}\times\left(${texQ(q)}\right)^2=${texQ(bon)}$ : il y a 3 positions possibles pour le succès.`, cap: "loi-binomiale" }; }
+  r => { const p = r.choix([Q(1, 2), Q(1, 3), Q(1, 4)]), v = r.oui(), q = qSub(Q(1), p), bon = qMul(Q(3), qMul(p, qMul(q, q))), val = v ? bon : qMul(p, qMul(q, q)); return { t: T`Si $X\sim\mathcal{B}\left(3\,;${texQ(p)}\right)$, alors $P(X=1)=${texQ(val)}$.`, vrai: v, msg: T`$P(X=1)=\binom{3}{1}\times${texQ(p)}\times\left(${texQ(q)}\right)^2=${texQ(bon)}$ : il y a 3 positions possibles pour le succès.`, cap: "loi-binomiale" }; },
+  r => { const v = r.oui(); return { t: T`La fonction $x\mapsto xe^{x}$ est convexe sur ${v ? T`$[-2\,;+\infty[$` : T`$\mathbb{R}$`}.`, vrai: v, msg: T`Sa dérivée seconde est $(x+2)e^{x}$, positive seulement pour $x\geqslant-2$.`, cap: "convexite" }; },
+  r => { const v = r.oui(); return { t: T`$\displaystyle\int_0^{\pi}x\sin(x)\,dx=${v ? T`\pi` : T`2\pi`}$.`, vrai: v, msg: T`Par parties : $\left[-x\cos x\right]_0^{\pi}+\int_0^{\pi}\cos x\,dx=\pi+0=\pi$.`, cap: "primitives" }; },
+  r => { const n = r.choix([4, 5, 6]), v = r.oui(), val = v ? fact(n) : n * (n + 1) / 2; return { t: "La fonction Python ci-dessous renvoie " + val + T` pour l'appel <code>mystere(${n})</code>.` + codePy(["def mystere(n):", "    p = 1", "    for k in range(1, n + 1):", "        p = p * k", "    return p"]), vrai: v, msg: T`La boucle calcule $1\times2\times\cdots\times${n}=${n}!=${fact(n)}$.`, cap: "denombrement" }; }
 ];
-pbT("t-vrai-faux", "Vrai ou faux", ["tspe"], "Plusieurs thèmes", ["denombrement", "equations-diff", "convexite", "limites-suites", "integrales", "loi-binomiale", "logarithme", "recurrence"], r => {
+pbT("t-vrai-faux", "Vrai ou faux", ["tspe"], "Plusieurs thèmes", ["denombrement", "equations-diff", "convexite", "limites-suites", "integrales", "loi-binomiale", "logarithme", "recurrence", "primitives"], r => {
   const l = r.melange(AFFIRMATIONS.map((g, i) => i)).slice(0, 5).map(i => AFFIRMATIONS[i](r));
   return {
     contexte: "Pour chacune des affirmations suivantes, indique si elle est vraie ou fausse. Sur une copie, chaque réponse doit être justifiée ; une réponse sans justification ne rapporte pas de point.",
@@ -952,4 +955,93 @@ pbT("t-ln-x2-plus-1", "Un logarithme et une droite", ["tspe"], "Logarithme, conv
 });
 
 Object.entries({ "t-ln-sur-x2": "fonctions", "t-espece-invasive": "suites", "t-ln-x2-plus-1": "fonctions" })
+  .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
+
+
+/* 37. Pollution d'un étang : suite arithmético-géométrique (boucle for en Python), puis équation différentielle */
+pbT("t-polluant", "Un polluant dans un étang", ["tspe"], "Suites, récurrence, algorithmique, équation différentielle, logarithme", ["recurrence", "limites-suites", "equations-diff", "logarithme"], r => {
+  const [q, qT, b, k, kT, s] = r.choix([[.995, T`0{,}995`, 6, .005, T`0{,}005`, 50], [.99, T`0{,}99`, 5, .01, T`0{,}01`, 100], [.98, T`0{,}98`, 4, .02, T`0{,}02`, 50]]), L = Math.round(b / (1 - q));
+  const V2 = q * b + b, tS = Math.log(L / (L - s)) / k, ratio = texQ(Q(L, L - s));
+  return {
+    contexte: T`Un polluant s'écoule dans un étang. <strong>Partie A.</strong> On note $V_n$ le volume de polluant (en litres) au bout de $n$ heures : $V_0=0$ et $V_{n+1}=${qT}\,V_n+${b}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $V_2$.`, cap: "recurrence", attendu: N(texDec(Q(Math.round(V2 * 1000), 1000)), "fini", [er(String(b), T`Ça, c'est $V_1$.`)]), indices: [T`$V_1=${b}$`], correction: T`$V_1=${b}$ et $V_2=${qT}\times${b}+${b}=${texDec(Q(Math.round(V2 * 1000), 1000))}$` },
+      { consigne: "La fonction Python suivante doit renvoyer V<sub>n</sub>." + codePy(["def volume(n):", "    v = 0", "    for k in range(n):", "        ...", "    return v"]) + "Par quelle instruction faut-il remplacer les pointillés ?", cap: "recurrence",
+        attendu: qcm(r, `v = ${q} * v + ${b}`, [[`v = ${q} * v`, `Il manque l'apport de ${b} litres à chaque heure.`], [`v = ${q} * k + ${b}`, "k compte les tours de boucle : c'est v qu'on transforme."]]), indices: ["À chaque tour, v devient le terme suivant."], correction: T`<code>v = ${q} * v + ${b}</code> : la boucle applique $n$ fois la relation de récurrence.` },
+      { consigne: T`On démontre par récurrence que $V_n\leqslant V_{n+1}\leqslant${L}$. On en déduit que $(V_n)$ converge. Quelle est sa limite ?`, cap: "limites-suites", attendu: LIM(String(L), [er("+\\infty", T`La suite est majorée par $${L}$.`), er(String(b), T`La limite $\ell$ vérifie $\ell=${qT}\,\ell+${b}$.`)]), indices: [T`$\ell=${qT}\,\ell+${b}\iff${kT}\,\ell=${b}$`], correction: T`$\ell=\frac{${b}}{${kT}}=${L}$ : le volume de polluant se stabilise vers $${L}$ litres.` },
+      { consigne: T`<strong>Partie B.</strong> Le volume $v(t)$ au temps $t$ (en heures) vérifie $v'=-${kT}\,v+${b}$ et $v(0)=0$. Exprime $v(t)$.`, cap: "equations-diff",
+        attendu: FN(T`${L}-${L}e^{-${kT}t}`, [er(T`${L}e^{-${kT}t}`, T`Solutions : $Ce^{-${kT}t}+${L}$ ; avec $v(0)=0$, $C=-${L}$.`), er(T`${L}+${L}e^{-${kT}t}`, T`$v(0)=C+${L}=0$ donne $C=-${L}$.`)], { lettre: "t", prefixe: "v(t)=", points: [0, 10, 50, 100] }),
+        indices: [T`Solutions de $y'=ay+b$ : $Ce^{at}-\frac{b}{a}$.`], correction: T`$v(t)=Ce^{-${kT}t}+${L}$ et $v(0)=0$ donne $C=-${L}$ : $v(t)=${L}\left(1-e^{-${kT}t}\right)$.` },
+      { consigne: T`Au bout de combien d'heures le volume de polluant dépasse-t-il $${s}$ litres ? Valeur exacte.`, cap: "logarithme",
+        attendu: RE(T`\frac{\ln\left(${ratio}\right)}{${kT}}`, [er(T`\frac{\ln\left(${texQ(Q(L - s, L))}\right)}{${kT}}`, "Le temps doit être positif : vérifie le sens du quotient.")]),
+        indices: [T`$${L}\left(1-e^{-${kT}t}\right)>${s}\iff e^{-${kT}t}<${texQ(Q(L - s, L))}$`], correction: T`$-${kT}t<\ln\left(${texQ(Q(L - s, L))}\right)\iff t>\frac{\ln\left(${ratio}\right)}{${kT}}\approx${arr(tS, 2)}$ h.` },
+      { consigne: "Donne ce temps arrondi à l'heure.", cap: "logarithme", attendu: N(String(Math.round(tS))), indices: ["Calculatrice."], correction: T`$t\approx${arr(tS, 2)}$ h, soit environ $${Math.round(tS)}$ h.` }
+    ]
+  };
+});
+
+/* 38. Point fixe de ln(cx² + 1) : suite récurrente, théorème des valeurs intermédiaires, encadrement en Python */
+pbT("t-point-fixe", "Un point fixe et deux suites", ["tspe"], "Suites récurrentes, logarithme, TVI, algorithmique", ["recurrence", "limites-suites", "continuite-tvi", "logarithme"], r => {
+  const [c, M] = r.choix([[2, 3], [3, 4], [4, 5]]), f = x => Math.log(c * x ** 2 + 1);
+  let lo = 2, hi = M; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (f(m) - m > 0) lo = m; else hi = m; }
+  let a = 2, b = M, n = 0; while (b - a > 10 ** -2) { a = f(a); b = f(b); n++; }
+  return {
+    contexte: T`Soit $f(x)=\ln\left(${c}x^2+1\right)$ pour $x\geqslant0$ ; $f$ est croissante. On considère les suites définies par $a_0=2$, $b_0=${M}$ et $a_{n+1}=f(a_n)$, $b_{n+1}=f(b_n)$. On pose $g(x)=f(x)-x$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Donne la valeur exacte de $a_1$.`, cap: "logarithme", attendu: RE(T`\ln(${4 * c + 1})`, [er(T`\ln(${2 * c + 1})`, T`$a_0^2=4$.`)]), indices: [T`$a_1=\ln\left(${c}\times2^2+1\right)$`], correction: T`$a_1=\ln(${4 * c + 1})\approx${arr(f(2), 3)}$` },
+      { consigne: T`On démontre par récurrence que $2\leqslant a_n\leqslant a_{n+1}\leqslant${M}$. L'hérédité utilise :`, cap: "recurrence",
+        attendu: qcm(r, T`la croissance de $f$, avec $f(2)\geqslant2$ et $f(${M})\leqslant${M}$`, [[T`la positivité de $f$`, "La positivité ne conserve pas l'ordre."], [T`la convexité de $f$`, "On applique f, croissante, à l'encadrement : la convexité ne sert pas."]]),
+        indices: [T`$f(2)=\ln(${4 * c + 1})\approx${arr(f(2), 2)}$ et $f(${M})=\ln(${c * M * M + 1})\approx${arr(f(M), 2)}$.`], correction: T`$f$ croissante : $f(2)\leqslant f(a_n)\leqslant f(a_{n+1})\leqslant f(${M})$, avec $f(2)\geqslant2$ et $f(${M})\leqslant${M}$.` },
+      { consigne: T`Calcule $g'(x)$.`, cap: "logarithme",
+        attendu: FN(T`\frac{-${c}x^2+${2 * c}x-1}{${c}x^2+1}`, [er(T`\frac{${2 * c}x}{${c}x^2+1}`, T`N'oublie pas la dérivée de $-x$.`)], { prefixe: "g'(x)=", points: [0, 1, 2, 3] }),
+        indices: [T`$f'(x)=\frac{${2 * c}x}{${c}x^2+1}$`], correction: T`$g'(x)=\frac{${2 * c}x}{${c}x^2+1}-1=\frac{-${c}x^2+${2 * c}x-1}{${c}x^2+1}$, négatif sur $[2\,;${M}]$ car $-${c}x(x-2)-1<0$.` },
+      { consigne: T`$g$ est strictement décroissante sur $[2\,;${M}]$, avec $g(2)>0$ et $g(${M})<0$. L'équation $g(x)=0$ y admet une unique solution $\alpha$. Donne $\alpha$ arrondi au centième.`, cap: "continuite-tvi",
+        attendu: N(arr(lo, 2), "fini", [er(arr(lo - .01, 2), "Arrondi au centième : vérifie avec un tableau de valeurs de g.")].filter(e => e.valeur !== arr(lo, 2))),
+        indices: ["Tableau de valeurs de g avec un pas de 0,01."], correction: T`$\alpha\approx${arr(lo, 2)}$ ; la limite de $(a_n)$ vérifie $f(\ell)=\ell$, donc $\ell=\alpha$.` },
+      { consigne: "On considère la fonction Python suivante." + codePy(["from math import log", "", "def algo(p):", "    a = 2", `    b = ${M}`, "    n = 0", "    while b - a > 10**(-p):", `        a = log(${c}*a**2 + 1)`, `        b = log(${c}*b**2 + 1)`, "        n = n + 1", "    return n, a"]) + T`L'appel <code>algo(2)</code> renvoie un couple $(n\,;a)$. Que vaut $n$ ?`, cap: "limites-suites",
+        attendu: N(String(n), "fini", [er(String(n - 1), "À ce rang, l'écart b − a dépasse encore 0,01.")]), indices: [T`Calcule $a_n$ et $b_n$ en parallèle à la calculatrice, jusqu'à $b_n-a_n\leqslant0{,}01$.`], correction: T`On trouve $n=${n}$ : $a_{${n}}\approx${arr(a, 3)}$ et $b_{${n}}\approx${arr(b, 3)}$.` },
+      { consigne: T`Que vaut $a$ (arrondi au centième) ? Que représente-t-il ?`, cap: "limites-suites",
+        attendu: N(arr(a, 2), "fini", [er(arr(b, 2), T`Ça, c'est $b_{${n}}$.`)].filter(e => e.valeur !== arr(a, 2))), indices: [T`$a_n\leqslant\alpha\leqslant b_n$`], correction: T`$a\approx${arr(a, 2)}$ : c'est une valeur approchée par défaut de $\alpha$ à $0{,}01$ près, puisque $a_{${n}}\leqslant\alpha\leqslant b_{${n}}$ et $b_{${n}}-a_{${n}}\leqslant0{,}01$.` }
+    ]
+  };
+});
+
+/* 39. f(x) = x ln(ax − 1) : limite, zéro, dérivées, point d'inflexion, tangente */
+pbT("t-x-ln-ax", "Un point d'inflexion sur l'axe", ["tspe"], "Logarithme, dérivées, convexité, tangente", ["logarithme", "convexite", "limites-fonctions", "derivee-composee"], r => {
+  const a = r.choix([2, 3, 4]), x1 = Q(1, a), x2 = Q(2, a);
+  return {
+    contexte: T`On considère la fonction $f$ définie sur $\left]${texQ(x1)}\,;+\infty\right[$ par $f(x)=x\ln(${a}x-1)$. On admet que $f''(x)=\dfrac{${a}(${a}x-2)}{(${a}x-1)^2}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Détermine la limite de $f$ en $${texQ(x1)}$.`, cap: "limites-fonctions", attendu: LIM("-\\infty", [er("0", T`$x\to${texQ(x1)}>0$ et $\ln(${a}x-1)\to-\infty$.`)]), indices: [T`Quand $x\to${texQ(x1)}$, $${a}x-1\to0^+$.`], correction: T`$x\to${texQ(x1)}$ et $\ln(${a}x-1)\to-\infty$ : $f(x)\to-\infty$, la droite $x=${texQ(x1)}$ est asymptote.` },
+      { consigne: T`Résous $f(x)=0$ sur $\left]${texQ(x1)}\,;+\infty\right[$.`, cap: "logarithme", attendu: SOL(texQ(x2), [er(`0;${texQ(x2)}`, T`$0$ n'est pas dans l'ensemble de définition.`)]), indices: [T`Produit nul ; $\ln X=0\iff X=1$.`], correction: T`$x\neq0$ sur l'intervalle et $\ln(${a}x-1)=0\iff ${a}x-1=1\iff x=${texQ(x2)}$.` },
+      { consigne: T`Calcule $f'(x)$.`, cap: "derivee-composee",
+        attendu: FN(T`\ln(${a}x-1)+\frac{${a}x}{${a}x-1}`, [er(T`\ln(${a}x-1)+\frac{x}{${a}x-1}`, T`$\left(\ln(${a}x-1)\right)'=\frac{${a}}{${a}x-1}$.`), er(T`\frac{${a}x}{${a}x-1}`, "Dérivée d'un produit : u′v + uv′.")], { prefixe: "f'(x)=", points: [1, 2, 3, 5] }),
+        indices: [T`$u=x$, $v=\ln(${a}x-1)$, $v'=\frac{${a}}{${a}x-1}$.`], correction: T`$f'(x)=\ln(${a}x-1)+x\times\frac{${a}}{${a}x-1}$` },
+      { consigne: T`Sur quel intervalle $f$ est-elle convexe ?`, cap: "convexite", attendu: { type: "intervalle", valeur: I(x2, Infinity, false, true), erreurs: [{ valeur: I(x1, x2, true, false), msg: T`Sur cet intervalle, $f''\leqslant0$ : $f$ y est concave.` }] }, indices: [T`$f''(x)$ a le signe de $${a}x-2$.`], correction: T`$f''(x)\geqslant0\iff x\geqslant${texQ(x2)}$ : $f$ est concave puis convexe ; point d'inflexion d'abscisse $${texQ(x2)}$.` },
+      { consigne: T`Donne l'équation réduite de la tangente au point d'inflexion.`, cap: "derivee-composee", attendu: FN(T`2x-${texQ(Q(4, a))}`, [er("2x", T`$y=f'(${texQ(x2)})\left(x-${texQ(x2)}\right)+0$ : développe.`)], { prefixe: "y=" }), indices: [T`$f(${texQ(x2)})=0$ et $f'(${texQ(x2)})=\ln1+\frac{2}{2-1}=2$.`], correction: T`$y=2\left(x-${texQ(x2)}\right)=2x-${texQ(Q(4, a))}$` },
+      { consigne: T`Pour tout réel $a>0$, la fonction $x\mapsto x\ln(ax-1)$ a un point d'inflexion d'abscisse $\frac{2}{a}$. Ces points d'inflexion sont tous :`, cap: "convexite", attendu: qcm(r, "sur l'axe des abscisses", [["sur la droite d'équation y = x", T`$f\left(\frac2a\right)=\frac2a\ln(1)=0$.`], ["sur l'axe des ordonnées", T`Leur abscisse $\frac{2}{a}$ n'est pas nulle.`]]), indices: [T`Calcule l'ordonnée du point : $\frac{2}{a}\ln\left(a\times\frac2a-1\right)$.`], correction: T`L'ordonnée vaut $\frac2a\ln(1)=0$ : tous les points d'inflexion sont sur l'axe des abscisses.` }
+    ]
+  };
+});
+
+/* 40. Deux boules de même couleur : dénombrement, probabilité, inéquation du second degré */
+pbT("t-urne-couleurs", "Deux boules de la même couleur", ["tspe"], "Dénombrement, probabilités, second degré", ["denombrement"], r => {
+  const [b, r1, r2] = r.choix([[3, 1, 6], [6, 3, 10], [10, 6, 15]]), n1 = r.choix([2, 4]).valueOf(), pn = n => Q(b * (b - 1) + n * (n - 1), (n + b) * (n + b - 1));
+  return {
+    contexte: T`Une urne contient $${b}$ boules noires et $n$ boules rouges ($n\geqslant2$). On tire simultanément deux boules. On gagne si elles sont de la même couleur ; on note $p_n$ la probabilité de gagner.`,
+    aide: "",
+    questions: [
+      { consigne: "Combien y a-t-il de tirages possibles ?", cap: "denombrement", attendu: qcm(r, T`$\binom{n+${b}}{2}=\frac{(n+${b})(n+${b - 1})}{2}$`, [[T`$(n+${b})^2$`, "Tirage simultané : ni ordre, ni répétition."], [T`$(n+${b})(n+${b - 1})$`, "Ça compte les tirages ordonnés : on divise par 2."]]), indices: ["Combinaisons de 2 éléments parmi n + b."], correction: T`$\binom{n+${b}}{2}=\frac{(n+${b})(n+${b - 1})}{2}$ tirages.` },
+      { consigne: T`Calcule $p_{${n1}}$ (fraction irréductible).`, cap: "denombrement", attendu: N(texQ(pn(n1)), "irreductible", [er(texQ(Q(binom(b, 2), binom(n1 + b, 2))), "Il faut aussi compter les tirages de deux boules rouges.")].filter(e => e.valeur !== texQ(pn(n1)))), indices: [T`$p_n=\frac{\binom{${b}}{2}+\binom{n}{2}}{\binom{n+${b}}{2}}$`], correction: T`$p_{${n1}}=\frac{${binom(b, 2)}+${binom(n1, 2)}}{${binom(n1 + b, 2)}}=${texQ(pn(n1))}$` },
+      { consigne: T`On montre que $p_n<\frac12\iff n^2-${2 * b + 1}n+${b * (b - 1)}<0$. Résous $n^2-${2 * b + 1}n+${b * (b - 1)}=0$.`, cap: "denombrement", attendu: SOL(`${r1};${r2}`), indices: [T`$\Delta=${(2 * b + 1) ** 2}-${4 * b * (b - 1)}=${8 * b + 1}$`], correction: T`$\Delta=${8 * b + 1}=${Math.round(Math.sqrt(8 * b + 1))}^2$ : racines $${r1}$ et $${r2}$.` },
+      { consigne: T`Quel est le plus petit entier $n$ tel que $p_n<\frac12$ ?`, cap: "denombrement", attendu: N(String(r1 + 1), "fini", [er(String(r1), T`En $n=${r1}$, le trinôme est nul : $p_{${r1}}=\frac12$.`)]), indices: ["Le trinôme est négatif strictement entre ses racines."], correction: T`Trinôme strictement négatif pour $${r1}<n<${r2}$ : le plus petit entier est $${r1 + 1}$.` },
+      { consigne: T`Quel est le plus grand entier $n$ tel que $p_n<\frac12$ ?`, cap: "denombrement", attendu: N(String(r2 - 1), "fini", [er(String(r2), T`En $n=${r2}$, $p_n=\frac12$ exactement.`)]), indices: ["Strictement entre les racines."], correction: T`$n\in\{${r1 + 1}\,;\dots;${r2 - 1}\}$ : le plus grand est $${r2 - 1}$.` }
+    ]
+  };
+});
+
+Object.entries({ "t-polluant": "suites", "t-point-fixe": "suites", "t-x-ln-ax": "fonctions", "t-urne-couleurs": "probas" })
   .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
