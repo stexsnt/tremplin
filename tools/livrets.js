@@ -395,7 +395,7 @@ const utiliser = (titre, carte, doms) => String.raw`\chapitre[Tremplin est un si
 \repere{5} & \textbf{L'essentiel} et \textbf{la méthode}. & \repere{6} & \textbf{Le piège} : l'erreur la plus fréquente.\\
 \end{tabularx}
 \par\medskip
-\begin{center}\ecran[.74\linewidth]{carte.png}\par\vspace{3pt}{\small\color{encre2}\textbf{Ma carte} : chaque capacité, son niveau et ses cinq cases.}\end{center}
+\begin{center}\begin{minipage}{\linewidth}\centering\ecran[.74\linewidth]{carte.png}\par\vspace{3pt}{\small\color{encre2}\textbf{Ma carte} : les parcours rangés par classe, la prochaine capacité à travailler, les révisions du jour et les domaines.}\end{minipage}\end{center}
 \section{Écrire ses réponses}
 \begin{minipage}[t]{.6\linewidth}\vspace{0pt}
 La case réponse est un clavier mathématique. Sur téléphone ou tablette, un clavier spécial s'ouvre quand tu la touches.\par\smallskip

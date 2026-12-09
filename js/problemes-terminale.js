@@ -449,3 +449,181 @@ Object.entries({
   "t-suite": "suites", "t-homographique": "suites", "t-edo": "suites", "t-vrai-faux": "suites",
   "x-triangle": "complexes", "x-diophante": "arithmetique", "x-markov": "matrices"
 }).forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
+
+/* ===================== Exercices inspirés de l'analyse des sujets de spécialité 2025 ===================== */
+const modPow = (b, e, m) => { let r = 1, x = b % m; while (e > 0) { if (e & 1) r = (r * x) % m; x = (x * x) % m; e >>= 1; } return r; };
+
+/* 18. Modèle logistique */
+pbT("t-logistique", "Un modèle logistique", ["tspe", "tcomp"], "Exponentielle, limite, dérivée, logarithme", ["derivee-composee", "limites-fonctions", "logarithme"], r => {
+  const K = r.choix([100, 200, 500, 1000]), C = r.choix([4, 9, 19, 24, 49]), [k, kT] = r.choix([[.5, T`0{,}5`], [.2, T`0{,}2`], [.25, T`0{,}25`], [.4, T`0{,}4`]]);
+  const f0 = K / (1 + C), tm = Math.log(C) / k;
+  return {
+    contexte: T`Une population (en milliers d'individus) est modélisée par $f(t)=\dfrac{${K}}{1+${C}e^{-${kT}t}}$, où $t\geqslant0$ est le temps en années.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $f(0)$.`, cap: "limites-fonctions", attendu: N(texDec(Q(K, 1 + C)), "fini", [er(texQ(Q(K, C)), T`$e^0=1$ : le dénominateur vaut $1+${C}$.`)]), indices: [T`$e^{0}=1$`], correction: T`$f(0)=\frac{${K}}{${1 + C}}=${texDec(Q(K, 1 + C))}$` },
+      { consigne: T`Quelle est la limite de $f$ en $+\infty$ ?`, cap: "limites-fonctions", attendu: LIM(String(K), [er("0", T`$e^{-${kT}t}\to0$, donc le dénominateur tend vers 1.`)]), indices: [T`$\lim\limits_{t\to+\infty}e^{-${kT}t}=0$`], correction: T`Le dénominateur tend vers $1$ : la population se stabilise vers $${K}$ milliers.` },
+      { consigne: T`Calcule $f'(t)$.`, cap: "derivee-composee",
+        attendu: FN(T`\frac{${texDec(Q(Math.round(K * C * k * 100), 100))}e^{-${kT}t}}{(1+${C}e^{-${kT}t})^2}`, [er(T`\frac{-${texDec(Q(Math.round(K * C * k * 100), 100))}e^{-${kT}t}}{(1+${C}e^{-${kT}t})^2}`, T`La dérivée de $e^{-${kT}t}$ est $-${kT}e^{-${kT}t}$ : les deux signes « moins » se compensent.`)], { prefixe: "f'(t)=", lettre: "t", points: [0, 1, 2, 3, 5] }),
+        indices: [T`$f=\frac{${K}}{v}$ avec $v(t)=1+${C}e^{-${kT}t}$ : $f'=-\frac{${K}v'}{v^2}$.`], correction: T`$v'(t)=-${texDec(Q(Math.round(C * k * 100), 100))}e^{-${kT}t}$, donc $f'(t)=\frac{${texDec(Q(Math.round(K * C * k * 100), 100))}e^{-${kT}t}}{(1+${C}e^{-${kT}t})^2}>0$.` },
+      { consigne: T`Sur $[0\,;+\infty[$, la fonction $f$ est :`, cap: "derivee-composee", attendu: qcm(r, "strictement croissante", [["strictement décroissante", T`$f'(t)$ est un quotient de nombres positifs.`], ["croissante puis décroissante", T`$f'$ ne s'annule pas.`]]), indices: ["Signe de f′(t)."], correction: T`$f'(t)>0$ : $f$ est strictement croissante.` },
+      { consigne: T`Résous $f(t)=${K / 2}$ : à quel instant la population atteint-elle la moitié de sa valeur limite ? Valeur exacte.`, cap: "logarithme",
+        attendu: RE(T`\frac{\ln(${C})}{${kT}}`, [er(T`-\frac{\ln(${C})}{${kT}}`, "Le temps est positif : vérifie le signe.")]), indices: [T`$f(t)=${K / 2}\iff 1+${C}e^{-${kT}t}=2\iff e^{-${kT}t}=\frac{1}{${C}}$`], correction: T`$-${kT}t=-\ln(${C})$ donc $t=\frac{\ln(${C})}{${kT}}\approx${arr(tm, 1)}$ ans.` },
+      { consigne: "Donne cet instant arrondi au dixième d'année.", cap: "logarithme", attendu: N(arr(tm, 1)), indices: ["Calculatrice."], correction: T`$t\approx${arr(tm, 1)}$` }
+    ]
+  };
+});
+
+/* 19. Chaîne à deux états : probabilités et suite arithmético-géométrique */
+pbT("t-deux-etats", "Un choix qui se répète", ["tspe", "tcomp"], "Probabilités conditionnelles, suites", ["proba-cond", "probas-totales", "suites-geo", "limites-suites"], r => {
+  const al = Q(r.ent(6, 9), 10), be = Q(r.ent(1, 4), 10), p0 = r.choix([Q(1), Q(0), Q(1, 2)]), a = qSub(al, be), l = qDiv(be, qSub(Q(1), a)), d = texDec;
+  const p1 = qAdd(qMul(a, p0), be), p2 = qAdd(qMul(a, p1), be);
+  return {
+    contexte: T`Chaque jour, Léo déjeune soit au self (S), soit dehors. S'il a mangé au self un jour, il y retourne le lendemain avec la probabilité $${d(al)}$ ; s'il a mangé dehors, il va au self le lendemain avec la probabilité $${d(be)}$. On note $p_n$ la probabilité qu'il mange au self le jour $n$ ; $p_0=${d(p0)}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $p_1$ puis $p_2$ : donne $p_2$.`, cap: "probas-totales", attendu: N(d(p2), "fini", [er(d(p1), T`Ça, c'est $p_1$.`)].filter(() => !qEq(p1, p2))), indices: [T`Arbre : $p_{n+1}=${d(al)}\,p_n+${d(be)}(1-p_n)$.`], correction: T`$p_1=${d(p1)}$ et $p_2=${d(al)}\times${d(p1)}+${d(be)}\times${d(qSub(Q(1), p1))}=${d(p2)}$` },
+      { consigne: T`Montre que $p_{n+1}=a\,p_n+b$ : que vaut $a$ ?`, cap: "proba-cond", attendu: N(d(a), "fini", [er(d(al), T`$${d(al)}p_n+${d(be)}(1-p_n)=(${d(al)}-${d(be)})p_n+${d(be)}$.`)]), indices: ["Développe et regroupe les termes en p_n."], correction: T`$p_{n+1}=${d(a)}\,p_n+${d(be)}$ : $a=${d(a)}$ et $b=${d(be)}$.` },
+      { consigne: T`Quel réel $\ell$ vérifie $\ell=${d(a)}\,\ell+${d(be)}$ ? (fraction)`, cap: "suites-geo", attendu: N(texQ(l)), indices: [T`$\ell(1-${d(a)})=${d(be)}$`], correction: T`$\ell=\frac{${d(be)}}{${d(qSub(Q(1), a))}}=${texQ(l)}$` },
+      { consigne: T`La suite $u_n=p_n-\ell$ est géométrique. Quelle est sa raison ?`, cap: "suites-geo", attendu: N(d(a), "fini", [er(d(be), "La raison est le coefficient de p_n.")].filter(() => !qEq(a, be))), indices: [T`$u_{n+1}=p_{n+1}-\ell=${d(a)}(p_n-\ell)$`], correction: T`$u_{n+1}=${d(a)}\,u_n$ : raison $${d(a)}$.` },
+      { consigne: T`Quelle est la limite de $(p_n)$ ?`, cap: "limites-suites", attendu: LIM(texQ(l), [er("0", T`$u_n\to0$, donc $p_n=u_n+\ell\to\ell$.`)]), indices: [T`$-1<${d(a)}<1$`], correction: T`$\lim p_n=${texQ(l)}$ : à long terme, Léo mange au self environ ${Math.round(qVal(l) * 100)} % des jours.` }
+    ]
+  };
+});
+
+/* 20. Suite d'intégrales */
+pbT("t-suite-integrales", "Une suite d'intégrales", ["tspe"], "Intégration par parties, suites", ["integrales", "primitives", "limites-suites"], r => {
+  const neg = r.oui(), d = neg ? "-" : "";
+  const I0 = neg ? T`1-e^{-1}` : T`e-1`, I1 = neg ? T`1-2e^{-1}` : "1", I2 = neg ? T`2-5e^{-1}` : T`e-2`;
+  const rel = neg ? T`I_{n+1}=(n+1)I_n-e^{-1}` : T`I_{n+1}=e-(n+1)I_n`;
+  return {
+    contexte: T`Pour tout entier naturel $n$, on pose $I_n=\displaystyle\int_0^1 x^n e^{${d}x}\,dx$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule la valeur exacte de $I_0$.`, cap: "integrales", attendu: RE(I0, [er(neg ? T`e^{-1}-1` : T`1-e`, "Calcule F(1) − F(0), dans cet ordre.")]), indices: [T`Une primitive de $e^{${d}x}$ est $${d}e^{${d}x}$.`], correction: T`$I_0=\left[${d}e^{${d}x}\right]_0^1=${I0}$` },
+      { consigne: T`Par une intégration par parties, on montre que $${rel}$. Calcule $I_1$.`, cap: "primitives", attendu: RE(I1), indices: [T`Utilise la relation avec $n=0$.`], correction: T`$I_1=${neg ? T`1\times(${I0})-e^{-1}` : T`e-1\times(${I0})`}=${I1}$` },
+      { consigne: T`Calcule $I_2$.`, cap: "primitives", attendu: RE(I2), indices: [T`Relation avec $n=1$.`], correction: T`$I_2=${neg ? T`2\times(${I1})-e^{-1}` : T`e-2\times${I1}`}=${I2}$` },
+      { consigne: T`Pour $x\in[0\,;1]$, on a $x^{n+1}\leqslant x^n$. La suite $(I_n)$ est donc :`, cap: "integrales", attendu: qcm(r, "décroissante", [["croissante", T`On intègre l'inégalité $x^{n+1}e^{${d}x}\leqslant x^ne^{${d}x}$ : $I_{n+1}\leqslant I_n$.`], ["constante", "Les intégrales ne sont pas égales."]]), indices: ["Positivité de l'intégrale."], correction: T`$I_{n+1}-I_n=\int_0^1 (x^{n+1}-x^n)e^{${d}x}dx\leqslant0$ : $(I_n)$ est décroissante.` },
+      { consigne: T`On montre que $0\leqslant I_n\leqslant\dfrac{${neg ? "1" : "e"}}{n+1}$. Quelle est la limite de $(I_n)$ ?`, cap: "limites-suites", attendu: LIM("0", [er(neg ? T`e^{-1}` : "e", "Le majorant tend vers 0 : théorème des gendarmes.")]), indices: ["Théorème des gendarmes."], correction: T`$\frac{${neg ? "1" : "e"}}{n+1}\to0$ : par encadrement, $\lim I_n=0$.` }
+    ]
+  };
+});
+
+/* 21. QCM avec points négatifs : binomiale et transformation affine */
+pbT("t-qcm-bareme", "Un QCM avec des points négatifs", ["tspe", "tcomp"], "Loi binomiale, espérance, variable affine", ["loi-binomiale", "somme-va"], r => {
+  const n = r.choix([10, 20]), c = r.choix([3, 4, 5]), a = r.choix([2, 3, 4]), b = 1, p = 1 / c;
+  const P = k => binom(n, k) * p ** k * (1 - p) ** (n - k), k0 = Math.floor(b * n / (a + b)) + 1;
+  let ppos = 0; for (let k = k0; k <= n; k++) ppos += P(k);
+  const EX = Q(n, c), EY = qSub(qMul(Q(a + b), EX), Q(b * n)), kk = r.ent(2, 4);
+  return {
+    contexte: T`Un QCM comporte $${n}$ questions ; chacune propose $${c}$ réponses, dont une seule est juste. Une bonne réponse rapporte $${a}$ points, une mauvaise en retire $${b}$. Un candidat répond au hasard à toutes les questions. On note $X$ le nombre de bonnes réponses et $Y$ sa note.`,
+    aide: "",
+    questions: [
+      { consigne: T`Quelle est la loi de $X$ ?`, cap: "loi-binomiale", attendu: qcm(r, T`$\mathcal{B}\left(${n}\,;\frac{1}{${c}}\right)$`, [[T`$\mathcal{B}\left(${c}\,;\frac{1}{${n}}\right)$`, "Les paramètres : nombre de questions, probabilité de réussir une question."], [T`$\mathcal{B}\left(${n}\,;\frac{${c - 1}}{${c}}\right)$`, "Le succès est « la réponse est juste »."]]), indices: [`${n} épreuves indépendantes à deux issues.`], correction: T`$X\sim\mathcal{B}\left(${n}\,;\frac{1}{${c}}\right)$` },
+      { consigne: T`Calcule $P(X=${kk})$, arrondie à $0{,}001$.`, cap: "loi-binomiale", attendu: N(arr(P(kk), 3)), indices: [T`$\binom{${n}}{${kk}}\left(\frac{1}{${c}}\right)^{${kk}}\left(\frac{${c - 1}}{${c}}\right)^{${n - kk}}$`], correction: T`$P(X=${kk})\approx${arr(P(kk), 3)}$` },
+      { consigne: T`Exprime la note $Y$ en fonction de $X$.`, cap: "somme-va",
+        attendu: FN(texPoly({ 1: a + b, 0: -b * n }, "X"), [er(texPoly({ 1: a, 0: -b * n }, "X"), T`Il y a $${n}-X$ mauvaises réponses : $Y=${a}X-(${n}-X)$.`)], { lettre: "X", prefixe: "Y=" }),
+        indices: [T`$Y=${a}X-${b === 1 ? "" : b}(${n}-X)$`], correction: T`$Y=${a}X-(${n}-X)=${texPoly({ 1: a + b, 0: -b * n }, "X")}$` },
+      { consigne: T`Calcule $E(Y)$.`, cap: "somme-va", attendu: N(texDec(EY), "fini", [er(texDec(EX), T`Ça, c'est $E(X)$ ; $E(aX+b)=aE(X)+b$.`)].filter(() => !qEq(EX, EY))), indices: [T`$E(X)=\frac{${n}}{${c}}$`], correction: T`$E(Y)=${a + b}\times\frac{${n}}{${c}}-${b * n}=${texDec(EY)}$` },
+      { consigne: T`Calcule la probabilité que la note soit strictement positive, arrondie à $0{,}001$.`, cap: "loi-binomiale",
+        attendu: N(arr(ppos, 3), "fini", [er(arr(1 - ppos, 3), "Ça, c'est la probabilité d'une note négative ou nulle.")]), indices: [T`$Y>0\iff X>\frac{${b * n}}{${a + b}}$, soit $X\geqslant${k0}$.`], correction: T`$P(Y>0)=P(X\geqslant${k0})\approx${arr(ppos, 3)}$` }
+    ]
+  };
+});
+
+/* 22. Équation différentielle avec second membre exponentiel */
+pbT("t-glycemie", "Une concentration au cours du temps", ["tspe"], "Équations différentielles, étude de fonction", ["equations-diff", "derivee-composee", "limites-fonctions"], r => {
+  const [a, aT, ta] = r.choix([[.5, T`0{,}5`, 1], [1 / 3, T`\frac{1}{3}`, 2], [.25, T`0{,}25`, 3]]);
+  const ex = T`e^{-${aT}t}`, vmax = T`${ta + 1}e^{-${texQ(Q(Math.round(ta * a * 12), 12))}}`;
+  return {
+    contexte: T`On étudie l'équation différentielle $(E)$ : $y'+${aT}\,y=${ex}$, d'inconnue une fonction $y$ de la variable $t\geqslant0$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Pour $u(t)=t${ex}$, calcule $u'(t)+${aT}\,u(t)$.`, cap: "equations-diff", attendu: FN(ex, [er(T`t${ex}`, T`$u'(t)=${ex}-${aT}t${ex}$.`)], { lettre: "t", points: [0, 1, 2, 3] }), indices: [T`$u'(t)=1\times${ex}+t\times\left(-${aT}${ex}\right)$`], correction: T`$u'(t)+${aT}u(t)=${ex}$ : $u$ est solution de $(E)$.` },
+      { consigne: "Quelles sont les solutions de (E) ?", cap: "equations-diff",
+        attendu: qcm(r, T`$y(t)=(t+C)${ex}$, $C\in\mathbb{R}$`, [[T`$y(t)=Ce^{${aT}t}+t${ex}$, $C\in\mathbb{R}$`, T`Les solutions de $y'+${aT}y=0$ sont $Ce^{-${aT}t}$.`], [T`$y(t)=t${ex}+C$, $C\in\mathbb{R}$`, "Une constante n'est pas solution de l'équation homogène."]]),
+        indices: ["Solution générale = solution particulière + solutions de l'équation homogène."], correction: T`$y=u+Ce^{-${aT}t}=(t+C)${ex}$` },
+      { consigne: T`La solution $f$ vérifie $f(0)=1$. Écris $f(t)$.`, cap: "equations-diff", attendu: FN(T`(t+1)${ex}`, [er(T`t${ex}+1`, T`$f(0)=C$, et $C$ multiplie $e^{-${aT}t}$.`)], { lettre: "t", prefixe: "f(t)=", points: [0, 1, 2, 4] }), indices: [T`$f(0)=(0+C)e^0=C$`], correction: T`$C=1$ : $f(t)=(t+1)${ex}$` },
+      { consigne: T`À quel instant $f$ est-elle maximale ?`, cap: "derivee-composee", attendu: N(String(ta), "fini", [er("0", T`$f'(t)=(1-${aT}(t+1))${ex}$ s'annule pour $t=${ta}$.`)]), indices: [T`$f'(t)=\left(1-${aT}(t+1)\right)${ex}$`], correction: T`$f'(t)=0\iff t+1=${ta + 1}\iff t=${ta}$ ; $f'$ positive avant, négative après.` },
+      { consigne: "Donne la valeur exacte de ce maximum.", cap: "derivee-composee", attendu: RE(vmax), indices: [T`$f(${ta})=(${ta}+1)e^{-${aT}\times${ta}}$`], correction: T`$f(${ta})=${vmax}\approx${arr((ta + 1) * Math.exp(-a * ta), 3)}$` },
+      { consigne: T`Quelle est la limite de $f$ en $+\infty$ ?`, cap: "limites-fonctions", attendu: LIM("0", [er(T`+\infty`, T`Croissances comparées : $\frac{t}{e^{${aT}t}}\to0$.`)]), indices: ["Croissances comparées."], correction: T`$\lim f=0$` }
+    ]
+  };
+});
+
+/* 23. Maths expertes : un graphe */
+pbT("x-graphe", "Un réseau de cinq villes", ["texp"], "Graphes, matrice d'adjacence", ["graphes", "matrices"], r => {
+  const n = 5; let A;
+  do { A = Array.from({ length: n }, () => Array(n).fill(0)); for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (r.oui(.55)) A[i][j] = A[j][i] = 1; }
+  while (A.some(l => l.every(x => !x)) || A.flat().reduce((s, x) => s + x, 0) / 2 === 10);
+  const mul = (X, Y) => X.map((l, i) => Y[0].map((_, j) => l.reduce((s, x, k) => s + x * Y[k][j], 0))), A2 = mul(A, A), A3 = mul(A2, A);
+  const noms = "ABCDE", ar = A.flat().reduce((s, x) => s + x, 0) / 2, i = r.ent(0, 4), [p, q] = [r.ent(0, 4), r.ent(0, 4)];
+  const liste = [];
+  for (let x = 0; x < n; x++) for (let y = x + 1; y < n; y++) if (A[x][y]) liste.push(noms[x] + noms[y]);
+  return {
+    contexte: T`Cinq villes A, B, C, D, E sont reliées par des routes directes : ${liste.join(", ")}. On représente la situation par un graphe non orienté, de matrice d'adjacence $M$ (sommets dans l'ordre alphabétique).`,
+    aide: "",
+    questions: [
+      { consigne: T`Donne la première ligne de $M$ (cinq nombres séparés par ;).`, cap: "graphes", attendu: NU(A[0].join(";")), indices: ["Un 1 en colonne j si A est relié à la j-ième ville."], correction: T`$(${A[0].join("\;\;")})$` },
+      { consigne: T`Quel est le degré du sommet ${noms[i]} ?`, cap: "graphes", attendu: N(String(A[i].reduce((s, x) => s + x, 0))), indices: [`Nombre de routes qui partent de ${noms[i]}.`], correction: `Somme de la ligne ${noms[i]} : ${A[i].reduce((s, x) => s + x, 0)}.` },
+      { consigne: "Combien le graphe a-t-il d'arêtes ?", cap: "graphes", attendu: N(String(ar), "fini", [er(String(2 * ar), "La somme des degrés compte chaque arête deux fois.")]), indices: ["Somme des degrés ÷ 2."], correction: `${ar} arêtes.` },
+      { consigne: "Le graphe est-il complet ?", cap: "graphes", attendu: ouiNon(false, "Toutes les paires de villes ne sont pas reliées directement."), indices: ["Un graphe complet à 5 sommets a 10 arêtes."], correction: `Non : ${ar} arêtes sur 10 possibles.` },
+      { consigne: T`Combien y a-t-il de chemins de longueur 2 de ${noms[p]} à ${noms[q]} ?`, cap: "graphes", attendu: N(String(A2[p][q]), "fini", [er(String(A[p][q]), "Ça, c'est le nombre de chemins de longueur 1 : il faut M².")].filter(e => e.valeur !== String(A2[p][q]))), indices: [T`Coefficient (${noms[p]} ; ${noms[q]}) de $M^2$.`], correction: T`Coefficient de $M^2$ : $${A2[p][q]}$.` },
+      { consigne: T`À la calculatrice, combien y a-t-il de chemins de longueur 3 de ${noms[p]} à ${noms[q]} ?`, cap: "matrices", attendu: N(String(A3[p][q]), "fini", [er(String(A2[p][q]), "Ça, c'est la longueur 2 : il faut M³.")].filter(e => e.valeur !== String(A3[p][q]))), indices: [T`Coefficient (${noms[p]} ; ${noms[q]}) de $M^3$.`], correction: T`$M^3$ donne $${A3[p][q]}$ chemins.` }
+    ]
+  };
+});
+
+/* 24. Maths expertes : racines n-ièmes de l'unité */
+pbT("x-racines", "Les racines de l'unité", ["texp"], "Nombres complexes, forme exponentielle, géométrie", ["complexes-module", "complexes-equations"], r => {
+  const [n, arg, aire] = r.choix([[3, T`\frac{2\pi}{3}`, T`\frac{3\sqrt{3}}{4}`], [4, T`\frac{\pi}{2}`, "2"], [6, T`\frac{\pi}{3}`, T`\frac{3\sqrt{3}}{2}`]]);
+  return {
+    contexte: T`On note $\omega=e^{i\frac{2\pi}{${n}}}$. Les solutions de l'équation $z^{${n}}=1$ sont $1,\omega,\dots,\omega^{${n - 1}}$ ; leurs points images forment un polygone régulier.`,
+    aide: "",
+    questions: [
+      { consigne: T`Combien l'équation $z^{${n}}=1$ a-t-elle de solutions dans $\mathbb{C}$ ?`, cap: "complexes-equations", attendu: N(String(n), "fini", [er(n % 2 ? "1" : "2", "Dans ℂ, il y a n racines n-ièmes de l'unité.")]), indices: [T`Les $\omega^k$ pour $k=0,\dots,${n - 1}$.`], correction: `${n} solutions.` },
+      { consigne: T`Donne le module de $\omega$.`, cap: "complexes-module", attendu: N("1"), indices: [T`$|e^{i\theta}|=1$`], correction: T`$|\omega|=1$ : les points sont sur le cercle unité.` },
+      { consigne: T`Donne un argument de $\omega^2$ dans $]-\pi\,;\pi]$.`, cap: "complexes-module", attendu: RE((() => { const t = { 3: T`-\frac{2\pi}{3}`, 4: T`\pi`, 6: T`\frac{2\pi}{3}` }; return t[n]; })(), [er(T`\frac{${n === 3 ? 4 : n === 4 ? 1 : 2}\pi}{${n === 4 ? 1 : 3}}`, T`Ramène l'argument dans $]-\pi\,;\pi]$.`)].filter(() => n === 3)), indices: [T`$\arg(\omega^2)=2\arg\omega=2\times${arg}$`], correction: T`$2\times${arg}=${n === 3 ? T`\frac{4\pi}{3}` : n === 4 ? T`\pi` : T`\frac{2\pi}{3}`}$${n === 3 ? T`, soit $-\frac{2\pi}{3}$ modulo $2\pi$` : ""}.` },
+      { consigne: T`Calcule $1+\omega+\cdots+\omega^{${n - 1}}$.`, cap: "complexes-equations", attendu: CX("0", [er(String(n), "C'est une somme géométrique de raison ω ≠ 1 : (1 − ωⁿ)/(1 − ω).")]), indices: [T`Somme géométrique : $\frac{1-\omega^{${n}}}{1-\omega}$.`], correction: T`$\frac{1-\omega^{${n}}}{1-\omega}=\frac{1-1}{1-\omega}=0$` },
+      { consigne: T`Calcule l'aire du polygone régulier formé par ces ${n} points (valeur exacte).`, cap: "complexes-module", attendu: RE(aire), indices: [T`${n} triangles de sommet $O$, de côtés 1 et 1 et d'angle $\frac{2\pi}{${n}}$ : aire $\frac12\sin\frac{2\pi}{${n}}$ chacun.`], correction: T`$${n}\times\frac12\sin\left(\frac{2\pi}{${n}}\right)=${aire}$` }
+    ]
+  };
+});
+
+/* 25. Maths expertes : un chiffrement RSA miniature */
+pbT("x-rsa", "Un chiffrement RSA miniature", ["texp"], "Arithmétique, congruences, Bézout", ["congruences", "pgcd-bezout", "premiers"], r => {
+  const [p, q] = r.choix([[5, 11], [7, 11], [5, 13], [7, 13], [3, 11], [11, 13]]), n = p * q, phi = (p - 1) * (q - 1);
+  let e; do { e = r.choix([3, 7, 11, 13, 17]); } while (pgcdT(e, phi) !== 1 || e >= phi);
+  let d = 1; while ((e * d) % phi !== 1) d++;
+  const m = r.ent(2, n - 2), c = modPow(m, e, n);
+  return {
+    contexte: T`On choisit les nombres premiers $p=${p}$ et $q=${q}$, puis $n=pq$ et $\varphi=(p-1)(q-1)$. La clé publique est le couple $(n\,;e)$ avec $e=${e}$. Pour chiffrer un nombre $m$, on calcule le reste $c$ de $m^{e}$ modulo $n$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $n$ et $\varphi$ : donne $\varphi$.`, cap: "premiers", attendu: N(String(phi), "fini", [er(String(n), T`Ça, c'est $n$ ; $\varphi=(p-1)(q-1)$.`)]), indices: [T`$(${p}-1)(${q}-1)$`], correction: T`$n=${n}$ et $\varphi=${p - 1}\times${q - 1}=${phi}$` },
+      { consigne: T`Calcule $\mathrm{PGCD}(${e}\,;${phi})$.`, cap: "pgcd-bezout", attendu: N("1"), indices: ["Algorithme d'Euclide."], correction: T`$\mathrm{PGCD}(${e}\,;${phi})=1$ : $${e}$ est inversible modulo $${phi}$.` },
+      { consigne: T`Trouve le plus petit entier $d>0$ tel que $${e}d\equiv1\ [${phi}]$ (clé privée).`, cap: "pgcd-bezout", attendu: N(String(d)), indices: [T`Cherche une relation de Bézout $${e}u+${phi}v=1$, puis ramène $u$ entre 1 et $${phi - 1}$.`], correction: T`$${e}\times${d}=${e * d}=${phi}\times${(e * d - 1) / phi}+1$ : $d=${d}$.` },
+      { consigne: T`Chiffre le message $m=${m}$ : donne $c$, reste de $${m}^{${e}}$ modulo $${n}$.`, cap: "congruences", attendu: N(String(c)), indices: [T`Calcule les puissances successives de $${m}$ modulo $${n}$, en réduisant à chaque étape.`], correction: T`$${m}^{${e}}\equiv${c}\ [${n}]$` },
+      { consigne: T`Pour déchiffrer, on calcule le reste de $c^{d}$ modulo $n$. Quel nombre retrouve-t-on ?`, cap: "congruences", attendu: N(String(m), "fini", [er(String(c), "Le déchiffrement redonne le message, pas le chiffré.")].filter(() => c !== m)), indices: [T`D'après le théorème RSA (petit théorème de Fermat), $c^d\equiv m^{ed}\equiv m\ [n]$.`], correction: T`$${c}^{${d}}\equiv${m}\ [${n}]$ : on retrouve le message.` }
+    ]
+  };
+});
+
+/* 26. Maths complémentaires : ajustement exponentiel */
+pbT("c-ajustement-exp", "Un ajustement exponentiel", ["tcomp"], "Ajustement exponentiel, logarithme", ["ajustement-exponentiel", "logarithme"], r => {
+  const [aT, q, t] = r.choix([[T`0{,}05`, Math.exp(.05), 5.1], [T`0{,}1`, Math.exp(.1), 10.5], [T`0{,}08`, Math.exp(.08), 8.3], [T`0{,}12`, Math.exp(.12), 12.7]]), a = +aT.replace("{,}", ".");
+  const b = r.choix([3, 4, 5]), bT = String(b), K = r.choix([500, 1000, 2000]), nk = Math.ceil((Math.log(K) - b) / a);
+  return {
+    contexte: T`Le nombre $y$ d'utilisateurs d'une application (en milliers) est relevé chaque mois $x$. On pose $z=\ln(y)$ ; un ajustement affine de $z$ en $x$ donne $z=${aT}x+${bT}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Exprime $y$ en fonction de $x$.`, cap: "ajustement-exponentiel", attendu: FN(T`e^{${aT}x+${bT}}`, [er(T`${aT}x+${bT}`, "Ça, c'est z = ln(y) : reviens à y avec l'exponentielle.")], { prefixe: "y=" }), indices: [T`$z=\ln y\iff y=e^z$`], correction: T`$y=e^{${aT}x+${bT}}=e^{${bT}}\times\left(e^{${aT}}\right)^x$` },
+      { consigne: T`Estime $y$ pour $x=12$, arrondi au millier près (donne le nombre de milliers).`, cap: "ajustement-exponentiel", attendu: N(String(Math.round(Math.exp(a * 12 + b)))), indices: [T`$e^{${aT}\times12+${bT}}$`], correction: T`$y\approx${Math.round(Math.exp(a * 12 + b))}$ milliers.` },
+      { consigne: "De quel pourcentage le nombre d'utilisateurs augmente-t-il chaque mois ? Arrondis au dixième.", cap: "ajustement-exponentiel", attendu: N(arr((q - 1) * 100, 1), "fini", [er(String(a * 100).replace(".", "{,}"), T`Le coefficient multiplicateur est $e^{${aT}}$, pas $1+${aT}$ : calcule $e^{${aT}}-1$.`, "forme")], { suffixe: T`\,\%`, pourcent: true }), indices: [T`Coefficient multiplicateur mensuel : $e^{${aT}}$.`], correction: T`$e^{${aT}}-1\approx${arr(q - 1, 3)}$, soit environ $${arr((q - 1) * 100, 1)}\,\%$ par mois.` },
+      { consigne: T`À partir de quel mois $x$ le nombre d'utilisateurs dépasse-t-il $${K}$ milliers ?`, cap: "logarithme", attendu: N(String(nk), "fini", [er(String(nk - 1), `Pour x = ${nk - 1}, y est encore inférieur à ${K}.`)]), indices: [T`$e^{${aT}x+${bT}}>${K}\iff ${aT}x+${bT}>\ln(${K})$`], correction: T`$x>\frac{\ln(${K})-${bT}}{${aT}}\approx${arr((Math.log(K) - b) / a, 2)}$ : à partir de $x=${nk}$.` }
+    ]
+  };
+});
+
+Object.entries({ "t-logistique": "fonctions", "t-deux-etats": "suites", "t-suite-integrales": "suites", "t-qcm-bareme": "probas", "t-glycemie": "fonctions", "x-graphe": "matrices", "x-racines": "complexes", "x-rsa": "arithmetique", "c-ajustement-exp": "fonctions" })
+  .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
