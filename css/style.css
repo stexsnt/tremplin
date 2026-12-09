@@ -859,3 +859,7 @@ label.eteint { opacity: .4; }
 .choix-papier { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: .3rem 0; }
 .onglets-bac a small { white-space: nowrap; }
 .graphe .g-aire { fill: var(--accent); opacity: .22; stroke: none; }
+/* Programme Python dans un énoncé */
+.code-py { margin: .6rem 0; padding: .6rem .9rem; background: #f4f6fa; border: 1px solid var(--trait); border-left: 4px solid var(--bleu, #2b5cab); border-radius: 8px; font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: .92rem; line-height: 1.45; overflow-x: auto; white-space: pre; color: #172033; }
+.code-py code { font: inherit; background: none; padding: 0; }
+.feuille .code-py { background: #fff; border-left-color: #111; }

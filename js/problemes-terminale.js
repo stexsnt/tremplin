@@ -627,3 +627,141 @@ pbT("c-ajustement-exp", "Un ajustement exponentiel", ["tcomp"], "Ajustement expo
 
 Object.entries({ "t-logistique": "fonctions", "t-deux-etats": "suites", "t-suite-integrales": "suites", "t-qcm-bareme": "probas", "t-glycemie": "fonctions", "x-graphe": "matrices", "x-racines": "complexes", "x-rsa": "arithmetique", "c-ajustement-exp": "fonctions" })
   .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
+
+/* ---------- Questions d'algorithmique (Python) et lecture de courbes, d'après les annales ---------- */
+/* Programme Python affiché dans un énoncé (indentation conservée, « < » échappé). */
+const codePy = lignes => `<pre class="code-py"><code>${lignes.join("\n").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code></pre>`;
+const pyDec = v => String(v);                       // 0.01 → « 0.01 » : point décimal, comme en Python
+const decFr = v => texDec(Q(Math.round(v * 1e6), 1e6)); // 0.01 → 0{,}01
+
+/* 27. f(x) = ln(1 + e^x) : limites, dérivée, convexité, asymptote, seuil en Python */
+pbT("t-softplus", "Une fonction logarithme d'exponentielle", ["tspe"], "Logarithme, exponentielle, convexité, algorithmique", ["logarithme", "limites-fonctions", "derivee-composee", "convexite"], r => {
+  const s = r.choix([0.1, 0.01, 0.001]);
+  let x = 0; while (Math.log(1 + Math.exp(x)) - x > s) x++;
+  return {
+    contexte: T`On considère la fonction $f$ définie sur $\mathbb{R}$ par $f(x)=\ln\left(1+e^{x}\right)$. On admet que, pour tout réel $x$, $f(x)=x+\ln\left(1+e^{-x}\right)$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Détermine la limite de $f$ en $-\infty$.`, cap: "limites-fonctions", attendu: LIM("0", [er("-\\infty", T`$e^{x}\to0$, donc $1+e^{x}\to1$ et $\ln(1)=0$.`), er("1", T`$1+e^{x}\to1$, mais on prend ensuite le logarithme : $\ln(1)=0$.`)]), indices: [T`$\lim\limits_{x\to-\infty}e^{x}=0$`], correction: T`$\lim\limits_{x\to-\infty}\left(1+e^{x}\right)=1$ et $\ln(1)=0$, donc $\lim\limits_{x\to-\infty}f(x)=0$ : l'axe des abscisses est asymptote en $-\infty$.` },
+      { consigne: T`Calcule $f'(x)$.`, cap: "derivee-composee",
+        attendu: FN(T`\frac{e^{x}}{1+e^{x}}`, [er(T`\frac{1}{1+e^{x}}`, T`$(\ln u)'=\frac{u'}{u}$ : il manque $u'(x)=e^{x}$ au numérateur.`)], { prefixe: "f'(x)=", points: [-2, -1, 0, 1, 2] }),
+        indices: [T`$f=\ln u$ avec $u(x)=1+e^{x}$.`], correction: T`$u'(x)=e^{x}$, donc $f'(x)=\frac{e^{x}}{1+e^{x}}>0$ : $f$ est strictement croissante sur $\mathbb{R}$.` },
+      { consigne: T`On admet que $f''(x)=\dfrac{e^{x}}{\left(1+e^{x}\right)^2}$. La fonction $f$ est :`, cap: "convexite",
+        attendu: qcm(r, "convexe sur ℝ", [["concave sur ℝ", T`$f''(x)$ est un quotient de nombres strictement positifs.`], ["convexe puis concave", T`$f''$ ne change pas de signe : il n'y a pas de point d'inflexion.`]]),
+        indices: ["Signe de f″(x)."], correction: T`$f''(x)>0$ pour tout réel $x$ : $f$ est convexe sur $\mathbb{R}$.` },
+      { consigne: T`Détermine la limite de $f(x)-x$ en $+\infty$.`, cap: "limites-fonctions", attendu: LIM("0", [er("+\\infty", T`$f(x)-x=\ln\left(1+e^{-x}\right)$ et $e^{-x}\to0$.`), er("1", T`$1+e^{-x}\to1$, puis $\ln(1)=0$.`)]),
+        indices: [T`Utilise l'écriture $f(x)=x+\ln\left(1+e^{-x}\right)$.`], correction: T`$f(x)-x=\ln\left(1+e^{-x}\right)\to\ln(1)=0$ : la droite d'équation $y=x$ est asymptote à la courbe en $+\infty$.` },
+      { consigne: "On considère la fonction Python suivante." + codePy(["from math import log, exp", "", "def seuil(s):", "    x = 0", "    while log(1 + exp(x)) - x > s:", "        x = x + 1", "    return x"]) + "Que représente la valeur renvoyée par <code>seuil(s)</code> ?", cap: "limites-fonctions",
+        attendu: qcm(r, "le plus petit entier naturel x tel que f(x) − x ⩽ s", [["le plus grand entier naturel x tel que f(x) − x > s", "La boucle s'arrête dès que la condition devient fausse : c'est le premier entier qui ne la vérifie plus."], ["la limite de f(x) − x en +∞", "Le programme renvoie un entier x, pas une limite."]]),
+        indices: ["La boucle continue tant que f(x) − x > s : à la sortie, f(x) − x ⩽ s pour la première fois."], correction: T`La boucle augmente $x$ de 1 tant que $f(x)-x>s$ : elle renvoie le plus petit entier $x$ tel que $f(x)-x\leqslant s$ (il existe, car $f(x)-x\to0$).` },
+      { consigne: T`Quelle valeur renvoie l'appel <code>seuil(${pyDec(s)})</code> ?`, cap: "limites-fonctions",
+        attendu: N(String(x), "fini", [er(String(x - 1), T`Pour $x=${x - 1}$, $f(x)-x\approx${arr(Math.log(1 + Math.exp(x - 1)) - x + 1, 4)}>${decFr(s)}$ : la boucle continue.`)]),
+        indices: [T`Calcule $\ln\left(1+e^{-x}\right)$ pour $x=0,1,2,\dots$ à la calculatrice.`],
+        correction: T`$f(${x - 1})-${x - 1}\approx${arr(Math.log(1 + Math.exp(x - 1)) - x + 1, 4)}>${decFr(s)}$ et $f(${x})-${x}\approx${arr(Math.log(1 + Math.exp(x)) - x, 4)}\leqslant${decFr(s)}$ : la fonction renvoie $${x}$.` }
+    ]
+  };
+});
+
+/* 28. u(n+1) = ln(e^u(n) + b) : suite auxiliaire arithmétique, terme général, seuil en Python */
+pbT("t-suite-ln", "Une suite définie avec un logarithme", ["tspe"], "Suites, logarithme, algorithmique", ["recurrence", "logarithme", "limites-suites"], r => {
+  const b = r.choix([2, 3, 4, 5]), A = r.choix([3, 4, 5]);
+  let u = 0, n = 0; while (u < A) { u = Math.log(Math.exp(u) + b); n++; }
+  const prog = ["from math import log, exp", "", "def rang(A):", "    u = 0", "    n = 0", "    while ...:", `        u = log(exp(u) + ${b})`, "        n = n + 1", "    return n"];
+  return {
+    contexte: T`On considère la suite $(u_n)$ définie par $u_0=0$ et, pour tout entier naturel $n$, $u_{n+1}=\ln\left(e^{u_n}+${b}\right)$. On pose $v_n=e^{u_n}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule la valeur exacte de $u_1$.`, cap: "logarithme", attendu: RE(T`\ln(${1 + b})`, [er(T`\ln(${b})`, T`$e^{u_0}=e^{0}=1$ : $u_1=\ln(1+${b})$.`)]), indices: [T`$e^{0}=1$`], correction: T`$u_1=\ln\left(e^{0}+${b}\right)=\ln(${1 + b})$` },
+      { consigne: T`Pour tout $n$, $v_{n+1}=e^{u_{n+1}}=e^{u_n}+${b}=v_n+${b}$. La suite $(v_n)$ est :`, cap: "recurrence",
+        attendu: qcm(r, `arithmétique de raison ${b}`, [[`géométrique de raison ${b}`, T`On ajoute $${b}$ à chaque étape, on ne multiplie pas.`], [`géométrique de raison e^${b}`, T`$e^{\ln(X)}=X$ : $v_{n+1}=v_n+${b}$, on ajoute $${b}$.`]]),
+        indices: [T`$e^{\ln(X)}=X$ pour $X>0$.`], correction: T`$v_{n+1}=v_n+${b}$ : $(v_n)$ est arithmétique de raison $${b}$ et de premier terme $v_0=e^{0}=1$.` },
+      { consigne: T`Exprime $u_n$ en fonction de $n$.`, cap: "logarithme",
+        attendu: FN(T`\ln(1+${b}n)`, [er(T`\ln(${b}n)`, T`$v_0=1$ : $v_n=1+${b}n$.`), er(T`1+${b}n`, T`Ça, c'est $v_n=e^{u_n}$ : reviens à $u_n$ avec le logarithme.`)], { prefixe: "u_n=", lettre: "n", points: [0, 1, 2, 3, 5] }),
+        indices: [T`$v_n=v_0+n\times${b}$, puis $u_n=\ln(v_n)$.`], correction: T`$v_n=1+${b}n$ et $u_n=\ln(v_n)=\ln(1+${b}n)$.` },
+      { consigne: T`Quelle est la limite de la suite $(u_n)$ ?`, cap: "limites-suites", attendu: LIM("+\\infty", [er("0", T`$1+${b}n\to+\infty$ et $\ln X\to+\infty$ quand $X\to+\infty$.`)]), indices: [T`$\ln X\to+\infty$ quand $X\to+\infty$.`], correction: T`$1+${b}n\to+\infty$, donc, par composition, $(u_n)$ tend vers $+\infty$.` },
+      { consigne: T`La fonction Python ci-dessous doit renvoyer le plus petit entier $n$ tel que $u_n\geqslant A$.` + codePy(prog) + "Par quoi faut-il remplacer les pointillés ?", cap: "limites-suites",
+        attendu: qcm(r, "u < A", [["u >= A", "La boucle tourne TANT QUE la condition est vraie : on continue tant que le seuil n'est pas atteint."], ["u == A", "u_n n'est presque jamais exactement égal à A : la boucle risque de ne jamais s'arrêter… ou de ne pas démarrer."]]),
+        indices: ["On recommence tant que le seuil n'est pas encore atteint."], correction: T`On calcule les termes tant que $u_n<A$ : la condition est <code>u < A</code>.` },
+      { consigne: T`Quelle valeur renvoie l'appel <code>rang(${A})</code> ?`, cap: "logarithme",
+        attendu: N(String(n), "fini", [er(String(n - 1), T`$u_{${n - 1}}=\ln(${1 + b * (n - 1)})\approx${arr(Math.log(1 + b * (n - 1)), 3)}<${A}$ : la boucle continue.`)]),
+        indices: [T`$u_n\geqslant ${A}\iff 1+${b}n\geqslant e^{${A}}$`],
+        correction: T`$\ln(1+${b}n)\geqslant${A}\iff n\geqslant\frac{e^{${A}}-1}{${b}}\approx${arr((Math.exp(A) - 1) / b, 2)}$ : la fonction renvoie $${n}$.` }
+    ]
+  };
+});
+
+/* 29. u(n+1) = √(a u(n) + b) : monotonie par récurrence, limite, seuil en Python */
+pbT("t-suite-racine", "Une suite définie avec une racine carrée", ["tspe"], "Suites, récurrence, limite, algorithmique", ["recurrence", "limites-suites", "derivee-composee"], r => {
+  const [a, b, l] = r.choix([[3, 4, 4], [2, 3, 3], [1, 6, 3], [2, 8, 4], [1, 2, 2], [4, 5, 5]]), p = r.choix([0.1, 0.01, 0.001]);
+  const aT = a === 1 ? "" : String(a), rb = Math.sqrt(b), u1 = Number.isInteger(rb) ? String(rb) : T`\sqrt{${b}}`;
+  let u = 0, n = 0; while (l - u >= p) { u = Math.sqrt(a * u + b); n++; }
+  const autre = -b / l;
+  return {
+    contexte: T`Soit $f$ la fonction définie sur $[0\,;+\infty[$ par $f(x)=\sqrt{${aT}x+${b}}$, et $(u_n)$ la suite définie par $u_0=0$ et $u_{n+1}=f(u_n)=\sqrt{${aT}u_n+${b}}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Donne la valeur exacte de $u_1$.`, cap: "recurrence", attendu: RE(u1), indices: [T`$u_1=f(u_0)=f(0)$`], correction: T`$u_1=\sqrt{${aT ? aT + T`\times` : ""}0+${b}}=${u1}$` },
+      { consigne: T`Calcule $f'(x)$.`, cap: "derivee-composee",
+        attendu: FN(T`\frac{${a}}{2\sqrt{${aT}x+${b}}}`, [er(T`\frac{1}{2\sqrt{${aT}x+${b}}}`, T`$(\sqrt{u})'=\frac{u'}{2\sqrt u}$ avec $u'=${a}$.`)].filter(() => a !== 1), { prefixe: "f'(x)=", points: [0, 1, 2, 3, 5] }),
+        indices: [T`$(\sqrt{u})'=\frac{u'}{2\sqrt{u}}$`], correction: T`$f'(x)=\frac{${a}}{2\sqrt{${aT}x+${b}}}>0$ : $f$ est strictement croissante sur $[0\,;+\infty[$.` },
+      { consigne: T`On démontre par récurrence que, pour tout $n$, $0\leqslant u_n\leqslant u_{n+1}\leqslant${l}$. L'hérédité repose sur le fait que :`, cap: "recurrence",
+        attendu: qcm(r, T`f est croissante et f(${l}) = ${l}`, [["f est positive", "La positivité ne permet pas de conserver l'ordre des termes."], ["f est concave", "La concavité ne sert pas ici : on applique f, qui conserve l'ordre, à l'encadrement."]]),
+        indices: [T`On applique $f$ à l'encadrement $0\leqslant u_n\leqslant u_{n+1}\leqslant${l}$.`], correction: T`Si $0\leqslant u_n\leqslant u_{n+1}\leqslant${l}$, comme $f$ est croissante : $f(0)\leqslant f(u_n)\leqslant f(u_{n+1})\leqslant f(${l})$, soit $0\leqslant${u1}\leqslant u_{n+1}\leqslant u_{n+2}\leqslant${l}$ car $f(${l})=\sqrt{${a * l + b}}=${l}$.` },
+      { consigne: T`La suite $(u_n)$ est donc :`, cap: "limites-suites",
+        attendu: qcm(r, "croissante et majorée, donc convergente", [["croissante, donc de limite +∞", T`Une suite croissante peut converger : celle-ci est majorée par $${l}$.`], ["décroissante et minorée", T`$u_n\leqslant u_{n+1}$ : la suite est croissante.`]]),
+        indices: ["Théorème de convergence monotone."], correction: T`$(u_n)$ est croissante et majorée par $${l}$ : elle converge vers une limite $\ell$.` },
+      { consigne: T`La limite $\ell$ vérifie $\ell=\sqrt{${aT}\ell+${b}}$ (et $\ell\geqslant0$). Quelle est la limite de $(u_n)$ ?`, cap: "limites-suites",
+        attendu: LIM(String(l), [er(String(autre), T`$\ell$ est une racine carrée, donc $\ell\geqslant0$ : on écarte la racine négative.`), er("+\\infty", T`La suite est majorée par $${l}$.`)]),
+        indices: [T`$\ell^2=${aT}\ell+${b}\iff\ell^2-${aT}\ell-${b}=0$`], correction: T`$\ell^2-${aT}\ell-${b}=0$ a pour solutions $${l}$ et $${autre}$ ; comme $\ell\geqslant0$, $\lim u_n=${l}$.` },
+      { consigne: "On considère la fonction Python suivante." + codePy(["from math import sqrt", "", "def rang(p):", "    u = 0", "    n = 0", `    while ${l} - u >= p:`, `        u = sqrt(${a === 1 ? "" : a + "*"}u + ${b})`, "        n = n + 1", "    return n"]) + T`Quelle valeur renvoie l'appel <code>rang(${pyDec(p)})</code> ?`, cap: "limites-suites",
+        attendu: N(String(n), "fini", [er(String(n - 1), T`Pour $n=${n - 1}$, $${l}-u_{${n - 1}}\geqslant${decFr(p)}$ : la boucle continue.`)]),
+        indices: ["Calcule les termes successifs à la calculatrice (touche Ans).", T`La fonction renvoie le premier rang $n$ tel que $${l}-u_n<${decFr(p)}$.`],
+        correction: T`La fonction renvoie le premier rang $n$ tel que $${l}-u_n<${decFr(p)}$ : on trouve $n=${n}$ (pour $n=${n - 1}$, l'écart est encore supérieur à $${decFr(p)}$).` }
+    ]
+  };
+});
+
+/* 30. Trois courbes : f, f′ et f″ — les associer, puis lire convexité et extremum */
+pbT("t-courbes-fpp", "Trois courbes : f, f′ et f″", ["tspe", "tcomp"], "Dérivée, dérivée seconde, convexité, lecture graphique", ["convexite", "derivee-composee"], r => {
+  const h = r.choix([-1, 0, 1]), s = r.choix([1, -1]);
+  const F = [x => s * ((x - h) ** 3 / 6 - 2 * (x - h)), x => s * ((x - h) ** 2 / 2 - 2), x => s * (x - h)];   // f, f′, f″
+  const noms = r.melange(["1", "2", "3"]), nom = k => T`$\mathcal{C}_${noms[k]}$`;
+  const tirets = ["", "9 5", "3 4"];
+  // Étiquettes : f au-dessus de son maximum local, f′ sur sa branche gauche, f″ sous (ou sur) la droite à gauche du point d’inflexion.
+  const ancres = [[h - 2 * s, 0, -12], [h - 3.4, 10, 4], [h - 2.6, 8, s > 0 ? 16 : -8]];
+  const fig = repere({ xmin: -5, xmax: 5, ymin: -5, ymax: 5 }, (X, Y) => F.map((f, k) => {
+    const c = courbeCadre(f, X, Y).replace(/<polyline /g, tirets[k] ? `<polyline stroke-dasharray="${tirets[k]}" ` : "<polyline ");
+    const [xa, dx, dy] = ancres[k];
+    return c + `<text class="g-nom" x="${X(xa) + dx}" y="${Y(f(xa)) + dy}" text-anchor="${k ? "start" : "middle"}">C${noms[k]}</text>`;
+  }).join(""), "Trois courbes C1, C2 et C3");
+  const choix = [0, 1, 2].map(nom), Imax = h - 2 * s, Imin = h + 2 * s;
+  const conv = s > 0 ? I(h, Infinity, false, true) : I(-Infinity, h, true, false), conc = s > 0 ? I(-Infinity, h, true, false) : I(h, Infinity, false, true);
+  return {
+    contexte: T`Une fonction $f$ est définie et deux fois dérivable sur $\mathbb{R}$. Dans le repère ci-dessous, l'une des courbes représente $f$, une autre sa dérivée $f'$ et la troisième sa dérivée seconde $f''$.` + fig,
+    aide: "",
+    questions: [
+      { consigne: T`Quelle courbe représente la fonction $f$ ?`, cap: "derivee-composee",
+        attendu: qcm(r, choix[0], [[choix[1], T`Si c'était $f$, sa dérivée serait ${choix[2]} (elle s'annule là où ${choix[1]} change de sens de variation), et $f''$ serait alors constante : aucune courbe ne convient.`], [choix[2], T`${choix[2]} est une droite : sa dérivée est constante, et aucune des deux autres courbes n'est une droite horizontale.`]]),
+        indices: ["La courbe de f′ s'annule là où f change de sens de variation, et elle est positive là où f est croissante.", "La dérivée d'une fonction affine est constante."],
+        correction: T`${choix[1]} s'annule en $${h - 2}$ et $${h + 2}$, là où ${choix[0]} change de sens de variation ; ${choix[2]} s'annule en $${h}$, là où ${choix[1]} change de sens de variation. Donc $f$ est représentée par ${choix[0]}, $f'$ par ${choix[1]} et $f''$ par ${choix[2]}.` },
+      { consigne: T`Quelle courbe représente $f''$ ?`, cap: "convexite",
+        attendu: qcm(r, choix[2], [[choix[1], T`${choix[1]} est la dérivée de ${choix[0]} : c'est $f'$.`], [choix[0], T`${choix[0]} n'est la dérivée d'aucune autre courbe : c'est $f$.`]]),
+        indices: [T`$f''$ est la dérivée de $f'$ : elle est positive là où $f'$ est croissante.`],
+        correction: T`${choix[2]} est positive là où ${choix[1]} est croissante : c'est la courbe de $f''$.` },
+      { consigne: T`Sur quel intervalle la fonction $f$ est-elle convexe ?`, cap: "convexite",
+        attendu: { type: "intervalle", valeur: conv, erreurs: [{ valeur: conc, msg: T`Sur cet intervalle, $f''\leqslant0$ : $f$ y est concave.` }] },
+        indices: [T`$f$ est convexe là où $f''\geqslant0$ (ou là où $f'$ est croissante).`],
+        correction: T`${choix[2]} est au-dessus de l'axe des abscisses pour $x${s > 0 ? T`\geqslant` : T`\leqslant`}${h}$ : $f$ est convexe sur $${s > 0 ? T`[${h}\,;+\infty[` : T`]-\infty\,;${h}]`}$.` },
+      { consigne: T`En quelle valeur de $x$ la fonction $f$ admet-elle un maximum local ?`, cap: "derivee-composee",
+        attendu: N(String(Imax), "fini", [er(String(Imin), T`En $${Imin}$, $f'$ passe du signe $-$ au signe $+$ : c'est un minimum local.`), er(String(h), T`En $${h}$, c'est $f''$ qui s'annule : point d'inflexion, pas extremum.`)]),
+        indices: [T`$f$ admet un maximum local là où $f'$ s'annule en passant du signe $+$ au signe $-$.`],
+        correction: T`${choix[1]} s'annule en $${Imax}$ en passant de positive à négative : $f$ admet un maximum local en $x=${Imax}$.` },
+      { consigne: T`Le point de la courbe de $f$ d'abscisse $${h}$ est :`, cap: "convexite",
+        attendu: qcm(r, "un point d'inflexion", [["un point où la tangente est horizontale", T`$f'(${h})=${-2 * s}\neq0$ : la tangente n'est pas horizontale.`], ["un extremum local", T`$f'$ ne s'annule pas en $${h}$.`]]),
+        indices: [T`$f''$ s'annule et change de signe en $${h}$.`], correction: T`$f''$ s'annule en changeant de signe en $${h}$ : la convexité change, c'est un point d'inflexion.` }
+    ]
+  };
+});
+
+Object.entries({ "t-softplus": "fonctions", "t-suite-ln": "suites", "t-suite-racine": "suites", "t-courbes-fpp": "fonctions" })
+  .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });

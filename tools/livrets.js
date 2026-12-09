@@ -24,7 +24,7 @@ const UNI = [["−", "$-$"], ["⩾", "$\\geqslant$"], ["⩽", "$\\leqslant$"], [
   ["ℂ", "$\\mathbb{C}$"], ["ℝ", "$\\mathbb{R}$"], ["ℤ", "$\\mathbb{Z}$"], ["ℕ", "$\\mathbb{N}$"], ["↦", "$\\mapsto$"], ["⟺", "$\\iff$"], ["≡", "$\\equiv$"], ["√", "$\\surd$"], ["∫", "$\\int$"], ["∩", "$\\cap$"], ["∪", "$\\cup$"], ["∈", "$\\in$"], ["ᵃ", "\\textsuperscript{a}"], ["₅", "$_5$"], ["₆", "$_6$"]];
 function texte(t) {          // morceau de texte hors formule
   let s = String(t).replace(/\\/g, "\u0000").replace(/([%&#_])/g, "\\$1").replace(/\u0000/g, "\\textbackslash{}");
-  s = s.replace(/<strong>(.*?)<\/strong>/g, "\\textbf{$1}").replace(/<em>(.*?)<\/em>/g, "\\emph{$1}").replace(/<sup>(.*?)<\/sup>/g, "\\textsuperscript{$1}").replace(/<[^>]+>/g, "");
+  s = s.replace(/<strong>(.*?)<\/strong>/g, "\\textbf{$1}").replace(/<em>(.*?)<\/em>/g, "\\emph{$1}").replace(/<sup>(.*?)<\/sup>/g, "\\textsuperscript{$1}").replace(/<code>(.*?)<\/code>/g, "\\texttt{$1}").replace(/<[^>]+>/g, "");
   s = s.replace(/([A-Za-z0-9)])\^\(([^()]*)\)/g, "$1\\textsuperscript{$2}").replace(/([A-Za-z0-9)])\^([A-Za-z0-9]+)/g, "$1\\textsuperscript{$2}").replace(/\^/g, "\\textasciicircum{}");
   for (const [a, b] of UNI) s = s.split(a).join(b);
   return s.replace(/'/g, "'");
@@ -38,6 +38,7 @@ function convertir(html) {   // HTML du site (texte, $…$, <svg>, <table>) → 
   let s = String(html == null ? "" : html);
   s = s.replace(/<svg[\s\S]*?<\/svg>/g, svg => { morceaux.push(figure(svg)); return `\u0001${morceaux.length - 1}\u0001`; });
   s = s.replace(/<table[\s\S]*?<\/table>/g, tab => { morceaux.push(tableauTex(tab)); return `\u0001${morceaux.length - 1}\u0001`; });
+  s = s.replace(/<pre class="code-py"><code>([\s\S]*?)<\/code><\/pre>/g, (_, c) => { morceaux.push(codeTex(c)); return `\u0001${morceaux.length - 1}\u0001`; });
   const r = s.split(/(?<!\\)\$/).map((x, i) => i % 2 ? `$${formuleTex(x)}$` : texte(x)).join("");
   return r.replace(/\u0001(\d+)\u0001/g, (_, k) => morceaux[k]);
 }
@@ -50,6 +51,13 @@ function figure(svg) {
   execFileSync("rsvg-convert", ["-f", "pdf", "-o", f + ".pdf", f + ".svg"]);
   const cm = Math.min(TAILLE_MAX, Math.max(4.5, large / 42)).toFixed(1);
   return `\n\n\\begin{center}\\includegraphics[width=${cm}cm]{figures/fig-${n}.pdf}\\end{center}\n`;
+}
+/* Programme Python : lignes en police à chasse fixe dans un cadre (pas de verbatim, utilisable dans un argument de macro). */
+function codeTex(html) {
+  const brut = html.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  const esc = t => t.replace(/[\\{}$&#%_^~]/g, c => ({ "\\": "\\textbackslash{}", "^": "\\textasciicircum{}", "~": "\\textasciitilde{}" })[c] || "\\" + c).replace(/ /g, "\\ ").replace(/'/g, "\\textquotesingle{}").replace(/-/g, "-{}").replace(/</g, "\\textless{}").replace(/>/g, "\\textgreater{}");
+  const lignes = brut.replace(/\n$/, "").split("\n").map(l => esc(l) || "\\strut");
+  return `\n\n\\begin{center}{\\arrayrulecolor{encre}\\begin{tabular}{|l|}\\hline\\rule{0pt}{2.6ex}\\ttfamily ${lignes.join(" \\\\\n\\ttfamily ")} \\\\[.4ex]\\hline\\end{tabular}}\\end{center}\n`;
 }
 function tableauTex(html) {
   const lignes = [...html.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(m => [...m[1].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map(c => convertir(c[1])));
