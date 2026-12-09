@@ -427,7 +427,10 @@ const AFFIRMATIONS = [
   r => { const n = r.choix([4, 5, 6]), v = r.oui(), val = v ? fact(n) : n * (n + 1) / 2; return { t: "La fonction Python ci-dessous renvoie " + val + T` pour l'appel <code>mystere(${n})</code>.` + codePy(["def mystere(n):", "    p = 1", "    for k in range(1, n + 1):", "        p = p * k", "    return p"]), vrai: v, msg: T`La boucle calcule $1\times2\times\cdots\times${n}=${n}!=${fact(n)}$.`, cap: "denombrement" }; },
   r => { const v = r.oui(); return { t: T`La fonction $x\mapsto xe^{x^2}$ est ${v ? "concave" : "convexe"} sur $]-\infty\,;0]$.`, vrai: v, msg: T`$f''(x)=2x\left(2x^2+3\right)e^{x^2}$, négatif pour $x\leqslant0$ : $f$ y est concave.`, cap: "convexite" }; },
   r => { const [N, k] = r.choix([[24, 8], [15, 5], [12, 4]]), v = r.oui(); return { t: T`On peut répartir $${N}$ personnes numérotées en trois groupes nommés A, B et C de $${k}$ personnes chacun de $${v ? T`\frac{${N}!}{(${k}!)^3}` : T`\binom{${N}}{${k}}\times3`}$ façons.`, vrai: v, msg: T`$\binom{${N}}{${k}}\times\binom{${N - k}}{${k}}\times\binom{${k}}{${k}}=\frac{${N}!}{(${k}!)^3}$.`, cap: "denombrement" }; },
-  r => { const v = r.oui(); return { t: T`La fonction $h(x)=e^{-x}\sin x$ est ${v ? "" : "la seule "}solution de $y'+y=e^{-x}\cos x$.`, vrai: v, msg: v ? T`$h'(x)=-e^{-x}\sin x+e^{-x}\cos x$, donc $h'+h=e^{-x}\cos x$.` : T`$h$ est solution, mais $h+Ce^{-x}$ l'est aussi pour tout réel $C$.`, cap: "equations-diff" }; }
+  r => { const v = r.oui(); return { t: T`La fonction $h(x)=e^{-x}\sin x$ est ${v ? "" : "la seule "}solution de $y'+y=e^{-x}\cos x$.`, vrai: v, msg: v ? T`$h'(x)=-e^{-x}\sin x+e^{-x}\cos x$, donc $h'+h=e^{-x}\cos x$.` : T`$h$ est solution, mais $h+Ce^{-x}$ l'est aussi pour tout réel $C$.`, cap: "equations-diff" }; },
+  r => { const v = r.oui(); return { t: T`Sur $\left[\frac{\pi}{2}\,;\pi\right]$, la courbe de $f(x)=x-\cos x$ est ${v ? "en dessous" : "au-dessus"} de ses tangentes.`, vrai: v, msg: T`$f''(x)=\cos x\leqslant0$ sur $\left[\frac{\pi}{2}\,;\pi\right]$ : $f$ y est concave, sa courbe est en dessous de ses tangentes.`, cap: "convexite" }; },
+  r => { const v = r.oui(); return { t: T`La droite d'équation $y=${v ? 1 : 0}$ est asymptote en $+\infty$ à la courbe de $f(x)=1+\frac{\sin x}{x}$.`, vrai: v, msg: T`$-\frac{1}{x}\leqslant\frac{\sin x}{x}\leqslant\frac{1}{x}$ : par encadrement, $f(x)\to1$.`, cap: "limites-fonctions" }; },
+  r => { const v = r.oui(), N = r.choix([5, 6]), val = v ? fact(N) / 2 : fact(N - 1); return { t: T`On peut écrire $${val}$ mots de ${N} lettres avec deux fois la lettre A et une fois chacune des lettres ${["B", "C", "D", "E"].slice(0, N - 2).join(", ")}.`, vrai: v, msg: T`On choisit les places des deux A ($\binom{${N}}{2}$ façons), puis on range les ${N - 2} autres lettres ($${N - 2}!$) : $\frac{${N}!}{2}=${fact(N) / 2}$.`, cap: "denombrement" }; }
 ];
 pbT("t-vrai-faux", "Vrai ou faux", ["tspe"], "Plusieurs thèmes", ["denombrement", "equations-diff", "convexite", "limites-suites", "integrales", "loi-binomiale", "logarithme", "recurrence", "primitives"], r => {
   const l = r.melange(AFFIRMATIONS.map((g, i) => i)).slice(0, 5).map(i => AFFIRMATIONS[i](r));
@@ -1144,4 +1147,65 @@ pbT("t-lancers-francs", "Des lancers francs", ["tspe"], "Loi binomiale, polynôm
 });
 
 Object.entries({ "t-racine-quotient": "suites", "t-x-ln-carre": "fonctions", "t-ln-x-plus-1": "fonctions", "t-conjecture": "suites", "t-lancers-francs": "probas" })
+  .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
+
+
+/* 46. Une famille de fonctions : primitive, valeur moyenne nulle, zéro de la dérivée en Python */
+pbT("t-famille-fk", "Une famille de fonctions", ["tspe"], "Logarithme, primitives, valeur moyenne, algorithmique", ["primitives", "integrales", "logarithme", "derivee-composee"], r => {
+  return {
+    contexte: T`Pour $k>0$, on considère $f_k(x)=1-x+k\,\dfrac{1+\ln x}{x}$ sur $]0\,;+\infty[$. On pose $h(x)=\dfrac{1+\ln x}{x}$ et $H(x)=\frac12\left(1+\ln x\right)^2$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $H'(x)$.`, cap: "primitives", attendu: FN(T`\frac{1+\ln(x)}{x}`, [er(T`1+\ln(x)`, T`$\left(u^2\right)'=2u'u$ avec $u'(x)=\frac{1}{x}$.`)], { prefixe: "H'(x)=", points: [.5, 1, 2, 3] }), indices: [T`$H=\frac12u^2$ avec $u=1+\ln x$.`], correction: T`$H'(x)=\frac12\times2\times\frac{1}{x}\times(1+\ln x)=h(x)$ : $H$ est une primitive de $h$.` },
+      { consigne: T`Calcule $\displaystyle\int_1^e h(x)\,dx$.`, cap: "integrales", attendu: N(texQ(Q(3, 2)), "fini", [er("2", T`$H(1)=\frac12$, pas $0$.`)]), indices: [T`$H(e)-H(1)$ avec $\ln e=1$, $\ln 1=0$.`], correction: T`$H(e)-H(1)=\frac12\times4-\frac12=\frac32$` },
+      { consigne: T`Calcule $\displaystyle\int_1^e (1-x)\,dx$. Valeur exacte.`, cap: "primitives", attendu: RE(T`e-\frac{e^2}{2}-\frac{1}{2}`, [er(T`e-\frac{e^2}{2}`, T`N'oublie pas de soustraire la valeur en 1 : $1-\frac12$.`)]), indices: [T`Primitive : $x-\frac{x^2}{2}$.`], correction: T`$\left[x-\frac{x^2}{2}\right]_1^e=e-\frac{e^2}{2}-\frac12=-\frac{(e-1)^2}{2}$` },
+      { consigne: T`Pour quelle valeur de $k$ la valeur moyenne de $f_k$ sur $[1\,;e]$ est-elle nulle ? Valeur exacte.`, cap: "integrales", attendu: RE(T`\frac{(e-1)^2}{3}`, [er(T`\frac{(e-1)^2}{2}`, T`$k\times\frac32=\frac{(e-1)^2}{2}$.`)]), indices: [T`Valeur moyenne nulle $\iff\int_1^e f_k=0\iff-\frac{(e-1)^2}{2}+\frac32k=0$.`], correction: T`$\frac32k=\frac{(e-1)^2}{2}\iff k=\frac{(e-1)^2}{3}\approx${arr((Math.E - 1) ** 2 / 3, 3)}$` },
+      { consigne: T`Pour $k=1$, calcule $f_1'(x)$.`, cap: "derivee-composee", attendu: FN(T`-1-\frac{\ln(x)}{x^2}`, [er(T`-1+\frac{1}{x}`, "Dérive le quotient (1 + ln x)/x en entier.")], { prefixe: "f_1'(x)=", points: [.5, 1, 2, 3] }), indices: [T`$\left(\frac{1+\ln x}{x}\right)'=\frac{\frac{1}{x}\times x-(1+\ln x)}{x^2}$`], correction: T`$f_1'(x)=-1+\frac{1-(1+\ln x)}{x^2}=-1-\frac{\ln x}{x^2}$` },
+      { consigne: T`$f_1'$ est décroissante et s'annule en un unique réel $\alpha$. On considère la fonction Python suivante.` + codePy(["from math import log", "", "def alpha():", "    x = 0.5", "    while -1 - log(x)/x**2 > 0:", "        x = x + 0.01", "    return x"]) + T`Quelle valeur renvoie-t-elle, arrondie au centième ?`, cap: "logarithme",
+        attendu: N(T`0{,}66`, "fini", [er(T`0{,}65`, T`En $0{,}65$, $f_1'$ est encore positive : la boucle continue.`)]), indices: [T`Tableau de valeurs de $f_1'$ entre $0{,}5$ et $1$ avec un pas de $0{,}01$.`], correction: T`$f_1'(0{,}65)\approx${arr(-1 - Math.log(.65) / .65 ** 2, 3)}>0$ et $f_1'(0{,}66)\approx${arr(-1 - Math.log(.66) / .66 ** 2, 3)}<0$ : la fonction renvoie environ $0{,}66$, et $0{,}65<\alpha\leqslant0{,}66$.` }
+    ]
+  };
+});
+
+/* 47. Modèle logistique : seuil, primitive, valeur moyenne, point d'inflexion */
+pbT("t-logistique-moyenne", "Une espèce protégée dans une réserve", ["tspe"], "Exponentielle, logarithme, primitive, valeur moyenne", ["logarithme", "primitives", "integrales", "convexite"], r => {
+  const C = r.choix([5, 7, 9]), K = 100 * (1 + C), [k, kT] = r.choix([[.3, T`0{,}3`], [.2, T`0{,}2`], [.5, T`0{,}5`]]), S = 5 * K / 8;
+  const tS = Math.log(5 * C / 3) / k, KkT = texQ(Q(K * 10, Math.round(k * 10))), moy = (K / k) * (Math.log(Math.exp(10 * k) + C) - Math.log(1 + C)) / 10;
+  return {
+    contexte: T`Le nombre d'individus d'une espèce protégée dans une réserve est modélisé par $f(t)=\dfrac{${K}}{1+${C}e^{-${kT}t}}$, où $t$ est le temps en années depuis le 1<sup>er</sup> janvier 2025.`,
+    aide: "",
+    questions: [
+      { consigne: T`Combien d'individus y a-t-il au 1<sup>er</sup> janvier 2025 ?`, cap: "logarithme", attendu: N("100"), indices: [T`$e^0=1$`], correction: T`$f(0)=\frac{${K}}{1+${C}}=100$` },
+      { consigne: T`La population se stabilise-t-elle ? Donne la limite de $f$ en $+\infty$.`, cap: "logarithme", attendu: LIM(String(K), [er("+\\infty", T`$e^{-${kT}t}\to0$ : le dénominateur tend vers 1.`)]), indices: [T`$\lim e^{-${kT}t}=0$`], correction: T`$f(t)\to${K}$ : la population se stabilise vers $${K}$ individus.` },
+      { consigne: T`Résous $f(t)>${S}$ : à partir de quel instant (valeur exacte) la population dépasse-t-elle $${S}$ individus ?`, cap: "logarithme",
+        attendu: RE(T`\frac{\ln\left(${texQ(Q(5 * C, 3))}\right)}{${kT}}`, [er(T`\frac{\ln\left(${texQ(Q(3, 5 * C))}\right)}{${kT}}`, "Le temps est positif : vérifie le sens du quotient.")]), indices: [T`$f(t)>${S}\iff1+${C}e^{-${kT}t}<\frac{${K}}{${S}}\iff e^{-${kT}t}<${texQ(Q(3, 5 * C))}$`], correction: T`$-${kT}t<\ln\left(${texQ(Q(3, 5 * C))}\right)\iff t>\frac{\ln\left(${texQ(Q(5 * C, 3))}\right)}{${kT}}\approx${arr(tS, 2)}$ : dans le courant de l'année $${2025 + Math.floor(tS)}$.` },
+      { consigne: T`Une primitive de $f$ sur $[0\,;+\infty[$ est :`, cap: "primitives", attendu: qcm(r, T`$F(t)=${KkT}\ln\left(e^{${kT}t}+${C}\right)$`, [[T`$F(t)=${K}\ln\left(e^{${kT}t}+${C}\right)$`, T`Dérive : $\left(\ln u\right)'=\frac{u'}{u}$ fait apparaître le facteur $${kT}$.`], [T`$F(t)=${KkT}\ln\left(1+${C}e^{-${kT}t}\right)$`, T`La dérivée de cette fonction est négative, alors que $f>0$.`]]),
+        indices: [T`Écris $f(t)=\frac{${K}e^{${kT}t}}{e^{${kT}t}+${C}}$.`], correction: T`$F'(t)=${KkT}\times\frac{${kT}e^{${kT}t}}{e^{${kT}t}+${C}}=\frac{${K}e^{${kT}t}}{e^{${kT}t}+${C}}=f(t)$` },
+      { consigne: T`Quelle est la population moyenne sur les dix premières années, arrondie à l'unité ?`, cap: "integrales", attendu: N(String(Math.round(moy)), "fini", [er(String(Math.round(moy * 10)), T`La valeur moyenne est $\frac{1}{10}\int_0^{10}f$ : divise par 10.`)]), indices: [T`$\frac{1}{10}\left(F(10)-F(0)\right)$`], correction: T`$\frac{1}{10}\times${KkT}\left(\ln\left(e^{${10 * k}}+${C}\right)-\ln(${1 + C})\right)\approx${Math.round(moy)}$ individus.` },
+      { consigne: T`On admet que $f$ est convexe puis concave. En quel instant la croissance est-elle la plus rapide ? Valeur exacte.`, cap: "convexite", attendu: RE(T`\frac{\ln(${C})}{${kT}}`, [er(T`\ln(${C})`, T`$${C}e^{-${kT}t}=1\iff t=\frac{\ln ${C}}{${kT}}$.`)]), indices: [T`Au point d'inflexion, $f(t)=\frac{${K}}{2}$, soit $${C}e^{-${kT}t}=1$.`], correction: T`Point d'inflexion en $t=\frac{\ln ${C}}{${kT}}\approx${arr(Math.log(C) / k, 2)}$ : avant, la vitesse de croissance augmente ; après, elle diminue.` }
+    ]
+  };
+});
+
+/* 48. Distance d'un point à une droite de l'espace par minimisation de AM² */
+pbT("t-distance-droite", "Le point le plus proche sur une droite", ["tspe"], "Géométrie dans l'espace, second degré", ["plans-espace", "vecteurs-espace"], r => {
+  const u = r.choix([[1, 2, 2], [2, 1, 2], [2, -1, 2], [1, -2, 2], [1, 1, 1]]), e = r.choix([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+  const v = [u[1] * e[2] - u[2] * e[1], u[2] * e[0] - u[0] * e[2], u[0] * e[1] - u[1] * e[0]], st = r.choix([-2, -1, 1, 2]);
+  const A = [r.ent(-3, 3), r.ent(-3, 3), r.ent(-3, 3)], P = A.map((a, i) => a + v[i] - st * u[i]), w = P.map((p, i) => p - A[i]);
+  const uu = u.reduce((t, x) => t + x * x, 0), wu = w.reduce((t, x, i) => t + x * u[i], 0), ww = w.reduce((t, x) => t + x * x, 0), vv = v.reduce((t, x) => t + x * x, 0);
+  const M = P.map((p, i) => p + st * u[i]), dT = Number.isInteger(Math.sqrt(vv)) ? String(Math.sqrt(vv)) : T`\sqrt{${vv}}`, cT = (k, x) => texPoly({ 1: x, 0: k }, "s");
+  return {
+    contexte: T`Dans un repère orthonormé de l'espace, on considère le point $A(${A.join("\,;")})$ et la droite $d$ de représentation paramétrique $\begin{cases}x=${cT(P[0], u[0])}\\y=${cT(P[1], u[1])}\\z=${cT(P[2], u[2])}\end{cases}$, $s\in\mathbb{R}$. Pour tout réel $s$, on note $M$ le point de $d$ de paramètre $s$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Exprime $AM^2$ en fonction de $s$.`, cap: "vecteurs-espace", attendu: FN(texPoly({ 2: uu, 1: 2 * wu, 0: ww }, "s"), [er(texPoly({ 2: uu, 1: wu, 0: ww }, "s"), T`Développe bien : $(a+bs)^2=a^2+2abs+b^2s^2$.`)], { lettre: "s", prefixe: "AM^2=", points: [-2, -1, 0, 1, 2] }), indices: [T`$\overrightarrow{AM}\left(${cT(w[0], u[0])}\,;${cT(w[1], u[1])}\,;${cT(w[2], u[2])}\right)$`], correction: T`$AM^2=${texPoly({ 2: uu, 1: 2 * wu, 0: ww }, "s")}$` },
+      { consigne: T`Pour quelle valeur de $s$ la distance $AM$ est-elle minimale ?`, cap: "vecteurs-espace", attendu: N(String(st), "fini", [er(String(-st), T`Le minimum de $as^2+bs+c$ ($a>0$) est atteint en $-\frac{b}{2a}$.`)]), indices: [T`Un trinôme $as^2+bs+c$ avec $a>0$ est minimal en $s=-\frac{b}{2a}$.`], correction: T`$s=-\frac{${2 * wu}}{2\times${uu}}=${st}$` },
+      { consigne: T`Donne les coordonnées de ce point $M$.`, cap: "vecteurs-espace", attendu: NU(M.join(";"), [er(P.join(";"), "Ça, c'est le point de paramètre 0 : remplace s par la valeur trouvée.")], { prefixe: "M" }), indices: ["Remplace s dans la représentation paramétrique."], correction: T`$M(${M.join("\,;")})$` },
+      { consigne: T`Quelle est la distance minimale $AM$ ? Valeur exacte.`, cap: "vecteurs-espace", attendu: RE(dT, [er(String(vv), T`Ça, c'est $AM^2$.`)].filter(e => e.valeur !== dT)), indices: [T`Calcule $AM^2$ pour $s=${st}$, puis la racine carrée.`], correction: T`$AM^2=${vv}$, donc $AM=${dT}$ : c'est la distance du point $A$ à la droite $d$.` },
+      { consigne: T`Ce point $M$ est :`, cap: "plans-espace", attendu: qcm(r, T`le projeté orthogonal de $A$ sur $d$`, [[T`le milieu de $[AM]$ avec le point de paramètre 0`, "Rien ne le justifie : c'est le point de d le plus proche de A."], [T`un point quelconque de $d$`, T`On vérifie que $\overrightarrow{AM}\cdot\vec u=0$.`]]), indices: [T`Calcule $\overrightarrow{AM}\cdot\vec u$ avec $\vec u(${u.join("\,;")})$.`], correction: T`$\overrightarrow{AM}(${v.join("\,;")})$ et $\overrightarrow{AM}\cdot\vec u=0$ : $(AM)\perp d$, $M$ est le projeté orthogonal de $A$ sur $d$.` }
+    ]
+  };
+});
+
+Object.entries({ "t-famille-fk": "fonctions", "t-logistique-moyenne": "fonctions", "t-distance-droite": "espace" })
   .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });

@@ -11,7 +11,11 @@ async def main():
         # Ordinateur
         pg = await b.new_page(viewport={"width": 1180, "height": 760}, device_scale_factor=2)
         await pg.goto(BASE); await pg.wait_for_timeout(1500)
-        await pg.screenshot(path=f"{DOS}/accueil.png")
+        # Accueil : les deux chemins, remédiation et bac
+        await pg.evaluate("() => scrollTo(0, document.querySelector('.deux-voies').getBoundingClientRect().top + scrollY - 24 - document.querySelector('.entete').offsetHeight)"); await pg.wait_for_timeout(300)
+        h = await pg.evaluate("() => Math.round(document.querySelector('.deux-voies').getBoundingClientRect().height + 48)")
+        await pg.screenshot(path=f"{DOS}/accueil.png", clip={"x": 60, "y": await pg.evaluate("() => document.querySelector('.entete').offsetHeight"), "width": 1060, "height": h})
+        await pg.evaluate("() => scrollTo(0, 0)")
         await pg.goto(BASE + "#/cap/identites/comprendre"); await pg.wait_for_timeout(1500)
         await pg.screenshot(path=f"{DOS}/capacite.png")
         # Carte d'un élève en cours d'année : quelques capacités à divers niveaux
