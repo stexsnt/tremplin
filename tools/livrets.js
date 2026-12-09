@@ -387,7 +387,7 @@ const utiliser = (titre, carte, doms) => String.raw`\chapitre[Tremplin est un si
 \etape{2}{Travailler une capacité}{Trois onglets : \textbf{Comprendre} (l'essentiel, la méthode, le piège, un exemple), \textbf{Pas à pas} (un exercice découpé en petites questions), \textbf{S'entraîner} (des exercices sans fin).}
 \etape{3}{Consolider}{Trois réussites de suite, du premier coup et sans indice : la capacité est \textbf{acquise}. Elle revient en révision 2 jours puis 7 jours plus tard ; réussies, elle est \textbf{consolidée}.}
 \end{tcbraster}
-\begin{center}\begin{minipage}{\linewidth}\centering\ecran[.92\linewidth]{accueil.png}\par\vspace{3pt}{\small\color{encre2}L'accueil : deux chemins côte à côte, reprendre pied capacité par capacité et préparer le bac.}\end{minipage}\end{center}
+\begin{center}\begin{minipage}{\linewidth}\centering\ecran[.92\linewidth]{accueil.png}\par\vspace{3pt}{\small\color{encre2}L'accueil : deux chemins côte à côte, reprendre pied capacité par capacité et préparer le bac avec le générateur d'exercices (« Changer les nombres » tire un nouvel énoncé).}\end{minipage}\end{center}
 \section{Les niveaux d'une capacité}
 {\renewcommand{\arraystretch}{1.55}\arrayrulecolor{sable}
 \begin{tabularx}{\linewidth}{@{}l@{\hspace{10pt}}c@{\hspace{12pt}}X@{}}

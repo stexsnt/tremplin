@@ -915,6 +915,20 @@ label.eteint { opacity: .4; }
 .examen span:not(.ex-classe):not(.ex-go) { color: var(--encre2); font-size: .9rem; line-height: 1.45; }
 .examen .ex-go { position: absolute; right: .9rem; top: 50%; transform: translateY(-50%); color: var(--bleu); font-weight: 800; font-size: 1.2rem; }
 @media (max-width: 760px) { .deux-voies { grid-template-columns: 1fr; } }
+/* Vitrine du générateur d'exercices */
+.gen-demo { border: 2px dashed var(--bleu); border-radius: 14px; background: var(--fond); padding: .8rem .95rem .7rem; display: grid; gap: .55rem; min-width: 0; }
+.gen-tete { display: flex; justify-content: space-between; gap: .6rem; flex-wrap: wrap; font-size: .9rem; color: var(--encre2); }
+.gen-tete strong { font-family: var(--titre); color: var(--encre); }
+.gen-tirage { font: 800 .72rem var(--titre); text-transform: uppercase; letter-spacing: .08em; color: var(--bleu); align-self: center; }
+.gen-enonce { font-size: .95rem; line-height: 1.5; overflow-x: auto; }
+.gen-enonce p { margin: 0 0 .4rem; }
+.gen-q { margin: .35rem 0 0 !important; }
+.gen-q > span { font: 800 .95rem var(--titre); color: var(--bleu); margin-right: .2rem; }
+.gen-neuf { animation: gen-neuf .6s ease-out; }
+@keyframes gen-neuf { from { background: color-mix(in srgb, var(--bleu) 16%, transparent); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .gen-neuf { animation: none; } }
+.gen-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+.gen-faire { margin-left: auto; font-weight: 700; color: var(--bleu); }
 /* Illustrations des domaines : traits plus fins, repères fléchés, noms de vecteurs fléchés */
 .illus .il-axe { stroke-width: 2.4; stroke-linecap: butt; }
 .illus .il-pointe-axe { fill: var(--encre); }

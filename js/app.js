@@ -99,9 +99,35 @@ const V = {};
 /* Accueil : les deux épreuves du bac, avec leurs chiffres (exercices écrits d'après les sujets 2026). */
 const CLASSE_DE = nv => (typeof CLASSE_NIVEAU !== "undefined" && CLASSE_NIVEAU[nv]) || "Seconde";
 function voiesBac() {
-  const pb = typeof PROBLEMES !== "undefined" ? PROBLEMES : [], t = typeof examenDe === "function" ? pb.filter(p => examenDe(p) === EXAMENS.terminale).length : 0, pr = pb.length - t;
-  return `<a class="examen" href="#/bac"><span class="ex-classe">Première</span><strong>Épreuve anticipée de mathématiques</strong><span>Automatismes (6 points) puis deux ou trois exercices (14 points), sans calculatrice. ${pr} exercices et des sujets blancs, en spécialité, maths spécifiques et voie technologique.</span><span class="ex-go" aria-hidden="true">→</span></a>
-    <a class="examen" href="#/terminale"><span class="ex-classe">Terminale</span><strong>Épreuve écrite et options</strong><span>${t} exercices de 5 points, calculatrice autorisée : demi-sujets, sujets complets de quatre exercices, maths expertes et complémentaires.</span><span class="ex-go" aria-hidden="true">→</span></a>`;
+  const pr = typeof PROBLEMES !== "undefined" && typeof examenDe === "function" ? PROBLEMES.filter(p => examenDe(p) === EXAMENS.premiere).length : 0;
+  return `<a class="examen" href="#/bac"><span class="ex-classe">Première</span><strong>Épreuve anticipée de mathématiques</strong><span>Automatismes (6 points) puis deux ou trois exercices (14 points), sans calculatrice. ${pr} modèles d'exercices, en spécialité, maths spécifiques et voie technologique.</span><span class="ex-go" aria-hidden="true">→</span></a>`;
+}
+/* Vitrine du générateur : un exercice de bac de première, dont on change les nombres d'un clic. */
+let DEMO_GEN = null;
+function demoGenerateur(z) {
+  const boite = z.querySelector(".gen-demo"); if (!boite || typeof PROBLEMES === "undefined" || typeof examenDe !== "function") return;
+  const sansFig = t => !/<svg|<table|<pre/.test(t || "");
+  if (!DEMO_GEN) DEMO_GEN = PROBLEMES.filter(p => examenDe(p) === EXAMENS.premiere).filter(p => {
+    try {
+      const g = p.gen(Alea(1)), q = g.questions[0], textes = new Set([1, 2, 3, 4, 5, 6].map(k => { const h = p.gen(Alea(k)); return h.contexte + h.questions[0].consigne; }));
+      return textes.size >= 4 && sansFig(g.contexte) && sansFig(q.consigne) && String(g.contexte).replace(/<[^>]+>/g, "").length < 330 && String(q.consigne).length < 220;
+    } catch (e) { return false; }
+  });
+  if (!DEMO_GEN.length) { boite.hidden = true; return; }
+  const prof = EXAMENS.premiere.defaut(), miens = DEMO_GEN.filter(p => p.profils.includes(prof)), choix = miens.length ? miens : DEMO_GEN;
+  let p = choix[Math.floor(Math.random() * choix.length)], n = 0, avant = "";
+  const dessiner = () => {
+    let g, k = 0;
+    do { g = p.gen(Alea(graine())); } while (g.contexte + g.questions[0].consigne === avant && ++k < 10);
+    avant = g.contexte + g.questions[0].consigne; n++;
+    boite.innerHTML = `<div class="gen-tete"><span><strong>${p.titre}</strong> · ${p.points} points</span><span class="gen-tirage">Tirage ${n}</span></div>
+      <div class="gen-enonce">${rendre(g.contexte)}<p class="gen-q"><span>1.</span> ${rendre(g.questions[0].consigne)}</p></div>
+      <div class="gen-actions"><button type="button" class="btn petit" data-gen="nombres">Changer les nombres</button><button type="button" class="btn lien petit" data-gen="autre">Un autre exercice</button><a class="gen-faire" href="#/epreuve2/${p.id}">Le faire, corrigé pas à pas →</a></div>`;
+    boite.querySelector(".gen-enonce").classList.add("gen-neuf");
+    boite.querySelector('[data-gen="nombres"]').onclick = () => { dessiner(); boite.querySelector('[data-gen="nombres"]').focus(); };
+    boite.querySelector('[data-gen="autre"]').onclick = () => { const autres = choix.filter(x => x !== p); if (autres.length) p = autres[Math.floor(Math.random() * autres.length)]; n = 0; avant = ""; dessiner(); boite.querySelector('[data-gen="autre"]').focus(); };
+  };
+  dessiner();
 }
 V.accueil = z => {
   const et = prochaineEtape(), dejaVu = DOMAINES.some(evalue);
@@ -113,7 +139,7 @@ V.accueil = z => {
   <section class="hero">
     <div class="hero-texte">
       <h1>Reprendre pied<br>en maths.</h1>
-      <p>Deux chemins qui se rejoignent : combler ses lacunes capacité par capacité, et s'entraîner aux épreuves du bac, de la première à la terminale.</p>
+      <p>Deux chemins qui se rejoignent : combler ses lacunes capacité par capacité, et préparer l'épreuve anticipée de première. Un générateur fabrique les exercices : de nouveaux nombres à chaque essai, une correction à chaque question.</p>
       <div class="actions"><button type="button" class="btn grand" data-voie="voie-rem">Reprendre pied</button><button type="button" class="btn secondaire grand" data-voie="voie-bac">Préparer le bac</button></div>
     </div>
     <div class="hero-visuel">${logoSaut}</div>
@@ -124,17 +150,19 @@ V.accueil = z => {
       <header><span class="voie-ico" aria-hidden="true">1</span><div><p class="voie-sur">Remédiation</p><h2>Reprendre pied, capacité par capacité</h2></div></header>
       <ol class="voie-etapes">
         <li><strong>Évaluer</strong><span>Un test court, sans note, repère ce qui est acquis et ce qui coince.</span></li>
-        <li><strong>Remédier</strong><span>Fiche méthode, exemple résolu, exercice guidé pas à pas : chaque erreur reçoit une explication ciblée.</span></li>
+        <li><strong>Remédier</strong><span>Fiche méthode, exemple résolu, exercice guidé pas à pas, puis des exercices générés à volonté : chaque erreur reçoit une explication ciblée.</span></li>
         <li><strong>Consolider</strong><span>Des révisions espacées dans le temps, et des séries flash d'automatismes.</span></li>
       </ol>
-      <p class="voie-chiffres"><strong>${CAPACITES.length}</strong> capacités · <strong>${DOMAINES.length}</strong> domaines · de la seconde à la terminale</p>
+      <p class="voie-chiffres"><strong>${CAPACITES.length}</strong> capacités · <strong>${DOMAINES.length}</strong> domaines · de la seconde à la terminale · des exercices aux nombres toujours nouveaux</p>
       <div class="actions"><a class="btn" href="${et.lien}">${et.bouton}</a><a class="btn secondaire" href="#/carte">${dejaVu ? "Ma carte" : "Voir les capacités"}</a></div>
     </article>
     <article class="voie voie-bac" id="voie-bac">
-      <header><span class="voie-ico" aria-hidden="true">2</span><div><p class="voie-sur">Préparer le bac</p><h2>S'entraîner aux épreuves</h2></div></header>
+      <header><span class="voie-ico" aria-hidden="true">2</span><div><p class="voie-sur">Préparer le bac</p><h2>Un générateur d'exercices de bac</h2></div></header>
+      <p class="voie-chiffres">Chaque exercice est un modèle écrit d'après les sujets de 2026 : les nombres sont tirés au hasard. Un exercice raté se refait avec d'autres nombres, et chaque sujet blanc est nouveau. Essaie :</p>
+      <div class="gen-demo" aria-live="polite"></div>
       <div class="voie-examens">${voiesBac()}</div>
-      <p class="voie-lien">Chaque question corrigée renvoie à la capacité à retravailler, et chaque capacité aux exercices de bac qui la mobilisent : les deux chemins se rejoignent.</p>
-      <div class="actions"><a class="btn" href="${CLASSE_DE(niveauCourant()) === "Terminale" ? "#/terminale" : "#/bac"}">Faire un sujet blanc</a><a class="btn secondaire" href="#/flash">Séries flash</a></div>
+      <p class="voie-lien">Le même générateur fabrique les exercices de remédiation de chaque capacité. Chaque question de bac renvoie à la capacité à retravailler, et chaque capacité aux exercices de bac qui la mobilisent : les deux chemins se rejoignent.</p>
+      <div class="actions"><a class="btn" href="#/epreuve2">Faire un sujet blanc</a><a class="btn secondaire" href="#/flash">Séries flash</a></div>
     </article>
   </section>
   <section class="domaines">
@@ -144,6 +172,7 @@ V.accueil = z => {
   </section>
   ${S.serie.n > 1 && S.serie.jour >= plusJours(-1) ? `<p class="serie">🔥 ${S.serie.n} jours d'affilée. Continue !</p>` : ""}`;
   z.querySelectorAll("[data-voie]").forEach(b => b.onclick = () => { const c = document.getElementById(b.dataset.voie); c.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); c.querySelector("a.btn").focus({ preventScroll: true }); });
+  demoGenerateur(z);
 };
 
 V.carte = (z, idDom) => {
