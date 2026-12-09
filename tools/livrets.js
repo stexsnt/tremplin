@@ -301,7 +301,7 @@ function erreursReperees(c) {      // messages d'erreur distincts produits par l
   return t.length ? `\\begin{erreurs}\n${listeTex(t)}\n\\end{erreurs}\n` : "";
 }
 /* Graine du sujet de deuxième partie de chaque livret de première (différente par profil : sujets différents). */
-const GRAINE_1RE = { spe: 3030, spec: 3127, techno: 3027 };
+const GRAINE_1RE = { spe: 3030, spec: 3108, techno: 3115 };
 /* Deuxième partie de l'épreuve : deux ou trois exercices à plusieurs questions, 14 points en tout. */
 function sujet2(profil, graine, corrige, calc = false) {
   const r = Alea(graine), exos = sujetProblemes(r, profil).map(p => ({ p, g: p.gen(r) }));
