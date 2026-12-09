@@ -5,10 +5,6 @@
 
 const pbT = (id, titre, profils, theme, caps, gen) => probleme(id, titre, profils, theme, caps, gen, 5);
 const arr = (v, k) => { const p = 10 ** k; return texDec(Q(Math.round(v * p), p)); };
-/* Programme Python affiché dans un énoncé (indentation conservée, « < » échappé). */
-const codePy = lignes => `<pre class="code-py"><code>${lignes.join("\n").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code></pre>`;
-const pyDec = v => String(v);                       // 0.01 → « 0.01 » : point décimal, comme en Python
-const decFr = v => texDec(Q(Math.round(v * 1e6), 1e6)); // 0.01 → 0{,}01
 
 /* 1. Suite arithmético-géométrique : récurrence, suite auxiliaire, limite */
 pbT("t-suite", "Une suite arithmético-géométrique", ["tspe", "tcomp"], "Suites, récurrence, limites", ["recurrence", "limites-suites", "suites-geo"], r => {
@@ -271,7 +267,6 @@ pbT("x-markov", "Un abonnement à deux formules", ["texp"], "Matrices, chaînes 
 
 /* ===================== Exercices inspirés de l'analyse des sujets de spécialité 2026 =====================
    Structures relevées dans les annales (APMEP) ; énoncés, contextes et nombres propres à Tremplin. */
-const vraiFaux = (vrai, msg) => ({ type: "qcm", choix: ["Vrai", "Faux"], valeur: vrai ? 0 : 1, erreurs: [{ valeur: vrai ? 1 : 0, msg }] });
 const premierN = (f, max = 500) => { let n = 0; while (!f(n) && n < max) n++; return n; };
 
 /* 10. Probabilités complètes : arbre, Bayes, binomiale, seuil, Bienaymé-Tchebychev */
@@ -321,9 +316,9 @@ pbT("t-homographique", "Une suite homographique", ["tspe"], "Suites récurrentes
       { consigne: T`Exprime $w_n$ en fonction de $n$.`, cap: "suites-geo",
         attendu: FN(T`${texQ(qSub(Q(1, u0), c))}\times\left(${texQ(q)}\right)^{n}`, [er(T`${texQ(Q(1, u0))}\times\left(${texQ(q)}\right)^{n}`, T`Le premier terme est $w_0=\frac{1}{u_0}-${texQ(c)}$.`)], { lettre: "n", points: [0, 1, 2, 3, 4], prefixe: "w_n=" }),
         indices: [T`$w_0=${texQ(Q(1, u0))}-${texQ(c)}=${texQ(qSub(Q(1, u0), c))}$`], correction: T`$w_n=${texQ(qSub(Q(1, u0), c))}\times\left(${texQ(q)}\right)^{n}$` },
-      { consigne: T`Un programme cherche le premier rang $n$ tel que $|u_n-${L}|<0{,}01$. Quel rang renvoie-t-il ?`, cap: "limites-suites",
+      { consigne: T`On considère la fonction Python suivante.` + codePy(["def rang():", `    u = ${u0}`, "    n = 0", `    while abs(u - ${L}) >= 0.01:`, `        u = ${a}*u / (u + ${b})`, "        n = n + 1", "    return n"]) + T`Quelle valeur renvoie l'appel <code>rang()</code> ?`, cap: "limites-suites",
         attendu: N(String(n), "fini", [er(String(n - 1), "À ce rang, l'écart est encore supérieur ou égal à 0,01.")]),
-        indices: ["Calcule les termes successifs à la calculatrice (mode suite), ou utilise u_n = 1/(w_n + c)."], correction: T`À la calculatrice, le premier rang est $n=${n}$.` }
+        indices: ["Calcule les termes successifs à la calculatrice (mode suite), ou utilise u_n = 1/(w_n + c)."], correction: T`La fonction renvoie le premier rang $n$ tel que $|u_n-${L}|<0{,}01$ ; à la calculatrice (mode suite), on trouve $n=${n}$.` }
     ]
   };
 });
@@ -332,6 +327,7 @@ pbT("t-homographique", "Une suite homographique", ["tspe"], "Suites récurrentes
 pbT("t-edo", "Le refroidissement d'une boisson", ["tspe", "tcomp"], "Équations différentielles, logarithme", ["equations-diff", "logarithme"], r => {
   const [k, kT] = r.choix([[.1, T`0{,}1`], [.05, T`0{,}05`], [.2, T`0{,}2`]]), Ta = r.choix([18, 20, 22]), T0 = r.choix([80, 85, 90]), cible = r.choix([40, 45, 50]);
   const C = T0 - Ta, tc = Math.log(C / (cible - Ta)) / k, b = Q(Math.round(k * Ta * 100), 100);
+  let tp = 0; while (C * Math.exp(-k * tp) + Ta > cible) tp++;
   return {
     contexte: T`Une boisson est servie à $${T0}$ °C dans une pièce à $${Ta}$ °C. Sa température $\theta(t)$, en °C, au bout de $t$ minutes, vérifie l'équation différentielle $(E)$ : $y'=-${kT}\,y+${texDec(b)}$, avec $\theta(0)=${T0}$.`,
     aide: "",
@@ -345,7 +341,11 @@ pbT("t-edo", "Le refroidissement d'une boisson", ["tspe", "tcomp"], "Équations 
       { consigne: T`Au bout de combien de minutes la boisson atteint-elle $${cible}$ °C ? Donne la valeur exacte.`, cap: "logarithme",
         attendu: RE(T`\frac{\ln\left(\frac{${C}}{${cible - Ta}}\right)}{${kT}}`, [er(T`\frac{\ln\left(\frac{${cible - Ta}}{${C}}\right)}{${kT}}`, "Le temps doit être positif : vérifie le sens du quotient.")]),
         indices: [T`Résous $${C}e^{-${kT}t}+${Ta}=${cible}$.`, T`$e^{-${kT}t}=\frac{${cible - Ta}}{${C}}$, puis applique $\ln$.`], correction: T`$t=\frac{1}{${kT}}\ln\left(\frac{${C}}{${cible - Ta}}\right)\approx${arr(tc, 1)}$ min` },
-      { consigne: "Donne ce temps arrondi à la minute.", cap: "logarithme", attendu: N(String(Math.round(tc)), "fini", [er(String(Math.floor(tc) === Math.round(tc) ? Math.ceil(tc) : Math.floor(tc)), "Vérifie l'arrondi à l'unité.")].filter(e => e.valeur !== String(Math.round(tc)))), indices: ["Calculatrice."], correction: T`Environ $${Math.round(tc)}$ minutes.` }
+      { consigne: "Donne ce temps arrondi à la minute.", cap: "logarithme", attendu: N(String(Math.round(tc)), "fini", [er(String(Math.floor(tc) === Math.round(tc) ? Math.ceil(tc) : Math.floor(tc)), "Vérifie l'arrondi à l'unité.")].filter(e => e.valeur !== String(Math.round(tc)))), indices: ["Calculatrice."], correction: T`Environ $${Math.round(tc)}$ minutes.` },
+      { consigne: "On considère la fonction Python suivante." + codePy(["from math import exp", "", "def temps():", "    t = 0", `    while ${C} * exp(-${k} * t) + ${Ta} > ${cible}:`, "        t = t + 1", "    return t"]) + "Quelle valeur renvoie l'appel <code>temps()</code> ? Que représente-t-elle ?", cap: "logarithme",
+        attendu: N(String(tp), "fini", [er(String(tp - 1), T`À $t=${tp - 1}$ min, la boisson est encore au-dessus de $${cible}$ °C : la boucle continue.`)]),
+        indices: [T`La fonction renvoie le plus petit entier $t$ tel que $\theta(t)\leqslant${cible}$.`, T`Utilise la valeur exacte trouvée : $t\approx${arr(tc, 2)}$.`],
+        correction: T`$\theta(t)\leqslant${cible}\iff t\geqslant${arr(tc, 2)}$ : la fonction renvoie $${tp}$, le nombre de minutes entières au bout duquel la boisson est à $${cible}$ °C ou moins.` }
     ]
   };
 });
@@ -417,9 +417,13 @@ const AFFIRMATIONS = [
   r => { const a = r.ent(1, 4), v = r.oui(); return { t: T`$\displaystyle\int_{-${a}}^{${a}}x\cos(x)\,dx=${v ? "0" : `2\\int_0^{${a}}x\\cos(x)\\,dx`}$.`, vrai: v, msg: T`$x\mapsto x\cos x$ est impaire : son intégrale sur $[-${a}\,;${a}]$ est nulle.`, cap: "integrales" }; },
   r => { const n = r.choix([20, 50, 100]), p = r.choix([.1, .2, .5]), v = r.oui(), E = n * p; return { t: T`Si $X\sim\mathcal{B}(${n}\,;${String(p).replace(".", "{,}")})$, alors $E(X)=${v ? E : E + 1}$.`, vrai: v, msg: T`$E(X)=np=${E}$.`, cap: "loi-binomiale" }; },
   r => { const q = r.choix([Q(1, 2), Q(1, 3), Q(2, 3)]), v = r.oui(), S = qDiv(Q(1), qSub(Q(1), q)); return { t: T`La somme $1+${texQ(q)}+\left(${texQ(q)}\right)^2+\cdots+\left(${texQ(q)}\right)^n$ tend vers $${v ? texQ(S) : "+\\infty"}$ quand $n\to+\infty$.`, vrai: v, msg: T`C'est $\frac{1-q^{n+1}}{1-q}$ avec $0<q<1$ : la limite est $\frac{1}{1-q}=${texQ(S)}$.`, cap: "limites-suites" }; },
-  r => { const a = r.ent(2, 9), v = r.oui(); return { t: T`L'équation $\ln(x)=${v ? "" : "-"}${a}$ a pour solution $x=e^{${a}}$.`, vrai: v, msg: T`$\ln(x)=${v ? "" : "-"}${a}\iff x=e^{${v ? "" : "-"}${a}}$.`, cap: "logarithme" }; }
+  r => { const a = r.ent(2, 9), v = r.oui(); return { t: T`L'équation $\ln(x)=${v ? "" : "-"}${a}$ a pour solution $x=e^{${a}}$.`, vrai: v, msg: T`$\ln(x)=${v ? "" : "-"}${a}\iff x=e^{${v ? "" : "-"}${a}}$.`, cap: "logarithme" }; },
+  r => { const v = r.oui(); return { t: T`La suite définie par $u_1=1$ et $u_{n+1}=u_n+2n+1$ vérifie $u_n=${v ? "n^2" : "n^2+1"}$ pour tout $n\geqslant1$.`, vrai: v, msg: v ? T`Par récurrence : $n^2+2n+1=(n+1)^2$.` : T`Pour $n=1$, $u_1=1\neq1^2+1$.`, cap: "recurrence" }; },
+  r => { const k = r.ent(2, 5), v = r.oui(); return { t: T`$\displaystyle\int_0^1 e^{${k}x}\,dx=${v ? T`\frac{e^{${k}}-1}{${k}}` : T`\frac{e^{${k}}}{${k}}`}$.`, vrai: v, msg: T`Une primitive de $e^{${k}x}$ est $\frac{1}{${k}}e^{${k}x}$ : l'intégrale vaut $\frac{e^{${k}}-1}{${k}}$.`, cap: "integrales" }; },
+  r => { const n = r.choix([10, 12, 16]), c = r.choix([2, 3, 4]), v = r.oui(); return { t: T`Il y a $${v ? `${c}^{${n}}` : `${n}^{${c}}`}$ façons de colorier ${n} cases alignées avec ${c} couleurs (chaque case d'une seule couleur).`, vrai: v, msg: T`On choisit une couleur parmi ${c} pour chacune des ${n} cases : $${c}^{${n}}$ coloriages.`, cap: "denombrement" }; },
+  r => { const p = r.choix([Q(1, 2), Q(1, 3), Q(1, 4)]), v = r.oui(), q = qSub(Q(1), p), bon = qMul(Q(3), qMul(p, qMul(q, q))), val = v ? bon : qMul(p, qMul(q, q)); return { t: T`Si $X\sim\mathcal{B}\left(3\,;${texQ(p)}\right)$, alors $P(X=1)=${texQ(val)}$.`, vrai: v, msg: T`$P(X=1)=\binom{3}{1}\times${texQ(p)}\times\left(${texQ(q)}\right)^2=${texQ(bon)}$ : il y a 3 positions possibles pour le succès.`, cap: "loi-binomiale" }; }
 ];
-pbT("t-vrai-faux", "Vrai ou faux", ["tspe"], "Plusieurs thèmes", ["denombrement", "equations-diff", "convexite", "limites-suites", "integrales", "loi-binomiale", "logarithme"], r => {
+pbT("t-vrai-faux", "Vrai ou faux", ["tspe"], "Plusieurs thèmes", ["denombrement", "equations-diff", "convexite", "limites-suites", "integrales", "loi-binomiale", "logarithme", "recurrence"], r => {
   const l = r.melange(AFFIRMATIONS.map((g, i) => i)).slice(0, 5).map(i => AFFIRMATIONS[i](r));
   return {
     contexte: "Pour chacune des affirmations suivantes, indique si elle est vraie ou fausse. Sur une copie, chaque réponse doit être justifiée ; une réponse sans justification ne rapporte pas de point.",
@@ -541,7 +545,9 @@ pbT("t-qcm-bareme", "Un QCM avec des points négatifs", ["tspe", "tcomp"], "Loi 
 /* 22. Équation différentielle avec second membre exponentiel */
 pbT("t-glycemie", "Une concentration au cours du temps", ["tspe"], "Équations différentielles, étude de fonction", ["equations-diff", "derivee-composee", "limites-fonctions"], r => {
   const [a, aT, ta] = r.choix([[.5, T`0{,}5`, 1], [1 / 3, T`\frac{1}{3}`, 2], [.25, T`0{,}25`, 3]]);
-  const ex = T`e^{-${aT}t}`, vmax = T`${ta + 1}e^{-${texQ(Q(Math.round(ta * a * 12), 12))}}`;
+  const ex = T`e^{-${aT}t}`, vmax = T`${ta + 1}e^{-${texQ(Q(Math.round(ta * a * 12), 12))}}`, sv = r.choix([0.1, 0.05]);
+  const py = a === .5 ? "0.5*t" : a === .25 ? "0.25*t" : "t/3", E = t => a === .5 ? Math.exp(-0.5 * t) : a === .25 ? Math.exp(-0.25 * t) : Math.exp(-t / 3);
+  let ts = ta; while ((ts + 1) * E(ts) >= sv) ts++;
   return {
     contexte: T`On étudie l'équation différentielle $(E)$ : $y'+${aT}\,y=${ex}$, d'inconnue une fonction $y$ de la variable $t\geqslant0$.`,
     aide: "",
@@ -553,7 +559,11 @@ pbT("t-glycemie", "Une concentration au cours du temps", ["tspe"], "Équations d
       { consigne: T`La solution $f$ vérifie $f(0)=1$. Écris $f(t)$.`, cap: "equations-diff", attendu: FN(T`(t+1)${ex}`, [er(T`t${ex}+1`, T`$f(0)=C$, et $C$ multiplie $e^{-${aT}t}$.`)], { lettre: "t", prefixe: "f(t)=", points: [0, 1, 2, 4] }), indices: [T`$f(0)=(0+C)e^0=C$`], correction: T`$C=1$ : $f(t)=(t+1)${ex}$` },
       { consigne: T`À quel instant $f$ est-elle maximale ?`, cap: "derivee-composee", attendu: N(String(ta), "fini", [er("0", T`$f'(t)=(1-${aT}(t+1))${ex}$ s'annule pour $t=${ta}$.`)]), indices: [T`$f'(t)=\left(1-${aT}(t+1)\right)${ex}$`], correction: T`$f'(t)=0\iff t+1=${ta + 1}\iff t=${ta}$ ; $f'$ positive avant, négative après.` },
       { consigne: "Donne la valeur exacte de ce maximum.", cap: "derivee-composee", attendu: RE(vmax), indices: [T`$f(${ta})=(${ta}+1)e^{-${aT}\times${ta}}$`], correction: T`$f(${ta})=${vmax}\approx${arr((ta + 1) * Math.exp(-a * ta), 3)}$` },
-      { consigne: T`Quelle est la limite de $f$ en $+\infty$ ?`, cap: "limites-fonctions", attendu: LIM("0", [er(T`+\infty`, T`Croissances comparées : $\frac{t}{e^{${aT}t}}\to0$.`)]), indices: ["Croissances comparées."], correction: T`$\lim f=0$` }
+      { consigne: T`Quelle est la limite de $f$ en $+\infty$ ?`, cap: "limites-fonctions", attendu: LIM("0", [er(T`+\infty`, T`Croissances comparées : $\frac{t}{e^{${aT}t}}\to0$.`)]), indices: ["Croissances comparées."], correction: T`$\lim f=0$` },
+      { consigne: T`On admet que $f$ est décroissante sur $[${ta}\,;+\infty[$. On considère la fonction Python suivante.` + codePy(["from math import exp", "", "def seuil(s):", `    t = ${ta}`, `    while (t + 1) * exp(-${py}) >= s:`, "        t = t + 1", "    return t"]) + T`Quelle valeur renvoie l'appel <code>seuil(${sv})</code> ?`, cap: "limites-fonctions",
+        attendu: N(String(ts), "fini", [er(String(ts - 1), T`$f(${ts - 1})\approx${arr(ts * E(ts - 1), 3)}\geqslant${decFr(sv)}$ : la boucle continue.`)]),
+        indices: [T`La fonction renvoie le premier entier $t\geqslant${ta}$ tel que $f(t)<${decFr(sv)}$ : tableau de valeurs à la calculatrice.`],
+        correction: T`$f(${ts - 1})\approx${arr(ts * E(ts - 1), 3)}$ et $f(${ts})\approx${arr((ts + 1) * E(ts), 3)}<${decFr(sv)}$ : la fonction renvoie $${ts}$.` }
     ]
   };
 });
@@ -869,4 +879,77 @@ pbT("x-algos", "Deux algorithmes d'arithmétique en Python", ["texp"], "PGCD, al
 });
 
 Object.entries({ "t-xln": "fonctions", "t-poly-exp": "fonctions", "x-algos": "arithmetique" })
+  .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
+
+
+/* 34. f(x) = a ln(x)/x² : étude, puis suite d'intégrales et méthode des rectangles en Python */
+pbT("t-ln-sur-x2", "Logarithme sur carré, et une aire", ["tspe"], "Logarithme, dérivée, intégrale, algorithmique", ["logarithme", "limites-fonctions", "derivee-composee", "integrales", "primitives"], r => {
+  const a = r.choix([1, 2, 3]), b = r.choix([5, 10, 20]), aT = a === 1 ? "" : String(a);
+  return {
+    contexte: T`On considère la fonction $f$ définie sur $]0\,;+\infty[$ par $f(x)=\dfrac{${aT}\ln(x)}{x^2}$, et, pour tout entier $n\geqslant1$, $I_n=\displaystyle\int_1^n f(x)\,dx$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Détermine la limite de $f$ en $0$.`, cap: "limites-fonctions", attendu: LIM("-\\infty", [er("0", T`$\ln(x)\to-\infty$ et $\frac{1}{x^2}\to+\infty$ : pas de forme indéterminée.`), er("+\\infty", T`$\ln(x)<0$ près de 0.`)]), indices: [T`$f(x)=${aT}\ln(x)\times\frac{1}{x^2}$`], correction: T`$\ln(x)\to-\infty$ et $\frac{1}{x^2}\to+\infty$ : $f(x)\to-\infty$ ; l'axe des ordonnées est asymptote.` },
+      { consigne: T`Détermine la limite de $f$ en $+\infty$.`, cap: "limites-fonctions", attendu: LIM("0", [er("+\\infty", T`Croissances comparées : $\frac{\ln x}{x}\to0$, et $\frac{1}{x}\to0$.`)]), indices: [T`$f(x)=${aT}\frac{\ln x}{x}\times\frac{1}{x}$`], correction: T`$\frac{\ln x}{x}\to0$ et $\frac{1}{x}\to0$ : $f(x)\to0$ ; l'axe des abscisses est asymptote.` },
+      { consigne: T`Calcule $f'(x)$.`, cap: "derivee-composee",
+        attendu: FN(T`\frac{${aT}(1-2\ln(x))}{x^3}`, [er(T`\frac{${a}}{2x}`, T`Dérivée d'un quotient : $\frac{u'v-uv'}{v^2}$ avec $v=x^2$, $v'=2x$.`), er(T`\frac{${aT}(1-2\ln(x))}{x^4}`, T`Simplifie par $x$ : $\frac{x-2x\ln x}{x^4}=\frac{1-2\ln x}{x^3}$.`)], { prefixe: "f'(x)=", points: [.5, 1, 2, 3, 5] }),
+        indices: [T`$u=${aT}\ln x$, $v=x^2$.`], correction: T`$f'(x)=\frac{\frac{${a}}{x}\times x^2-${aT}\ln(x)\times2x}{x^4}=\frac{${aT}(1-2\ln x)}{x^3}$` },
+      { consigne: T`En quelle valeur $f$ admet-elle son maximum ? Valeur exacte.`, cap: "logarithme", attendu: RE(T`\sqrt{e}`, [er("e", T`$1-2\ln x=0\iff\ln x=\frac{1}{2}$.`), er(T`\frac{1}{2}`, T`$\frac12$ est la valeur de $\ln x$, pas de $x$.`)]), indices: [T`$f'(x)$ a le signe de $1-2\ln x$.`], correction: T`$1-2\ln x>0\iff x<e^{\frac12}=\sqrt e$ : $f$ croît puis décroît, maximum en $\sqrt e$.` },
+      { consigne: T`Donne la valeur exacte de ce maximum.`, cap: "logarithme", attendu: RE(T`\frac{${a}}{2e}`, [er(T`\frac{${a}}{2\sqrt{e}}`, T`$\left(\sqrt e\right)^2=e$.`)]), indices: [T`$\ln\sqrt e=\frac12$ et $\left(\sqrt e\right)^2=e$.`], correction: T`$f(\sqrt e)=\frac{${a}\times\frac12}{e}=\frac{${a}}{2e}$` },
+      { consigne: T`Donne l'équation réduite de la tangente à la courbe au point d'abscisse 1.`, cap: "derivee-composee", attendu: FN(T`${aT}x-${a}`, [er(T`${aT}x`, "f(1) = 0, mais y = f′(1)(x − 1) + f(1) : il y a « − 1 ».")], { prefixe: "y=" }), indices: [T`$f(1)=0$ et $f'(1)=${a}$.`], correction: T`$y=${a}(x-1)+0=${aT}x-${a}$` },
+      { consigne: T`La suite $(I_n)$ est :`, cap: "integrales", attendu: qcm(r, "croissante", [["décroissante", T`$I_{n+1}-I_n=\int_n^{n+1}f(x)\,dx$ et $f\geqslant0$ sur $[1\,;+\infty[$.`], ["constante", "Les intégrales ne sont pas égales."]]), indices: [T`Relation de Chasles, et signe de $f$ sur $[1\,;+\infty[$.`], correction: T`$I_{n+1}-I_n=\int_n^{n+1}f(x)\,dx\geqslant0$ car $\ln x\geqslant0$ pour $x\geqslant1$ : $(I_n)$ est croissante.` },
+      { consigne: T`Pour approcher $I_{${b}}$ par une somme d'aires de rectangles, on complète la fonction Python suivante.` + codePy(["from math import log", "", "def aire(N):", `    h = ${b - 1} / N`, "    s = 0", "    for k in range(N):", "        x = 1 + k * h", "        s = s + ...", "    return s"]) + "Par quoi faut-il remplacer les pointillés ?", cap: "integrales",
+        attendu: qcm(r, `${a === 1 ? "" : a + " * "}log(x) / x**2 * h`, [[`${a === 1 ? "" : a + " * "}log(x) / x**2`, "L'aire d'un rectangle est hauteur × largeur : il manque la largeur h."], ["h", "C'est la largeur seule : il faut la multiplier par la hauteur f(x)."]]),
+        indices: ["Chaque rectangle a pour largeur h et pour hauteur f(x)."], correction: T`On ajoute l'aire du rectangle de largeur $h$ et de hauteur $f(x)$ : <code>s = s + ${a === 1 ? "" : a + " * "}log(x) / x**2 * h</code>.` },
+      { consigne: T`Une intégration par parties donne $I_n=${a === 1 ? "1" : a}-\dfrac{${aT}(1+\ln n)}{n}$. Quelle est la limite de $(I_n)$ ?`, cap: "primitives", attendu: LIM(String(a), [er("0", T`$\frac{1+\ln n}{n}\to0$ (croissances comparées) : il reste $${a}$.`), er("+\\infty", "La suite est croissante, mais majorée.")]), indices: [T`$\frac{\ln n}{n}\to0$ et $\frac1n\to0$.`], correction: T`$\frac{1+\ln n}{n}\to0$ donc $\lim I_n=${a}$.` }
+    ]
+  };
+});
+
+/* 35. Suite u(n+1) = 2c − c²/u(n) et équation différentielle (population d'une espèce invasive) */
+pbT("t-espece-invasive", "Une espèce invasive dans un étang", ["tspe"], "Suites, récurrence, algorithmique, équation différentielle", ["recurrence", "limites-suites", "equations-diff"], r => {
+  const [c, d] = r.choix([[2, .45], [2, .35], [2, .7], [3, .7], [3, .45], [3, .35], [5, .7], [5, .45], [5, .35]]), s = Math.round((c + d) * 100) / 100;
+  let u = 2 * c, n = 0; while (u >= s) { u = 2 * c - c * c / u; n++; }
+  const cT = c === 1 ? "" : String(c);
+  return {
+    contexte: T`Un étang est envahi par une espèce de poissons. On modélise leur nombre, en milliers, l'année $n$ par $u_n$, avec $u_0=${2 * c}$ et $u_{n+1}=h(u_n)$ où $h(x)=${2 * c}-\dfrac{${c * c}}{x}$ pour $x>0$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $u_1$.`, cap: "recurrence", attendu: N(texDec(Q(3 * c, 2)), "fini", [er(String(2 * c), "Applique h à u_0.")]), indices: [T`$u_1=${2 * c}-\frac{${c * c}}{${2 * c}}$`], correction: T`$u_1=${2 * c}-${texDec(Q(c, 2))}=${texDec(Q(3 * c, 2))}$` },
+      { consigne: T`On démontre par récurrence que $${c}\leqslant u_{n+1}\leqslant u_n\leqslant${2 * c}$ pour tout $n$. L'hérédité repose sur le fait que :`, cap: "recurrence",
+        attendu: qcm(r, T`$h$ est croissante sur $]0\,;+\infty[$ et $h(${c})=${c}$`, [[T`$h$ est décroissante sur $]0\,;+\infty[$`, T`$h'(x)=\frac{${c * c}}{x^2}>0$ : $h$ est croissante.`], [T`$h(x)>0$ pour tout $x$`, "La positivité ne conserve pas l'ordre des termes."]]),
+        indices: [T`$h'(x)=\frac{${c * c}}{x^2}$`], correction: T`$h$ est croissante et $h(${c})=${2 * c}-${c}=${c}$, $h(${2 * c})=${texDec(Q(3 * c, 2))}\leqslant${2 * c}$ : on applique $h$ à l'encadrement.` },
+      { consigne: T`La suite converge vers un réel $\ell$ qui vérifie $h(\ell)=\ell$. Quelle est la limite de $(u_n)$ ?`, cap: "limites-suites", attendu: LIM(String(c), [er("0", T`$\ell\geqslant${c}$ d'après l'encadrement.`), er(String(2 * c), T`$h(${2 * c})\neq${2 * c}$.`)]), indices: [T`$\ell=${2 * c}-\frac{${c * c}}{\ell}\iff\ell^2-${2 * c}\ell+${c * c}=0\iff(\ell-${c})^2=0$`], correction: T`$(\ell-${c})^2=0$ : $\ell=${c}$. Le nombre de poissons se stabilise vers $${c}$ milliers : l'espèce n'est pas éliminée.` },
+      { consigne: T`On pose $v_n=\dfrac{1}{u_n-${c}}$. On montre que $v_{n+1}=v_n+\dfrac{1}{${c}}$. La suite $(v_n)$ est :`, cap: "recurrence", attendu: qcm(r, T`arithmétique de raison $\frac{1}{${c}}$`, [[T`géométrique de raison $\frac{1}{${c}}$`, "On ajoute 1/c, on ne multiplie pas."], [T`arithmétique de raison $${c}$`, T`On ajoute $\frac{1}{${c}}$ à chaque étape.`]]), indices: [T`$v_{n+1}=v_n+\text{constante}$`], correction: T`$(v_n)$ est arithmétique de raison $\frac{1}{${c}}$, de premier terme $v_0=\frac{1}{${c}}$ : $v_n=\frac{n+1}{${c}}$ et $u_n=${c}+\frac{${c}}{n+1}$.` },
+      { consigne: "On considère la fonction Python suivante." + codePy(["def population(s):", `    u = ${2 * c}`, "    n = 0", "    while u >= s:", `        u = ${2 * c} - ${c * c} / u`, "        n = n + 1", "    return n"]) + T`Quelle valeur renvoie l'appel <code>population(${String(s)})</code> ?`, cap: "limites-suites",
+        attendu: N(String(n), "fini", [er(String(n - 1), T`Pour $n=${n - 1}$, $u_n=${c}+\frac{${c}}{${n}}\geqslant${decFr(s)}$.`)]),
+        indices: [T`$u_n=${c}+\frac{${c}}{n+1}<${decFr(s)}\iff\frac{${c}}{n+1}<${decFr(d)}$`], correction: T`$u_n<${decFr(s)}\iff n+1>\frac{${c}}{${decFr(d)}}\approx${arr(c / d, 2)}$ : la fonction renvoie $${n}$, première année où il y a moins de $${decFr(s)}$ milliers de poissons.` },
+      { consigne: T`Second modèle : le nombre de poissons $p(t)$ (en milliers, $t$ en années) vérifie $p'+p=${c}$ et $p(0)=${2 * c}$. Les solutions de $y'+y=${c}$ sont :`, cap: "equations-diff", attendu: qcm(r, T`$y(t)=Ce^{-t}+${c}$, $C\in\mathbb{R}$`, [[T`$y(t)=Ce^{t}+${c}$, $C\in\mathbb{R}$`, T`$y'=-y+${c}$ : l'exponentielle est $e^{-t}$.`], [T`$y(t)=Ce^{-t}$, $C\in\mathbb{R}$`, "Il manque la solution constante."]]), indices: [T`$y'=ay+b$ : solutions $Ce^{at}-\frac{b}{a}$.`], correction: T`$y'=-y+${c}$ : $y(t)=Ce^{-t}+${c}$.` },
+      { consigne: T`Exprime $p(t)$.`, cap: "equations-diff", attendu: FN(T`${cT}e^{-t}+${c}`, [er(T`${2 * c}e^{-t}+${c}`, T`$p(0)=C+${c}=${2 * c}$ : $C=${c}$.`)], { lettre: "t", prefixe: "p(t)=", points: [0, 1, 2, 3] }), indices: [T`$p(0)=C+${c}$`], correction: T`$C=${c}$ : $p(t)=${cT}e^{-t}+${c}$, qui tend aussi vers $${c}$ milliers.` }
+    ]
+  };
+});
+
+/* 36. f(x) = k ln(x² + 1) − mx : convexité, limites, variations, tangente */
+pbT("t-ln-x2-plus-1", "Un logarithme et une droite", ["tspe"], "Logarithme, convexité, limites, variations", ["logarithme", "convexite", "limites-fonctions", "derivee-composee"], r => {
+  const [k, m, rr] = r.choix([[5, 3, 3], [5, 4, 2], [17, 8, 4]]), d1 = k - m, mT = m === 1 ? "" : String(m);
+  return {
+    contexte: T`On considère la fonction $f$ définie sur $\mathbb{R}$ par $f(x)=${k}\ln\left(x^2+1\right)-${mT}x$. On admet que $f''(x)=\dfrac{${2 * k}\left(1-x^2\right)}{\left(x^2+1\right)^2}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Sur quel intervalle $f$ est-elle convexe ?`, cap: "convexite", attendu: { type: "intervalle", valeur: I(-1, 1, false, false), erreurs: [] }, indices: [T`$f''(x)$ a le signe de $1-x^2$.`], correction: T`$1-x^2\geqslant0\iff x\in[-1\,;1]$ : $f$ est convexe sur $[-1\,;1]$, concave ailleurs ; points d'inflexion en $-1$ et $1$.` },
+      { consigne: T`Détermine la limite de $f$ en $-\infty$.`, cap: "limites-fonctions", attendu: LIM("+\\infty", [er("-\\infty", T`En $-\infty$, $-${mT}x\to+\infty$.`)]), indices: [T`$\ln(x^2+1)\to+\infty$ et $-${mT}x\to+\infty$.`], correction: T`Les deux termes tendent vers $+\infty$ : $f(x)\to+\infty$ quand $x\to-\infty$.` },
+      { consigne: T`Pour $x>0$, $f(x)=x\left(${k}\dfrac{\ln(x^2+1)}{x}-${m}\right)$, et on admet que $\dfrac{\ln(x^2+1)}{x}\to0$ en $+\infty$. Détermine la limite de $f$ en $+\infty$.`, cap: "limites-fonctions", attendu: LIM("-\\infty", [er("+\\infty", T`La parenthèse tend vers $-${m}$.`)]), indices: ["La parenthèse tend vers −m, et x vers +∞."], correction: T`La parenthèse tend vers $-${m}$ et $x\to+\infty$ : $f(x)\to-\infty$.` },
+      { consigne: T`Calcule $f'(x)$ sous la forme d'un seul quotient.`, cap: "derivee-composee",
+        attendu: FN(T`\frac{-${mT}x^2+${2 * k}x-${m}}{x^2+1}`, [er(T`\frac{${2 * k}x}{x^2+1}`, T`N'oublie pas la dérivée de $-${mT}x$.`), er(T`\frac{${k}}{x^2+1}-${m}`, T`$(\ln u)'=\frac{u'}{u}$ avec $u'=2x$.`)], { prefixe: "f'(x)=", points: [-2, -1, 0, 1, 2] }),
+        indices: [T`$\left(\ln(x^2+1)\right)'=\frac{2x}{x^2+1}$`], correction: T`$f'(x)=\frac{${2 * k}x}{x^2+1}-${m}=\frac{-${mT}x^2+${2 * k}x-${m}}{x^2+1}$` },
+      { consigne: T`Résous $f'(x)=0$.`, cap: "derivee-composee", attendu: SOL(`${texQ(Q(1, rr))};${rr}`, [er(`${-rr};${texQ(Q(-1, rr))}`, "Vérifie les signes des racines.")]), indices: [T`$f'(x)=0\iff ${mT}x^2-${2 * k}x+${m}=0$ : discriminant.`], correction: T`$\Delta=${4 * k * k}-${4 * m * m}=${4 * k * k - 4 * m * m}$ ; racines $\frac{1}{${rr}}$ et $${rr}$.` },
+      { consigne: T`La fonction $f$ est :`, cap: "derivee-composee", attendu: qcm(r, T`décroissante, puis croissante sur $\left[\frac{1}{${rr}}\,;${rr}\right]$, puis décroissante`, [[T`croissante, puis décroissante sur $\left[\frac{1}{${rr}}\,;${rr}\right]$, puis croissante`, T`Le numérateur a pour coefficient de $x^2$ $-${m}<0$ : il est positif entre les racines.`], [T`croissante sur $\mathbb{R}$`, "f′ change de signe."]]), indices: ["Signe du trinôme du numérateur (coefficient de x² négatif)."], correction: T`$f'(x)\geqslant0$ entre $\frac{1}{${rr}}$ et $${rr}$, négative à l'extérieur.` },
+      { consigne: T`Donne l'équation réduite de la tangente au point d'abscisse 1.`, cap: "logarithme",
+        attendu: FN(T`${d1 === 1 ? "" : d1}x+${k}\ln(2)-${k}`, [er(T`${d1 === 1 ? "" : d1}x+${k}\ln(2)-${m}`, T`$y=f'(1)(x-1)+f(1)$ : développe $${d1}(x-1)$.`)], { prefixe: "y=" }), indices: [T`$f(1)=${k}\ln 2-${m}$ et $f'(1)=${d1}$.`], correction: T`$y=${d1}(x-1)+${k}\ln2-${m}=${d1 === 1 ? "" : d1}x+${k}\ln2-${k}$` }
+    ]
+  };
+});
+
+Object.entries({ "t-ln-sur-x2": "fonctions", "t-espece-invasive": "suites", "t-ln-x2-plus-1": "fonctions" })
   .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });

@@ -24,7 +24,7 @@ const UNI = [["−", "$-$"], ["⩾", "$\\geqslant$"], ["⩽", "$\\leqslant$"], [
   ["ℂ", "$\\mathbb{C}$"], ["ℝ", "$\\mathbb{R}$"], ["ℤ", "$\\mathbb{Z}$"], ["ℕ", "$\\mathbb{N}$"], ["↦", "$\\mapsto$"], ["⟺", "$\\iff$"], ["≡", "$\\equiv$"], ["√", "$\\surd$"], ["∫", "$\\int$"], ["∩", "$\\cap$"], ["∪", "$\\cup$"], ["∈", "$\\in$"], ["ᵃ", "\\textsuperscript{a}"], ["₅", "$_5$"], ["₆", "$_6$"]];
 function texte(t) {          // morceau de texte hors formule
   let s = String(t).replace(/\\/g, "\u0000").replace(/([%&#_])/g, "\\$1").replace(/\u0000/g, "\\textbackslash{}");
-  s = s.replace(/<strong>(.*?)<\/strong>/g, "\\textbf{$1}").replace(/<em>(.*?)<\/em>/g, "\\emph{$1}").replace(/<sup>(.*?)<\/sup>/g, "\\textsuperscript{$1}").replace(/<code>(.*?)<\/code>/g, "\\texttt{$1}").replace(/<[^>]+>/g, "");
+  s = s.replace(/<strong>(.*?)<\/strong>/g, "\\textbf{$1}").replace(/<em>(.*?)<\/em>/g, "\\emph{$1}").replace(/<sup>(.*?)<\/sup>/g, "\\textsuperscript{$1}").replace(/<code>(.*?)<\/code>/g, "\\texttt{$1}").replace(/<sub>(.*?)<\/sub>/g, "\\textsubscript{$1}").replace(/<[^>]+>/g, "");
   s = s.replace(/([A-Za-z0-9)])\^\(([^()]*)\)/g, "$1\\textsuperscript{$2}").replace(/([A-Za-z0-9)])\^([A-Za-z0-9]+)/g, "$1\\textsuperscript{$2}").replace(/\^/g, "\\textasciicircum{}");
   for (const [a, b] of UNI) s = s.split(a).join(b);
   return s.replace(/'/g, "'");
@@ -300,7 +300,7 @@ function erreursReperees(c) {      // messages d'erreur distincts produits par l
   const formes = new Set(), t = [...vus].filter(m => { const f = m.replace(/\$[^$]*\$/g, "").replace(/\d+/g, ""); return formes.has(f) ? false : formes.add(f); }).slice(0, 8);
   return t.length ? `\\begin{erreurs}\n${listeTex(t)}\n\\end{erreurs}\n` : "";
 }
-/* Deuxième partie de l'épreuve : deux exercices à plusieurs questions, 7 points chacun. */
+/* Deuxième partie de l'épreuve : deux ou trois exercices à plusieurs questions, 14 points en tout. */
 function sujet2(profil, graine, corrige, calc = false) {
   const r = Alea(graine), exos = sujetProblemes(r, profil).map(p => ({ p, g: p.gen(r) }));
   TAILLE_MAX = 5.8;
@@ -507,7 +507,7 @@ function livretEleve(niveau) {
   else if (niveau.startsWith("Première")) t += `\\chapitre[Un sujet au format de la première partie de l'épreuve anticipée de mathématiques. Pour en avoir d'autres, corrigés automatiquement, va dans l'onglet \\textbf{Bac} du site.]{Première \\textperiodcentered{} épreuve anticipée}{Un sujet blanc d'automatismes}\n` + sujet({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau], 2027, false);
   const PROF_T = { "Terminale": "tspe", "Maths expertes": "texp", "Maths complémentaires": "tcomp" }[niveau];
   if (PROF_T) t += `\\chapitre[Deux exercices à questions enchaînées, comme à l'épreuve écrite de terminale (calculatrice autorisée). Sur ta copie, justifie chaque réponse. Sur le site, onglet \\textbf{Bac}, puis \\textbf{Terminale} : d'autres exercices, corrigés question par question.]{Terminale \\textperiodcentered{} vers l'épreuve écrite}{Deux exercices longs}\n` + sujet2(PROF_T, 4027, false, true);
-  if (niveau.startsWith("Première")) t += `\\chapitre[Deux exercices au format de la deuxième partie de l'épreuve (14 points). Sur ta copie, justifie chaque réponse. Sur le site, onglet \\textbf{Bac}, puis \\textbf{Exercices} : d'autres sujets, corrigés question par question.]{Première \\textperiodcentered{} épreuve anticipée}{Deuxième partie : exercices}\n` + sujet2({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau], 3027, false);
+  if (niveau.startsWith("Première")) t += `\\chapitre[Les exercices au format de la deuxième partie de l'épreuve (14 points). Sur ta copie, justifie chaque réponse. Sur le site, onglet \\textbf{Bac}, puis \\textbf{Exercices} : d'autres sujets, corrigés question par question.]{Première \\textperiodcentered{} épreuve anticipée}{Deuxième partie : exercices}\n` + sujet2({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau], 3027, false);
   return t + "\\end{document}\n";
 }
 const sujetsCorriges = () => `\\chapitre[Trois sujets au format par défaut, un par enseignement. Le sujet de spécialité est celui du livret de l'élève : son corrigé est ici.]{Première \\textperiodcentered{} épreuve anticipée}{Sujets blancs corrigés}\n` +

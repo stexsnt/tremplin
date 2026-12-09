@@ -1,6 +1,6 @@
 "use strict";
 /* Exercices à plusieurs questions enchaînées (problemes.js), pour deux examens :
-   - première : deuxième partie de l'épreuve anticipée (#/epreuve2), sans calculatrice, exercices de 7 points ;
+   - première : deuxième partie de l'épreuve anticipée (#/epreuve2), sans calculatrice, deux ou trois exercices (14 points) ;
    - terminale : épreuve écrite de spécialité et options (#/terminale), calculatrice autorisée, exercices de 5 points.
    Page d'accueil de l'examen : choix de l'enseignement, sujet blanc, version papier, liste des exercices.
    #/<route>/<id> : un exercice en entraînement, question par question, avec indices et corrections. */
@@ -11,7 +11,7 @@ const EXAMENS = {
     profils: PROFILS, defaut: () => (S.bac && S.bac.profil2) || PROFIL_NIVEAU[niveauCourant()] || (S.bac && S.bac.reglages && S.bac.reglages.profil) || "spe",
     surTitre: "Première · épreuve anticipée de mathématiques", titre: "Deuxième partie : exercices", nomSujet: "Sujet blanc de deuxième partie", feuille: "Épreuve anticipée de mathématiques · Deuxième partie",
     intro: "La deuxième partie est notée sur <strong>14 points</strong> : deux ou trois exercices indépendants, à plusieurs questions qui s'enchaînent, <strong>sans calculatrice</strong> (une aide au calcul est donnée quand il le faut). Sur ta copie, chaque réponse doit être justifiée ; ici, Tremplin vérifie tes résultats, question par question.",
-    sujet: "Deux exercices tirés au hasard, 7 points chacun. Tu réponds à tout, puis tu rends ta copie : correction et note sur 14.",
+    sujet: "Deux ou trois exercices tirés au hasard (7 + 7, 5 + 5 + 4, 6 + 4 + 4… comme dans les sujets de 2026), 14 points en tout. Tu réponds à tout, puis tu rends ta copie : correction et note sur 14.",
     consigne: "Calculatrice interdite. Les exercices sont indépendants ; dans un exercice, tu peux utiliser le résultat d'une question précédente, même si tu ne l'as pas trouvé. Sur une vraie copie, chaque réponse serait justifiée."
   },
   terminale: {
@@ -58,7 +58,7 @@ function pageExamen(z, ex, id) {
       <div class="actions"><button class="btn grand" id="sujet2">Commencer un sujet blanc</button>${ex.complet && ex.complet.profils.includes(prof) ? `<button class="btn secondaire grand" id="sujet4">${ex.complet.bouton}</button>` : ""}</div>
       ${ex.complet && ex.complet.profils.includes(prof) ? `<p class="muet">${ex.complet.texte}</p>` : ""}
       <details class="papier-reglage"><summary>Version papier, pour la classe</summary>
-        <p class="muet">Tremplin tire un ou plusieurs sujets différents (A, B, C…) de deux exercices, avec de la place pour rédiger, et leurs corrigés.</p>
+        <p class="muet">Tremplin tire un ou plusieurs sujets différents (A, B, C…) de deux ou trois exercices, avec de la place pour rédiger, et leurs corrigés.</p>
         <div class="actions">${ex.complet && ex.complet.profils.includes(prof) ? `<label for="format2" class="en-ligne">Format</label><select id="format2"><option value="${ex.nb}">${ex.nb} exercices</option><option value="${ex.complet.nb}">${ex.complet.nb} exercices (sujet complet)</option></select>` : ""}<label for="variantes2" class="en-ligne">Sujets différents</label><select id="variantes2">${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === 2 ? "selected" : ""}>${n}</option>`).join("")}</select>
         <label class="case"><input type="checkbox" id="avec-corrige2" checked> <span>avec le corrigé</span></label>
         <button class="btn secondaire" type="button" id="papier2">Préparer la version papier</button></div>
@@ -156,7 +156,7 @@ function papier2(z, ex, prof, n, avecCorrige, nb = ex.nb) {
       : `<li><div class="enonce">${rendre(q.consigne)}</div>${q.attendu.type === "qcm" ? `<p class="choix-papier">${q.attendu.choix.map(c => `<span>☐ ${rendre(c)}</span>`).join("")}</p>` : ""}<div class="lignes-redac" aria-hidden="true"><span></span><span></span>${q.attendu.type === "qcm" ? "" : "<span></span>"}</div></li>`).join("")}</ol></section>`;
   z.innerHTML = `<div class="barre-papier"><button class="btn" id="imprimer">Imprimer</button><button class="btn secondaire" id="retirer">Nouveaux tirages</button><a class="btn lien" href="#/${ex.route}">Retour</a>
       <p class="muet">${pluriel(n, "sujet")} de ${nb} exercices${avecCorrige ? ", suivis des corrigés" : ""}. Chaque sujet tient en général sur ${nb > 2 ? "quatre" : "deux"} pages.</p></div>
-    ${sujets.map((sj, k) => `<section class="feuille">${entete(k, false)}<p class="consigne-papier">Les ${nb > 2 ? `${nb} exercices` : "deux exercices"} sont indépendants. Toute réponse doit être justifiée.</p>${sj.map((x, e) => exo(x, e, false)).join("")}</section>`).join("")}
+    ${sujets.map((sj, k) => `<section class="feuille">${entete(k, false)}<p class="consigne-papier">Les ${sj.length} exercices sont indépendants. Toute réponse doit être justifiée.</p>${sj.map((x, e) => exo(x, e, false)).join("")}</section>`).join("")}
     ${avecCorrige ? sujets.map((sj, k) => `<section class="feuille corrige">${entete(k, true)}${sj.map((x, e) => exo(x, e, true)).join("")}</section>`).join("") : ""}`;
   $("#imprimer", z).onclick = () => window.print();
   $("#retirer", z).onclick = () => papier2(z, ex, prof, n, avecCorrige, nb);

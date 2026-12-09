@@ -127,6 +127,13 @@ const FAMILLES = [
       if (c === 2) { const v = r.choix([18, 36, 54, 72, 90, 108, 144]); return { enonce: `Une voiture roule à ${v} km/h. Quelle est sa vitesse en m/s ?`, attendu: N(String(v / 3.6), "fini", [er(String(v * 1000 / 60), "Une heure compte 3 600 secondes.")], { suffixe: T`\text{ m/s}` }), correction: T`$${v}$ km/h $=\frac{${v}\,000\text{ m}}{3\,600\text{ s}}=${v / 3.6}$ m/s` }; }
       if (c === 3) { const a = r.choix([Q(1, 4), Q(3, 2), Q(1, 2), Q(2), Q(3, 4), Q(1, 10)]); return { enonce: T`Convertis $${texDec(a)}$ m² en cm².`, attendu: N(texDec(qMul(a, Q(10000))), "fini", [er(texDec(qMul(a, Q(100))), T`$1\text{ m}=100\text{ cm}$, donc $1\text{ m}^2=100\times100=10\,000\text{ cm}^2$.`)], { suffixe: T`\text{ cm}^2` }), correction: T`$${texDec(a)}\times10\,000=${texDec(qMul(a, Q(10000)))}$ cm²` }; }
       const l = r.choix([Q(3, 2), Q(1, 4), Q(5, 2), Q(3, 4), Q(1, 5)]); return { enonce: T`Convertis $${texDec(l)}$ L en cL.`, attendu: N(texDec(qMul(l, Q(100))), "fini", [er(texDec(qMul(l, Q(1000))), "1 L = 100 cL (et 1 000 mL).")], { suffixe: T`\text{ cL}` }), correction: T`$${texDec(l)}\times100=${texDec(qMul(l, Q(100)))}$ cL` };
+    } },
+    { f(r) {                     // conversions de volumes et débits (sujets 2026)
+      const c = r.ent(0, 2);
+      if (c === 0) { const v = r.choix([Q(3, 2), Q(5, 2), Q(1, 4), Q(12), Q(7, 10), Q(2)]); return { enonce: T`Convertis $${texDec(v)}$ cm³ en mm³.`, attendu: N(texDec(qMul(v, Q(1000))), "fini", [er(texDec(qMul(v, Q(100))), T`$1\text{ cm}=10\text{ mm}$, donc $1\text{ cm}^3=10^3=1\,000\text{ mm}^3$.`), er(texDec(qMul(v, Q(10))), T`Un volume : on multiplie par $10^3$, pas par 10.`)], { suffixe: T`\text{ mm}^3` }), correction: T`$1\text{ cm}^3=1\,000\text{ mm}^3$ : $${texDec(v)}\times1\,000=${milliers(qVal(qMul(v, Q(1000))))}$ mm³` }; }
+      if (c === 1) { const v = r.choix([Q(3, 2), Q(5, 2), Q(1, 4), Q(2), Q(3, 4), Q(1, 2)]); return { enonce: T`Un aquarium contient $${texDec(v)}$ m³ d'eau. Combien de litres cela fait-il ?`, attendu: N(texDec(qMul(v, Q(1000))), "fini", [er(texDec(qMul(v, Q(100))), T`$1\text{ m}^3=1\,000\text{ dm}^3=1\,000$ L.`)], { suffixe: T`\text{ L}` }), correction: T`$1\text{ m}^3=1\,000$ L : $${texDec(v)}\times1\,000=${milliers(qVal(qMul(v, Q(1000))))}$ L` }; }
+      const [im, mn] = r.choix([[3600, 2], [1440, 1], [7200, 5], [2400, 4], [1800, 1], [4800, 2]]), d = im / (60 * mn);
+      return { enonce: `Une caméra enregistre ${milliers(im).replace("\\,", " ")} images en ${mn} minute${mn > 1 ? "s" : ""}. Combien d'images enregistre-t-elle par seconde ?`, attendu: N(String(d), "fini", [er(String(im / mn), "Ça, c'est le nombre d'images par minute : une minute compte 60 secondes.")].filter(e => e.valeur !== String(d))), correction: T`$${mn}$ min $=${60 * mn}$ s et $\frac{${milliers(im)}}{${60 * mn}}=${d}$ images par seconde.` };
     } }
   ]
 },
@@ -269,6 +276,13 @@ const FAMILLES = [
       const I = { a: Q(g[0][0]), b: Q(d[0][0]), ao: true, bo: true };
       return { enonce: `Sur quel intervalle la fonction $f$ est-elle strictement positive ?` + repere({ xmin: -4, xmax: 5, ymin: -5, ymax: 6 }, (X, Y) => courbe(pts, X, Y, "𝒞f"), "Courbe de la fonction f"),
         attendu: { type: "intervalle", valeur: I, erreurs: [{ valeur: { ...I, ao: false, bo: false }, msg: "« Strictement positive » : là où f s'annule, elle n'est pas positive strictement, crochets ouverts." }] }, correction: T`La courbe est strictement au-dessus de l'axe des abscisses entre ${g[0][0]} et ${d[0][0]} : $f(x)>0$ pour $x\in${texIntervalle(I)}$.` };
+    } },
+    { f(r) {                     // point d'une parabole donnée sous forme canonique (sujets 2026)
+      const a = r.nz(-3, 3), al = r.nz(-4, 4), be = r.ent(-5, 5), x0 = r.hors(-3, 3, [al]), y0 = a * (x0 - al) ** 2 + be;
+      const ft = T`${a === 1 ? "" : a === -1 ? "-" : a}(x${plusT(-al)})^2${plusT(be)}`;
+      const faux = [y0 + 2 * a * (x0 - al) * (x0 - al) === y0 ? y0 + 1 : a * (x0 + al) ** 2 + be, a * (x0 - al) + be, (a * (x0 - al)) ** 2 + be].filter((v, i, t) => v !== y0 && t.indexOf(v) === i).slice(0, 3);
+      if (faux.length < 2) return this.f(r);
+      return { enonce: T`On considère la fonction $f$ définie par $f(x)=${ft}$. Le point de sa courbe d'abscisse $${x0}$ a pour ordonnée :`, attendu: qcm(r, `$${y0}$`, faux.map(v => [`$${v}$`, T`Calcule dans l'ordre : $x-${par(al)}$, puis le carré, puis $\times${par(a)}$, puis $${plusT(be) || "+0"}$.`])), correction: T`$f(${x0})=${a === 1 ? "" : a === -1 ? "-" : a + T`\times`}(${x0}${plusT(-al)})^2${plusT(be)}=${a === 1 ? "" : a === -1 ? "-" : a + T`\times`}${(x0 - al) ** 2}${plusT(be)}=${y0}$` };
     } }
   ]
 },
@@ -309,6 +323,13 @@ const FAMILLES = [
       const k = r.oui();
       return { enonce: `Le diagramme donne le nombre de frères et sœurs des élèves d'un groupe. ${k ? "Combien d'élèves compte ce groupe ?" : `Quelle est la fréquence, en %, des élèves ayant ${cats[i]} frère${i > 1 ? "s" : ""} ou sœur${i > 1 ? "s" : ""} ?`}` + barres(cats, eff, "nombre de frères et sœurs"),
         attendu: k ? N(String(tot)) : N(texDec(f), "fini", [er(String(eff[i]), "Ça, c'est l'effectif. La fréquence est l'effectif divisé par l'effectif total.")], { pourcent: true, suffixe: T`\,\%` }), correction: k ? `${eff.join(" + ")} = ${tot} élèves.` : `Effectif ${eff[i]}, total ${tot} : ${eff[i]} / ${tot} = ${txtDec(Q(eff[i], tot))}, soit ${txtDec(f)} %.` };
+    } },
+    { f(r) {                     // effet d'une valeur extrême sur la moyenne et la médiane (sujets 2026)
+      const base = r.melange([8, 9, 10, 11, 12].map(v => v + r.ent(-1, 1))).slice(0, 5).sort((x, y) => x - y), big = r.choix([40, 50, 60]);
+      const s0 = base.reduce((t, v) => t + v, 0), m0 = Q(s0, 5), m1 = Q(s0 - base[4] + big, 5);
+      return { enonce: T`Dans la série $${base.join("\\,;")}$, on remplace la plus grande valeur, $${base[4]}$, par $${big}$. Que se passe-t-il ?`,
+        attendu: qcm(r, "la moyenne augmente, la médiane ne change pas", [["la moyenne et la médiane augmentent", "La médiane est la valeur du milieu de la série rangée : elle ne bouge pas."], ["la médiane augmente, la moyenne ne change pas", "La somme des valeurs augmente : la moyenne aussi."], ["rien ne change", "La somme des valeurs change, donc la moyenne aussi."]]),
+        correction: T`La médiane reste $${base[2]}$ (valeur du milieu) ; la moyenne passe de $${texDec(m0)}$ à $${texDec(m1)}$ : une valeur extrême influence la moyenne, pas la médiane.` };
     } }
   ]
 },
@@ -669,12 +690,12 @@ const PROGRAMME_AUTOMATISMES = [
    Les programmes de première ajoutent leur liste à celle de seconde : l'épreuve porte sur les deux.
    Un tableau par famille, dans l'ordre de ses générateurs (tests/verifier.js contrôle les longueurs). */
 const NIVEAUX_GENS = {
-  numerique: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+  numerique: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
   algebrique: [2, 2, 2, 2, 2, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2],
   proportions: [2, 2, 2, 2, 2],
   evolutions: [2, 1, 1, 1, 1, 1, 2],
-  fonctions: [2, 2, 1, 1, 1, 1, 2, 1, 2, 2, 2, 2],
-  statistiques: [2, 2, 2, 2, 2, 2, 2, 2, 2],
+  fonctions: [2, 2, 1, 1, 1, 1, 2, 1, 2, 2, 2, 2, 1],
+  statistiques: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
   probabilites: [2, 2, 2, 1, 1, 2, 2],
   geometrie: [2, 2, 2, 2, 2, 2, 2, 2]
 };

@@ -873,3 +873,18 @@ label.eteint { opacity: .4; }
 }
 /* Nom de fonction Python dans une phrase */
 :not(pre) > code { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: .86em; background: #eef1f6; color: #172033; padding: .05em .3em; border-radius: 4px; }
+/* Bilan sur téléphone : colonnes resserrées, pas de défilement horizontal */
+@media (max-width: 560px) {
+  .table-bilan { font-size: .8rem; }
+  .table-bilan th, .table-bilan td { padding: .35rem .25rem; }
+  .table-bilan thead th { font-size: .66rem; letter-spacing: 0; }
+  .table-bilan thead th:nth-child(2) { width: 5.6rem; } .table-bilan thead th:nth-child(3) { width: 4.4rem; } .table-bilan thead th:nth-child(4) { width: 4.4rem; }
+  .table-bilan td:nth-child(n+3) { white-space: normal; }
+}
+/* Sur téléphone, un contenu large (formule longue, figure, tableau) défile dans son bloc, jamais toute la page */
+.liste-copie { grid-template-columns: minmax(0, 1fr); }
+.liste-copie > li { min-width: 0; }
+@media (max-width: 560px) {
+  .q-copie .enonce, .question .enonce, .contexte-pb, .feuille, .corrige-q, .correction { overflow-x: auto; overflow-y: hidden; }
+  svg.graphe { max-width: 100%; height: auto; }
+}

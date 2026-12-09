@@ -5,8 +5,10 @@
 // Usage : node tests/verifier.js   (code de sortie 1 en cas d'échec)
 const fs = require("fs"), path = require("path");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
-const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("capacites-graphiques.js") + src("automatismes.js") + src("problemes.js") + src("problemes-terminale.js") + src("objectifs.js") + "; return { PROBLEMES, OBJECTIFS, verifier, lire, Q, CAPACITES, DOMAINES, Alea, FAMILLES, PROFILS, composerSujet, NIVEAUX_GENS };")();
-const { PROBLEMES, OBJECTIFS, verifier, CAPACITES, DOMAINES, Alea, Q, FAMILLES, PROFILS, composerSujet } = M;
+const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("capacites-graphiques.js") + src("automatismes.js") + src("problemes.js") + src("problemes-terminale.js") + src("objectifs.js") + "; return { PROBLEMES, OBJECTIFS, verifier, lire, Q, CAPACITES, DOMAINES, Alea, FAMILLES, PROFILS, composerSujet, NIVEAUX_GENS, sujetProblemes };")();
+const { PROBLEMES, OBJECTIFS, verifier, CAPACITES, DOMAINES, Alea, Q, FAMILLES, PROFILS, composerSujet, sujetProblemes } = M;
+/* Sujets de deuxième partie de première : 14 points, deux ou trois exercices distincts. */
+for (const prof of ["spe", "spec", "techno"]) { const tailles = new Set(); for (let k = 1; k <= 200; k++) { const sj = sujetProblemes(Alea(k), prof); tailles.add(sj.length); const tot = sj.reduce((t, p) => t + p.points, 0); if (tot !== 14 || new Set(sj).size !== sj.length) { console.log("ECHEC sujet de première", prof, sj.map(p => p.id + ":" + p.points).join(" ")); process.exitCode = 1; break; } } console.log(`sujets de première ${prof} : ${[...tailles].sort().join(" ou ")} exercices, 14 points`); }
 
 let echecs = 0, avert = 0;
 const echec = (...m) => { echecs++; if (echecs < 60) console.log("ECHEC", ...m); };
