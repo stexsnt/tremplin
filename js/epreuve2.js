@@ -18,9 +18,10 @@ const EXAMENS = {
     route: "terminale", cle: "profilT", dernier: "dernierT", nb: 2, total: 10, calc: true,
     profils: { tspe: { court: "Spécialité", detail: "Épreuve écrite de terminale" }, tcomp: { court: "Maths complémentaires", detail: "Option de terminale" }, texp: { court: "Maths expertes", detail: "Option de terminale" } },
     defaut: () => (S.bac && S.bac.profilT) || { "Maths expertes": "texp", "Maths complémentaires": "tcomp" }[niveauCourant()] || "tspe",
-    surTitre: "Terminale · vers l'épreuve écrite", titre: "Exercices de terminale", nomSujet: "Demi-sujet blanc", feuille: "Mathématiques · Terminale · Exercices",
+    surTitre: "Terminale · vers l'épreuve écrite", titre: "Exercices de terminale", nomSujet: "Sujets blancs", feuille: "Mathématiques · Terminale · Exercices",
     intro: "L'épreuve écrite de spécialité dure <strong>4 heures</strong>, <strong>calculatrice autorisée</strong> : quatre exercices indépendants d'environ 5 points, dont les questions s'enchaînent. Les options maths expertes et maths complémentaires sont évaluées en classe, sur des exercices du même type. Sur ta copie, chaque réponse doit être justifiée ; ici, Tremplin vérifie tes résultats, question par question.",
-    sujet: "Deux exercices tirés au hasard, 5 points chacun, à faire en 2 heures environ : la moitié d'un sujet. Tu réponds à tout, puis tu rends ta copie : correction et note sur 10.",
+    sujet: "Demi-sujet : deux exercices tirés au hasard, 5 points chacun, à faire en 2 heures environ. Tu réponds à tout, puis tu rends ta copie : correction et note sur 10.",
+    complet: { nb: 4, profils: ["tspe"], bouton: "Sujet complet : 4 exercices, 4 heures", texte: "Le sujet complet compte quatre exercices de 5 points, un par grand thème (probabilités, géométrie dans l'espace, étude de fonction, suites ou équations différentielles), noté sur 20, comme à l'épreuve écrite." },
     consigne: "Calculatrice autorisée. Les exercices sont indépendants ; dans un exercice, tu peux utiliser le résultat d'une question précédente, même si tu ne l'as pas trouvé. Sur une vraie copie, chaque réponse serait justifiée. Donne les valeurs arrondies quand l'énoncé le demande."
   }
 };
@@ -54,14 +55,15 @@ function pageExamen(z, ex, id) {
     <section class="bloc-sujet2">
       <h2>${ex.nomSujet}</h2>
       <p>${ex.sujet}</p>
-      <div class="actions"><button class="btn grand" id="sujet2">Commencer un sujet blanc</button></div>
+      <div class="actions"><button class="btn grand" id="sujet2">Commencer un sujet blanc</button>${ex.complet && ex.complet.profils.includes(prof) ? `<button class="btn secondaire grand" id="sujet4">${ex.complet.bouton}</button>` : ""}</div>
+      ${ex.complet && ex.complet.profils.includes(prof) ? `<p class="muet">${ex.complet.texte}</p>` : ""}
       <details class="papier-reglage"><summary>Version papier, pour la classe</summary>
         <p class="muet">Tremplin tire un ou plusieurs sujets différents (A, B, C…) de deux exercices, avec de la place pour rédiger, et leurs corrigés.</p>
-        <div class="actions"><label for="variantes2" class="en-ligne">Sujets différents</label><select id="variantes2">${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === 2 ? "selected" : ""}>${n}</option>`).join("")}</select>
+        <div class="actions">${ex.complet && ex.complet.profils.includes(prof) ? `<label for="format2" class="en-ligne">Format</label><select id="format2"><option value="${ex.nb}">${ex.nb} exercices</option><option value="${ex.complet.nb}">${ex.complet.nb} exercices (sujet complet)</option></select>` : ""}<label for="variantes2" class="en-ligne">Sujets différents</label><select id="variantes2">${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === 2 ? "selected" : ""}>${n}</option>`).join("")}</select>
         <label class="case"><input type="checkbox" id="avec-corrige2" checked> <span>avec le corrigé</span></label>
         <button class="btn secondaire" type="button" id="papier2">Préparer la version papier</button></div>
       </details>
-      ${dernier ? `<p class="muet">Dernier sujet blanc : ${noteTxt(dernier.s)}/${ex.total}, le ${dateFr(dernier.d)}.</p>` : ""}
+      ${dernier ? `<p class="muet">Dernier sujet blanc : ${noteTxt(dernier.s)}/${dernier.t || ex.total}, le ${dateFr(dernier.d)}.</p>` : ""}
     </section>
     <h2>S'entraîner exercice par exercice</h2>
     <p class="muet">Les nombres changent à chaque fois. Indices et correction à chaque question.</p>
@@ -69,7 +71,8 @@ function pageExamen(z, ex, id) {
   </div>`;
   z.querySelectorAll('[name="profil-ex"]').forEach(i => i.onchange = () => { S.bac = Object.assign(S.bac || {}, { [ex.cle]: i.value }); sauver(); pageExamen(z, ex); });
   $("#sujet2", z).onclick = () => sujet2(z, ex, prof);
-  $("#papier2", z).onclick = () => papier2(z, ex, prof, +$("#variantes2", z).value, $("#avec-corrige2", z).checked);
+  if ($("#sujet4", z)) $("#sujet4", z).onclick = () => sujet2(z, ex, prof, ex.complet.nb);
+  $("#papier2", z).onclick = () => papier2(z, ex, prof, +$("#variantes2", z).value, $("#avec-corrige2", z).checked, $("#format2", z) ? +$("#format2", z).value : ex.nb);
 }
 V.epreuve2 = (z, id) => pageExamen(z, EXAMENS.premiere, id);
 V.terminale = (z, id) => pageExamen(z, EXAMENS.terminale, id);
@@ -107,10 +110,10 @@ function exercicePb(z, p) {
 }
 
 /* Sujet blanc : deux exercices en mode copie, corrigés quand l'élève rend sa copie. */
-function sujet2(z, ex, prof) {
-  const r = Alea(graine()), exos = sujetProblemes(r, prof, ex.nb).map(p => ({ p, g: p.gen(r) })), t0 = Date.now();
+function sujet2(z, ex, prof, nb = ex.nb) {
+  const r = Alea(graine()), exos = sujetProblemes(r, prof, nb).map(p => ({ p, g: p.gen(r) })), t0 = Date.now(), TOT = exos.reduce((t, x) => t + x.p.points, 0);
   z.innerHTML = `<div class="etroit copie">
-    <div class="barre-copie"><span><strong>${ex.profils[prof].court}</strong> · ${ex.total} points</span><span class="chrono-copie" id="chrono2" role="timer" aria-live="off"></span><button class="btn" id="rendre-pb">Rendre ma copie</button></div>
+    <div class="barre-copie"><span><strong>${ex.profils[prof].court}</strong> · ${TOT} points</span><span class="chrono-copie" id="chrono2" role="timer" aria-live="off"></span><button class="btn" id="rendre-pb">Rendre ma copie</button></div>
     <h1>Exercices</h1>
     <p class="consigne">${ex.consigne}</p>
     ${exos.map(({ p, g }, e) => `<section class="exo-copie"><h2>Exercice ${e + 1} <small>(${p.points} points)</small> · ${p.titre}</h2>${boiteContexte(g)}<ol class="liste-copie" data-exo="${e}"></ol></section>`).join("")}
@@ -125,17 +128,17 @@ function sujet2(z, ex, prof) {
     try { if (window.mathVirtualKeyboard) mathVirtualKeyboard.hide(); } catch (e) { /* rien */ }
     const parExo = exos.map(({ p, g }, e) => { const et = qs[e].map(q => q.corriger()); return { p, g, et, pts: et.filter(x => x === "juste").length * qVal(pointsQ(p, g)) }; });
     const total = arrondiQuart(parExo.reduce((t, x) => t + x.pts, 0));
-    S.bac = Object.assign(S.bac || {}, { [ex.dernier]: { s: total, d: aujourdhui(), p: prof } }); sauver();
+    S.bac = Object.assign(S.bac || {}, { [ex.dernier]: { s: total, t: TOT, d: aujourdhui(), p: prof } }); sauver();
     const revoir = [...new Set(parExo.flatMap(x => x.g.questions.filter((q, i) => x.et[i] !== "juste" && q.cap).map(q => q.cap)))].filter(id => capParId(id));
     const bilan = document.createElement("section"); bilan.className = "bilan-copie";
-    bilan.innerHTML = `<h2>${noteTxt(total)} / ${ex.total} points</h2>
+    bilan.innerHTML = `<h2>${noteTxt(total)} / ${TOT} points</h2>
       <p>${parExo.map((x, e) => `Exercice ${e + 1} : ${noteTxt(x.pts)}/${x.p.points}`).join(" · ")}</p>
       <p class="muet">Chaque question juste rapporte sa part des points de l'exercice. La correction est sous chaque question.</p>
       ${revoir.length ? `<p>À retravailler sur Tremplin : ${revoir.map(id => `<a href="#/cap/${id}">${capParId(id).court}</a>`).join(" · ")}</p>` : ""}
       <div class="actions"><button class="btn" id="encore2">Un nouveau sujet</button><a class="btn secondaire" href="#/${ex.route}">Retour</a></div>`;
     $(".barre-copie", z).replaceWith(bilan);
     $("#rendre-pb2", z).closest(".actions").remove();
-    $("#encore2", z).onclick = () => sujet2(z, ex, prof);
+    $("#encore2", z).onclick = () => sujet2(z, ex, prof, nb);
     window.scrollTo(0, 0);
   };
   $("#rendre-pb", z).onclick = rendre2; $("#rendre-pb2", z).onclick = rendre2;
@@ -143,19 +146,19 @@ function sujet2(z, ex, prof) {
 }
 
 /* Version papier : n sujets différents de deux exercices, lignes pour rédiger, puis les corrigés. */
-function papier2(z, ex, prof, n, avecCorrige) {
-  const r = Alea(graine()), L = "ABCD", sujets = Array.from({ length: n }, () => sujetProblemes(r, prof, ex.nb).map(p => ({ p, g: p.gen(r) })));
+function papier2(z, ex, prof, n, avecCorrige, nb = ex.nb) {
+  const r = Alea(graine()), L = "ABCD", sujets = Array.from({ length: n }, () => sujetProblemes(r, prof, nb).map(p => ({ p, g: p.gen(r) }))), TOT = sujets[0].reduce((t, x) => t + x.p.points, 0);
   const entete = (k, corr) => `<header class="tete-feuille"><p class="titre-feuille">${ex.feuille}${corr ? " · Corrigé" : ""}</p>
-    <p><strong>Sujet ${L[k]}</strong> · ${ex.profils[prof].court} · ${ex.total} points · calculatrice ${ex.calc ? "autorisée" : "interdite"}</p>
+    <p><strong>Sujet ${L[k]}</strong> · ${ex.profils[prof].court} · ${TOT} points · calculatrice ${ex.calc ? "autorisée" : "interdite"}</p>
     ${corr ? "" : `<p class="identite">Nom : <span></span> Prénom : <span></span> Classe : <span class="court"></span></p>`}</header>`;
   const exo = ({ p, g }, e, corr) => `<section class="exo-papier"><h2>Exercice ${e + 1} <small>(${p.points} points)</small></h2>${corr ? "" : `<div class="contexte-papier">${rendre(g.contexte)}</div>${g.aide ? `<p class="aide-calcul"><strong>Aide au calcul</strong> ${rendre(g.aide)}</p>` : ""}`}
     <ol class="questions-papier">${g.questions.map(q => corr ? `<li><p class="rep-attendue"><strong>Réponse :</strong> ${texReponse(q.attendu)}</p><div class="detail">${rendre(q.correction || "")}</div></li>`
       : `<li><div class="enonce">${rendre(q.consigne)}</div>${q.attendu.type === "qcm" ? `<p class="choix-papier">${q.attendu.choix.map(c => `<span>☐ ${rendre(c)}</span>`).join("")}</p>` : ""}<div class="lignes-redac" aria-hidden="true"><span></span><span></span>${q.attendu.type === "qcm" ? "" : "<span></span>"}</div></li>`).join("")}</ol></section>`;
   z.innerHTML = `<div class="barre-papier"><button class="btn" id="imprimer">Imprimer</button><button class="btn secondaire" id="retirer">Nouveaux tirages</button><a class="btn lien" href="#/${ex.route}">Retour</a>
-      <p class="muet">${pluriel(n, "sujet")} de deux exercices${avecCorrige ? ", suivis des corrigés" : ""}. Chaque sujet tient en général sur deux pages.</p></div>
-    ${sujets.map((sj, k) => `<section class="feuille">${entete(k, false)}<p class="consigne-papier">Les deux exercices sont indépendants. Toute réponse doit être justifiée.</p>${sj.map((x, e) => exo(x, e, false)).join("")}</section>`).join("")}
+      <p class="muet">${pluriel(n, "sujet")} de ${nb} exercices${avecCorrige ? ", suivis des corrigés" : ""}. Chaque sujet tient en général sur ${nb > 2 ? "quatre" : "deux"} pages.</p></div>
+    ${sujets.map((sj, k) => `<section class="feuille">${entete(k, false)}<p class="consigne-papier">Les ${nb > 2 ? `${nb} exercices` : "deux exercices"} sont indépendants. Toute réponse doit être justifiée.</p>${sj.map((x, e) => exo(x, e, false)).join("")}</section>`).join("")}
     ${avecCorrige ? sujets.map((sj, k) => `<section class="feuille corrige">${entete(k, true)}${sj.map((x, e) => exo(x, e, true)).join("")}</section>`).join("") : ""}`;
   $("#imprimer", z).onclick = () => window.print();
-  $("#retirer", z).onclick = () => papier2(z, ex, prof, n, avecCorrige);
+  $("#retirer", z).onclick = () => papier2(z, ex, prof, n, avecCorrige, nb);
   window.scrollTo(0, 0);
 }

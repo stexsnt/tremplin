@@ -261,3 +261,191 @@ pbT("x-markov", "Un abonnement à deux formules", ["texp"], "Matrices, chaînes 
     ]
   };
 });
+
+/* ===================== Exercices inspirés de l'analyse des sujets de spécialité 2026 =====================
+   Structures relevées dans les annales (APMEP) ; énoncés, contextes et nombres propres à Tremplin. */
+const vraiFaux = (vrai, msg) => ({ type: "qcm", choix: ["Vrai", "Faux"], valeur: vrai ? 0 : 1, erreurs: [{ valeur: vrai ? 1 : 0, msg }] });
+const premierN = (f, max = 500) => { let n = 0; while (!f(n) && n < max) n++; return n; };
+
+/* 10. Probabilités complètes : arbre, Bayes, binomiale, seuil, Bienaymé-Tchebychev */
+pbT("t-probas", "Une chaîne de fabrication", ["tspe"], "Probabilités conditionnelles, binomiale, concentration", ["proba-cond", "probas-totales", "loi-binomiale", "somme-va"], r => {
+  const pa = r.choix([Q(6, 10), Q(7, 10), Q(65, 100)]), da = r.choix([Q(2, 100), Q(3, 100), Q(4, 100)]), db = r.choix([Q(5, 100), Q(6, 100), Q(8, 100)]);
+  const pb = qSub(Q(1), pa), D = qAdd(qMul(pa, da), qMul(pb, db)), AD = qMul(pa, da), d = texDec, pd = qVal(D);
+  const seuil = r.choix([Q(9, 10), Q(95, 100), Q(99, 100)]), n = premierN(k => 1 - (1 - pd) ** k >= qVal(seuil));
+  const N2 = r.choix([100, 200, 400]), V = qMul(Q(N2), qMul(D, qSub(Q(1), D))), del = r.choix([10, 15, 20]);
+  return {
+    contexte: T`Une usine a deux machines. La machine A fabrique $${d(qMul(pa, Q(100)))}\,\%$ des pièces, la machine B les autres. $${d(qMul(da, Q(100)))}\,\%$ des pièces de A et $${d(qMul(db, Q(100)))}\,\%$ des pièces de B sont défectueuses. On prélève une pièce au hasard ; $A$ : « elle vient de la machine A », $D$ : « elle est défectueuse ».`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $P(A\cap D)$.`, cap: "proba-cond", attendu: N(d(AD), "fini", [er(d(da), T`$P_A(D)$ est une probabilité conditionnelle ; il faut multiplier par $P(A)$.`)]), indices: [T`$P(A\cap D)=P(A)\times P_A(D)$`], correction: T`$${d(pa)}\times${d(da)}=${d(AD)}$` },
+      { consigne: T`Montre que $P(D)=${d(D)}$ : donne le calcul de $P(\overline{A}\cap D)$.`, cap: "probas-totales", attendu: N(d(qMul(pb, db)), "fini", [er(d(db), T`Multiplie par $P(\overline{A})=${d(pb)}$.`)]), indices: ["Formule des probabilités totales."], correction: T`$P(\overline{A}\cap D)=${d(pb)}\times${d(db)}=${d(qMul(pb, db))}$, donc $P(D)=${d(AD)}+${d(qMul(pb, db))}=${d(D)}$.` },
+      { consigne: T`Une pièce est défectueuse. Quelle est la probabilité qu'elle vienne de la machine A ? Arrondis à $0{,}01$.`, cap: "proba-cond",
+        attendu: N(arr(qVal(AD) / pd, 2), "fini", [er(d(da), T`Ça, c'est $P_A(D)$ : on cherche $P_D(A)$.`)]), indices: [T`$P_D(A)=\frac{P(A\cap D)}{P(D)}$`], correction: T`$P_D(A)=\frac{${d(AD)}}{${d(D)}}\approx${arr(qVal(AD) / pd, 2)}$` },
+      { consigne: T`On prélève $n$ pièces, assimilées à des tirages avec remise. Quel est le plus petit $n$ pour lequel la probabilité d'avoir au moins une pièce défectueuse dépasse $${d(seuil)}$ ?`, cap: "loi-binomiale",
+        attendu: N(String(n), "fini", [er(String(n - 1), `Pour n = ${n - 1}, la probabilité est encore inférieure à ${txtDec(seuil)}.`)]),
+        indices: [T`$P(X\geqslant1)=1-${d(qSub(Q(1), D))}^n$`, T`Résous $1-${d(qSub(Q(1), D))}^n\geqslant${d(seuil)}$ avec le logarithme, ou à la calculatrice.`], correction: T`$n\geqslant\frac{\ln(${d(qSub(Q(1), seuil))})}{\ln(${d(qSub(Q(1), D))})}\approx${arr(Math.log(1 - qVal(seuil)) / Math.log(1 - pd), 1)}$ : $n=${n}$.` },
+      { consigne: T`Sur un lot de $${N2}$ pièces, $X$ suit la loi $\mathcal{B}(${N2}\,;${d(D)})$. Calcule $V(X)$.`, cap: "somme-va",
+        attendu: N(d(V), "fini", [er(d(qMul(Q(N2), D)), T`Ça, c'est $E(X)$.`)]), indices: [T`$V(X)=np(1-p)$`], correction: T`$V(X)=${N2}\times${d(D)}\times${d(qSub(Q(1), D))}=${d(V)}$` },
+      { consigne: T`D'après l'inégalité de Bienaymé-Tchebychev, $P(|X-E(X)|\geqslant${del})$ est inférieure ou égale à quel nombre ? Arrondis à $0{,}001$.`, cap: "somme-va",
+        attendu: N(arr(qVal(V) / del ** 2, 3), "fini", [er(arr(qVal(V) / del, 3), T`Le dénominateur est $\delta^2=${del * del}$.`)]), indices: [T`$P(|X-E(X)|\geqslant\delta)\leqslant\frac{V(X)}{\delta^2}$`], correction: T`$\frac{${d(V)}}{${del * del}}\approx${arr(qVal(V) / del ** 2, 3)}$` }
+    ]
+  };
+});
+
+/* 11. Suite homographique et suite auxiliaire */
+pbT("t-homographique", "Une suite homographique", ["tspe"], "Suites récurrentes, suite auxiliaire, limite", ["recurrence", "limites-suites", "suites-geo"], r => {
+  const [a, b] = r.choix([[2, 1], [3, 1], [4, 1], [3, 2], [4, 2], [5, 2], [6, 3]]), u0 = r.ent(1, 3), L = a - b, q = Q(b, a);
+  const f = x => a * x / (x + b), u1 = qDiv(Q(a * u0), Q(u0 + b)), c = Q(1, a - b);
+  let x = u0, n = 0; while (Math.abs(x - L) >= .01) { x = f(x); n++; }
+  return {
+    contexte: T`Soit $f$ la fonction définie sur $[0\,;+\infty[$ par $f(x)=\dfrac{${a}x}{x+${b}}$, et la suite définie par $u_0=${u0}$ et $u_{n+1}=f(u_n)$. On admet que $u_n>0$ pour tout $n$. On pose $w_n=\dfrac{1}{u_n}-${texQ(c)}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $u_1$ (valeur exacte).`, cap: "recurrence", attendu: N(texQ(u1)), indices: [T`$u_1=f(${u0})$`], correction: T`$u_1=\frac{${a * u0}}{${u0 + b}}=${texQ(u1)}$` },
+      { consigne: T`Calcule $f'(x)$.`, cap: "recurrence",
+        attendu: FN(T`\frac{${a * b}}{(x+${b})^2}`, [er(T`\frac{${a}}{(x+${b})^2}`, T`$\left(\frac{u}{v}\right)'=\frac{u'v-uv'}{v^2}$ : ici $u'v-uv'=${a}(x+${b})-${a}x$.`)].filter(() => b !== 1), { prefixe: "f'(x)=" }),
+        indices: [T`Dérivée d'un quotient.`], correction: T`$f'(x)=\frac{${a}(x+${b})-${a}x}{(x+${b})^2}=\frac{${a * b}}{(x+${b})^2}>0$ : $f$ est croissante.` },
+      { consigne: T`La suite $(u_n)$ converge vers un réel $\ell>0$ qui vérifie $f(\ell)=\ell$. Que vaut $\ell$ ?`, cap: "limites-suites",
+        attendu: N(String(L), "fini", [er("0", "0 vérifie aussi f(x) = x, mais la limite est strictement positive ici.")]),
+        indices: [T`$\frac{${a}\ell}{\ell+${b}}=\ell\iff ${a}\ell=\ell^2+${b}\ell$`], correction: T`$\ell(\ell-${L})=0$ et $\ell>0$ : $\ell=${L}$.` },
+      { consigne: T`Montre que $(w_n)$ est géométrique : quelle est sa raison ?`, cap: "suites-geo",
+        attendu: N(texQ(q), "fini", [er(texQ(Q(a, b)), T`$\frac{1}{u_{n+1}}=\frac{1}{${a}}+\frac{${b}}{${a}}\cdot\frac{1}{u_n}$ : la raison est $\frac{${b}}{${a}}$.`)]),
+        indices: [T`$\frac{1}{u_{n+1}}=\frac{u_n+${b}}{${a}u_n}=\frac{1}{${a}}+\frac{${b}}{${a}}\times\frac{1}{u_n}$`], correction: T`$w_{n+1}=\frac{${b}}{${a}}\cdot\frac{1}{u_n}+\frac{1}{${a}}-${texQ(c)}=\frac{${b}}{${a}}\,w_n$ : raison $${texQ(q)}$.` },
+      { consigne: T`Exprime $w_n$ en fonction de $n$.`, cap: "suites-geo",
+        attendu: FN(T`${texQ(qSub(Q(1, u0), c))}\times\left(${texQ(q)}\right)^{n}`, [er(T`${texQ(Q(1, u0))}\times\left(${texQ(q)}\right)^{n}`, T`Le premier terme est $w_0=\frac{1}{u_0}-${texQ(c)}$.`)], { lettre: "n", points: [0, 1, 2, 3, 4], prefixe: "w_n=" }),
+        indices: [T`$w_0=${texQ(Q(1, u0))}-${texQ(c)}=${texQ(qSub(Q(1, u0), c))}$`], correction: T`$w_n=${texQ(qSub(Q(1, u0), c))}\times\left(${texQ(q)}\right)^{n}$` },
+      { consigne: T`Un programme cherche le premier rang $n$ tel que $|u_n-${L}|<0{,}01$. Quel rang renvoie-t-il ?`, cap: "limites-suites",
+        attendu: N(String(n), "fini", [er(String(n - 1), "À ce rang, l'écart est encore supérieur ou égal à 0,01.")]),
+        indices: ["Calcule les termes successifs à la calculatrice (mode suite), ou utilise u_n = 1/(w_n + c)."], correction: T`À la calculatrice, le premier rang est $n=${n}$.` }
+    ]
+  };
+});
+
+/* 12. Équation différentielle : refroidissement, temps d'atteinte */
+pbT("t-edo", "Le refroidissement d'une boisson", ["tspe", "tcomp"], "Équations différentielles, logarithme", ["equations-diff", "logarithme"], r => {
+  const [k, kT] = r.choix([[.1, T`0{,}1`], [.05, T`0{,}05`], [.2, T`0{,}2`]]), Ta = r.choix([18, 20, 22]), T0 = r.choix([80, 85, 90]), cible = r.choix([40, 45, 50]);
+  const C = T0 - Ta, tc = Math.log(C / (cible - Ta)) / k, b = Q(Math.round(k * Ta * 100), 100);
+  return {
+    contexte: T`Une boisson est servie à $${T0}$ °C dans une pièce à $${Ta}$ °C. Sa température $\theta(t)$, en °C, au bout de $t$ minutes, vérifie l'équation différentielle $(E)$ : $y'=-${kT}\,y+${texDec(b)}$, avec $\theta(0)=${T0}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Quelle fonction constante est solution de $(E)$ ?`, cap: "equations-diff", attendu: N(String(Ta), "fini", [er(texDec(b), T`Une constante $c$ vérifie $0=-${kT}c+${texDec(b)}$.`)], { prefixe: "y=" }), indices: [T`Si $y=c$, alors $y'=0$.`], correction: T`$c=\frac{${texDec(b)}}{${kT}}=${Ta}$` },
+      { consigne: "Quelles sont les solutions de (E) ?", cap: "equations-diff",
+        attendu: qcm(r, T`$y(t)=Ce^{-${kT}t}+${Ta}$, $C\in\mathbb{R}$`, [[T`$y(t)=Ce^{${kT}t}+${Ta}$, $C\in\mathbb{R}$`, T`L'équation est $y'=ay+b$ avec $a=-${kT}$ : l'exponentielle est $e^{at}$.`], [T`$y(t)=Ce^{-${kT}t}$, $C\in\mathbb{R}$`, "Il manque la solution constante."]]),
+        indices: [T`Solutions de $y'=ay+b$ : $Ce^{at}-\frac{b}{a}$.`], correction: T`$\theta(t)=Ce^{-${kT}t}+${Ta}$` },
+      { consigne: T`Avec $\theta(0)=${T0}$, que vaut $C$ ?`, cap: "equations-diff", attendu: N(String(C), "fini", [er(String(T0), T`$\theta(0)=C+${Ta}$.`)], { prefixe: "C=" }), indices: [T`$e^0=1$`], correction: T`$C+${Ta}=${T0}$ donc $C=${C}$ : $\theta(t)=${C}e^{-${kT}t}+${Ta}$.` },
+      { consigne: T`Quelle est la limite de $\theta(t)$ quand $t\to+\infty$ ?`, cap: "equations-diff", attendu: LIM(String(Ta), [er("0", "La boisson tend vers la température de la pièce, pas vers 0 °C.")]), indices: [T`$\lim e^{-${kT}t}=0$`], correction: T`$\lim\theta(t)=${Ta}$ : la boisson prend la température de la pièce.` },
+      { consigne: T`Au bout de combien de minutes la boisson atteint-elle $${cible}$ °C ? Donne la valeur exacte.`, cap: "logarithme",
+        attendu: RE(T`\frac{\ln\left(\frac{${C}}{${cible - Ta}}\right)}{${kT}}`, [er(T`\frac{\ln\left(\frac{${cible - Ta}}{${C}}\right)}{${kT}}`, "Le temps doit être positif : vérifie le sens du quotient.")]),
+        indices: [T`Résous $${C}e^{-${kT}t}+${Ta}=${cible}$.`, T`$e^{-${kT}t}=\frac{${cible - Ta}}{${C}}$, puis applique $\ln$.`], correction: T`$t=\frac{1}{${kT}}\ln\left(\frac{${C}}{${cible - Ta}}\right)\approx${arr(tc, 1)}$ min` },
+      { consigne: "Donne ce temps arrondi à la minute.", cap: "logarithme", attendu: N(String(Math.round(tc)), "fini", [er(String(Math.floor(tc) === Math.round(tc) ? Math.ceil(tc) : Math.floor(tc)), "Vérifie l'arrondi à l'unité.")].filter(e => e.valeur !== String(Math.round(tc)))), indices: ["Calculatrice."], correction: T`Environ $${Math.round(tc)}$ minutes.` }
+    ]
+  };
+});
+
+/* 13. f(x) = c + k ln(x)/x : asymptote, extremum, convexité, aire */
+pbT("t-ln-quotient", "Une fonction quotient avec le logarithme", ["tspe", "tcomp"], "Logarithme, asymptote, primitive, aire", ["logarithme", "limites-fonctions", "primitives", "integrales"], r => {
+  const k = r.ent(1, 4), c = r.ent(0, 2), m = r.choix([1, 2]), kc = k === 1 ? "" : String(k);
+  const expr = T`${c ? `${c}+` : ""}${kc}\frac{\ln(x)}{x}`, maxi = c ? T`${c}+${kc}e^{-1}` : T`${kc}e^{-1}`, aire = Q(k * m * m, 2);
+  return {
+    contexte: T`Soit $f$ la fonction définie sur $]0\,;+\infty[$ par $f(x)=${expr}$, et $\mathcal{C}$ sa courbe.`,
+    aide: "",
+    questions: [
+      { consigne: T`Quelle est la limite de $f$ en $+\infty$ ?`, cap: "limites-fonctions", attendu: LIM(String(c), [er(T`+\infty`, T`Croissances comparées : $\frac{\ln x}{x}\to0$.`)]), indices: [T`$\lim\limits_{x\to+\infty}\frac{\ln x}{x}=0$`], correction: T`$\lim f=${c}$ : la droite $y=${c}$ est asymptote à $\mathcal{C}$.` },
+      { consigne: T`Quelle est la limite de $f$ en $0$ ?`, cap: "limites-fonctions", attendu: LIM(T`-\infty`, [er(T`+\infty`, T`$\ln x\to-\infty$ et $\frac{1}{x}\to+\infty$ : le produit tend vers $-\infty$.`)]), indices: [T`$\frac{\ln x}{x}=\ln x\times\frac{1}{x}$`], correction: T`$\ln x\to-\infty$ et $\frac{1}{x}\to+\infty$ : $f(x)\to-\infty$ quand $x\to0$.` },
+      { consigne: T`Calcule $f'(x)$.`, cap: "logarithme",
+        attendu: FN(T`\frac{${k}(1-\ln(x))}{x^2}`, [er(T`\frac{${k}}{x^2}`, T`Dérivée d'un quotient : $\frac{\frac{1}{x}\times x-\ln x}{x^2}$.`)], { prefixe: "f'(x)=", points: [.5, 1, 2, 3, 5] }),
+        indices: [T`$\left(\frac{u}{v}\right)'=\frac{u'v-uv'}{v^2}$ avec $u=\ln x$, $v=x$.`], correction: T`$f'(x)=${kc}\frac{1-\ln(x)}{x^2}$` },
+      { consigne: T`$f$ admet un maximum : en quelle valeur de $x$ ? (valeur exacte)`, cap: "logarithme", attendu: RE("e", [er("1", T`$1-\ln x=0\iff\ln x=1$.`)]), indices: [T`$f'(x)$ a le signe de $1-\ln x$.`], correction: T`$1-\ln x=0\iff x=e$ ; $f'$ est positive avant, négative après.` },
+      { consigne: "Donne la valeur exacte de ce maximum.", cap: "logarithme", attendu: RE(maxi, [er(String(c + k), T`$\ln(e)=1$, mais il faut encore diviser par $e$.`)]), indices: [T`$f(e)=${c ? `${c}+` : ""}${kc}\frac{\ln e}{e}$`], correction: T`$f(e)=${maxi}$` },
+      { consigne: T`Une primitive de $\frac{\ln x}{x}$ est $\frac{(\ln x)^2}{2}$. Calcule $\displaystyle\int_1^{e^{${m}}}\left(f(x)-${c}\right)dx$ ; c'est l'aire entre $\mathcal{C}$ et son asymptote.`, cap: "integrales",
+        attendu: N(texQ(aire), "fini", [er(String(k * m), T`$\left[\frac{(\ln x)^2}{2}\right]$ : il faut élever $\ln(e^{${m}})=${m}$ au carré et diviser par 2.`)].filter(e => e.valeur !== texQ(aire))),
+        indices: [T`$${kc}\left[\frac{(\ln x)^2}{2}\right]_1^{e^{${m}}}$`], correction: T`$${kc}\times\frac{${m}^2-0}{2}=${texQ(aire)}$` }
+    ]
+  };
+});
+
+/* 14. Fonction trigonométrique sur [0 ; π] */
+pbT("t-trigo", "Une fonction trigonométrique", ["tspe"], "Fonctions trigonométriques, convexité, intégrale", ["trigo-fonctions", "convexite", "integrales"], r => {
+  const [kT, a, mini, integ] = r.choix([["2", T`\frac{\pi}{3}`, T`\frac{\pi}{3}-\sqrt{3}`, T`\frac{\pi^2}{2}-4`], [T`\sqrt{2}`, T`\frac{\pi}{4}`, T`\frac{\pi}{4}-1`, T`\frac{\pi^2}{2}-2\sqrt{2}`]]);
+  return {
+    contexte: T`Soit $f$ la fonction définie sur $[0\,;\pi]$ par $f(x)=x-${kT}\sin(x)$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $f'(x)$.`, cap: "trigo-fonctions", attendu: FN(T`1-${kT}\cos(x)`, [er(T`1+${kT}\cos(x)`, T`$(\sin x)'=\cos x$, donc $(-${kT}\sin x)'=-${kT}\cos x$.`), er(T`1-${kT}\sin(x)`, T`La dérivée de $\sin$ est $\cos$.`)], { prefixe: "f'(x)=" }), indices: [T`$(\sin x)'=\cos x$`], correction: T`$f'(x)=1-${kT}\cos(x)$` },
+      { consigne: T`Résous $f'(x)=0$ sur $[0\,;\pi]$.`, cap: "trigo-fonctions", attendu: SOL(a, [er(T`-${a}`, T`On cherche $x$ dans $[0\,;\pi]$.`)]), indices: [T`$\cos x=\frac{1}{${kT}}$`], correction: T`$\cos x=\frac{1}{${kT}}$ sur $[0\,;\pi]$ : $x=${a}$.` },
+      { consigne: T`$f$ est décroissante sur $[0\,;${a}]$ puis croissante. Donne la valeur exacte de son minimum.`, cap: "trigo-fonctions", attendu: RE(mini), indices: [T`$f(${a})=${a}-${kT}\sin\left(${a}\right)$`], correction: T`$f(${a})=${mini}$` },
+      { consigne: T`Calcule $f''(x)$.`, cap: "convexite", attendu: FN(T`${kT}\sin(x)`, [er(T`-${kT}\sin(x)`, T`$(\cos x)'=-\sin x$, donc $(-${kT}\cos x)'=${kT}\sin x$.`)], { prefixe: "f''(x)=" }), indices: [T`Dérive $f'(x)=1-${kT}\cos x$.`], correction: T`$f''(x)=${kT}\sin(x)$` },
+      { consigne: T`Sur $[0\,;\pi]$, la fonction $f$ est :`, cap: "convexite", attendu: qcm(r, "convexe", [["concave", T`$\sin x\geqslant0$ sur $[0\,;\pi]$, donc $f''\geqslant0$.`], ["ni convexe ni concave", T`$f''$ ne change pas de signe sur $[0\,;\pi]$.`]]), indices: [T`Signe de $\sin x$ sur $[0\,;\pi]$.`], correction: T`$f''(x)=${kT}\sin x\geqslant0$ : $f$ est convexe.` },
+      { consigne: T`Calcule la valeur exacte de $\displaystyle\int_0^{\pi}f(x)\,dx$.`, cap: "integrales", attendu: RE(integ, [er(T`\frac{\pi^2}{2}`, T`N'oublie pas $\int_0^\pi ${kT}\sin x\,dx$.`)]), indices: [T`Une primitive de $f$ est $\frac{x^2}{2}+${kT}\cos x$.`], correction: T`$\left[\frac{x^2}{2}+${kT}\cos x\right]_0^\pi=\frac{\pi^2}{2}-${kT}-${kT}=${integ}$` }
+    ]
+  };
+});
+
+/* 15. Dénombrement et probabilités */
+pbT("t-comite", "Former une équipe", ["tspe"], "Dénombrement, probabilités, binomiale", ["denombrement", "loi-binomiale"], r => {
+  const f = r.ent(8, 14), g = r.ent(8, 14), n = f + g, k = r.choix([3, 4]), tot = binom(n, k), mixte = tot - binom(f, k) - binom(g, k);
+  const pp = Q(binom(f, 1) * binom(g, k - 1), tot);
+  return {
+    contexte: T`Un club compte $${f}$ filles et $${g}$ garçons. On forme au hasard une équipe de $${k}$ personnes (sans ordre ni rôle).`,
+    aide: "",
+    questions: [
+      { consigne: "Combien d'équipes différentes peut-on former ?", cap: "denombrement", attendu: N(String(tot), "fini", [er(String(Array.from({ length: k }, (_, i) => n - i).reduce((x, y) => x * y, 1)), `L'ordre ne compte pas : divise par ${k}!.`), er(String(n ** k), "Une même personne ne peut pas être choisie deux fois.")]), indices: [T`$\binom{${n}}{${k}}$`], correction: T`$\binom{${n}}{${k}}=${tot}$` },
+      { consigne: "Combien d'équipes ne comportent que des filles ?", cap: "denombrement", attendu: N(String(binom(f, k))), indices: [T`On choisit les ${k} parmi les ${f} filles.`], correction: T`$\binom{${f}}{${k}}=${binom(f, k)}$` },
+      { consigne: "Combien d'équipes comportent au moins une fille et au moins un garçon ?", cap: "denombrement", attendu: N(String(mixte), "fini", [er(String(tot - binom(f, k)), "Il faut aussi retirer les équipes de garçons seulement.")]), indices: ["Passe par le complémentaire : toutes les équipes, moins les équipes non mixtes."], correction: T`$${tot}-${binom(f, k)}-${binom(g, k)}=${mixte}$` },
+      { consigne: "Quelle est la probabilité que l'équipe compte exactement une fille ? (fraction irréductible)", cap: "denombrement", attendu: N(texQ(pp)), indices: [T`Une fille parmi ${f}, et ${k - 1} garçons parmi ${g}.`], correction: T`$\frac{${f}\times\binom{${g}}{${k - 1}}}{${tot}}=${texQ(pp)}$` },
+      { consigne: T`On répète ce tirage $5$ fois, de façon indépendante. Quelle est la probabilité d'obtenir au moins une fois une équipe 100 % féminine ? Arrondis à $0{,}001$.`, cap: "loi-binomiale",
+        attendu: N(arr(1 - (1 - binom(f, k) / tot) ** 5, 3), "fini", [er(arr(5 * binom(f, k) / tot, 3), "On ne multiplie pas par 5 : passe par l'événement contraire.")]),
+        indices: [T`$1-\left(1-\frac{${binom(f, k)}}{${tot}}\right)^5$`], correction: T`$1-\left(1-\frac{${binom(f, k)}}{${tot}}\right)^5\approx${arr(1 - (1 - binom(f, k) / tot) ** 5, 3)}$` }
+    ]
+  };
+});
+
+/* 16. Vrai ou faux : cinq affirmations tirées de plusieurs thèmes */
+const AFFIRMATIONS = [
+  r => { const n = r.ent(4, 9), k = r.choix([2, 3]), v = r.oui(), val = v ? n ** k : fact(n) / fact(n - k); return { t: T`Avec ${n} chiffres différents, on peut former $${val}$ codes de ${k} chiffres, répétitions permises.`, vrai: val === n ** k, msg: T`Répétitions permises : $${n}^{${k}}=${n ** k}$ codes.`, cap: "denombrement" }; },
+  r => { const a = r.nz(-3, 3), b = r.ent(1, 6), v = r.oui(), c = v ? -b / a : b / a; return { t: T`La fonction constante $y=${texQ(Q(v ? -b : b, a))}$ est solution de $y'=${a}y+${b}$.`, vrai: v, msg: T`Une constante $c$ est solution si $${a}c+${b}=0$, soit $c=${texQ(Q(-b, a))}$.`, cap: "equations-diff" }; },
+  r => { const a = r.hors(-3, 3, [0, 1, -1]), v = r.oui(); return { t: T`La fonction $x\mapsto e^{${a}x}$ est ${v ? "convexe" : "concave"} sur $\mathbb{R}$.`, vrai: v, msg: T`Sa dérivée seconde, $${a * a}e^{${a}x}$, est positive : elle est convexe.`, cap: "convexite" }; },
+  r => { const v = r.oui(); return { t: T`La suite de terme général $\frac{${v ? "\\sin" : "n+\\cos"}(n)}{n+1}$ converge vers ${v ? "$0$" : "$0$"}.`, vrai: v, msg: v ? T`$-1\leqslant\sin n\leqslant1$ : par encadrement, la limite est $0$.` : T`$\frac{n+\cos n}{n+1}$ tend vers $1$ (encadrement), pas vers $0$.`, cap: "limites-suites" }; },
+  r => { const a = r.ent(1, 4), v = r.oui(); return { t: T`$\displaystyle\int_{-${a}}^{${a}}x\cos(x)\,dx=${v ? "0" : `2\\int_0^{${a}}x\\cos(x)\\,dx`}$.`, vrai: v, msg: T`$x\mapsto x\cos x$ est impaire : son intégrale sur $[-${a}\,;${a}]$ est nulle.`, cap: "integrales" }; },
+  r => { const n = r.choix([20, 50, 100]), p = r.choix([.1, .2, .5]), v = r.oui(), E = n * p; return { t: T`Si $X\sim\mathcal{B}(${n}\,;${String(p).replace(".", "{,}")})$, alors $E(X)=${v ? E : E + 1}$.`, vrai: v, msg: T`$E(X)=np=${E}$.`, cap: "loi-binomiale" }; },
+  r => { const q = r.choix([Q(1, 2), Q(1, 3), Q(2, 3)]), v = r.oui(), S = qDiv(Q(1), qSub(Q(1), q)); return { t: T`La somme $1+${texQ(q)}+\left(${texQ(q)}\right)^2+\cdots+\left(${texQ(q)}\right)^n$ tend vers $${v ? texQ(S) : "+\\infty"}$ quand $n\to+\infty$.`, vrai: v, msg: T`C'est $\frac{1-q^{n+1}}{1-q}$ avec $0<q<1$ : la limite est $\frac{1}{1-q}=${texQ(S)}$.`, cap: "limites-suites" }; },
+  r => { const a = r.ent(2, 9), v = r.oui(); return { t: T`L'équation $\ln(x)=${v ? "" : "-"}${a}$ a pour solution $x=e^{${a}}$.`, vrai: v, msg: T`$\ln(x)=${v ? "" : "-"}${a}\iff x=e^{${v ? "" : "-"}${a}}$.`, cap: "logarithme" }; }
+];
+pbT("t-vrai-faux", "Vrai ou faux", ["tspe"], "Plusieurs thèmes", ["denombrement", "equations-diff", "convexite", "limites-suites", "integrales", "loi-binomiale", "logarithme"], r => {
+  const l = r.melange(AFFIRMATIONS.map((g, i) => i)).slice(0, 5).map(i => AFFIRMATIONS[i](r));
+  return {
+    contexte: "Pour chacune des affirmations suivantes, indique si elle est vraie ou fausse. Sur une copie, chaque réponse doit être justifiée ; une réponse sans justification ne rapporte pas de point.",
+    aide: "",
+    questions: l.map((a, i) => ({ consigne: T`Affirmation ${i + 1} : ${a.t}`, cap: a.cap, attendu: vraiFaux(a.vrai, a.msg), indices: ["Vérifie l'affirmation par un calcul ou un contre-exemple."], correction: `${a.vrai ? "Vraie" : "Fausse"}. ${a.msg}` }))
+  };
+});
+
+/* 17. Tétraèdre « coin de cube » : plan, distance par le calcul et par le volume */
+pbT("t-tetraedre", "Un tétraèdre et une distance", ["tspe"], "Géométrie dans l'espace, volume", ["plans-espace", "vecteurs-espace"], r => {
+  let a, b, c; do { [a, b, c] = [r.choix([1, 2, 3, 4, 6]), r.choix([1, 2, 3, 4, 6]), r.choix([1, 2, 3, 4, 6])]; } while (a === b && b === c);
+  const g = pgcdT(pgcdT(b * c, a * c), a * b), n = [b * c / g, a * c / g, a * b / g], dd = -n[0] * a, S = n[0] ** 2 + n[1] ** 2 + n[2] ** 2;
+  const S2 = (b * c) ** 2 + (a * c) ** 2 + (a * b) ** 2, V = Q(a * b * c, 6), racS = Number.isInteger(Math.sqrt(S)) ? String(Math.sqrt(S)) : T`\sqrt{${S}}`;
+  const eq = T`${n[0] === 1 ? "" : n[0]}x+${n[1] === 1 ? "" : n[1]}y+${n[2] === 1 ? "" : n[2]}z`;
+  return {
+    contexte: T`Dans un repère orthonormé $(O\,;\vec\imath,\vec\jmath,\vec k)$, on considère les points $${pt3("A", a, 0, 0)}$, $${pt3("B", 0, b, 0)}$ et $${pt3("C", 0, 0, c)}$, et le vecteur $${vec3("n", ...n)}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $\vec n\cdot\overrightarrow{AB}$.`, cap: "plans-espace", attendu: N("0"), indices: [T`$\overrightarrow{AB}\begin{pmatrix}${-a}\\${b}\\0\end{pmatrix}$`], correction: T`$${n[0]}\times${par(-a)}+${n[1]}\times${b}+${n[2]}\times0=0$ ; de même $\vec n\cdot\overrightarrow{AC}=0$ : $\vec n$ est normal au plan $(ABC)$.` },
+      { consigne: T`Le plan $(ABC)$ a une équation $${eq}+d=0$. Que vaut $d$ ?`, cap: "plans-espace", attendu: N(String(dd), "fini", [er(String(-dd), "Remplace par les coordonnées de A : la somme doit être nulle.")], { prefixe: "d=" }), indices: [T`$A$ appartient au plan.`], correction: T`$${n[0] * a}+d=0$ donc $d=${dd}$.` },
+      { consigne: T`Le projeté orthogonal $H$ de $O$ sur $(ABC)$ est $O+t\,\vec n$ pour une valeur de $t$. Laquelle ?`, cap: "vecteurs-espace", attendu: N(texQ(Q(-dd, S)), "fini", [er(texQ(Q(dd, S)), "Remplace (x ; y ; z) = t·n dans l'équation du plan : vérifie le signe.")]), indices: [T`$${S}t${plusT(dd)}=0$`], correction: T`$${S}t${plusT(dd)}=0$ donc $t=${texQ(Q(-dd, S))}$.` },
+      { consigne: T`Calcule la distance $OH$ (valeur exacte).`, cap: "plans-espace", attendu: RE(T`\frac{${-dd}}{${racS}}`, [er(texQ(Q(-dd, S)), T`C'est la valeur de $t$ ; $OH=|t|\times\|\vec n\|$.`)]), indices: [T`$OH=|t|\times\|\vec n\|$ avec $\|\vec n\|=${racS}$.`], correction: T`$OH=${texQ(Q(-dd, S))}\times${racS}=\frac{${-dd}}{${racS}}$` },
+      { consigne: T`Le tétraèdre $OABC$ a pour base le triangle rectangle $OAB$ et pour hauteur $OC$. Calcule son volume.`, cap: "plans-espace", attendu: N(texQ(V), "fini", [er(texQ(Q(a * b * c, 2)), T`$V=\frac13\times\text{aire de la base}\times\text{hauteur}$ et l'aire de $OAB$ est $\frac{${a}\times${b}}{2}$.`)]), indices: [T`$V=\frac{1}{3}\times\frac{OA\times OB}{2}\times OC$`], correction: T`$V=\frac13\times\frac{${a}\times${b}}{2}\times${c}=${texQ(V)}$` },
+      { consigne: T`En utilisant $V=\frac13\times\mathcal{A}(ABC)\times OH$, calcule l'aire du triangle $ABC$ (valeur exacte).`, cap: "plans-espace", attendu: RE(T`\frac{\sqrt{${S2}}}{2}`), indices: [T`$\mathcal{A}(ABC)=\frac{3V}{OH}$`], correction: T`$\mathcal{A}(ABC)=\frac{3\times${texQ(V)}}{OH}=\frac{\sqrt{${S2}}}{2}$` }
+    ]
+  };
+});
+
+/* Familles, pour composer des sujets équilibrés (un exercice de chaque famille dans un sujet complet). */
+Object.entries({
+  "t-binomiale": "probas", "t-probas": "probas", "t-comite": "probas", "t-duree-vie": "probas",
+  "t-espace": "espace", "t-tetraedre": "espace",
+  "t-ln": "fonctions", "t-integrale": "fonctions", "t-ln-quotient": "fonctions", "t-trigo": "fonctions",
+  "t-suite": "suites", "t-homographique": "suites", "t-edo": "suites", "t-vrai-faux": "suites",
+  "x-triangle": "complexes", "x-diophante": "arithmetique", "x-markov": "matrices"
+}).forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });

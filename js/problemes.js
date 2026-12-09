@@ -377,5 +377,9 @@ probleme("qcm-hasard", "Répondre au hasard à un QCM", ["spe", "spec", "techno"
 /* Sujet de deuxième partie : deux exercices différents du profil, 14 points. */
 function sujetProblemes(r, profil, nb = 2) {
   const l = r.melange(PROBLEMES.filter(p => p.profils.includes(profil)));
-  return l.slice(0, nb);
+  if (!l.every(p => p.famille)) return l.slice(0, nb);
+  const pris = [], fams = new Set();                    // d'abord une famille différente par exercice
+  for (const p of l) if (pris.length < nb && !fams.has(p.famille)) { pris.push(p); fams.add(p.famille); }
+  for (const p of l) if (pris.length < nb && !pris.includes(p)) pris.push(p);
+  return pris;
 }
