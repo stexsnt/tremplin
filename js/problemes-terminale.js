@@ -424,7 +424,10 @@ const AFFIRMATIONS = [
   r => { const p = r.choix([Q(1, 2), Q(1, 3), Q(1, 4)]), v = r.oui(), q = qSub(Q(1), p), bon = qMul(Q(3), qMul(p, qMul(q, q))), val = v ? bon : qMul(p, qMul(q, q)); return { t: T`Si $X\sim\mathcal{B}\left(3\,;${texQ(p)}\right)$, alors $P(X=1)=${texQ(val)}$.`, vrai: v, msg: T`$P(X=1)=\binom{3}{1}\times${texQ(p)}\times\left(${texQ(q)}\right)^2=${texQ(bon)}$ : il y a 3 positions possibles pour le succès.`, cap: "loi-binomiale" }; },
   r => { const v = r.oui(); return { t: T`La fonction $x\mapsto xe^{x}$ est convexe sur ${v ? T`$[-2\,;+\infty[$` : T`$\mathbb{R}$`}.`, vrai: v, msg: T`Sa dérivée seconde est $(x+2)e^{x}$, positive seulement pour $x\geqslant-2$.`, cap: "convexite" }; },
   r => { const v = r.oui(); return { t: T`$\displaystyle\int_0^{\pi}x\sin(x)\,dx=${v ? T`\pi` : T`2\pi`}$.`, vrai: v, msg: T`Par parties : $\left[-x\cos x\right]_0^{\pi}+\int_0^{\pi}\cos x\,dx=\pi+0=\pi$.`, cap: "primitives" }; },
-  r => { const n = r.choix([4, 5, 6]), v = r.oui(), val = v ? fact(n) : n * (n + 1) / 2; return { t: "La fonction Python ci-dessous renvoie " + val + T` pour l'appel <code>mystere(${n})</code>.` + codePy(["def mystere(n):", "    p = 1", "    for k in range(1, n + 1):", "        p = p * k", "    return p"]), vrai: v, msg: T`La boucle calcule $1\times2\times\cdots\times${n}=${n}!=${fact(n)}$.`, cap: "denombrement" }; }
+  r => { const n = r.choix([4, 5, 6]), v = r.oui(), val = v ? fact(n) : n * (n + 1) / 2; return { t: "La fonction Python ci-dessous renvoie " + val + T` pour l'appel <code>mystere(${n})</code>.` + codePy(["def mystere(n):", "    p = 1", "    for k in range(1, n + 1):", "        p = p * k", "    return p"]), vrai: v, msg: T`La boucle calcule $1\times2\times\cdots\times${n}=${n}!=${fact(n)}$.`, cap: "denombrement" }; },
+  r => { const v = r.oui(); return { t: T`La fonction $x\mapsto xe^{x^2}$ est ${v ? "concave" : "convexe"} sur $]-\infty\,;0]$.`, vrai: v, msg: T`$f''(x)=2x\left(2x^2+3\right)e^{x^2}$, négatif pour $x\leqslant0$ : $f$ y est concave.`, cap: "convexite" }; },
+  r => { const [N, k] = r.choix([[24, 8], [15, 5], [12, 4]]), v = r.oui(); return { t: T`On peut répartir $${N}$ personnes numérotées en trois groupes nommés A, B et C de $${k}$ personnes chacun de $${v ? T`\frac{${N}!}{(${k}!)^3}` : T`\binom{${N}}{${k}}\times3`}$ façons.`, vrai: v, msg: T`$\binom{${N}}{${k}}\times\binom{${N - k}}{${k}}\times\binom{${k}}{${k}}=\frac{${N}!}{(${k}!)^3}$.`, cap: "denombrement" }; },
+  r => { const v = r.oui(); return { t: T`La fonction $h(x)=e^{-x}\sin x$ est ${v ? "" : "la seule "}solution de $y'+y=e^{-x}\cos x$.`, vrai: v, msg: v ? T`$h'(x)=-e^{-x}\sin x+e^{-x}\cos x$, donc $h'+h=e^{-x}\cos x$.` : T`$h$ est solution, mais $h+Ce^{-x}$ l'est aussi pour tout réel $C$.`, cap: "equations-diff" }; }
 ];
 pbT("t-vrai-faux", "Vrai ou faux", ["tspe"], "Plusieurs thèmes", ["denombrement", "equations-diff", "convexite", "limites-suites", "integrales", "loi-binomiale", "logarithme", "recurrence", "primitives"], r => {
   const l = r.melange(AFFIRMATIONS.map((g, i) => i)).slice(0, 5).map(i => AFFIRMATIONS[i](r));
@@ -1044,4 +1047,101 @@ pbT("t-urne-couleurs", "Deux boules de la même couleur", ["tspe"], "Dénombreme
 });
 
 Object.entries({ "t-polluant": "suites", "t-point-fixe": "suites", "t-x-ln-ax": "fonctions", "t-urne-couleurs": "probas" })
+  .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
+
+
+/* 41. u(n+1) = kx/√(1 + x²) : point fixe √(k² − 1), suite auxiliaire géométrique, somme en Python */
+pbT("t-racine-quotient", "Une suite et une racine carrée", ["tspe"], "Suites récurrentes, récurrence, suite auxiliaire, algorithmique", ["recurrence", "limites-suites", "suites-geo"], r => {
+  const k = r.choix([2, 3]), lT = k === 2 ? T`\sqrt{3}` : T`2\sqrt{2}`, L2 = k * k - 1;
+  return {
+    contexte: T`Soit $f(x)=\dfrac{${k}x}{\sqrt{1+x^2}}$ pour $x\geqslant0$, et la suite définie par $u_0=1$ et $u_{n+1}=f(u_n)$. On admet que $f'(x)=\dfrac{${k}}{\left(1+x^2\right)\sqrt{1+x^2}}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Résous $f(x)=x$ sur $[0\,;+\infty[$.`, cap: "limites-suites", attendu: SOL(`0;${lT}`, [er(lT, "x = 0 est aussi solution.")]), indices: [T`Pour $x>0$ : $\sqrt{1+x^2}=${k}\iff x^2=${L2}$.`], correction: T`$x=0$, ou $\sqrt{1+x^2}=${k}$, soit $x^2=${L2}$ et $x=${lT}$.` },
+      { consigne: T`On démontre par récurrence que $1\leqslant u_n\leqslant u_{n+1}<${lT}$. L'hérédité utilise :`, cap: "recurrence", attendu: qcm(r, T`la croissance de $f$ et $f\left(${lT}\right)=${lT}$`, [["la positivité de f′ seulement", "Il faut aussi les valeurs aux bornes : f(1) et f(ℓ)."], ["la décroissance de f", "f′(x) > 0 : f est croissante."]]), indices: [T`$f'(x)>0$ : on applique $f$ à l'encadrement.`], correction: T`$f$ est croissante : $f(1)\leqslant f(u_n)\leqslant f(u_{n+1})<f\left(${lT}\right)=${lT}$, avec $f(1)=${k === 2 ? T`\sqrt{2}` : T`\frac{3}{\sqrt{2}}`}\geqslant1$.` },
+      { consigne: T`Quelle est la limite de $(u_n)$ ?`, cap: "limites-suites", attendu: LIM(lT, [er("0", "La suite est croissante à partir de 1.")]), indices: ["Croissante et majorée : elle converge vers un point fixe de f."], correction: T`$(u_n)$ converge vers un réel $\ell\geqslant1$ tel que $f(\ell)=\ell$ : $\ell=${lT}$.` },
+      { consigne: T`On pose $v_n=\dfrac{u_n^2}{${L2}-u_n^2}$. On montre que $(v_n)$ est géométrique : quelle est sa raison ?`, cap: "suites-geo", attendu: N(String(k * k), "fini", [er(String(k), T`$u_{n+1}^2=\frac{${k * k}u_n^2}{1+u_n^2}$ : le carré fait apparaître $${k * k}$.`)]), indices: [T`$u_{n+1}^2=\frac{${k * k}u_n^2}{1+u_n^2}$, puis calcule $v_{n+1}$.`], correction: T`$v_{n+1}=\frac{${k * k}u_n^2}{${L2}(1+u_n^2)-${k * k}u_n^2}=\frac{${k * k}u_n^2}{${L2}-u_n^2}=${k * k}v_n$ : raison $${k * k}$.` },
+      { consigne: T`Que vaut $v_0$ ?`, cap: "suites-geo", attendu: N(texQ(Q(1, L2 - 1))), indices: [T`$u_0=1$`], correction: T`$v_0=\frac{1}{${L2}-1}=${texQ(Q(1, L2 - 1))}$, donc $v_n=${texQ(Q(1, L2 - 1))}\times${k * k}^n$.` },
+      { consigne: T`On note $S_n=u_0^2+u_1^2+\cdots+u_{n-1}^2$. La fonction Python suivante doit renvoyer la liste $[S_1, S_2, \ldots, S_p]$.` + codePy(["from math import sqrt", "", "def termes(p):", "    u = 1", "    S = 0", "    L = []", "    for k in range(p):", "        ...", "        L.append(S)", `        u = ${k}*u / sqrt(1 + u**2)`, "    return L"]) + "Par quelle instruction faut-il remplacer les pointillés ?", cap: "recurrence",
+        attendu: qcm(r, "S = S + u**2", [["S = u**2", "On ajoute le terme à la somme précédente."], ["S = S + u", "La somme porte sur les carrés des termes."]]), indices: ["S accumule les carrés des termes."], correction: T`<code>S = S + u**2</code> : on ajoute $u_k^2$ avant de calculer le terme suivant.` },
+      { consigne: T`On démontre que $n\leqslant S_n\leqslant${L2}n$. Quelle est la limite de $\dfrac{S_n}{n^2}$ ?`, cap: "limites-suites", attendu: LIM("0", [er(String(L2), T`$\frac{S_n}{n^2}\leqslant\frac{${L2}}{n}$.`)]), indices: [T`$\frac{1}{n}\leqslant\frac{S_n}{n^2}\leqslant\frac{${L2}}{n}$`], correction: T`Par encadrement, $\frac{S_n}{n^2}\to0$ (et $S_n\to+\infty$ car $S_n\geqslant n$).` }
+    ]
+  };
+});
+
+/* 42. f(x) = x(ln x)² : limites, dérivée, maximum sur ]0 ; 1], équation f(x) = c */
+pbT("t-x-ln-carre", "Le logarithme au carré", ["tspe"], "Logarithme, limites, dérivée, TVI", ["logarithme", "limites-fonctions", "derivee-composee", "continuite-tvi"], r => {
+  const c = r.choix([2, 3, 5]), f = x => x * Math.log(x) ** 2; let lo = 1, hi = 20; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (f(m) < c) lo = m; else hi = m; }
+  return {
+    contexte: T`On considère la fonction $f$ définie sur $]0\,;+\infty[$ par $f(x)=x(\ln x)^2$, et $g(x)=x\ln x$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Détermine la limite de $f$ en $+\infty$.`, cap: "limites-fonctions", attendu: LIM("+\\infty", [er("0", "Pas de forme indéterminée : produit de deux facteurs qui tendent vers +∞.")]), indices: ["Limite d'un produit."], correction: T`$x\to+\infty$ et $(\ln x)^2\to+\infty$ : $f(x)\to+\infty$.` },
+      { consigne: T`On montre que $f(x)=4\left(g(\sqrt{x})\right)^2$. Sachant que $\lim\limits_{t\to0}t\ln t=0$, détermine la limite de $f$ en $0$.`, cap: "limites-fonctions", attendu: LIM("0", [er("+\\infty", T`$g(\sqrt x)\to0$ quand $x\to0$.`)]), indices: [T`$\sqrt x\to0$ quand $x\to0$.`], correction: T`$g(\sqrt x)\to0$, donc $f(x)=4\left(g(\sqrt x)\right)^2\to0$.` },
+      { consigne: T`Calcule $f'(x)$ sous forme factorisée.`, cap: "derivee-composee",
+        attendu: FN(T`\ln(x)(2+\ln(x))`, [er(T`(\ln(x))^2`, "Dérivée d'un produit : u′v + uv′."), er(T`2\ln(x)`, T`$u'v=1\times(\ln x)^2$ : il manque ce terme.`)], { prefixe: "f'(x)=", points: [.5, 1, 2, 3, 5] }),
+        indices: [T`$\left((\ln x)^2\right)'=2\times\frac{1}{x}\times\ln x=\frac{2\ln x}{x}$`], correction: T`$f'(x)=(\ln x)^2+x\times\frac{2\ln x}{x}=\ln x\,(2+\ln x)$` },
+      { consigne: T`En quelle valeur $f$ admet-elle son maximum sur $]0\,;1]$ ? Valeur exacte.`, cap: "logarithme", attendu: RE(T`e^{-2}`, [er("1", T`En $1$, $f$ vaut $0$ : c'est un minimum.`), er(T`e^{2}`, T`$2+\ln x=0\iff\ln x=-2$.`)]), indices: [T`$f'$ s'annule en $1$ et en $e^{-2}$.`], correction: T`$f'(x)>0$ sur $]0\,;e^{-2}[$ et $f'(x)<0$ sur $]e^{-2}\,;1[$ : maximum en $e^{-2}$.` },
+      { consigne: T`Donne la valeur exacte de ce maximum.`, cap: "logarithme", attendu: RE(T`4e^{-2}`, [er(T`-2e^{-2}`, T`$(\ln e^{-2})^2=(-2)^2=4$.`)]), indices: [T`$\ln\left(e^{-2}\right)=-2$`], correction: T`$f\left(e^{-2}\right)=e^{-2}\times(-2)^2=4e^{-2}$` },
+      { consigne: T`L'équation $f(x)=${c}$ a une unique solution $\alpha$ sur $[1\,;+\infty[$. Donne $\alpha$ arrondi au dixième.`, cap: "continuite-tvi", attendu: N(arr(lo, 1), "fini", [er(arr(lo + .1, 1), "Vérifie le signe de f(x) − c aux bornes de ton encadrement.")].filter(e => e.valeur !== arr(lo, 1))), indices: [T`$f$ est continue et strictement croissante sur $[1\,;+\infty[$, de $0$ à $+\infty$ : tableau de valeurs.`], correction: T`TVI (fonction continue et strictement croissante) : $\alpha\approx${arr(lo, 2)}$, soit $${arr(lo, 1)}$ au dixième.` }
+    ]
+  };
+});
+
+/* 43. f(x) = a + b ln(x + 1)/(x + 1) : paramètres, asymptote, maximum, intégrale */
+pbT("t-ln-x-plus-1", "Retrouver une fonction logarithme", ["tspe"], "Logarithme, dérivée, limites, intégrale", ["logarithme", "limites-fonctions", "derivee-composee", "integrales", "primitives"], r => {
+  const a = r.choix([1, 2, 3]), b = r.choix([2, 3, 4]);
+  return {
+    contexte: T`Une fonction $f$ est définie sur $]-1\,;+\infty[$ par $f(x)=a+b\,\dfrac{\ln(x+1)}{x+1}$. Sa courbe passe par $A(0\,;${a})$, et la tangente en $A$ a pour coefficient directeur $${b}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Que vaut $a$ ?`, cap: "logarithme", attendu: N(String(a), "fini", [], { prefixe: "a=" }), indices: [T`$\ln(1)=0$`], correction: T`$f(0)=a+b\times0=a$, donc $a=${a}$.` },
+      { consigne: T`On montre que $f'(x)=b\,\dfrac{1-\ln(x+1)}{(x+1)^2}$. Que vaut $b$ ?`, cap: "derivee-composee", attendu: N(String(b), "fini", [], { prefixe: "b=" }), indices: [T`$f'(0)=b$`], correction: T`$f'(0)=b\times\frac{1-\ln 1}{(0+1)^2}=b$, donc $b=${b}$ : $f(x)=${a}+${b}\,\frac{\ln(x+1)}{x+1}$.` },
+      { consigne: T`Quelle est la limite de $f$ en $+\infty$ ?`, cap: "limites-fonctions", attendu: LIM(String(a), [er("+\\infty", T`Croissances comparées : $\frac{\ln X}{X}\to0$.`)]), indices: [T`Pose $X=x+1$.`], correction: T`$\frac{\ln X}{X}\to0$ : $f(x)\to${a}$, la droite $y=${a}$ est asymptote.` },
+      { consigne: T`En quelle valeur $f$ admet-elle son maximum ? Valeur exacte.`, cap: "derivee-composee", attendu: RE("e-1", [er("e", T`$\ln(x+1)=1\iff x+1=e$.`), er("0", "En 0, f′(0) = b ≠ 0.")]), indices: [T`$f'(x)$ a le signe de $1-\ln(x+1)$.`], correction: T`$1-\ln(x+1)>0\iff x<e-1$ : $f$ croît puis décroît, maximum en $e-1$.` },
+      { consigne: T`Donne la valeur exacte de ce maximum.`, cap: "logarithme", attendu: RE(T`${a}+\frac{${b}}{e}`, [er(T`${a}+${b}e`, T`$f(e-1)=${a}+${b}\times\frac{\ln e}{e}$.`)]), indices: [T`$\ln(e)=1$`], correction: T`$f(e-1)=${a}+${b}\,\frac{1}{e}=${a}+\frac{${b}}{e}$` },
+      { consigne: T`Calcule $\displaystyle\int_0^2\frac{\ln(x+1)}{x+1}\,dx$.`, cap: "primitives", attendu: RE(T`\frac{(\ln(3))^2}{2}`, [er(T`(\ln(3))^2`, T`Une primitive de $u'u$ est $\frac{u^2}{2}$.`)]), indices: [T`Forme $u'u$ avec $u(x)=\ln(x+1)$ : primitive $\frac{u^2}{2}$.`], correction: T`$\left[\frac{(\ln(x+1))^2}{2}\right]_0^2=\frac{(\ln 3)^2}{2}$` },
+      { consigne: T`$f$ est positive sur $[0\,;2]$. Quelle est l'aire du domaine sous la courbe entre $x=0$ et $x=2$ ? Valeur exacte.`, cap: "integrales", attendu: RE(T`${2 * a}+\frac{${b}(\ln(3))^2}{2}`, [er(T`${a}+\frac{${b}(\ln(3))^2}{2}`, T`$\int_0^2 ${a}\,dx=${2 * a}$.`)]), indices: [T`Linéarité : $\int_0^2 f=\int_0^2 ${a}\,dx+${b}\int_0^2\frac{\ln(x+1)}{x+1}dx$.`], correction: T`$\mathcal A=${2 * a}+${b}\times\frac{(\ln 3)^2}{2}$ unités d'aire.` }
+    ]
+  };
+});
+
+/* 44. Une suite homographique : termes, conjecture, récurrence, seuil en Python */
+pbT("t-conjecture", "Conjecturer puis démontrer", ["tspe"], "Suites, conjecture, récurrence, algorithmique", ["recurrence", "limites-suites"], r => {
+  const h = r.choix([0.01, 0.001]); let u = 0, n = 0; while (1 - u >= h) { u = (u - 2) / (2 * u - 3); n++; }
+  return {
+    contexte: T`On considère la suite définie par $u_0=0$ et $u_{n+1}=\dfrac{u_n-2}{2u_n-3}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $u_1$ (fraction).`, cap: "recurrence", attendu: N(texQ(Q(2, 3))), indices: [T`$u_1=\frac{0-2}{0-3}$`], correction: T`$u_1=\frac{-2}{-3}=\frac23$` },
+      { consigne: T`Calcule $u_2$ puis $u_3$ : donne $u_3$ (fraction irréductible).`, cap: "recurrence", attendu: N(texQ(Q(6, 7)), "irreductible", [er(texQ(Q(4, 5)), T`Ça, c'est $u_2$.`)]), indices: [T`$u_2=\frac{\frac23-2}{\frac43-3}=\frac45$`], correction: T`$u_2=\frac45$ et $u_3=\frac{\frac45-2}{\frac85-3}=\frac67$` },
+      { consigne: T`Conjecture une expression de $u_n$ en fonction de $n$.`, cap: "recurrence", attendu: FN(T`\frac{2n}{2n+1}`, [er(T`\frac{n}{n+1}`, T`$u_1=\frac23$, $u_2=\frac45$ : numérateurs pairs.`)], { lettre: "n", prefixe: "u_n=", points: [0, 1, 2, 3, 5] }), indices: [T`$u_0=0$, $\frac23$, $\frac45$, $\frac67$…`], correction: T`$u_n=\frac{2n}{2n+1}$` },
+      { consigne: T`Pour l'hérédité, on suppose $u_n=\frac{2n}{2n+1}$. Exprime $u_{n+1}$ en fonction de $n$.`, cap: "recurrence", attendu: FN(T`\frac{2n+2}{2n+3}`, [er(T`\frac{2n+1}{2n+2}`, "Simplifie : numérateur −2n − 2, dénominateur −2n − 3.")], { lettre: "n", prefixe: "u_{n+1}=", points: [0, 1, 2, 3, 5] }), indices: [T`$u_n-2=\frac{-2n-2}{2n+1}$ et $2u_n-3=\frac{-2n-3}{2n+1}$`], correction: T`$u_{n+1}=\frac{-2n-2}{-2n-3}=\frac{2(n+1)}{2(n+1)+1}$ : la propriété est héréditaire.` },
+      { consigne: T`Quelle est la limite de $(u_n)$ ?`, cap: "limites-suites", attendu: LIM("1", [er("0", T`$\frac{2n}{2n+1}=\frac{1}{1+\frac{1}{2n}}$.`)]), indices: [T`Divise par $n$.`], correction: T`$u_n=\frac{1}{1+\frac{1}{2n}}\to1$` },
+      { consigne: "On considère la fonction Python suivante." + codePy(["def seuil(h):", "    u = 0", "    n = 0", "    while 1 - u >= h:", "        u = (u - 2) / (2*u - 3)", "        n = n + 1", "    return n"]) + T`Quelle valeur renvoie l'appel <code>seuil(${h})</code> ?`, cap: "limites-suites",
+        attendu: N(String(n), "fini", [er(String(n - 1), T`Pour $n=${n - 1}$, $1-u_n=\frac{1}{${2 * n - 1}}\geqslant${decFr(h)}$.`)]), indices: [T`$1-u_n=\frac{1}{2n+1}$ : résous $\frac{1}{2n+1}<${decFr(h)}$.`], correction: T`$\frac{1}{2n+1}<${decFr(h)}\iff 2n+1>${Math.round(1 / h)}\iff n>${texDec(Q(Math.round(1 / h) - 1, 2))}$ : la fonction renvoie $${n}$.` }
+    ]
+  };
+});
+
+/* 45. Lancers francs : loi binomiale, puis P(Y ≥ 2) = −2p³ + 3p² et équation g(p) = s */
+pbT("t-lancers-francs", "Des lancers francs", ["tspe"], "Loi binomiale, polynôme, TVI", ["loi-binomiale", "continuite-tvi"], r => {
+  const [p, pT] = r.choix([[.492, T`0{,}492`], [.45, T`0{,}45`], [.6, T`0{,}6`]]), n = r.choix([16, 20]), k = r.choix([5, 6]), [s, sT] = r.choix([[.9, T`0{,}9`], [.8, T`0{,}8`], [.75, T`0{,}75`]]);
+  const P = j => binom(n, j) * p ** j * (1 - p) ** (n - j); let sup = 0; for (let j = k + 1; j <= n; j++) sup += P(j);
+  const g = x => -2 * x ** 3 + 3 * x * x; let lo = 0, hi = 1; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (g(m) < s) lo = m; else hi = m; }
+  return {
+    contexte: T`Une joueuse de basket réussit un lancer franc avec la probabilité $${pT}$, les lancers étant indépendants. <strong>Partie A.</strong> Elle tire $${n}$ lancers francs ; $X$ est le nombre de réussites.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $E(X)$.`, cap: "loi-binomiale", attendu: N(texDec(Q(Math.round(n * p * 1000), 1000))), indices: [T`$X\sim\mathcal B(${n}\,;${pT})$ et $E(X)=np$.`], correction: T`$E(X)=${n}\times${pT}=${texDec(Q(Math.round(n * p * 1000), 1000))}$ : en moyenne, environ $${Math.round(n * p)}$ réussites.` },
+      { consigne: T`Calcule $P(X>${k})$, arrondie au millième.`, cap: "loi-binomiale", attendu: N(arr(sup, 3), "fini", [er(arr(sup + P(k), 3), T`$P(X>${k})=1-P(X\leqslant${k})$ : $${k}$ est exclu.`)].filter(e => e.valeur !== arr(sup, 3))), indices: [T`$P(X>${k})=1-P(X\leqslant${k})$ (calculatrice).`], correction: T`$P(X>${k})=1-P(X\leqslant${k})\approx${arr(sup, 3)}$` },
+      { consigne: T`<strong>Partie B.</strong> La probabilité de réussite vaut maintenant $p\in[0\,;1]$ ; elle tire 3 lancers et $Y$ compte les réussites. Exprime $P(Y=2)$ en fonction de $p$.`, cap: "loi-binomiale", attendu: FN("3p^2(1-p)", [er("p^2(1-p)", "Trois positions possibles pour l'échec : on multiplie par 3.")], { lettre: "p", prefixe: "P(Y=2)=", points: [0, .2, .5, .7, 1] }), indices: [T`$\binom{3}{2}p^2(1-p)$`], correction: T`$P(Y=2)=\binom32p^2(1-p)=3p^2(1-p)$` },
+      { consigne: T`Exprime $P(Y\geqslant2)$ en fonction de $p$, sous forme développée.`, cap: "loi-binomiale", attendu: FN("-2p^3+3p^2", [er("3p^2(1-p)", T`Il faut ajouter $P(Y=3)=p^3$.`)], { lettre: "p", prefixe: T`P(Y\geqslant2)=`, points: [0, .2, .5, .7, 1] }), indices: [T`$P(Y\geqslant2)=P(Y=2)+P(Y=3)$`], correction: T`$3p^2-3p^3+p^3=-2p^3+3p^2$` },
+      { consigne: T`Soit $g(x)=-2x^3+3x^2$ sur $[0\,;1]$. Sur cet intervalle, $g$ est :`, cap: "continuite-tvi", attendu: qcm(r, "strictement croissante", [["strictement décroissante", T`$g'(x)=6x(1-x)\geqslant0$ sur $[0\,;1]$.`], ["croissante puis décroissante", T`$g'$ ne change pas de signe sur $[0\,;1]$.`]]), indices: [T`$g'(x)=-6x^2+6x$`], correction: T`$g'(x)=6x(1-x)>0$ sur $]0\,;1[$ : $g$ est strictement croissante de $0$ à $1$.` },
+      { consigne: T`L'équation $g(x)=${sT}$ a une unique solution $\alpha$ dans $[0\,;1]$. Donne $\alpha$ arrondi au centième. Que représente-t-il ?`, cap: "continuite-tvi", attendu: N(arr(lo, 2), "fini", [er(arr(lo + .01, 2), "Vérifie le signe de g(x) − s aux bornes de ton encadrement.")].filter(e => e.valeur !== arr(lo, 2))), indices: ["TVI, puis tableau de valeurs avec un pas de 0,01."], correction: T`$\alpha\approx${arr(lo, 2)}$ : il faut une probabilité de réussite d'au moins $${arr(lo, 2)}$ pour réussir au moins 2 lancers sur 3 avec une probabilité de $${sT}$.` }
+    ]
+  };
+});
+
+Object.entries({ "t-racine-quotient": "suites", "t-x-ln-carre": "fonctions", "t-ln-x-plus-1": "fonctions", "t-conjecture": "suites", "t-lancers-francs": "probas" })
   .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });

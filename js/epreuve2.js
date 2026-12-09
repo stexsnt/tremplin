@@ -26,6 +26,15 @@ const EXAMENS = {
   }
 };
 const examenDe = p => p.profils.some(k => k in EXAMENS.terminale.profils) ? EXAMENS.terminale : EXAMENS.premiere;
+/* Exercices longs (bac) qui travaillent une capacité : ceux du profil de l'élève d'abord. */
+let CAPS_PB = null;                       // capacités travaillées par chaque exercice (liste + questions d'un tirage)
+function exercicesBac(id) {
+  if (!CAPS_PB) CAPS_PB = new Map(PROBLEMES.map(p => { let qs = []; try { qs = p.gen(Alea(1)).questions.map(q => q.cap); } catch (e) {} return [p, new Set([...p.caps, ...qs])]; }));
+  const l = PROBLEMES.filter(p => CAPS_PB.get(p).has(id));
+  const mien = p => { const ex = examenDe(p), pr = ex.defaut(); return p.profils.includes(pr) ? 0 : 1; };
+  return l.map(p => ({ p, k: mien(p) })).sort((a, b) => a.k - b.k).map(x => x.p);
+}
+const lienBac = p => `<a href="#/${examenDe(p).route}/${p.id}">${p.titre}</a> <span class="muet">(${examenDe(p) === EXAMENS.terminale ? "terminale" : "1<sup>re</sup>"}, ${p.points} pts)</span>`;
 const navBac = actif => `<nav class="onglets-bac" aria-label="Épreuves"><a href="#/bac" ${actif === 1 ? 'aria-current="page"' : ""}><span>1</span>Automatismes <small>1<sup>re</sup> · 6 points</small></a><a href="#/epreuve2" ${actif === 2 ? 'aria-current="page"' : ""}><span>2</span>Exercices <small>1<sup>re</sup> · 14 points</small></a><a href="#/terminale" ${actif === 3 ? 'aria-current="page"' : ""}><span>T</span>Terminale <small>exercices</small></a></nav>`;
 const navEx = ex => navBac(ex === EXAMENS.terminale ? 3 : 2);
 const boiteContexte = g => `<div class="contexte-pb">${rendre(g.contexte)}</div>${g.aide ? `<p class="aide-calcul"><strong>Aide au calcul</strong> ${rendre(g.aide)}</p>` : ""}`;

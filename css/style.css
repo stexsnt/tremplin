@@ -888,3 +888,6 @@ label.eteint { opacity: .4; }
   .q-copie .enonce, .question .enonce, .contexte-pb, .feuille, .corrige-q, .correction { overflow-x: auto; overflow-y: hidden; }
   svg.graphe { max-width: 100%; height: auto; }
 }
+.cap-reperes .rep-bac dd { line-height: 1.6; }
+.bac-plus summary { cursor: pointer; color: var(--encre2); font-size: .9rem; }
+.bac-plus[open] summary { margin-bottom: .2rem; }

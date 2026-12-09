@@ -401,7 +401,7 @@ const utiliser = (titre, carte, doms) => String.raw`\chapitre[Tremplin est un si
 \begin{center}\def\reperesEcran{\repereEn{.052}{.669}{1}\repereEn{.663}{.822}{2}\repereEn{.052}{.57}{3}\repereEn{.052}{.409}{4}\repereEn{.052}{.324}{5}\repereEn{.631}{.324}{6}}\ecran[.97\linewidth]{capacite.png}\end{center}
 \begin{tabularx}{\linewidth}{@{}c@{\hspace{7pt}}X@{\hspace{12pt}}c@{\hspace{7pt}}X@{}}
 \repere{1} & Ce que dit le \textbf{programme officiel}. & \repere{2} & Ton \textbf{niveau} : cinq cases et une pastille.\\[3pt]
-\repere{3} & L'\textbf{objectif}, la durée, et les \textbf{prérequis} avec ton niveau. & \repere{4} & Les \textbf{trois onglets}, dans l'ordre.\\[3pt]
+\repere{3} & L'\textbf{objectif}, la durée, les \textbf{prérequis} avec ton niveau et les \textbf{exercices de bac} qui travaillent la capacité. & \repere{4} & Les \textbf{trois onglets}, dans l'ordre.\\[3pt]
 \repere{5} & \textbf{L'essentiel} et \textbf{la méthode}. & \repere{6} & \textbf{Le piège} : l'erreur la plus fréquente.\\
 \end{tabularx}
 \par\medskip

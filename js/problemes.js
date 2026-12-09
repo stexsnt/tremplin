@@ -841,10 +841,14 @@ const AFF_TECHNO = [
   r => { const a = r.choix([2, 3, 5]), b = r.hors(-4, 4, [0, -2 * a]), c = r.ent(1, 5), d = 2 * a + b, e = a + b + c - d, bon = r.oui(), ee = bon ? e : e + r.choix([1, -1]);
     return { cap: "tangente", aff: T`La tangente à la courbe de $f(x)=${texPoly({ 2: a, 1: b, 0: c })}$ au point d'abscisse 1 a pour équation $y=${texPoly({ 1: d, 0: ee })}$.`, vrai: bon, msg: T`$f(1)=${a + b + c}$, $f'(1)=${d}$ : $y=${d}(x-1)${plusT(a + b + c)}=${texPoly({ 1: d, 0: e })}$.` }; },
   r => { const t = r.choix([15, 10, 20]), R = r.choix([100, 50, 200]), bon = r.oui(), c = bon ? texDec(Q(100 - t, 100)) : texDec(Q(t, 100));
-    return { cap: "suites-modeles", aff: T`Une population de truites baisse de $${t}\,\%$ par an, et on ajoute $${R}$ truites chaque année : $u_{n+1}=${c}\,u_n+${R}$.`, vrai: bon, msg: T`Baisser de $${t}\,\%$, c'est multiplier par $${texDec(Q(100 - t, 100))}$, pas par $${texDec(Q(t, 100))}$.` }; }
+    return { cap: "suites-modeles", aff: T`Une population de truites baisse de $${t}\,\%$ par an, et on ajoute $${R}$ truites chaque année : $u_{n+1}=${c}\,u_n+${R}$.`, vrai: bon, msg: T`Baisser de $${t}\,\%$, c'est multiplier par $${texDec(Q(100 - t, 100))}$, pas par $${texDec(Q(t, 100))}$.` }; },
+  r => { const u0 = r.choix([2, 3, 5]), bon = r.oui(), u3 = 8 * u0 + 7, prop = bon ? u3 : u3 + r.choix([2, -2]);
+    return { cap: "suites-arith", aff: T`La suite définie par $u_0=${u0}$ et $u_{n+1}=2u_n+1$ vérifie $u_3=${prop}$.`, vrai: bon, msg: T`$u_1=${2 * u0 + 1}$, $u_2=${4 * u0 + 3}$, $u_3=${u3}$.` }; },
+  r => { const c = r.choix([2, 4, 5]), d = r.choix([3, 2]), bon = r.oui(), w0 = texQ(Q(c, d));
+    return { cap: "suites-arith", aff: T`La suite $w_n=\dfrac{n+${c}}{${d}}$ est arithmétique de premier terme $${bon ? w0 : c}$ et de raison $\frac{1}{${d}}$.`, vrai: bon, msg: T`$w_{n+1}-w_n=\frac{1}{${d}}$ et $w_0=${w0}$.` }; }
 ];
 probleme("vrai-faux-suites", "Quatre affirmations : suites et fonctions", ["techno", "spec"], "Suites, tangente, signe", ["suites-arith", "suites-geo", "tangente", "suites-modeles"], r => {
-  const affs = r.melange([0, 1, 2, 3]).map(i => AFF_TECHNO[i](r));
+  const affs = r.melange(AFF_TECHNO.map((g, i) => i)).slice(0, 4).map(i => AFF_TECHNO[i](r));
   return {
     contexte: "Pour chaque affirmation, indique si elle est vraie ou fausse. Sur ta copie, justifie chaque réponse.",
     aide: "",
@@ -854,6 +858,63 @@ probleme("vrai-faux-suites", "Quatre affirmations : suites et fonctions", ["tech
 
 Object.entries({ "urne-equitable": "probas", raccord: "fonctions", montgolfiere: "fonctions", "droite-cercle": "geometrie", "objectif-moitie": "suites", epidemie: "fonctions", tracteurs: "fonctions", "vrai-faux-suites": "suites" })
   .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
+
+/* ---------- Troisième série d'après les sujets 2026 (Centres étrangers, Antilles, septembre et novembre, sans spécialité et techno) ---------- */
+
+/* 33. Maths spécifiques et techno : reconnaissance des visages, arbre, Bayes, fiabilité */
+probleme("reconnaissance", "Un système de reconnaissance", ["spec", "techno"], "Arbre pondéré, probabilités conditionnelles", ["proba-cond", "probas-totales"], r => {
+  const [pE, pRE, pRnE] = r.choix([[Q(95, 100), Q(98, 100), Q(5, 100)], [Q(9, 10), Q(97, 100), Q(4, 100)], [Q(96, 100), Q(99, 100), Q(10, 100)]]), d = texDec;
+  const nE = qSub(Q(1), pE), ER = qMul(pE, pRE), nER = qMul(nE, pRnE), PR = qAdd(ER, nER), bien = qAdd(ER, qMul(nE, qSub(Q(1), pRnE))), fiable = qVal(bien) > .99;
+  return {
+    contexte: T`Une entreprise filtre l'entrée de son bâtiment par reconnaissance des visages. $${d(qMul(pE, Q(100)))}\,\%$ des personnes qui se présentent sont des employés ; un employé est reconnu dans $${d(qMul(pRE, Q(100)))}\,\%$ des cas ; une personne extérieure est reconnue à tort comme employée dans $${d(qMul(pRnE, Q(100)))}\,\%$ des cas. On note $E$ : « la personne est un employé » et $R$ : « la personne est reconnue comme employée ».`,
+    aide: "",
+    questions: [
+      { consigne: T`Donne $P_{\overline{E}}(R)$.`, cap: "proba-cond", attendu: N(d(pRnE), "fini", [er(d(qSub(Q(1), pRnE)), "Ça, c'est la probabilité qu'une personne extérieure soit bien bloquée.")]), indices: ["Lis l'énoncé : personne extérieure reconnue à tort."], correction: T`$P_{\overline{E}}(R)=${d(pRnE)}$` },
+      { consigne: T`Calcule $P(E\cap R)$.`, cap: "probas-totales", attendu: N(d(ER), "fini", [er(d(pRE), T`$P(E\cap R)=P(E)\times P_E(R)$.`)]), indices: ["Produit des probabilités le long de la branche."], correction: T`$P(E\cap R)=${d(pE)}\times${d(pRE)}=${d(ER)}$ : c'est la probabilité qu'un employé se présente et soit reconnu.` },
+      { consigne: T`Calcule $P(R)$.`, cap: "probas-totales", attendu: N(d(PR), "fini", [er(d(ER), T`Il faut ajouter $P(\overline{E}\cap R)$.`)]), indices: [T`$P(R)=P(E\cap R)+P(\overline{E}\cap R)$`], correction: T`$P(R)=${d(ER)}+${d(nE)}\times${d(pRnE)}=${d(PR)}$` },
+      { consigne: T`Une personne est reconnue comme employée. Quelle est la probabilité que ce soit vraiment un employé ? (arrondie au millième)`, cap: "proba-cond", attendu: N(arr(qVal(ER) / qVal(PR), 3), "fini", [er(d(pRE), T`On demande $P_R(E)$, pas $P_E(R)$.`)]), indices: [T`$P_R(E)=\frac{P(E\cap R)}{P(R)}$`], correction: T`$P_R(E)=\frac{${d(ER)}}{${d(PR)}}\approx${arr(qVal(ER) / qVal(PR), 3)}$` },
+      { consigne: T`Le système est jugé fiable si la probabilité qu'il prenne la bonne décision (laisser entrer un employé ou bloquer une personne extérieure) dépasse $0{,}99$. Est-il fiable ?`, cap: "probas-totales",
+        attendu: ouiNon(fiable, T`$P(E\cap R)+P(\overline{E}\cap\overline{R})=${d(bien)}$.`), indices: [T`Bonne décision : $E\cap R$ ou $\overline{E}\cap\overline{R}$.`], correction: T`$${d(ER)}+${d(nE)}\times${d(qSub(Q(1), pRnE))}=${d(bien)}$, ${fiable ? "supérieur" : "inférieur"} à $0{,}99$ : ${fiable ? "fiable" : "pas fiable"}.` }
+    ]
+  };
+}, 5);
+
+/* 34. Maths spécifiques et techno : une ruche, croissance linéaire et doublement, Python */
+probleme("ruche", "Une ruche qui grandit", ["spec", "techno"], "Suites arithmétiques et géométriques, algorithmique", ["suites-arith", "suites-geo", "suites-modeles"], r => {
+  const a0 = r.choix([80, 100, 120]), ra = r.choix([100, 150, 200]), v0 = r.choix([200, 300, 500]), S = r.choix([5000, 7000, 9000]), Nt = r.choix([3, 4]);
+  const jS = Math.ceil((S - a0) / ra) + ((S - a0) % ra === 0 ? 1 : 0);
+  return {
+    contexte: T`À son installation, une ruche compte $${a0}$ alvéoles et les abeilles en construisent $${ra}$ par jour. La colonie compte $${v0}$ abeilles au départ, et ce nombre double chaque semaine. On note $a_n$ le nombre d'alvéoles au bout de $n$ jours et $v_n$ le nombre d'abeilles au bout de $n$ semaines.`,
+    aide: aideCalcul([[T`2^{${Nt}}`, String(2 ** Nt)], [T`2^{10}`, "1\\,024"]]),
+    questions: [
+      { consigne: "Combien la ruche compte-t-elle d'alvéoles trois semaines après l'installation ?", cap: "suites-arith", attendu: N(String(a0 + 21 * ra), "fini", [er(String(a0 + 3 * ra), "Trois semaines, c'est 21 jours.")]), indices: [T`$a_n=${a0}+${ra}n$, avec $n=21$ jours.`], correction: T`$a_{21}=${a0}+21\times${ra}=${milliers(a0 + 21 * ra)}$` },
+      { consigne: T`Au bout de combien de jours la ruche dépasse-t-elle $${milliers(S)}$ alvéoles ?`, cap: "suites-arith", attendu: N(String(jS)), indices: [T`Résous $${a0}+${ra}n>${milliers(S)}$.`], correction: T`$${a0}+${ra}n>${milliers(S)}\iff n>${texQ(Q(S - a0, ra))}$ : au bout de $${jS}$ jours.` },
+      { consigne: "Quelle relation est vraie pour tout entier n ?", cap: "suites-geo", attendu: qcm(r, T`$v_{n+1}=2v_n$`, [[T`$v_n=2v_{n+1}$`, "C'est v_{n+1} qui est le double de v_n, pas l'inverse."], [T`$v_{n+1}=${v0}v_n$`, `${v0} est le premier terme, pas la raison.`]]), indices: ["Le nombre d'abeilles double d'une semaine à la suivante."], correction: T`$v_{n+1}=2v_n$ : $(v_n)$ est géométrique de raison 2 et de premier terme $${v0}$, donc $v_n=${v0}\times2^n$.` },
+      { consigne: "On considère la fonction Python suivante." + codePy(["def mystere(n):", `    a = ${v0}`, "    for k in range(n):", "        a = 2 * a", "    return a"]) + T`Quelle valeur renvoie l'appel <code>mystere(${Nt})</code> ?`, cap: "suites-geo",
+        attendu: N(String(v0 * 2 ** Nt), "fini", [er(String(v0 * 2 * Nt), "La boucle double a à chaque tour : c'est une puissance de 2, pas une multiplication par 2n."), er(String(v0 * 2 ** (Nt - 1)), `La boucle fait ${Nt} tours.`)]),
+        indices: [`À chaque tour, a est multiplié par 2.`], correction: T`$${v0}\times2^{${Nt}}=${milliers(v0 * 2 ** Nt)}$ : c'est le nombre d'abeilles au bout de $${Nt}$ semaines, $v_{${Nt}}$.` },
+      { consigne: T`Selon ce modèle, combien y aura-t-il d'abeilles au bout de 10 semaines ?`, cap: "suites-geo", attendu: N(String(v0 * 1024), "fini", [er(String(v0 * 20), "Le nombre double chaque semaine : on multiplie par 2¹⁰.")]), indices: [T`$v_{10}=${v0}\times2^{10}$`], correction: T`$v_{10}=${v0}\times1\,024=${milliers(v0 * 1024)}$` }
+    ]
+  };
+}, 7);
+
+/* 35. Maths spécifiques : une population de bactéries, fonction t ↦ a·qᵗ */
+probleme("bacteries", "Une culture de bactéries", ["spec"], "Fonctions x ↦ aˣ", ["fonction-exp-ax"], r => {
+  const a = r.choix([10, 20, 5]), [q, qT] = r.choix([[1.15, T`1{,}15`], [1.2, T`1{,}2`], [1.1, T`1{,}1`]]), t1 = r.choix([[1.5, T`1{,}5`], [2.5, T`2{,}5`]]);
+  const v = a * q ** t1[0];
+  return {
+    contexte: T`Le nombre de bactéries d'une culture, en milliers, est modélisé par $f(t)=${a}\times${qT}^{t}$, où $t\geqslant0$ est le temps en heures depuis le début de l'expérience.`,
+    aide: aideCalcul([[T`${a}\times${qT}^{${t1[1]}}`, T`\approx${arr(v, 3)}`]]),
+    questions: [
+      { consigne: "Combien y a-t-il de bactéries au début de l'expérience ? (en milliers)", cap: "fonction-exp-ax", attendu: N(String(a), "fini", [er("0", T`$${qT}^0=1$.`)]), indices: [T`$${qT}^0=1$`], correction: T`$f(0)=${a}\times1=${a}$ milliers.` },
+      { consigne: "Et au bout d'une heure ?", cap: "fonction-exp-ax", attendu: N(texDec(Q(Math.round(a * q * 100), 100)), "fini", [er(texDec(Q(Math.round((a + q) * 100), 100)), "On multiplie par le coefficient, on n'ajoute pas.")]), indices: [T`$f(1)=${a}\times${qT}$`], correction: T`$f(1)=${a}\times${qT}=${texDec(Q(Math.round(a * q * 100), 100))}$ milliers : $+${Math.round((q - 1) * 100)}\,\%$ en une heure.` },
+      { consigne: T`Sur $[0\,;+\infty[$, la fonction $f$ est :`, cap: "fonction-exp-ax", attendu: qcm(r, "croissante", [["décroissante", T`$${qT}>1$ : $t\mapsto${qT}^t$ est croissante.`], ["constante", "La population change avec le temps."]]), indices: [T`$t\mapsto a^t$ est croissante si $a>1$.`], correction: T`$${qT}>1$ et $${a}>0$ : $f$ est croissante.` },
+      { consigne: T`D'après l'aide au calcul, combien y a-t-il de bactéries au bout de $${t1[1]}$ heures, arrondi à la bactérie près ?`, cap: "fonction-exp-ax", attendu: N(String(Math.round(v * 1000)), "fini", [er(arr(v, 3), "f(t) est en milliers de bactéries : convertis.")].filter(e => e.valeur !== String(Math.round(v * 1000)))), indices: ["Multiplie par 1 000."], correction: T`$f(${t1[1]})\approx${arr(v, 3)}$ milliers, soit environ $${milliers(Math.round(v * 1000))}$ bactéries au bout de $${t1[1]}$ heures.` }
+    ]
+  };
+}, 3);
+
+Object.entries({ reconnaissance: "probas", ruche: "suites", bacteries: "fonctions" }).forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
 
 /* Sujet de deuxième partie. Première : deux ou trois exercices dont les barèmes font 14 points (7 + 7, 5 + 5 + 4…),
    de familles différentes si possible. Terminale : nb exercices de familles différentes. */
