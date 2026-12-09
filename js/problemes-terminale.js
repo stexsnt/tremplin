@@ -1209,3 +1209,190 @@ pbT("t-distance-droite", "Le point le plus proche sur une droite", ["tspe"], "G�
 
 Object.entries({ "t-famille-fk": "fonctions", "t-logistique-moyenne": "fonctions", "t-distance-droite": "espace" })
   .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
+
+/* ===================== Maths expertes et complémentaires : d'après les annales des bacs S et ES (APMEP, 2019) =====================
+   Structures relevées dans les exercices de spécialité de S (matrices, arithmétique) et dans les sujets d'ES ;
+   énoncés, contextes et nombres propres à Tremplin, dans le cadre des programmes en vigueur. */
+const qN = a => a.n / a.d;
+const cpxT = (a, b) => b === 0 ? String(a) : `${a === 0 ? "" : a}${b < 0 ? "-" : a === 0 ? "" : "+"}${Math.abs(b) === 1 ? "" : Math.abs(b)}i`;
+
+/* 49. Deux bassins : suite de matrices U(n+1) = MU(n) + C, point fixe, limites */
+pbT("x-bassins", "Deux bassins reliés", ["texp"], "Matrices, suites de matrices, point fixe", ["matrices", "markov"], r => {
+  const [c, q, b] = r.choix([[Q(1, 4), Q(3), Q(1, 2)], [Q(1, 4), Q(3, 2), Q(3, 4)], [Q(1, 2), Q(2), Q(1, 2)], [Q(1, 2), Q(3), Q(1, 4)]]);
+  const a = Q(1, 2), p = Q(r.ent(1, 3)), d = texDec, y = qDiv(q, qSub(Q(1), c)), x = qDiv(qAdd(qMul(b, y), p), qSub(Q(1), a));
+  const a1 = qAdd(qAdd(a, b), p), b1 = qAdd(c, q), M = [a, b, Q(0), c].map(d).join(";");
+  return {
+    contexte: T`Deux bassins A et B sont reliés. On note $a_n$ et $b_n$ les volumes d'eau (en centaines de litres) des bassins A et B le $n$-ième jour, et $U_n=\begin{pmatrix}a_n\\b_n\end{pmatrix}$, avec $U_0=\begin{pmatrix}1\\1\end{pmatrix}$. Chaque jour : $a_{n+1}=${d(a)}a_n+${d(b)}b_n+${d(p)}$ et $b_{n+1}=${d(c)}b_n+${d(q)}$. Ainsi $U_{n+1}=MU_n+C$ avec $M=${texMatrice(M, 2)}$ et $C=\begin{pmatrix}${d(p)}\\${d(q)}\end{pmatrix}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $U_1$ (donne $a_1$ puis $b_1$).`, cap: "matrices", attendu: NU(`${d(a1)};${d(b1)}`, [er(`${d(b1)};${d(a1)}`, "Dans l'ordre : a₁ puis b₁.")]), indices: [T`$U_1=MU_0+C$ : $a_1=${d(a)}+${d(b)}+${d(p)}$.`], correction: T`$a_1=${d(a1)}$ et $b_1=${d(c)}+${d(q)}=${d(b1)}$.` },
+      { consigne: T`Détermine la matrice colonne $X=\begin{pmatrix}x\\y\end{pmatrix}$ telle que $X=MX+C$ (donne $x$ puis $y$).`, cap: "matrices", attendu: NU(`${d(x)};${d(y)}`, [er(`${d(y)};${d(x)}`, "Dans l'ordre : x puis y.")]), indices: [T`Commence par la seconde ligne : $y=${d(c)}y+${d(q)}$.`], correction: T`$y=\frac{${d(q)}}{${d(qSub(Q(1), c))}}=${d(y)}$, puis $x=${d(a)}x+${d(b)}\times${d(y)}+${d(p)}$, soit $x=${d(x)}$.` },
+      { consigne: T`On pose $V_n=U_n-X$. Alors, pour tout $n$ :`, cap: "matrices", attendu: qcm(r, T`$V_{n+1}=MV_n$`, [[T`$V_{n+1}=MV_n+C$`, T`$V_{n+1}=MU_n+C-(MX+C)$ : $C$ disparaît.`], [T`$V_{n+1}=MV_n-X$`, T`Remplace $X$ par $MX+C$.`]]), indices: [T`$V_{n+1}=U_{n+1}-X=(MU_n+C)-(MX+C)$.`], correction: T`$V_{n+1}=MU_n+C-MX-C=M(U_n-X)=MV_n$, donc $V_n=M^nV_0$.` },
+      { consigne: T`Quelle est l'expression de $b_n$ ?`, cap: "markov", attendu: qcm(r, T`$b_n=${d(y)}+${d(qSub(Q(1), y))}\times${d(c)}^n$`.replace("+-", "-"), [[T`$b_n=${d(y)}+${d(c)}^n$`, T`Vérifie avec $n=0$ : $b_0=1$.`], [T`$b_n=1+${d(y)}\times${d(c)}^n$`, T`La suite $(b_n-${d(y)})$ est géométrique de raison $${d(c)}$.`]]), indices: [T`$b_{n+1}-${d(y)}=${d(c)}\left(b_n-${d(y)}\right)$.`], correction: T`$(b_n-${d(y)})$ est géométrique de raison $${d(c)}$ et de premier terme $1-${d(y)}$ : $b_n=${d(y)}+(1-${d(y)})\times${d(c)}^n$.` },
+      { consigne: T`On admet que $M^n$ tend vers la matrice nulle. Vers quelles valeurs tendent $a_n$ et $b_n$ ?`, cap: "matrices", attendu: NU(`${d(x)};${d(y)}`, [er(`${d(a1)};${d(b1)}`, "Ça, c'est U₁ : on cherche la limite de Uₙ = X + MⁿV₀.")]), indices: [T`$U_n=X+M^nV_0$.`], correction: T`$U_n=X+M^nV_0\to X$ : $a_n\to${d(x)}$ et $b_n\to${d(y)}$. Il faut prévoir au moins $${d(qMul(x, Q(100)))}$ litres pour A et $${d(qMul(y, Q(100)))}$ litres pour B.` }
+    ]
+  };
+});
+
+/* 50. Larves et adultes : vecteurs propres, décomposition, rapport limite */
+pbT("x-larves", "Larves et insectes adultes", ["texp"], "Matrices, suites de matrices", ["matrices"], r => {
+  const [b, c, k] = r.choix([[2, Q(1, 2), 2], [4, Q(1, 4), 4]]), s = r.choix([Q(1, 4), Q(1, 5)]), d = texDec;
+  const l1 = qAdd(s, Q(1)), l2 = qSub(s, Q(1)), al = r.ent(30, 80), be = r.ent(5, al - 5), L0 = k * (al - be), A0 = al + be;
+  const pc = v => d(qMul(v, Q(100)));
+  return {
+    contexte: T`Dans un élevage, on compte chaque semaine les larves $\ell_n$ et les adultes $a_n$ (en milliers). D'une semaine à l'autre, $${pc(s)}\,\%$ des larves restent des larves et $${pc(c)}\,\%$ deviennent adultes (les autres meurent) ; $${pc(s)}\,\%$ des adultes survivent, et chaque adulte produit $${b}$ larves. On pose $X_n=\begin{pmatrix}\ell_n\\a_n\end{pmatrix}$, avec $\ell_0=${L0}$ et $a_0=${A0}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Donne la matrice $A$ telle que $X_{n+1}=AX_n$.`, cap: "matrices", attendu: NU([s, Q(b), c, s].map(d).join(";"), [er([s, c, Q(b), s].map(d).join(";"), T`Première ligne : $\ell_{n+1}=${d(s)}\ell_n+${b}a_n$.`)], { matrice: 2, prefixe: "A=" }), indices: [T`$\ell_{n+1}=${d(s)}\ell_n+${b}a_n$ et $a_{n+1}=${d(c)}\ell_n+${d(s)}a_n$.`], correction: T`$A=${texMatrice([s, Q(b), c, s].map(d).join(";"), 2)}$` },
+      { consigne: T`On pose $U=\begin{pmatrix}${k}\\1\end{pmatrix}$. Calcule $AU$ : c'est $\lambda U$ pour quel réel $\lambda$ ?`, cap: "matrices", attendu: N(d(l1), "fini", [er(d(l2), "Ça, c'est pour l'autre vecteur.")]), indices: [T`$AU=\begin{pmatrix}${d(s)}\times${k}+${b}\\${d(c)}\times${k}+${d(s)}\end{pmatrix}$`], correction: T`$AU=\begin{pmatrix}${d(qMul(l1, Q(k)))}\\${d(l1)}\end{pmatrix}=${d(l1)}\,U$` },
+      { consigne: T`Pour quel réel $v$ la matrice $V=\begin{pmatrix}v\\1\end{pmatrix}$ vérifie-t-elle $AV=${d(l2)}V$ ?`, cap: "matrices", attendu: N(String(-k), "fini", [er(String(k), "Avec v = " + k + ", on retrouve U.")]), indices: [T`Seconde ligne : $${d(c)}v+${d(s)}=${d(l2)}$.`], correction: T`$${d(c)}v=${d(l2)}-${d(s)}=-1$, donc $v=${-k}$ ; on vérifie la première ligne : $${d(s)}\times(${-k})+${b}=${d(qMul(l2, Q(-k)))}$.` },
+      { consigne: T`Trouve les réels $\alpha$ et $\beta$ tels que $X_0=\alpha U+\beta V$ (donne $\alpha$ puis $\beta$).`, cap: "matrices", attendu: NU(`${al};${be}`, [er(`${be};${al}`, "Dans l'ordre : α puis β.")]), indices: [T`$${k}\alpha-${k}\beta=${L0}$ et $\alpha+\beta=${A0}$.`], correction: T`$\alpha-\beta=${al - be}$ et $\alpha+\beta=${A0}$ : $\alpha=${al}$, $\beta=${be}$.` },
+      { consigne: T`Alors $X_n=${al}\times${d(l1)}^nU+${be}\times(${d(l2)})^nV$. Vers quelle valeur tend le rapport $\frac{\ell_n}{a_n}$ ?`, cap: "matrices", attendu: N(String(k), "fini", [er(d(l1), T`Ça, c'est le facteur de croissance. Divise $\ell_n$ et $a_n$ par $${d(l1)}^n$.`)]), indices: [T`$\frac{\ell_n}{a_n}=\frac{${k * al}\times${d(l1)}^n-${k * be}\times(${d(l2)})^n}{${al}\times${d(l1)}^n+${be}\times(${d(l2)})^n}$ ; divise par $${d(l1)}^n$.`], correction: T`$\left(\frac{${d(l2)}}{${d(l1)}}\right)^n\to0$ : le rapport tend vers $${k}$. À long terme, il y a ${k} fois plus de larves que d'adultes, et la population croît de $${pc(s)}\,\%$ par semaine.` }
+    ]
+  };
+});
+
+/* 51. Une suite récurrente d'ordre 2 : matrice, forme explicite, PGCD */
+pbT("x-suite-pgcd", "Une suite et des PGCD", ["texp"], "Matrices, suites, PGCD", ["matrices", "pgcd-bezout"], r => {
+  const q = r.ent(3, 6), m = r.choix([8, 10, 12]);
+  return {
+    contexte: T`On définit la suite $(u_n)$ par $u_0=0$, $u_1=1$ et, pour tout entier naturel $n$, $u_{n+2}=${q + 1}u_{n+1}-${q}u_n$. On pose $V_n=\begin{pmatrix}u_{n+1}\\u_n\end{pmatrix}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $u_2$ et $u_3$.`, cap: "matrices", attendu: NU(`${q + 1};${q * q + q + 1}`), indices: [T`$u_2=${q + 1}\times1-${q}\times0$.`], correction: T`$u_2=${q + 1}$ et $u_3=${q + 1}\times${q + 1}-${q}=${q * q + q + 1}$.` },
+      { consigne: T`Donne la matrice $A$ telle que $V_{n+1}=AV_n$.`, cap: "matrices", attendu: NU(`${q + 1};${-q};1;0`, [er(`${q + 1};1;${-q};0`, T`Première ligne : $u_{n+2}=${q + 1}u_{n+1}-${q}u_n$.`)], { matrice: 2, prefixe: "A=" }), indices: [T`$V_{n+1}=\begin{pmatrix}u_{n+2}\\u_{n+1}\end{pmatrix}$ ; la seconde ligne recopie $u_{n+1}$.`], correction: T`$A=${texMatrice(`${q + 1};${-q};1;0`, 2)}$` },
+      { consigne: T`On admet que $A^n$ se calcule avec une diagonalisation. Quelle est l'expression de $u_n$ ?`, cap: "matrices", attendu: qcm(r, T`$u_n=\frac{${q}^n-1}{${q - 1}}$`, [[T`$u_n=\frac{${q}^{n+1}-1}{${q - 1}}$`, T`Vérifie avec $u_0=0$.`], [T`$u_n=${q}^{n-1}$`, T`Vérifie avec $u_2=${q + 1}$.`]]), indices: ["Teste chaque formule pour n = 0, 1 et 2."], correction: T`$\frac{${q}^0-1}{${q - 1}}=0$, $\frac{${q}-1}{${q - 1}}=1$, $\frac{${q * q}-1}{${q - 1}}=${q + 1}$ : c'est la bonne formule.` },
+      { consigne: T`Calcule $u_{n+1}-${q}u_n$.`, cap: "pgcd-bezout", attendu: N("1", "fini", [er("0", "Remplace uₙ par la formule explicite.")]), indices: [T`$${q}^{n+1}-1-${q}\left(${q}^n-1\right)$, divisé par $${q - 1}$.`], correction: T`$u_{n+1}-${q}u_n=\frac{${q}^{n+1}-1-${q}^{n+1}+${q}}{${q - 1}}=1$ : par Bézout, $\mathrm{PGCD}(u_{n+1},u_n)=1$.` },
+      { consigne: T`Déduis-en $\mathrm{PGCD}\left(${q}^{${m + 1}}-1\,;${q}^{${m}}-1\right)$.`, cap: "pgcd-bezout", attendu: N(String(q - 1), "fini", [er("1", T`$${q}^n-1=${q - 1}u_n$ : on multiplie le PGCD des $u_n$ par $${q - 1}$.`)]), indices: [T`$${q}^{n}-1=${q - 1}\,u_n$ et $\mathrm{PGCD}(ka,kb)=k\,\mathrm{PGCD}(a,b)$.`], correction: T`$\mathrm{PGCD}(${q - 1}u_{${m + 1}},${q - 1}u_{${m}})=${q - 1}\times1=${q - 1}$.` }
+    ]
+  };
+});
+
+/* 52. Sommes de cubes et différence de deux carrés */
+pbT("x-cubes", "Cubes, carrés et congruences", ["texp"], "Congruences, diviseurs", ["congruences", "premiers"], r => {
+  const N0 = r.choix([13, 32, 40, 41, 68, 77, 85]), sols = [];
+  for (let dd = 1; dd * dd < N0; dd++) if (N0 % dd === 0 && (N0 / dd - dd) % 2 === 0) sols.push([(dd + N0 / dd) / 2, (N0 / dd - dd) / 2]);
+  let paires = 0; for (let dd = 1; dd * dd < N0; dd++) if (N0 % dd === 0) paires++;
+  const [xm, ym] = sols[0];
+  return {
+    contexte: T`On s'intéresse à l'entier $N=${N0}$ : peut-on l'écrire comme somme de trois cubes, ou comme différence de deux carrés ?`,
+    aide: "",
+    questions: [
+      { consigne: T`Quels sont les restes possibles de $x^3$ dans la division par 9, pour $x$ entier ?`, cap: "congruences", attendu: qcm(r, "0, 1 ou 8", [["0, 1, 4 ou 7", "Ce sont les restes des carrés modulo 9, pas ceux des cubes."], ["tous les restes de 0 à 8", "Fais un tableau : x ≡ 0, 1, …, 8 [9] et calcule x³ modulo 9."]]), indices: [T`Tableau des restes : $x\equiv0,1,\dots,8\ [9]$, puis $x^3$ modulo 9.`], correction: T`$0^3,3^3,6^3\equiv0$ ; $1^3,4^3,7^3\equiv1$ ; $2^3,5^3,8^3\equiv8\ [9]$.` },
+      { consigne: T`Quel est le reste de $${N0}$ dans la division par 9 ?`, cap: "congruences", attendu: N(String(N0 % 9)), indices: [T`$${N0}=9\times${Math.floor(N0 / 9)}+\dots$`], correction: T`$${N0}=9\times${Math.floor(N0 / 9)}+${N0 % 9}$` },
+      { consigne: T`$${N0}$ peut-il s'écrire $a^3+b^3+c^3$ avec $a$, $b$, $c$ entiers relatifs ?`, cap: "congruences", attendu: ouiNon(false, T`Une somme de trois restes pris parmi 0, 1 et 8 (soit 0, 1 et −1) n'est jamais congrue à ${N0 % 9} modulo 9.`), indices: [T`Les sommes de trois nombres pris parmi $0$, $1$, $-1$ vont de $-3$ à $3$.`], correction: T`Modulo 9, $a^3+b^3+c^3$ est congru à un nombre entre $-3$ et $3$, jamais à $${N0 % 9}$ : c'est impossible.` },
+      { consigne: T`Combien y a-t-il de couples d'entiers naturels $(x\,;y)$ tels que $x^2-y^2=${N0}$ ?`, cap: "premiers", attendu: N(String(sols.length), "fini", paires !== sols.length ? [er(String(paires), "x − y et x + y doivent avoir la même parité (leur somme 2x est paire).")] : []), indices: [T`$(x-y)(x+y)=${N0}$ : cherche les diviseurs, avec $x-y$ et $x+y$ de même parité.`], correction: T`Les couples de diviseurs de même parité donnent ${sols.map(([x, y]) => T`$(${x}\,;${y})$`).join(" et ")}.` },
+      { consigne: T`Parmi ces couples, donne celui pour lequel $x$ est le plus grand.`, cap: "premiers", attendu: NU(`${xm};${ym}`), indices: [T`$x-y$ le plus petit possible.`], correction: T`$${xm}^2-${ym}^2=${xm * xm}-${ym * ym}=${N0}$` }
+    ]
+  };
+});
+
+/* 53. Une chaîne de Markov à trois états : météo, distribution invariante */
+pbT("x-meteo", "Le temps qu'il fera", ["texp"], "Chaînes de Markov, matrices", ["markov", "matrices"], r => {
+  const pi = r.choix([[5, 3, 2], [4, 4, 2], [6, 3, 1], [5, 2, 3]]).map(v => Q(v, 10)), lam = r.choix([Q(2, 5), Q(1, 2), Q(3, 5)]), d = texDec;
+  const P = [0, 1, 2].map(i => [0, 1, 2].map(j => qAdd(i === j ? lam : Q(0), qMul(qSub(Q(1), lam), pi[j]))));
+  const pi0 = [Q(1, 2), Q(1, 2), Q(0)], pi1 = [0, 1, 2].map(j => qAdd(qMul(pi0[0], P[0][j]), qMul(pi0[1], P[1][j])));
+  const p31 = [0, 1, 2].reduce((t, k) => qAdd(t, qMul(P[2][k], P[k][0])), Q(0));
+  return {
+    contexte: T`Chaque jour, le temps est classé : soleil (S), nuages (N) ou pluie (P). On modélise par une chaîne de Markov de matrice de transition (états dans l'ordre S, N, P) $P=${texMatrice(P.flat().map(d).join(";"), 3)}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Aujourd'hui, il y a une chance sur deux pour le soleil et une sur deux pour les nuages : $\pi_0=(0{,}5\;\;0{,}5\;\;0)$. Donne $\pi_1$.`, cap: "markov", attendu: NU(pi1.map(d).join(";")), indices: [T`$\pi_1=\pi_0P$ : moyenne des deux premières lignes.`], correction: T`$\pi_1=(${pi1.map(d).join("\;\;")})$` },
+      { consigne: T`Il pleut aujourd'hui. Quelle est la probabilité qu'il fasse soleil dans deux jours ?`, cap: "matrices", attendu: N(d(p31), "fini", [er(d(P[2][0]), "Ça, c'est pour demain : il faut le coefficient (3 ; 1) de P².")]), indices: [T`Coefficient ligne 3, colonne 1 de $P^2$ : $\sum_k p_{3k}\,p_{k1}$.`], correction: T`$${[0, 1, 2].map(k => `${d(P[2][k])}\\times${d(P[k][0])}`).join("+")}=${d(p31)}$` },
+      { consigne: T`Donne la distribution invariante $\pi=(x\;\;y\;\;z)$, c'est-à-dire telle que $\pi P=\pi$ et $x+y+z=1$.`, cap: "markov", attendu: NU(pi.map(d).join(";")), indices: [T`Première colonne : $x=${d(P[0][0])}x+${d(P[1][0])}y+${d(P[2][0])}z$. Ou vérifie une proposition à la calculatrice.`], correction: T`$\pi=(${pi.map(d).join("\;\;")})$ : on vérifie $\pi P=\pi$.` },
+      { consigne: T`À long terme, sur une année de 365 jours, combien de jours de pluie environ ?`, cap: "markov", attendu: N(String(Math.round(365 * qN(pi[2]))), "fini", [er(String(Math.round(365 * qN(pi[0]))), "Ça, ce sont les jours de soleil.")]), indices: ["La distribution converge vers π."], correction: T`$365\times${d(pi[2])}\approx${Math.round(365 * qN(pi[2]))}$ jours.` }
+    ]
+  };
+});
+
+/* 54. Une suite de nombres complexes : module géométrique, seuil, argument */
+pbT("x-suite-complexe", "Une spirale de points", ["texp"], "Nombres complexes, suites, forme exponentielle", ["complexes-module", "complexes-algebrique"], r => {
+  const [re, im, th3, th3f] = r.choix([[1, 1, T`\frac{3\pi}{4}`, T`\frac{\pi}{4}`], [-1, 1, T`\frac{\pi}{4}`, T`\frac{9\pi}{4}`], [1, -1, T`-\frac{3\pi}{4}`, T`\frac{3\pi}{4}`]]);
+  const z0 = r.choix([4, 8, 16]), nS = Math.floor(Math.log(100 * z0) / Math.log(Math.SQRT2)) + 1;
+  const w = T`\frac{${cpxT(re, im)}}{2}`;
+  return {
+    contexte: T`On définit $z_0=${z0}$ et, pour tout entier naturel $n$, $z_{n+1}=${w}\,z_n$. On note $M_n$ le point d'affixe $z_n$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $z_1$ sous forme algébrique.`, cap: "complexes-algebrique", attendu: CX(cpxT(z0 * re / 2, z0 * im / 2)), indices: [T`$${z0}\times${w}$`], correction: T`$z_1=${cpxT(z0 * re / 2, z0 * im / 2)}$` },
+      { consigne: T`Quel est le module de $${w}$ ?`, cap: "complexes-module", attendu: RE(T`\frac{\sqrt{2}}{2}`, [er(T`\frac{1}{2}`, T`$|${cpxT(re, im)}|=\sqrt{2}$, puis on divise par 2.`)]), indices: [T`$|${cpxT(re, im)}|=\sqrt{1^2+1^2}$`], correction: T`$\left|${w}\right|=\frac{\sqrt{2}}{2}$ : $|z_n|=${z0}\left(\frac{\sqrt{2}}{2}\right)^n$, suite géométrique.` },
+      { consigne: T`Quelle est la limite de $|z_n|$ ?`, cap: "complexes-module", attendu: LIM("0", [er("+\\infty", T`La raison $\frac{\sqrt{2}}{2}$ est comprise entre 0 et 1.`)]), indices: [T`Suite géométrique de raison $\frac{\sqrt{2}}{2}\approx0{,}71$.`], correction: T`$0<\frac{\sqrt{2}}{2}<1$ : $|z_n|\to0$, les points $M_n$ s'enroulent vers l'origine.` },
+      { consigne: T`À partir de quel rang $n$ a-t-on $OM_n<0{,}01$ ?`, cap: "complexes-module", attendu: N(String(nS), "fini", [er(String(nS - 1), T`Au rang ${nS - 1}, la distance dépasse encore 0,01.`)]), indices: [T`$${z0}\left(\frac{\sqrt{2}}{2}\right)^n<0{,}01\iff n>\frac{\ln(${100 * z0})}{\ln\sqrt{2}}$`], correction: T`$\frac{\ln ${100 * z0}}{\ln\sqrt{2}}\approx${arr(Math.log(100 * z0) / Math.log(Math.SQRT2), 2)}$ : à partir de $n=${nS}$.` },
+      { consigne: T`Donne un argument de $z_3$ dans $]-\pi\,;\pi]$.`, cap: "complexes-module", attendu: RE(th3, [er(th3f, "Multiplie l'argument de w par 3, puis ramène le résultat dans ]−π ; π].")].filter(e => e.valeur !== th3), { forme: undefined }), indices: [T`$\arg z_3=\arg z_0+3\arg\left(${w}\right)$ et $\arg z_0=0$.`], correction: T`$\arg z_3=3\times\arg\left(${w}\right)$, ramené dans $]-\pi\,;\pi]$ : $${th3}$.` }
+    ]
+  };
+});
+
+/* 55. Complémentaires : un parc de vélos (suite arithmético-géométrique, seuil par le logarithme) */
+pbT("c-velos", "Un parc de vélos en libre-service", ["tcomp"], "Suites, limite, logarithme", ["suites-modeles", "limites-suites", "logarithme"], r => {
+  const [q, qT, L] = r.choix([[.9, T`0{,}9`, 300], [.9, T`0{,}9`, 500], [.8, T`0{,}8`, 200], [.8, T`0{,}8`, 250], [.95, T`0{,}95`, 600], [.95, T`0{,}95`, 800]]);
+  const b = Math.round(L * (1 - q)), D = Math.round(L * r.choix([.4, .6])), u0 = L - D, S = L - Math.round(D * r.choix([.1, .2])), t = (L - S) / D, tQ = texDec(Q(L - S, D));
+  const nS = Math.floor(Math.log(t) / Math.log(q)) + 1, u1 = Math.round(q * u0 + b), pct = Math.round(100 * (1 - q));
+  return {
+    contexte: T`Une ville met en service ${u0} vélos en libre-service en 2027. Chaque année, $${pct}\,\%$ des vélos sont retirés car usés, et la ville achète ${b} vélos neufs. On note $u_n$ le nombre de vélos en $2027+n$ : $u_0=${u0}$ et $u_{n+1}=${qT}u_n+${b}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $u_1$.`, cap: "suites-modeles", attendu: N(String(u1)), indices: [T`$${qT}\times${u0}+${b}$`], correction: T`$u_1=${u1}$` },
+      { consigne: T`On pose $v_n=u_n-${L}$. Montre que $(v_n)$ est géométrique : quelle est sa raison ?`, cap: "suites-modeles", attendu: N(qT, "fini", [er(String(b), "La raison multiplie : v(n+1) = q × v(n).")]), indices: [T`$v_{n+1}=${qT}u_n+${b}-${L}=${qT}\left(u_n-${L}\right)$`], correction: T`$v_{n+1}=${qT}v_n$ : raison $${qT}$, premier terme $v_0=${-D}$.` },
+      { consigne: T`Quelle est l'expression de $u_n$ ?`, cap: "suites-modeles", attendu: qcm(r, T`$u_n=${L}-${D}\times${qT}^n$`, [[T`$u_n=${L}+${D}\times${qT}^n$`, T`$v_0=u_0-${L}$ est négatif.`], [T`$u_n=${u0}\times${qT}^n+${b}$`, "La suite u n'est pas géométrique : c'est v qui l'est."]]), indices: [T`$v_n=v_0\times${qT}^n$ et $u_n=v_n+${L}$.`], correction: T`$u_n=${L}-${D}\times${qT}^n$` },
+      { consigne: T`Quelle est la limite de $(u_n)$ ?`, cap: "limites-suites", attendu: LIM(String(L), [er("+\\infty", T`$${qT}^n\to0$.`)]), indices: [T`$0<${qT}<1$`], correction: T`$${qT}^n\to0$ donc $u_n\to${L}$ : le parc se stabilise vers ${L} vélos.` },
+      { consigne: T`À partir de quelle année le parc compte-t-il plus de ${S} vélos ? Donne le rang $n$.`, cap: "logarithme", attendu: N(String(nS), "fini", [er(String(nS - 1), "Arrondis à l'entier supérieur : n doit dépasser la valeur trouvée.")]), indices: [T`$${L}-${D}\times${qT}^n>${S}\iff${qT}^n<${tQ}$, puis le logarithme (attention, $\ln ${qT}<0$).`], correction: T`$n>\frac{\ln ${tQ}}{\ln ${qT}}\approx${arr(Math.log(t) / Math.log(q), 2)}$ : $n=${nS}$, soit en $${2027 + nS}$.` }
+    ]
+  };
+});
+
+/* 56. Complémentaires : une fonction de demande (exponentielle, primitive, valeur moyenne) */
+pbT("c-demande", "La demande d'un produit", ["tcomp"], "Exponentielle, dérivée, primitive, valeur moyenne", ["derivee-composee", "primitives", "integrales"], r => {
+  const [a, b, k, kT] = r.choix([[10, 10, .2, T`0{,}2`], [10, 20, .2, T`0{,}2`], [20, 20, .2, T`0{,}2`], [20, 40, .2, T`0{,}2`], [20, 20, .25, T`0{,}25`], [20, 40, .25, T`0{,}25`]]);
+  const xs = Math.round(1 / k - b / a), ak = Math.round(a * k), c0 = Math.round(a - k * b), A1 = Math.round(a / k), B1 = Math.round(b / k + a / (k * k));
+  const f = x => (a * x + b) * Math.exp(-k * x), F = x => -(A1 * x + B1) * Math.exp(-k * x), [x1, x2] = r.choix([[2, 10], [4, 12], [5, 15]]), moy = (F(x2) - F(x1)) / (x2 - x1);
+  const kx = texDec(Q(Math.round(k * xs * 100), 100));
+  return {
+    contexte: T`Pour un prix de $x$ euros ($0\leqslant x\leqslant20$), la demande d'un produit est $f(x)=(${a}x+${b})e^{-${kT}x}$, en milliers d'unités.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $f'(x)$.`, cap: "derivee-composee", attendu: FN(T`(${texPoly({ 1: -ak, 0: c0 })})e^{-${kT}x}`, [er(T`${a}e^{-${kT}x}`, "Dérivée d'un produit : (uv)' = u'v + uv'.")], { prefixe: "f'(x)=", points: [0, 1, 2, 3] }), indices: [T`$(uv)'=u'v+uv'$ avec $u=${a}x+${b}$ et $v=e^{-${kT}x}$.`], correction: T`$f'(x)=${a}e^{-${kT}x}-${kT}(${a}x+${b})e^{-${kT}x}=(${texPoly({ 1: -ak, 0: c0 })})e^{-${kT}x}$` },
+      { consigne: T`Pour quel prix la demande est-elle maximale ?`, cap: "derivee-composee", attendu: N(String(xs)), indices: [T`$e^{-${kT}x}>0$ : $f'(x)$ a le signe de $${texPoly({ 1: -ak, 0: c0 })}$.`], correction: T`$f'$ est positive puis négative, et s'annule en $x=${xs}$ : demande maximale pour ${xs} euros.` },
+      { consigne: T`Quelle est cette demande maximale ? Valeur exacte, en milliers.`, cap: "derivee-composee", attendu: RE(T`${a * xs + b}e^{-${kx}}`, [er(String(a * xs + b), "N'oublie pas le facteur exponentiel.")]), indices: [T`Calcule $f(${xs})$.`], correction: T`$f(${xs})=${a * xs + b}e^{-${kx}}\approx${arr(f(xs), 2)}$ milliers.` },
+      { consigne: T`Une primitive de $f$ sur $[0\,;20]$ est :`, cap: "primitives", attendu: qcm(r, T`$F(x)=(-${A1}x-${B1})e^{-${kT}x}$`, [[T`$F(x)=(${A1}x+${B1})e^{-${kT}x}$`, "Dérive : le signe ne convient pas."], [T`$F(x)=(-${A1}x-${Math.round(b / k)})e^{-${kT}x}$`, T`Dérive : il manque un terme constant.`]]), indices: ["Dérive chaque proposition et compare avec f."], correction: T`$F'(x)=-${A1}e^{-${kT}x}+${kT}(${A1}x+${B1})e^{-${kT}x}=(${a}x+${b})e^{-${kT}x}$` },
+      { consigne: T`Quelle est la demande moyenne quand le prix varie entre ${x1} et ${x2} euros ? Arrondis au centième (en milliers).`, cap: "integrales", attendu: N(arr(moy, 2), "fini", [er(arr(F(x2) - F(x1), 2), T`La valeur moyenne est $\frac{1}{${x2 - x1}}\int_{${x1}}^{${x2}}f$.`)]), indices: [T`$\frac{1}{${x2}-${x1}}\left(F(${x2})-F(${x1})\right)$`], correction: T`$\frac{F(${x2})-F(${x1})}{${x2 - x1}}\approx${arr(moy, 2)}$ milliers d'unités.` }
+    ]
+  };
+});
+
+/* 57. Complémentaires : attendre le bus (loi uniforme, binomiale, géométrique) */
+pbT("c-attente", "Attendre le bus", ["tcomp"], "Loi uniforme, loi binomiale, loi géométrique", ["lois-densite", "loi-binomiale"], r => {
+  const [Tm, p] = r.choix([[20, Q(1, 4)], [20, Q(1, 5)], [20, Q(2, 5)], [15, Q(1, 3)], [15, Q(1, 5)], [12, Q(1, 4)], [12, Q(1, 3)]]);
+  const m = Math.round(Tm * (1 - qN(p))), n = r.choix([10, 20]), d = texDec, pq = qSub(Q(1), p);
+  const p3 = qMul(qMul(pq, pq), p), au1 = 1 - Math.pow(qN(pq), n);
+  return {
+    contexte: T`Un bus passe toutes les ${Tm} minutes. Léa arrive à l'arrêt au hasard : son temps d'attente $X$, en minutes, suit la loi uniforme sur $[0\,;${Tm}]$. Elle prend ce bus tous les jours, et les attentes d'un jour à l'autre sont indépendantes.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $P(X\leqslant${m})$.`, cap: "lois-densite", attendu: N(texQ(Q(m, Tm)), "fini", [er(texQ(p), T`Ça, c'est $P(X>${m})$.`)]), indices: [T`Loi uniforme : $P(X\leqslant t)=\frac{t}{${Tm}}$.`], correction: T`$P(X\leqslant${m})=\frac{${m}}{${Tm}}=${texQ(Q(m, Tm))}$` },
+      { consigne: T`Quel est le temps d'attente moyen ?`, cap: "lois-densite", attendu: N(d(Q(Tm, 2))), indices: [T`$E(X)=\frac{a+b}{2}$`], correction: T`$E(X)=\frac{0+${Tm}}{2}=${d(Q(Tm, 2))}$ minutes.` },
+      { consigne: T`Sur ${n} jours, on note $Y$ le nombre de jours où Léa attend plus de ${m} minutes. Calcule $P(Y\geqslant1)$, arrondi au millième.`, cap: "loi-binomiale", attendu: N(arr(au1, 3), "fini", [er(arr(1 - au1, 3), T`Ça, c'est $P(Y=0)$.`)]), indices: [T`$Y$ suit la loi binomiale $\mathcal{B}(${n}\,;${texQ(p)})$ ; $P(Y\geqslant1)=1-P(Y=0)$.`], correction: T`$P(Y\geqslant1)=1-\left(${texQ(pq)}\right)^{${n}}\approx${arr(au1, 3)}$` },
+      { consigne: T`On note $Z$ le rang du premier jour où Léa attend plus de ${m} minutes. Calcule $P(Z=3)$, valeur exacte.`, cap: "loi-binomiale", attendu: N(texQ(p3), "fini", [er(texQ(qMul(qMul(p, p), pq)), "Il faut deux échecs puis un succès : (1 − p)² × p.")]), indices: [T`$Z$ suit la loi géométrique de paramètre $${texQ(p)}$ : $P(Z=k)=(1-p)^{k-1}p$.`], correction: T`$P(Z=3)=\left(${texQ(pq)}\right)^2\times${texQ(p)}=${texQ(p3)}$` },
+      { consigne: T`En moyenne, au bout de combien de jours Léa attend-elle plus de ${m} minutes pour la première fois ?`, cap: "loi-binomiale", attendu: N(texQ(qDiv(Q(1), p))), indices: [T`Loi géométrique : $E(Z)=\frac{1}{p}$.`], correction: T`$E(Z)=\frac{1}{${texQ(p)}}=${texQ(qDiv(Q(1), p))}$ jours.` }
+    ]
+  };
+});
+
+/* 58. Complémentaires : ln(x) + a/x (minimum, convexité, primitive, valeur moyenne) */
+pbT("c-ln-moyenne", "Un logarithme et un quotient", ["tcomp"], "Logarithme, convexité, primitive, valeur moyenne", ["logarithme", "convexite", "integrales"], r => {
+  const a = r.ent(2, 6);
+  return {
+    contexte: T`On considère la fonction $f$ définie sur $]0\,;+\infty[$ par $f(x)=\ln x+\dfrac{${a}}{x}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $f'(x)$ sous la forme d'un seul quotient.`, cap: "logarithme", attendu: FN(T`\frac{x-${a}}{x^2}`, [er(T`\frac{x+${a}}{x^2}`, T`La dérivée de $\frac{${a}}{x}$ est $-\frac{${a}}{x^2}$.`)], { prefixe: "f'(x)=", points: [1, 2, 3, 5] }), indices: [T`$(\ln x)'=\frac{1}{x}$ et $\left(\frac{1}{x}\right)'=-\frac{1}{x^2}$.`], correction: T`$f'(x)=\frac{1}{x}-\frac{${a}}{x^2}=\frac{x-${a}}{x^2}$` },
+      { consigne: T`Quel est le minimum de $f$ ? Valeur exacte.`, cap: "logarithme", attendu: RE(T`\ln(${a})+1`, [er(T`\ln(${a})`, T`$\frac{${a}}{${a}}=1$ s'ajoute.`)]), indices: [T`$f'$ est négative avant $${a}$ et positive après.`], correction: T`Minimum en $x=${a}$ : $f(${a})=\ln ${a}+1$.` },
+      { consigne: T`On admet que $f''(x)=\dfrac{${2 * a}-x}{x^3}$. Alors $f$ est :`, cap: "convexite", attendu: qcm(r, T`convexe sur $]0\,;${2 * a}]$ et concave sur $[${2 * a}\,;+\infty[$`, [[T`concave sur $]0\,;${2 * a}]$ et convexe sur $[${2 * a}\,;+\infty[$`, T`Pour $x<${2 * a}$, $f''(x)>0$ : $f$ est convexe.`], [T`convexe sur $]0\,;${a}]$ et concave sur $[${a}\,;+\infty[$`, T`$${a}$ annule $f'$, pas $f''$.`]]), indices: [T`Signe de $${2 * a}-x$ (car $x^3>0$).`], correction: T`$f''(x)>0$ sur $]0\,;${2 * a}[$ et $f''(x)<0$ ensuite : point d'inflexion d'abscisse $${2 * a}$.` },
+      { consigne: T`Une primitive de $f$ est :`, cap: "integrales", attendu: qcm(r, T`$F(x)=(x+${a})\ln x-x$`, [[T`$F(x)=(x+${a})\ln x$`, T`Dérive : $\ln x+\frac{x+${a}}{x}=\ln x+1+\frac{${a}}{x}$, il y a 1 de trop.`], [T`$F(x)=\frac{1}{x}-\frac{${a}}{x^2}$`, "Ça, c'est la dérivée de f, pas une primitive."]]), indices: ["Dérive chaque proposition."], correction: T`$F'(x)=\ln x+\frac{x+${a}}{x}-1=\ln x+\frac{${a}}{x}=f(x)$` },
+      { consigne: T`Calcule la valeur moyenne de $f$ sur $[1\,;e]$. Valeur exacte.`, cap: "integrales", attendu: RE(T`\frac{${a + 1}}{e-1}`, [er(String(a + 1), T`On divise l'intégrale par la longueur $e-1$.`)]), indices: [T`$\frac{1}{e-1}\left(F(e)-F(1)\right)$ avec $\ln e=1$ et $\ln1=0$.`], correction: T`$F(e)=e+${a}-e=${a}$ et $F(1)=-1$ : valeur moyenne $\frac{${a + 1}}{e-1}\approx${arr((a + 1) / (Math.E - 1), 2)}$.` }
+    ]
+  };
+});
+
+Object.entries({ "x-bassins": "matrices", "x-larves": "matrices", "x-suite-pgcd": "arithmetique", "x-cubes": "arithmetique", "x-meteo": "matrices", "x-suite-complexe": "complexes", "c-velos": "suites", "c-demande": "fonctions", "c-attente": "probas", "c-ln-moyenne": "fonctions" })
+  .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });

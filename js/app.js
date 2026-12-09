@@ -98,35 +98,66 @@ function prochaineEtape(sansRevisions) {
 const V = {};
 /* Accueil : les deux épreuves du bac, avec leurs chiffres (exercices écrits d'après les sujets 2026). */
 const CLASSE_DE = nv => (typeof CLASSE_NIVEAU !== "undefined" && CLASSE_NIVEAU[nv]) || "Seconde";
+const nbPb = test => typeof PROBLEMES !== "undefined" ? PROBLEMES.filter(test).length : 0;
 function voiesBac() {
-  const pr = typeof PROBLEMES !== "undefined" && typeof examenDe === "function" ? PROBLEMES.filter(p => examenDe(p) === EXAMENS.premiere).length : 0;
-  return `<a class="examen" href="#/bac"><span class="ex-classe">Première</span><strong>Épreuve anticipée de mathématiques</strong><span>Automatismes (6 points) puis deux ou trois exercices (14 points), sans calculatrice. ${pr} modèles d'exercices, en spécialité, maths spécifiques et voie technologique.</span><span class="ex-go" aria-hidden="true">→</span></a>`;
+  const pr = nbPb(p => examenDe(p) === EXAMENS.premiere), t = nbPb(p => examenDe(p) === EXAMENS.terminale);
+  return `<a class="examen" href="#/bac"><span class="ex-classe">Première</span><strong>Épreuve anticipée de mathématiques</strong><span>Automatismes (6 points) puis deux ou trois exercices (14 points), sans calculatrice. ${pr} modèles d'exercices, en spécialité, maths spécifiques et voie technologique.</span><span class="ex-go" aria-hidden="true">→</span></a>
+    <a class="examen" href="#/terminale"><span class="ex-classe">Terminale</span><strong>Épreuve écrite et options</strong><span>${t} modèles d'exercices de 5 points, calculatrice autorisée : demi-sujets, sujets complets de quatre exercices, maths expertes et maths complémentaires.</span><span class="ex-go" aria-hidden="true">→</span></a>`;
 }
-/* Vitrine du générateur : un exercice de bac de première, dont on change les nombres d'un clic. */
-let DEMO_GEN = null;
+/* La terminale à l'accueil : les trois parcours, chacun avec sa carte de capacités et ses exercices de bac. */
+const PARCOURS_T = [
+  ["Terminale", "tspe", "Spécialité", "Le nouveau programme (rentrée 2027) : récurrence et limites, logarithme, primitives et intégrales, géométrie dans l'espace, probabilités. Épreuve écrite de 4 heures."],
+  ["Maths expertes", "texp", "Maths expertes", "L'option des futurs scientifiques : nombres complexes, arithmétique, graphes, matrices et chaînes de Markov."],
+  ["Maths complémentaires", "tcomp", "Maths complémentaires", "Les mathématiques utiles en économie, en santé, en sciences : suites et modèles, exponentielle et logarithme, intégrales, lois de probabilité, statistique."]];
+function sectionTerminale() {
+  if (typeof domainesDu !== "function") return "";
+  const cartes = PARCOURS_T.filter(([nv]) => NIVEAUX_SCOL().includes(nv)).map(([nv, prof, nom, txt]) => {
+    const doms = domainesDu(nv), nc = doms.reduce((n, d) => n + d.capacites.length, 0), np = nbPb(p => p.profils.includes(prof)), moi = niveauCourant() === nv;
+    return `<article class="parc-t${moi ? " parc-moi" : ""}">
+      <p class="parc-sur">${moi ? "Ton parcours" : "Terminale"}</p><h3>${nom}</h3><p class="parc-txt">${txt}</p>
+      <p class="parc-chiffres"><span><strong>${nc}</strong> capacités</span><span><strong>${doms.length}</strong> domaines</span><span><strong>${np}</strong> exercices de bac</span></p>
+      <div class="parc-actions"><button type="button" class="btn petit" data-parcours="${nv}">${moi ? "Ma carte" : "Choisir ce parcours"}</button><button type="button" class="btn secondaire petit" data-bac-t="${prof}">Exercices de bac</button></div>
+    </article>`;
+  }).join("");
+  return cartes ? `<section class="terminale-accueil" id="voie-t" aria-labelledby="titre-t">
+    <div class="t-tete"><p class="voie-sur">Terminale</p><h2 id="titre-t">Trois parcours, une préparation au bac</h2><p>Les capacités du nouveau programme de spécialité et des deux options, évaluées et retravaillées comme en seconde et en première, et des exercices de 5 points écrits d'après les sujets de bac, de 2019 à 2026.</p></div>
+    <div class="parc-grille">${cartes}</div></section>` : "";
+}
+function brancherTerminale(z) {
+  z.querySelectorAll("[data-parcours]").forEach(b => b.onclick = () => { S.niveau = b.dataset.parcours; sauver(); location.hash = "#/carte"; });
+  z.querySelectorAll("[data-bac-t]").forEach(b => b.onclick = () => { S.bac = Object.assign(S.bac || {}, { profilT: b.dataset.bacT }); sauver(); location.hash = "#/terminale"; });
+}
+/* Vitrine du générateur : un exercice de bac (première ou terminale) dont on change les nombres d'un clic. */
+const DEMO_GEN = {};
 function demoGenerateur(z) {
   const boite = z.querySelector(".gen-demo"); if (!boite || typeof PROBLEMES === "undefined" || typeof examenDe !== "function") return;
   const sansFig = t => !/<svg|<table|<pre/.test(t || "");
-  if (!DEMO_GEN) DEMO_GEN = PROBLEMES.filter(p => examenDe(p) === EXAMENS.premiere).filter(p => {
+  const candidats = cle => DEMO_GEN[cle] || (DEMO_GEN[cle] = PROBLEMES.filter(p => examenDe(p) === EXAMENS[cle]).filter(p => {
     try {
       const g = p.gen(Alea(1)), q = g.questions[0], textes = new Set([1, 2, 3, 4, 5, 6].map(k => { const h = p.gen(Alea(k)); return h.contexte + h.questions[0].consigne; }));
-      return textes.size >= 4 && sansFig(g.contexte) && sansFig(q.consigne) && String(g.contexte).replace(/<[^>]+>/g, "").length < 330 && String(q.consigne).length < 220;
+      return textes.size >= 4 && sansFig(g.contexte) && sansFig(q.consigne) && String(g.contexte).replace(/<[^>]+>/g, "").length < 360 && String(q.consigne).length < 220;
     } catch (e) { return false; }
-  });
-  if (!DEMO_GEN.length) { boite.hidden = true; return; }
-  const prof = EXAMENS.premiere.defaut(), miens = DEMO_GEN.filter(p => p.profils.includes(prof)), choix = miens.length ? miens : DEMO_GEN;
-  let p = choix[Math.floor(Math.random() * choix.length)], n = 0, avant = "";
+  }));
+  let cle = CLASSE_DE(niveauCourant()) === "Terminale" ? "terminale" : "premiere", choix = [], p = null, n = 0, avant = "";
+  const prendre = () => {
+    const tous = candidats(cle), prof = EXAMENS[cle].defaut(), miens = tous.filter(x => x.profils.includes(prof));
+    choix = miens.length ? miens : tous; p = choix[Math.floor(Math.random() * choix.length)]; n = 0; avant = "";
+  };
   const dessiner = () => {
     let g, k = 0;
     do { g = p.gen(Alea(graine())); } while (g.contexte + g.questions[0].consigne === avant && ++k < 10);
     avant = g.contexte + g.questions[0].consigne; n++;
-    boite.innerHTML = `<div class="gen-tete"><span><strong>${p.titre}</strong> · ${p.points} points</span><span class="gen-tirage">Tirage ${n}</span></div>
+    const ex = EXAMENS[cle];
+    boite.innerHTML = `<div class="gen-classes" role="group" aria-label="Examen">${[["premiere", "Première"], ["terminale", "Terminale"]].map(([c, t]) => `<button type="button" class="gen-classe" data-cle="${c}" aria-pressed="${c === cle}">${t}</button>`).join("")}</div>
+      <div class="gen-tete"><span><strong>${p.titre}</strong> · ${p.points} points${ex.calc ? " · calculatrice" : ""}</span><span class="gen-tirage">Tirage ${n}</span></div>
       <div class="gen-enonce">${rendre(g.contexte)}<p class="gen-q"><span>1.</span> ${rendre(g.questions[0].consigne)}</p></div>
-      <div class="gen-actions"><button type="button" class="btn petit" data-gen="nombres">Changer les nombres</button><button type="button" class="btn lien petit" data-gen="autre">Un autre exercice</button><a class="gen-faire" href="#/epreuve2/${p.id}">Le faire, corrigé pas à pas →</a></div>`;
+      <div class="gen-actions"><button type="button" class="btn petit" data-gen="nombres">Changer les nombres</button><button type="button" class="btn lien petit" data-gen="autre">Un autre exercice</button><a class="gen-faire" href="#/${ex.route}/${p.id}">Le faire, corrigé pas à pas →</a></div>`;
     boite.querySelector(".gen-enonce").classList.add("gen-neuf");
     boite.querySelector('[data-gen="nombres"]').onclick = () => { dessiner(); boite.querySelector('[data-gen="nombres"]').focus(); };
     boite.querySelector('[data-gen="autre"]').onclick = () => { const autres = choix.filter(x => x !== p); if (autres.length) p = autres[Math.floor(Math.random() * autres.length)]; n = 0; avant = ""; dessiner(); boite.querySelector('[data-gen="autre"]').focus(); };
+    boite.querySelectorAll("[data-cle]").forEach(b => b.onclick = () => { if (b.dataset.cle === cle) return; cle = b.dataset.cle; prendre(); dessiner(); boite.querySelector(`[data-cle="${cle}"]`).focus(); });
   };
+  prendre(); if (!p) { boite.hidden = true; return; }
   dessiner();
 }
 V.accueil = z => {
@@ -139,8 +170,8 @@ V.accueil = z => {
   <section class="hero">
     <div class="hero-texte">
       <h1>Reprendre pied<br>en maths.</h1>
-      <p>Deux chemins qui se rejoignent : combler ses lacunes capacité par capacité, et préparer l'épreuve anticipée de première. Un générateur fabrique les exercices : de nouveaux nombres à chaque essai, une correction à chaque question.</p>
-      <div class="actions"><button type="button" class="btn grand" data-voie="voie-rem">Reprendre pied</button><button type="button" class="btn secondaire grand" data-voie="voie-bac">Préparer le bac</button></div>
+      <p>De la seconde à la terminale, deux chemins qui se rejoignent : combler ses lacunes capacité par capacité, et préparer le bac, l'épreuve anticipée de première comme l'épreuve écrite de terminale et ses options. Un générateur fabrique les exercices : de nouveaux nombres à chaque essai, une correction à chaque question.</p>
+      <div class="actions"><button type="button" class="btn grand" data-voie="voie-rem">Reprendre pied</button><button type="button" class="btn secondaire grand" data-voie="voie-bac">Préparer le bac</button><button type="button" class="btn secondaire grand" data-voie="voie-t">La terminale</button></div>
     </div>
     <div class="hero-visuel">${logoSaut}</div>
   </section>
@@ -153,26 +184,29 @@ V.accueil = z => {
         <li><strong>Remédier</strong><span>Fiche méthode, exemple résolu, exercice guidé pas à pas, puis des exercices générés à volonté : chaque erreur reçoit une explication ciblée.</span></li>
         <li><strong>Consolider</strong><span>Des révisions espacées dans le temps, et des séries flash d'automatismes.</span></li>
       </ol>
+      <ul class="voie-classes">${["Seconde", "Première", "Terminale"].map(cl => { const nvs = NIVEAUX_SCOL().filter(nv => CLASSE_DE(nv) === cl), nc = new Set(nvs.flatMap(nv => domainesDu(nv).flatMap(d => d.capacites))).size; return nvs.length ? `<li><strong>${cl}</strong><span>${nvs.length > 1 ? nvs.map(nv => NOM_NIVEAU[nv] || nv).join(" · ") : "tronc commun"}</span><em>${nc} capacités</em></li>` : ""; }).join("")}</ul>
       <p class="voie-chiffres"><strong>${CAPACITES.length}</strong> capacités · <strong>${DOMAINES.length}</strong> domaines · de la seconde à la terminale · des exercices aux nombres toujours nouveaux</p>
       <div class="actions"><a class="btn" href="${et.lien}">${et.bouton}</a><a class="btn secondaire" href="#/carte">${dejaVu ? "Ma carte" : "Voir les capacités"}</a></div>
     </article>
     <article class="voie voie-bac" id="voie-bac">
       <header><span class="voie-ico" aria-hidden="true">2</span><div><p class="voie-sur">Préparer le bac</p><h2>Un générateur d'exercices de bac</h2></div></header>
-      <p class="voie-chiffres">Chaque exercice est un modèle écrit d'après les sujets de 2026 : les nombres sont tirés au hasard. Un exercice raté se refait avec d'autres nombres, et chaque sujet blanc est nouveau. Essaie :</p>
+      <p class="voie-chiffres">Chaque exercice est un modèle écrit d'après les sujets de bac : les nombres sont tirés au hasard. Un exercice raté se refait avec d'autres nombres, et chaque sujet blanc est nouveau. Essaie, en première ou en terminale :</p>
       <div class="gen-demo" aria-live="polite"></div>
       <div class="voie-examens">${voiesBac()}</div>
       <p class="voie-lien">Le même générateur fabrique les exercices de remédiation de chaque capacité. Chaque question de bac renvoie à la capacité à retravailler, et chaque capacité aux exercices de bac qui la mobilisent : les deux chemins se rejoignent.</p>
-      <div class="actions"><a class="btn" href="#/epreuve2">Faire un sujet blanc</a><a class="btn secondaire" href="#/flash">Séries flash</a></div>
+      <div class="actions"><a class="btn" href="${CLASSE_DE(niveauCourant()) === "Terminale" ? "#/terminale" : "#/epreuve2"}">Faire un sujet blanc</a><a class="btn secondaire" href="#/flash">Séries flash</a></div>
     </article>
   </section>
+  ${sectionTerminale()}
   <section class="domaines">
     <h2>Les domaines</h2>
     ${DOMAINES.map(carteDom).join("")}
     <a class="domaine" href="#/bac"><span class="niveau-scol">Première</span><strong>Épreuve anticipée : automatismes et exercices</strong><span class="muet">Sujets blancs des deux parties, exercices à plusieurs questions · spécialité, maths spécifiques, voie technologique</span></a>
   </section>
   ${S.serie.n > 1 && S.serie.jour >= plusJours(-1) ? `<p class="serie">🔥 ${S.serie.n} jours d'affilée. Continue !</p>` : ""}`;
-  z.querySelectorAll("[data-voie]").forEach(b => b.onclick = () => { const c = document.getElementById(b.dataset.voie); c.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); c.querySelector("a.btn").focus({ preventScroll: true }); });
+  z.querySelectorAll("[data-voie]").forEach(b => b.onclick = () => { const c = document.getElementById(b.dataset.voie); c.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); (c.querySelector("a.btn") || c.querySelector("button.btn")).focus({ preventScroll: true }); });
   demoGenerateur(z);
+  brancherTerminale(z);
 };
 
 V.carte = (z, idDom) => {

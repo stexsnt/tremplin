@@ -113,7 +113,8 @@ function tuilesNiveau(nv) {
   const tuileBac = (href, classe, titre, resume) => `<a class="tuile tuile-extra tuile-bac" href="${href}"><span class="tuile-illus">${illus("bac")}</span><span class="tuile-corps"><span class="niveau-scol">${classe}</span><strong>${titre}</strong><span class="tuile-resume">${resume}</span><span class="tuile-pied"><span class="tuile-go" aria-hidden="true">→</span></span></span></a>`;
   const extra = nv === "Seconde"
     ? `<a class="tuile tuile-extra" href="#/flash"><span class="tuile-illus">${illus("flash")}</span><span class="tuile-corps"><span class="niveau-scol">Seconde</span><strong>Automatismes en séries flash</strong><span class="tuile-resume">Toute la liste « Automatismes » du programme, en séries de 10 questions corrigées aussitôt.</span></span></a>`
-    : CLASSE_NIVEAU[nv] === "Terminale" ? ""
+    : CLASSE_NIVEAU[nv] === "Terminale"
+      ? tuileBac("#/terminale", "Terminale", "Préparer le bac : exercices de 5 points", "Des exercices à questions enchaînées écrits d'après les sujets de bac, des demi-sujets et des sujets complets, corrigés question par question.")
       : tuileBac("#/bac", "Première", "Épreuve anticipée : automatismes et exercices", "Les deux parties de l'épreuve : automatismes chronométrés ou à imprimer, et deux ou trois exercices à plusieurs questions sur 14 points.");
   return `<div class="tuiles">${domainesDu(nv).map(tuile).join("")}${extra}</div>`;
 }
