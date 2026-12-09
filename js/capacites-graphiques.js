@@ -178,3 +178,40 @@ capParId("convexite").exos.push(function placerInflexion(r) {
     correction: T`$f''$ s'annule et change de signe en $${h}$ ; $f(${h})=${v}$, donc $I(${h}\,;${v})$.`
   };
 });
+
+capParId("convexite").exos.push(function tangenteInflexion(r) {
+  const h = r.ent(-1, 1), v = r.ent(-1, 1), f = x => ((x - h) ** 3 - 3 * (x - h)) / 2 + v;
+  const xh = h ? T`(x${plusT(-h)})` : "x";
+  return {
+    enonce: T`La courbe représente $f(x)=\frac{1}{2}${xh}^3-\frac{3}{2}${xh}${v ? plusT(v) : ""}$, qui a un point d'inflexion $I(${h}\,;${v})$. Trace la tangente à la courbe en $I$.`,
+    attendu: DR(`${h - 2};${v + 3};${h + 2};${v - 3}`, [er(`${h - 1};${v};${h + 1};${v}`, T`Cette droite est horizontale. La pente de la tangente est $f'(${h})$, qui n'est pas nulle.`)], {
+      noms: ["P", "Q"], figure: (X, Y) => courbeCadre(f, X, Y) + ptsDonnes([["I", h, v]])(X, Y)
+    }),
+    indices: [T`$f'(x)=\frac{3}{2}${xh}^2-\frac{3}{2}$, donc $f'(${h})=-\frac{3}{2}$.`, T`Depuis $I$, quand $x$ augmente de 2, $y$ diminue de 3.`],
+    correction: T`Pente $f'(${h})=-\frac{3}{2}$ : la tangente passe par $I(${h}\,;${v})$ et par $(${h + 2}\,;${v - 3})$. La courbe la traverse en $I$.`
+  };
+}, function convexeDepuisDerivee(r) {
+  const h = r.ent(-2, 2), haut = r.oui(), s = haut ? 1 : -1, fp = x => s * ((x - h) ** 2 / 2 - 2);
+  const I0 = haut ? I(h, Infinity, false, true) : I(-Infinity, h, true, false), I1 = haut ? I(-Infinity, h, true, false) : I(h, Infinity, false, true);
+  return {
+    enonce: T`La courbe ci-dessous est celle de la <strong>dérivée</strong> $f'$ d'une fonction $f$ définie sur $\mathbb{R}$. Sur quel intervalle $f$ est-elle convexe ?` +
+      repere({ xmin: -5, xmax: 5, ymin: -5, ymax: 5 }, (X, Y) => courbeCadre(fp, X, Y) + `<text class="g-vec-txt" x="${X(-4.8)}" y="${Y(4.3)}">courbe de f′</text>`, "Courbe de la dérivée f′"),
+    attendu: { type: "intervalle", valeur: I0, erreurs: [{ valeur: I1, msg: T`$f$ est convexe quand $f'$ est <strong>croissante</strong> : regarde le sens de variation de la courbe, pas son signe.` }, ...(!haut ? [{ valeur: I(h - 2, h + 2, false, false), msg: T`Sur cet intervalle, $f'$ est positive : $f$ est croissante. Pour la convexité, il faut que $f'$ soit croissante.` }] : [])] },
+    indices: [T`$f$ est convexe sur un intervalle où $f'$ est croissante.`, T`La courbe de $f'$ change de sens de variation en $x=${h}$.`],
+    correction: T`$f'$ est croissante sur $${texIntervalle(I0)}$ : $f$ y est convexe.`
+  };
+});
+
+capParId("integrales").exos.push(function aireQuadrillage(r) {
+  let xs, ys;
+  do { const a = r.choix([-4, -3, -2]), n = r.choix([2, 3]); xs = Array.from({ length: n + 1 }, (_, i) => a + 2 * i); ys = xs.map(() => r.ent(r.oui(.25) ? -2 : 0, 4)); } while (ys.every(y => y === ys[0]) || xs[xs.length - 1] > 4);
+  const a = xs[0], b = xs[xs.length - 1], val = ys.slice(1).reduce((t, y, i) => t + (y + ys[i]), 0);
+  const neg = ys.some(y => y < 0), pts = (X, Y) => xs.map((x, i) => `${X(x)},${Y(ys[i])}`).join(" ");
+  return {
+    enonce: T`La fonction $f$ est représentée ci-dessous par une ligne brisée. En comptant les carreaux (un carreau a une aire de 1), calcule $\displaystyle\int_{${a}}^{${b}}f(x)\,dx$.` +
+      repere({ xmin: -5, xmax: 5, ymin: -3, ymax: 5 }, (X, Y) => `<polygon class="g-aire" points="${X(a)},${Y(0)} ${pts(X, Y)} ${X(b)},${Y(0)}"/><polyline class="g-courbe" points="${pts(X, Y)}"/>` + xs.map((x, i) => `<circle class="g-point" cx="${X(x)}" cy="${Y(ys[i])}" r="3.5"/>`).join(""), "Courbe de f, ligne brisée"),
+    attendu: N(String(val), "fini", neg ? [er(String(ys.slice(1).reduce((t, y, i) => t + Math.abs(y + ys[i]), 0)), "Sous l'axe des abscisses, l'aire compte négativement dans l'intégrale.")].filter(e => e.valeur !== String(val)) : []),
+    indices: ["Découpe en trapèzes (ou en rectangles et triangles) de largeur 2.", ...(neg ? ["Les parties sous l'axe des abscisses comptent négativement."] : [])],
+    correction: T`Somme des trapèzes de largeur 2 : $${ys.slice(1).map((y, i) => `\\frac{${par(ys[i])}+${par(y)}}{2}\\times2`).join("+")}=${val}$.`
+  };
+});

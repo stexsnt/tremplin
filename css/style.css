@@ -857,3 +857,5 @@ label.eteint { opacity: .4; }
 .lignes-redac { display: grid; gap: 1.45rem; margin: .6rem 0 .3rem; }
 .lignes-redac span { border-bottom: 1px dotted #888; height: 0; }
 .choix-papier { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: .3rem 0; }
+.onglets-bac a small { white-space: nowrap; }
+.graphe .g-aire { fill: var(--accent); opacity: .22; stroke: none; }

@@ -330,7 +330,7 @@ V.flash = (z, themeDemande) => {
   S.flash.meilleurs = S.flash.meilleurs || {};
   const theme = THEMES_FLASH.some(t => t.id === themeDemande) ? themeDemande : (S.flash.theme || "tout"), record = theme === "tout" ? S.flash.meilleur : S.flash.meilleurs[theme];
   z.innerHTML = `<div class="etroit"><p class="sur-titre">Seconde · automatismes</p><h1>Série flash</h1>
-    <p class="intro">10 questions courtes, sans calculatrice, corrigées aussitôt. Chaque erreur classique reçoit son explication. Choisis un thème ou mélange tout ; pour un sujet blanc au format de l'épreuve anticipée de première, va dans l'onglet <a href="#/bac">Bac 1<sup>re</sup></a>.</p>
+    <p class="intro">10 questions courtes, sans calculatrice, corrigées aussitôt. Chaque erreur classique reçoit son explication. Choisis un thème ou mélange tout ; pour un sujet blanc au format de l'épreuve anticipée de première, va dans l'onglet <a href="#/bac">Bac</a>.</p>
     <h2 class="titre-reglage">Thème</h2>
     <div class="choix-dom choix-theme" role="radiogroup" aria-label="Thème de la série">${THEMES_FLASH.map(t => `<button type="button" role="radio" aria-checked="${t.id === theme}" data-theme="${t.id}">${t.titre}</button>`).join("")}</div>
     <p class="muet">${pluriel(nbSeconde(theme), "type de question", "types de questions")}, aux nombres tirés au hasard à chaque série.${record !== undefined && (theme !== "tout" || S.flash.n) ? ` Ton record${theme === "tout" ? "" : " sur ce thème"} : <strong>${record}/10</strong>.` : ""}</p>
@@ -547,7 +547,7 @@ function aller() {
   clearInterval(copieEnCours);
   const z = $("#app"), [page, a, b] = location.hash.replace(/^#\/?/, "").split("/");
   try { if (window.mathVirtualKeyboard) mathVirtualKeyboard.hide(); } catch (e) { /* rien */ }
-  $$(".menu a").forEach(l => l.toggleAttribute("aria-current", l.dataset.nav === page || ((page === "cap" || page === "capacites" || page === "devoir") && l.dataset.nav === "carte") || (page === "epreuve2" && l.dataset.nav === "bac")));
+  $$(".menu a").forEach(l => l.toggleAttribute("aria-current", l.dataset.nav === page || ((page === "cap" || page === "capacites" || page === "devoir") && l.dataset.nav === "carte") || ((page === "epreuve2" || page === "terminale") && l.dataset.nav === "bac")));
   if (page === "carte") V.carte(z, a);
   else if (page === "test") V.test(z, a);
   else if (page === "cap") V.cap(z, a, b);

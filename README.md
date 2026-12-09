@@ -146,4 +146,8 @@ Remplacer `documents/livret-eleve.pdf`, `documents/livret-eleve-premiere.pdf` et
 - **Épreuve anticipée, deuxième partie** : exercices de 7 points à questions enchaînées, sans calculatrice
   (`js/problemes.js`, interface `js/epreuve2.js`, route `#/epreuve2`) ; entraînement ou sujet blanc noté sur 14.
 - **Bilan imprimable** de l'élève : `#/bilan`, depuis le profil.
+- **Exercices longs de terminale** (`js/problemes-terminale.js`, route `#/terminale`, onglet « Terminale » du menu Bac) :
+  5 points chacun, calculatrice autorisée, en spécialité, maths complémentaires et maths expertes ; entraînement,
+  demi-sujet blanc noté sur 10, version papier. Le menu « Bac » mène directement à cette page quand le parcours
+  choisi est de terminale.
 

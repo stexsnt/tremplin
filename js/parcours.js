@@ -151,3 +151,12 @@ V.bilan = z => {
       <div class="actions"><a class="btn secondaire" href="#/bilan">Voir et imprimer mon bilan</a>${(S.devoirs || []).length ? `<a class="btn secondaire" href="#/devoir">Mes devoirs</a>` : ""}</div>`);
   };
 }
+
+/* ---------- Menu « Bac » : la page d'examen qui correspond au parcours choisi ---------- */
+const majLienBac = () => {
+  const a = document.querySelector('[data-nav="bac"]'); if (!a) return;
+  a.setAttribute("href", /Terminale|expertes|complémentaires/.test(niveauCourant()) ? "#/terminale" : "#/bac");
+};
+window.addEventListener("hashchange", majLienBac);
+document.addEventListener("DOMContentLoaded", majLienBac);
+document.addEventListener("click", () => setTimeout(majLienBac, 0));

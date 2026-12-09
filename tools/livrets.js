@@ -8,7 +8,7 @@
 // par tools/captures.py). Pensé pour l'impression en noir et blanc : le texte reste à l'encre, l'orange habille.
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
-const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("capacites-graphiques.js") + src("automatismes.js") + src("problemes.js") +
+const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("capacites-graphiques.js") + src("automatismes.js") + src("problemes.js") + src("problemes-terminale.js") +
   "; return { CAPACITES, DOMAINES, FAMILLES, PROFILS, NIVEAUX_GENS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes, PROBLEMES };")();
 const { CAPACITES, DOMAINES, FAMILLES, PROFILS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes, PROBLEMES } = M;
 const OUT = path.resolve(process.argv[2] || "livrets"), FIG = path.join(OUT, "figures");
@@ -293,10 +293,10 @@ function erreursReperees(c) {      // messages d'erreur distincts produits par l
   return t.length ? `\\begin{erreurs}\n${listeTex(t)}\n\\end{erreurs}\n` : "";
 }
 /* Deuxième partie de l'épreuve : deux exercices à plusieurs questions, 7 points chacun. */
-function sujet2(profil, graine, corrige) {
+function sujet2(profil, graine, corrige, calc = false) {
   const r = Alea(graine), exos = sujetProblemes(r, profil).map(p => ({ p, g: p.gen(r) }));
   TAILLE_MAX = 5.8;
-  const t = exos.map(({ p, g }, e) => `\\needspace{14\\baselineskip}\\begin{sujetblanc}{Exercice ${e + 1} \\textperiodcentered{} ${texte(p.titre)}}{${p.points} points \\textperiodcentered{} sans calculatrice}
+  const t = exos.map(({ p, g }, e) => `\\needspace{14\\baselineskip}\\begin{sujetblanc}{Exercice ${e + 1} \\textperiodcentered{} ${texte(p.titre)}}{${p.points} points \\textperiodcentered{} ${calc ? "calculatrice autorisée" : "sans calculatrice"}}
 ${convertir(g.contexte)}\\par\\smallskip
 ${g.aide ? `{\\small\\textbf{Aide au calcul :} ${convertir(g.aide)}\\par}\\smallskip\n` : ""}${listeQuestions(g.questions.map(q => Object.assign({}, q, { enonce: q.consigne })), corrige)}
 \\end{sujetblanc}\n`).join("");
@@ -388,11 +388,11 @@ const utiliser = (titre, carte, doms) => String.raw`\chapitre[Tremplin est un si
 \end{tabularx}}
 
 \section{Une capacité, trois onglets}
-\begin{center}\def\reperesEcran{\repereEn{.045}{.605}{1}\repereEn{.665}{.79}{2}\repereEn{.045}{.45}{3}\repereEn{.045}{.345}{4}\repereEn{.645}{.345}{5}}\ecran[.97\linewidth]{capacite.png}\end{center}
+\begin{center}\def\reperesEcran{\repereEn{.052}{.669}{1}\repereEn{.663}{.822}{2}\repereEn{.052}{.57}{3}\repereEn{.052}{.409}{4}\repereEn{.052}{.324}{5}\repereEn{.631}{.324}{6}}\ecran[.97\linewidth]{capacite.png}\end{center}
 \begin{tabularx}{\linewidth}{@{}c@{\hspace{7pt}}X@{\hspace{12pt}}c@{\hspace{7pt}}X@{}}
 \repere{1} & Ce que dit le \textbf{programme officiel}. & \repere{2} & Ton \textbf{niveau} : cinq cases et une pastille.\\[3pt]
-\repere{3} & Les \textbf{trois onglets}, dans l'ordre. & \repere{4} & \textbf{L'essentiel} et \textbf{la méthode}.\\[3pt]
-\repere{5} & \textbf{Le piège} : l'erreur la plus fréquente. & & \\
+\repere{3} & L'\textbf{objectif}, la durée, et les \textbf{prérequis} avec ton niveau. & \repere{4} & Les \textbf{trois onglets}, dans l'ordre.\\[3pt]
+\repere{5} & \textbf{L'essentiel} et \textbf{la méthode}. & \repere{6} & \textbf{Le piège} : l'erreur la plus fréquente.\\
 \end{tabularx}
 \par\medskip
 \begin{center}\ecran[.74\linewidth]{carte.png}\par\vspace{3pt}{\small\color{encre2}\textbf{Ma carte} : chaque capacité, son niveau et ses cinq cases.}\end{center}
@@ -420,11 +420,11 @@ Une réponse juste mais mal présentée (fraction non simplifiée, expression pa
 \par\medskip
 \begin{minipage}[c]{.5\linewidth}\centering\ecran[\linewidth]{graphique.png}\end{minipage}\hfill
 \begin{minipage}[c]{.45\linewidth}Certains exercices se répondent \textbf{sur un repère} : placer un point, tracer une droite, une tangente ou une asymptote. Touche le repère (ou clique) : le point se cale sur le quadrillage ; pour une droite, place deux points. Au clavier : les flèches, puis Entrée.\end{minipage}
-\section{Séance du jour, Flash et Bac 1\textsuperscript{re}}
+\section{Séance du jour, Flash et Bac}
 \begin{itemize}
 \item \textbf{Séance} : les révisions du jour et les capacités en cours, rassemblées pour toi. Quelques minutes suffisent.
 \item \textbf{Flash} : 10 questions sur les automatismes de seconde, corrigées aussitôt, sur un thème au choix ou tout mélangé. Chaque question manquée est rappelée à la fin avec sa réponse. Essaie de battre ton record.
-\item \textbf{Bac 1\textsuperscript{re}} : les deux parties de l'épreuve anticipée de mathématiques, sans calculatrice. \textbf{Automatismes} (6 points) : des sujets blancs de questions à réponses courtes, avec ou sans chronomètre, corrigés à la fin. \textbf{Exercices} (14 points) : des exercices à plusieurs questions qui s'enchaînent, à faire question par question avec indices et corrections, ou en sujet blanc de deux exercices noté sur 14.
+\item \textbf{Bac} : les deux parties de l'épreuve anticipée de mathématiques, sans calculatrice. \textbf{Automatismes} (6 points) : des sujets blancs de questions à réponses courtes, avec ou sans chronomètre, corrigés à la fin. \textbf{Exercices} (14 points) : des exercices à plusieurs questions qui s'enchaînent, à faire question par question avec indices et corrections, ou en sujet blanc de deux exercices noté sur 14.
 \end{itemize}
 \begin{center}\begin{minipage}{\linewidth}\centering\ecran[.8\linewidth]{epreuve2.png}\par\vspace{3pt}{\small\color{encre2}Un exercice de deuxième partie : le contexte, l'aide au calcul, puis les questions une à une.}\end{minipage}\end{center}
 \section{Les devoirs de ton professeur}
@@ -452,16 +452,16 @@ Les réponses sont vérifiées exactement (calcul sur les fractions et les polyn
 \section{Conformité aux programmes}
 Les ${nbNiv("Seconde")} capacités de seconde suivent le programme du BO n\textsuperscript{o}~14 du 2 avril 2026 : calcul numérique et algébrique, nombres réels, fonctions, vecteurs et géométrie repérée, statistiques et probabilités. Comme le précise ce programme, le calcul d'une probabilité à l'aide d'une partition de l'univers n'est pas proposé en seconde : il arrive en première. Les ${nbNiv("Première")} capacités de première suivent le programme de l'enseignement de spécialité : suites, second degré, dérivation, exponentielle, trigonométrie, produit scalaire, probabilités conditionnelles et variables aléatoires. Deux autres parcours suivent les programmes de première du même BO : les mathématiques spécifiques intégrées à l'enseignement scientifique (${nbNiv("Première spécifique")} capacités) et la première technologique, STMG comprise (${nbNiv("Première techno")} capacités) ; ils partagent certaines capacités avec la seconde et la spécialité, sans discriminant ni formule hors programme. En terminale, ${nbNiv("Terminale")} capacités suivent le nouveau programme de spécialité (BO du 2 avril 2026, en vigueur à la rentrée 2027, où les fonctions trigonométriques arrivent en terminale) ; ${nbNiv("Maths expertes")} capacités couvrent l'option maths expertes (programme de 2020, toujours en vigueur) et ${nbNiv("Maths complémentaires")} l'option maths complémentaires, qui reprend plusieurs capacités de la spécialité. Chaque élève choisit son parcours sur sa carte.
 
-L'onglet \textbf{Bac 1\textsuperscript{re}} suit la note de service du 11 septembre 2026 (BO spécial n\textsuperscript{o}~4) : première partie notée sur 6 points, questions à réponses courtes, sans calculatrice ; deuxième partie notée sur 14 points, des exercices à questions enchaînées (${PROBLEMES.length} exercices aux nombres tirés au hasard, répartis selon l'enseignement, avec une aide au calcul quand il le faut). Les automatismes sont ceux des programmes de première (liste identique en spécialité, en mathématiques spécifiques et en voie technologique), auxquels s'ajoutent ceux de seconde que ces programmes demandent d'entretenir. Par défaut, un sujet reprend le format des sujets de juin 2026 : 8 questions en voie générale, 12 en voie technologique. Le professeur peut choisir le niveau (seconde, première ou les deux), les familles, le nombre de questions et la durée.
+L'onglet \textbf{Bac} suit la note de service du 11 septembre 2026 (BO spécial n\textsuperscript{o}~4) : première partie notée sur 6 points, questions à réponses courtes, sans calculatrice ; deuxième partie notée sur 14 points, des exercices à questions enchaînées (${PROBLEMES.filter(p => p.points === 7).length} exercices aux nombres tirés au hasard, répartis selon l'enseignement, avec une aide au calcul quand il le faut). Les automatismes sont ceux des programmes de première (liste identique en spécialité, en mathématiques spécifiques et en voie technologique), auxquels s'ajoutent ceux de seconde que ces programmes demandent d'entretenir. Par défaut, un sujet reprend le format des sujets de juin 2026 : 8 questions en voie générale, 12 en voie technologique. Le professeur peut choisir le niveau (seconde, première ou les deux), les familles, le nombre de questions et la durée.
 L'onglet \textbf{Flash} couvre toute la liste « Automatismes » du programme de seconde (${nSeconde} types de questions aux nombres tirés au hasard) : séries de 10 questions sur un thème ou tout mélangé, liste du programme bloc par bloc avec une série par bloc, bilan qui rappelle chaque question manquée et sa réponse.
 \begin{center}\ecran[.86\linewidth]{flash.png}\par\vspace{3pt}{\small\color{encre2}L'onglet Flash : un thème, ou un bloc du programme d'automatismes de seconde.}\end{center}
-\begin{center}\ecran[.86\linewidth]{bac.png}\par\vspace{3pt}{\small\color{encre2}L'onglet Bac 1\textsuperscript{re} : enseignement, niveau, familles, nombre de questions, durée.}\end{center}
+\begin{center}\ecran[.86\linewidth]{bac.png}\par\vspace{3pt}{\small\color{encre2}L'onglet Bac : enseignement, niveau, familles, nombre de questions, durée.}\end{center}
 \section{En classe}
 \begin{itemize}
 \item \textbf{En début de chapitre ou d'année} : le test de positionnement d'un domaine (10 minutes environ) donne une carte de la classe.
 \item \textbf{En accompagnement personnalisé} : les \textbf{groupes de besoin} de l'espace professeur indiquent, pour chaque capacité, les élèves à faire travailler ; chacun suit l'onglet Comprendre puis Pas à pas, sur téléphone ou en salle informatique.
 \item \textbf{En rituel} : une série Flash (5 à 10 minutes) sur un bloc du programme d'automatismes, ou un sujet blanc d'automatismes.
-\item \textbf{Sur papier} : l'onglet Bac 1\textsuperscript{re} propose une \textbf{version papier} des deux parties : 1 à 4 sujets différents (A, B, C, D) et leurs corrigés, prêts à imprimer, grilles foncées pour la photocopie ; en deuxième partie, des lignes pour rédiger.
+\item \textbf{Sur papier} : l'onglet Bac propose une \textbf{version papier} des deux parties : 1 à 4 sujets différents (A, B, C, D) et leurs corrigés, prêts à imprimer, grilles foncées pour la photocopie ; en deuxième partie, des lignes pour rédiger.
 \end{itemize}
 \section{L'espace professeur}
 Lien « Espace professeur » en bas du site. Les élèves vous envoient leur code (préfixe \texttt{TRE1}) ; vous collez tous les codes reçus, toutes classes mélangées : ils se rangent seuls.
@@ -496,14 +496,18 @@ function livretEleve(niveau) {
     d.capacites.forEach(id => { const c = capParId(id); t += "\\needspace{0.42\\textheight}\\vspace{14pt}\n" + fiche(c) + exercicesPapier(c, 4, 1000 + c.num * 17, false); });
   });
   if (seconde) t += automatismesSeconde(false);
-  else if (niveau.startsWith("Première")) t += `\\chapitre[Un sujet au format de la première partie de l'épreuve anticipée de mathématiques. Pour en avoir d'autres, corrigés automatiquement, va dans l'onglet \\textbf{Bac 1\\textsuperscript{re}} du site.]{Première \\textperiodcentered{} épreuve anticipée}{Un sujet blanc d'automatismes}\n` + sujet({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau], 2027, false);
-  if (niveau.startsWith("Première")) t += `\\chapitre[Deux exercices au format de la deuxième partie de l'épreuve (14 points). Sur ta copie, justifie chaque réponse. Sur le site, onglet \\textbf{Bac 1\\textsuperscript{re}}, puis \\textbf{Exercices} : d'autres sujets, corrigés question par question.]{Première \\textperiodcentered{} épreuve anticipée}{Deuxième partie : exercices}\n` + sujet2({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau], 3027, false);
+  else if (niveau.startsWith("Première")) t += `\\chapitre[Un sujet au format de la première partie de l'épreuve anticipée de mathématiques. Pour en avoir d'autres, corrigés automatiquement, va dans l'onglet \\textbf{Bac} du site.]{Première \\textperiodcentered{} épreuve anticipée}{Un sujet blanc d'automatismes}\n` + sujet({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau], 2027, false);
+  const PROF_T = { "Terminale": "tspe", "Maths expertes": "texp", "Maths complémentaires": "tcomp" }[niveau];
+  if (PROF_T) t += `\\chapitre[Deux exercices à questions enchaînées, comme à l'épreuve écrite de terminale (calculatrice autorisée). Sur ta copie, justifie chaque réponse. Sur le site, onglet \\textbf{Bac}, puis \\textbf{Terminale} : d'autres exercices, corrigés question par question.]{Terminale \\textperiodcentered{} vers l'épreuve écrite}{Deux exercices longs}\n` + sujet2(PROF_T, 4027, false, true);
+  if (niveau.startsWith("Première")) t += `\\chapitre[Deux exercices au format de la deuxième partie de l'épreuve (14 points). Sur ta copie, justifie chaque réponse. Sur le site, onglet \\textbf{Bac}, puis \\textbf{Exercices} : d'autres sujets, corrigés question par question.]{Première \\textperiodcentered{} épreuve anticipée}{Deuxième partie : exercices}\n` + sujet2({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau], 3027, false);
   return t + "\\end{document}\n";
 }
 const sujetsCorriges = () => `\\chapitre[Trois sujets au format par défaut, un par enseignement. Le sujet de spécialité est celui du livret de l'élève : son corrigé est ici.]{Première \\textperiodcentered{} épreuve anticipée}{Sujets blancs corrigés}\n` +
   sujet("spe", 2027, true) + "\\clearpage\n" + sujet("spec", 2028, true) + "\\clearpage\n" + sujet("techno", 2029, true) +
   `\\chapitre[Le sujet de deuxième partie de chaque livret de première, avec ses réponses et ses corrections.]{Première \\textperiodcentered{} épreuve anticipée}{Deuxième partie corrigée}\n` +
-  sujet2("spe", 3027, true) + "\\clearpage\n" + sujet2("spec", 3027, true) + "\\clearpage\n" + sujet2("techno", 3027, true);
+  sujet2("spe", 3027, true) + "\\clearpage\n" + sujet2("spec", 3027, true) + "\\clearpage\n" + sujet2("techno", 3027, true) +
+  `\\chapitre[Les deux exercices longs de chaque livret de terminale, avec leurs réponses et leurs corrections.]{Terminale \\textperiodcentered{} vers l'épreuve écrite}{Exercices longs corrigés}\n` +
+  sujet2("tspe", 4027, true, true) + "\\clearpage\n" + sujet2("tcomp", 4027, true, true) + "\\clearpage\n" + sujet2("texp", 4027, true, true);
 function guideEnseignant() {
   const dejaVus = new Set();   // une capacité partagée entre niveaux n'a qu'une fiche dans le guide
   let t = preambule("Guide de l'enseignant") + couverture({ type: "Guide de l'enseignant", capture: "prof.png",

@@ -6,7 +6,7 @@
    un sujet blanc de deuxième partie en compte deux. Chargé après automatismes.js (qcm, tableau, milliers). */
 
 const PROBLEMES = [];
-const probleme = (id, titre, profils, theme, caps, gen) => PROBLEMES.push({ id, titre, profils, theme, caps, gen, points: 7 });
+const probleme = (id, titre, profils, theme, caps, gen, points = 7) => PROBLEMES.push({ id, titre, profils, theme, caps, gen, points });
 const aideCalcul = l => l.map(([g, d]) => `$${g}=${d}$`).join(" ; ");
 const euros = n => T`${milliers(n)}\text{ €}`;
 
@@ -375,7 +375,7 @@ probleme("qcm-hasard", "Répondre au hasard à un QCM", ["spe", "spec", "techno"
 });
 
 /* Sujet de deuxième partie : deux exercices différents du profil, 14 points. */
-function sujetProblemes(r, profil) {
+function sujetProblemes(r, profil, nb = 2) {
   const l = r.melange(PROBLEMES.filter(p => p.profils.includes(profil)));
-  return l.slice(0, 2);
+  return l.slice(0, nb);
 }
