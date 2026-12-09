@@ -96,6 +96,13 @@ function prochaineEtape(sansRevisions) {
 
 /* ---------- Pages ---------- */
 const V = {};
+/* Accueil : les deux épreuves du bac, avec leurs chiffres (exercices écrits d'après les sujets 2026). */
+const CLASSE_DE = nv => (typeof CLASSE_NIVEAU !== "undefined" && CLASSE_NIVEAU[nv]) || "Seconde";
+function voiesBac() {
+  const pb = typeof PROBLEMES !== "undefined" ? PROBLEMES : [], t = typeof examenDe === "function" ? pb.filter(p => examenDe(p) === EXAMENS.terminale).length : 0, pr = pb.length - t;
+  return `<a class="examen" href="#/bac"><span class="ex-classe">Première</span><strong>Épreuve anticipée de mathématiques</strong><span>Automatismes (6 points) puis deux ou trois exercices (14 points), sans calculatrice. ${pr} exercices et des sujets blancs, en spécialité, maths spécifiques et voie technologique.</span><span class="ex-go" aria-hidden="true">→</span></a>
+    <a class="examen" href="#/terminale"><span class="ex-classe">Terminale</span><strong>Épreuve écrite et options</strong><span>${t} exercices de 5 points, calculatrice autorisée : demi-sujets, sujets complets de quatre exercices, maths expertes et complémentaires.</span><span class="ex-go" aria-hidden="true">→</span></a>`;
+}
 V.accueil = z => {
   const et = prochaineEtape(), dejaVu = DOMAINES.some(evalue);
   const carteDom = d => { const acq = d.capacites.filter(id => niveau(id) >= 3).length; return `<a class="domaine" href="#/carte/${d.id}">
@@ -106,16 +113,29 @@ V.accueil = z => {
   <section class="hero">
     <div class="hero-texte">
       <h1>Reprendre pied<br>en maths.</h1>
-      <p>Faire le point, comprendre ses erreurs, puis ancrer les bons réflexes. Une capacité à la fois, à ton rythme.</p>
-      <div class="actions"><a class="btn grand" href="${et.lien}">${et.bouton}</a><a class="btn secondaire grand" href="#/carte">${dejaVu ? "Ma carte" : "Voir les capacités"}</a></div>
+      <p>Deux chemins qui se rejoignent : combler ses lacunes capacité par capacité, et s'entraîner aux épreuves du bac, de la première à la terminale.</p>
+      <div class="actions"><button type="button" class="btn grand" data-voie="voie-rem">Reprendre pied</button><button type="button" class="btn secondaire grand" data-voie="voie-bac">Préparer le bac</button></div>
     </div>
     <div class="hero-visuel">${logoSaut}</div>
   </section>
   ${dejaVu ? `<section class="bandeau-etape"><p>${et.texte}</p><a class="btn" href="${et.lien}">${et.bouton}</a></section>` : ""}
-  <section class="trois">
-    <article><span class="num">1</span><h2>Évaluer</h2><p>Un test court, sans note, repère ce qui est acquis et ce qui coince.</p></article>
-    <article><span class="num">2</span><h2>Remédier</h2><p>Fiche méthode, exemple résolu, exercice guidé pas à pas : chaque erreur reçoit une explication ciblée.</p></article>
-    <article><span class="num">3</span><h2>Consolider</h2><p>Des révisions espacées dans le temps et des séries d'automatismes, comme à l'épreuve anticipée.</p></article>
+  <section class="deux-voies" aria-label="Deux chemins">
+    <article class="voie voie-rem" id="voie-rem">
+      <header><span class="voie-ico" aria-hidden="true">1</span><div><p class="voie-sur">Remédiation</p><h2>Reprendre pied, capacité par capacité</h2></div></header>
+      <ol class="voie-etapes">
+        <li><strong>Évaluer</strong><span>Un test court, sans note, repère ce qui est acquis et ce qui coince.</span></li>
+        <li><strong>Remédier</strong><span>Fiche méthode, exemple résolu, exercice guidé pas à pas : chaque erreur reçoit une explication ciblée.</span></li>
+        <li><strong>Consolider</strong><span>Des révisions espacées dans le temps, et des séries flash d'automatismes.</span></li>
+      </ol>
+      <p class="voie-chiffres"><strong>${CAPACITES.length}</strong> capacités · <strong>${DOMAINES.length}</strong> domaines · de la seconde à la terminale</p>
+      <div class="actions"><a class="btn" href="${et.lien}">${et.bouton}</a><a class="btn secondaire" href="#/carte">${dejaVu ? "Ma carte" : "Voir les capacités"}</a></div>
+    </article>
+    <article class="voie voie-bac" id="voie-bac">
+      <header><span class="voie-ico" aria-hidden="true">2</span><div><p class="voie-sur">Préparer le bac</p><h2>S'entraîner aux épreuves</h2></div></header>
+      <div class="voie-examens">${voiesBac()}</div>
+      <p class="voie-lien">Chaque question corrigée renvoie à la capacité à retravailler, et chaque capacité aux exercices de bac qui la mobilisent : les deux chemins se rejoignent.</p>
+      <div class="actions"><a class="btn" href="${CLASSE_DE(niveauCourant()) === "Terminale" ? "#/terminale" : "#/bac"}">Faire un sujet blanc</a><a class="btn secondaire" href="#/flash">Séries flash</a></div>
+    </article>
   </section>
   <section class="domaines">
     <h2>Les domaines</h2>
@@ -123,6 +143,7 @@ V.accueil = z => {
     <a class="domaine" href="#/bac"><span class="niveau-scol">Première</span><strong>Épreuve anticipée : automatismes et exercices</strong><span class="muet">Sujets blancs des deux parties, exercices à plusieurs questions · spécialité, maths spécifiques, voie technologique</span></a>
   </section>
   ${S.serie.n > 1 && S.serie.jour >= plusJours(-1) ? `<p class="serie">🔥 ${S.serie.n} jours d'affilée. Continue !</p>` : ""}`;
+  z.querySelectorAll("[data-voie]").forEach(b => b.onclick = () => { const c = document.getElementById(b.dataset.voie); c.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); c.querySelector("a.btn").focus({ preventScroll: true }); });
 };
 
 V.carte = (z, idDom) => {

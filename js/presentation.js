@@ -9,6 +9,8 @@ function fleche(x1, y1, x2, y2, cls) {
   const bx = x2 - ux * l, by = y2 - uy * l, f = n => +n.toFixed(1);
   return `<path class="il-vec ${cls}" d="M${x1} ${y1}L${f(bx + ux * 2)} ${f(by + uy * 2)}"/><path class="il-pointe ${cls}" d="M${x2} ${y2}L${f(bx - uy * e)} ${f(by + ux * e)}L${f(bx + uy * e)} ${f(by - ux * e)}z"/>`;
 }
+/* Nom d'un vecteur : la lettre et sa petite flèche au-dessus. */
+const nomVec = (x, y, l, cls = "") => `<text class="il-nomvec ${cls}" x="${x}" y="${y}" text-anchor="middle">${l}</text><path class="il-mini ${cls}" d="M${x - 6} ${y - 17}h10"/><path class="il-mini-pointe ${cls}" d="M${x + 7.5} ${y - 17}l-5 -3v6z"/>`;
 const grille = (xs, ys, x0, x1, y0, y1) => `<g class="il-grille">${xs.map(x => `<path d="M${x} ${y0}V${y1}"/>`).join("")}${ys.map(y => `<path d="M${x0} ${y}H${x1}"/>`).join("")}</g>`;
 /* Points d'une suite géométrique (raison 1,8), alignés sur leur courbe pointillée. */
 const PTS_SUITE = [0, 1, 2, 3, 4, 5].map(k => [22 + k * 17, +(80 - 3 * 1.8 ** k).toFixed(1)]);
@@ -21,12 +23,11 @@ const ILLUS = {
   nombres: `<path class="il-axe" d="M6 52h108"/><path class="il-trait" d="M16 46v12M104 46v12"/><rect class="il-accent" x="36" y="49" width="48" height="6" rx="3"/><path class="il-crochet" d="M42 38h-6v28h6M78 38h6v28h-6"/>
     <circle class="il-encre" cx="55.9" cy="52" r="5.5"/><text class="il-txt" x="56" y="30" text-anchor="middle">√2</text><text class="il-txt il-petit" x="36" y="86" text-anchor="middle">1,4</text><text class="il-txt il-petit" x="84" y="86" text-anchor="middle">1,5</text>`,
   geometrie: `${grille([6, 18, 30, 42, 54, 66, 78, 90, 102, 114], [12, 24, 36, 48, 60, 72, 84], 6, 114, 6, 84)}
-    <path class="il-pointille" d="M42 24H90M66 72L90 24"/>${fleche(18, 72, 42, 24, "")}${fleche(18, 72, 66, 72, "il-bleu")}${fleche(18, 72, 90, 24, "il-acc")}<circle class="il-encre" cx="18" cy="72" r="4.5"/>`,
+    <path class="il-pointille" d="M42 24H90M66 72L90 24"/>${fleche(18, 72, 42, 24, "")}${fleche(18, 72, 66, 72, "il-bleu")}${fleche(18, 72, 90, 24, "il-acc")}<circle class="il-encre" cx="18" cy="72" r="4.5"/>${nomVec(20, 40, "u")}${nomVec(44, 88, "v", "il-bleu")}`,
   suites: `<path class="il-axe" d="M10 82h102M14 86V6"/><path class="il-pointille" d="M${PTS_SUITE.map(p => p.join(" ")).join("L")}"/>${PTS_SUITE.map(([x, y], k) => `<circle class="${k === 5 ? "il-accent" : "il-encre"}" cx="${x}" cy="${y}" r="${k === 5 ? 6.5 : 4.5}"/>`).join("")}`,
   "second-degre": `<path class="il-axe" d="M8 56h104M20 86V6"/><path class="il-pointille" d="M60 10V78"/><path class="il-courbe" d="M18 28.5Q60 127.5 102 28.5"/><circle class="il-encre" cx="32" cy="56" r="5"/><circle class="il-encre" cx="88" cy="56" r="5"/><circle class="il-accent" cx="60" cy="78" r="6"/><text class="il-txt" x="96" y="84" text-anchor="middle">Δ</text>`,
-  polynomes: `<path class="il-axe" d="M8 56h104M20 86V6"/><path class="il-pointille" d="M60 10V78"/><path class="il-courbe" d="M18 28.5Q60 127.5 102 28.5"/><circle class="il-encre" cx="32" cy="56" r="5"/><circle class="il-encre" cx="88" cy="56" r="5"/><circle class="il-accent" cx="60" cy="78" r="6"/><text class="il-txt" x="96" y="84" text-anchor="middle">x³</text>`,
   analyse: `<path class="il-axe" d="M10 80h102M18 86V6"/><path class="il-courbe" d="M22 76C52 74 74 54 108 12"/><path class="il-tangente" d="M40 79L100 28.3"/><circle class="il-encre" cx="67.6" cy="55.7" r="5"/>`,
-  "geometrie-1": `<path class="il-pointille" d="M70 18V70"/><path class="il-trait" d="M62 70v-8h8"/>${fleche(18, 70, 100, 70, "")}${fleche(18, 70, 70, 18, "il-acc")}<circle class="il-encre" cx="18" cy="70" r="4.5"/><text class="il-txt" x="96" y="40" text-anchor="middle">u·v</text>`,
+  "geometrie-1": `<path class="il-pointille" d="M70 18V70"/><path class="il-trait" d="M62 70v-8h8"/><path class="il-trait" d="M34 70A16 16 0 0 0 29.3 58.7"/>${fleche(18, 70, 100, 70, "")}${fleche(18, 70, 70, 18, "il-acc")}<circle class="il-encre" cx="18" cy="70" r="4.5"/><circle class="il-encre" cx="70" cy="70" r="3"/>${nomVec(88, 88, "u")}${nomVec(32, 36, "v", "il-acc")}`,
   probas: `<path class="il-trait" d="M14 46L55 20M14 46L55 72M55 20L100 8M55 20L100 32M55 72L100 60M55 72L100 84"/><circle class="il-encre" cx="14" cy="46" r="5"/><circle class="il-accent" cx="55" cy="20" r="6"/><circle class="il-pale" cx="55" cy="72" r="6"/>
     <circle class="il-accent" cx="100" cy="8" r="4"/><circle class="il-pale" cx="100" cy="32" r="4"/><circle class="il-pale" cx="100" cy="60" r="4"/><circle class="il-encre" cx="100" cy="84" r="4"/>`,
   evolutions: `<path class="il-axe" d="M10 80h100"/><rect class="il-pale" x="16" y="54" width="18" height="26" rx="3"/><rect class="il-pale" x="40" y="47.5" width="18" height="32.5" rx="3"/><rect class="il-pale" x="64" y="39.4" width="18" height="40.6" rx="3"/><rect class="il-accent" x="88" y="29.200000000000003" width="18" height="50.8" rx="3"/>
@@ -37,6 +38,7 @@ const ILLUS = {
 };
 /* Terminale : courbes calculées point par point pour rester exactes. */
 const traceF = (f, x0, x1, pas = 2) => { const t = []; for (let x = x0; x <= x1 + 1e-9; x += pas) t.push(`${+x.toFixed(1)} ${+f(x).toFixed(1)}`); return "M" + t.join("L"); };
+ILLUS.polynomes = `<path class="il-axe" d="M8 50h104M20 86V6"/><path class="il-courbe" d="${traceF(x => 50 - .0018 * (x - 30) * (x - 60) * (x - 90), 25, 95, 1)}"/>${[30, 60, 90].map(x => `<circle class="il-encre" cx="${x}" cy="50" r="4.5"/>`).join("")}<circle class="il-accent" cx="42.7" cy="31.3" r="5.5"/>`;
 const F_LIM = x => 26 + 52 * Math.exp(-(x - 20) / 18);                    // tend vers l'asymptote y = 26
 const F_LN = x => 62 - 20 * Math.log((x - 12) / 24);                      // ln, nul en x = 36
 const F_AIRE = x => 60 - 30 * Math.sin((x - 14) * Math.PI / 100);
@@ -49,11 +51,19 @@ Object.assign(ILLUS, {
   espace: `<path class="il-cache" d="M18 78L48 60H96M48 60V12"/><path class="il-trait" d="M18 30h48v48H18zM18 30L48 12h48L66 30M96 12v48L66 78"/>${fleche(18, 78, 96, 12, "il-acc")}<circle class="il-encre" cx="18" cy="78" r="5"/>`,
   binomiale: `<path class="il-axe" d="M10 82h100"/>${BINO.map((b, k) => `<rect class="${k === 3 ? "il-accent" : "il-pale"}" x="${16 + k * 13}" y="${82 - b * 3.2}" width="10" height="${b * 3.2}" rx="2"/>`).join("")}`,
   complexes: `<path class="il-axe" d="M8 48h106M54 86V6"/><circle class="il-trait" cx="54" cy="48" r="30"/><path class="il-trait" d="M70 48A16 16 0 0 0 62 34.1"/>${fleche(54, 48, 69, 22, "il-acc")}<circle class="il-encre" cx="69" cy="22" r="4"/><text class="il-txt il-petit" x="80" y="18">z</text>`,
-  arithmetique: `<circle class="il-trait" cx="60" cy="46" r="32"/><path class="il-pointille" d="M${[0, 3, 6, 2, 5, 1, 4, 0].map(k => HEPTA[k].join(" ")).join("L")}"/>${HEPTA.map(([x, y], k) => `<circle class="${k ? "il-encre" : "il-accent"}" cx="${x}" cy="${y}" r="${k ? 4 : 6}"/>`).join("")}`,
+  arithmetique: `<circle class="il-trait" cx="60" cy="36" r="26"/>${Array.from({ length: 12 }, (_, h) => { const a = h * Math.PI / 6, c = Math.cos(a), sn = Math.sin(a), r0 = h % 3 ? 22.5 : 20; return `<path class="il-trait" d="M${(60 + r0 * sn).toFixed(1)} ${(36 - r0 * c).toFixed(1)}L${(60 + 26 * sn).toFixed(1)} ${(36 - 26 * c).toFixed(1)}"/>`; }).join("")}<path class="il-courbe" d="M60 20A16 16 0 0 1 68 49.9"/><path class="il-pointe il-acc" d="M65.4 51.4L74.6 51.3L70 43.5z"/><circle class="il-accent" cx="73" cy="58.5" r="4.5"/><circle class="il-encre" cx="60" cy="10" r="3.5"/><text class="il-txt il-petit il-math" x="60" y="86" text-anchor="middle">17 ≡ 5 [12]</text>`,
   graphes: `<path class="il-trait" d="M20 26L60 12L100 32L84 74L36 72L20 26M60 12L36 72M60 12L84 74"/><path class="il-tangente" d="M20 26L60 12L84 74"/>${[[20, 26], [60, 12], [100, 32], [84, 74], [36, 72]].map(([x, y], k) => `<circle class="${k === 0 || k === 3 ? "il-accent" : "il-encre"}" cx="${x}" cy="${y}" r="6"/>`).join("")}`
 });
+/* Suites récurrentes (terminale) : courbe de f, droite y = x et escalier qui converge vers le point fixe. */
+{
+  const f = t => Math.sqrt(.7 * t + .1), X = t => +(16 + 92 * t).toFixed(1), Y = t => +(82 - 74 * t).toFixed(1);
+  let u = .08, d = `M${X(u)} ${Y(0)}`; for (let k = 0; k < 5; k++) { const v = f(u); d += `V${Y(v)}H${X(v)}`; u = v; }
+  ILLUS["t-suites"] = `<path class="il-axe" d="M10 82h102M16 86V6"/><path class="il-trait il-fin" d="M${X(0)} ${Y(0)}L${X(1)} ${Y(1)}"/><path class="il-courbe" d="M${Array.from({ length: 41 }, (_, k) => `${X(k / 40)} ${Y(f(k / 40))}`).join("L")}"/><path class="il-escalier" d="${d}"/><circle class="il-accent" cx="${X(.8217)}" cy="${Y(.8217)}" r="5"/>`;
+}
 /* Domaines des premières spécifique et techno : illustrations communes. */
 const ILLUS_ALIAS = { "ms-info": "nuage", "ms-alea": "probas", "ms-evolution": "suites", "ms-variation": "analyse", "tt-evolutions": "evolutions", "tt-suites": "suites", "tt-fonctions": "polynomes", "tt-derivation": "analyse", "tt-stats": "nuage", "tt-probas": "probas", "t-suites": "suites", "t-fonctions": "limites", "t-log-trigo": "logarithme", "t-integrales": "integrales", "t-espace": "espace", "t-probas": "binomiale", "x-complexes": "complexes", "x-arithmetique": "arithmetique", "x-graphes": "graphes", "c-suites": "suites", "c-fonctions": "logarithme", "c-integrales": "integrales", "c-probas": "binomiale", "c-stats": "nuage" };
+for (const k of Object.keys(ILLUS)) ILLUS[k] = ILLUS[k].replace(/<path class="il-axe" d="M(\d+) (\d+)h(\d+)M(\d+) (\d+)V(\d+)"\/>/, (m, x, y, L, x2, y2, ye) => { [x, y, L, x2, y2, ye] = [x, y, L, x2, y2, ye].map(Number); const xe = x + L;
+  return `<path class="il-axe" d="M${x} ${y}h${L - 5}M${x2} ${y2}V${ye + 5}"/><path class="il-pointe-axe" d="M${xe} ${y}l-8 -4.5v9zM${x2} ${ye}l-4.5 8h9z"/>`; });
 const illus = id => `<svg class="illus" viewBox="0 0 120 90" aria-hidden="true">${ILLUS[id] || ILLUS[ILLUS_ALIAS[id]] || ILLUS.calcul}</svg>`;
 
 /* Progression d'un domaine : capacités acquises (ou consolidées) et en cours. */
@@ -100,9 +110,12 @@ function tuile(d) {
     <span class="tuile-pied">${anneau(d, 52)}<span class="barre-dom">${d.capacites.map(id => `<i class="${STATUTS[statut(id)].classe}"></i>`).join("")}</span><span class="tuile-go" aria-hidden="true">→</span></span></span></a>`;
 }
 function tuilesNiveau(nv) {
+  const tuileBac = (href, classe, titre, resume) => `<a class="tuile tuile-extra tuile-bac" href="${href}"><span class="tuile-illus">${illus("bac")}</span><span class="tuile-corps"><span class="niveau-scol">${classe}</span><strong>${titre}</strong><span class="tuile-resume">${resume}</span><span class="tuile-pied"><span class="tuile-go" aria-hidden="true">→</span></span></span></a>`;
   const extra = nv === "Seconde"
     ? `<a class="tuile tuile-extra" href="#/flash"><span class="tuile-illus">${illus("flash")}</span><span class="tuile-corps"><span class="niveau-scol">Seconde</span><strong>Automatismes en séries flash</strong><span class="tuile-resume">Toute la liste « Automatismes » du programme, en séries de 10 questions corrigées aussitôt.</span></span></a>`
-    : `<a class="tuile tuile-extra" href="#/bac"><span class="tuile-illus">${illus("bac")}</span><span class="tuile-corps"><span class="niveau-scol">Première</span><strong>Épreuve anticipée : automatismes et exercices</strong><span class="tuile-resume">Les deux parties de l'épreuve : automatismes chronométrés ou à imprimer, et exercices à plusieurs questions sur 14 points.</span></span></a>`;
+    : CLASSE_NIVEAU[nv] === "Terminale"
+      ? tuileBac("#/terminale", "Terminale", "Préparer le bac : exercices de 5 points", "Des exercices à questions enchaînées écrits d'après les sujets de 2025 et 2026, des demi-sujets et des sujets complets, corrigés question par question.")
+      : tuileBac("#/bac", "Première", "Épreuve anticipée : automatismes et exercices", "Les deux parties de l'épreuve : automatismes chronométrés ou à imprimer, et deux ou trois exercices à plusieurs questions sur 14 points.");
   return `<div class="tuiles">${domainesDu(nv).map(tuile).join("")}${extra}</div>`;
 }
 /* L'accueil garde son héros ; la section des domaines devient le parcours par niveau. */

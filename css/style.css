@@ -891,3 +891,43 @@ label.eteint { opacity: .4; }
 .cap-reperes .rep-bac dd { line-height: 1.6; }
 .bac-plus summary { cursor: pointer; color: var(--encre2); font-size: .9rem; }
 .bac-plus[open] summary { margin-bottom: .2rem; }
+/* Accueil : les deux chemins, remédiation et bac, côte à côte */
+.deux-voies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin: 2rem 0 2.4rem; }
+.voie { display: flex; flex-direction: column; gap: .9rem; background: var(--carte); border: 2px solid var(--trait); border-radius: 18px; padding: 1.3rem 1.4rem 1.4rem; box-shadow: 0 3px 0 var(--trait); }
+.voie header { display: flex; gap: .85rem; align-items: center; }
+.voie-ico { display: grid; place-items: center; flex: 0 0 2.6rem; height: 2.6rem; border-radius: 999px; background: var(--accent); color: var(--sur-accent, #fff); font: 800 1.2rem var(--titre); }
+.voie-bac .voie-ico { background: var(--encre); color: var(--fond); }
+.voie-sur { margin: 0; font: 800 .78rem var(--titre); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+.voie-bac .voie-sur { color: var(--bleu); }
+.voie h2 { margin: .1rem 0 0; font-size: 1.35rem; line-height: 1.2; }
+.voie-etapes { list-style: none; counter-reset: v; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.voie-etapes li { counter-increment: v; display: grid; grid-template-columns: 1.7rem 1fr; column-gap: .6rem; }
+.voie-etapes li::before { content: counter(v); grid-row: span 2; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 999px; border: 2px solid var(--accent); color: var(--accent); font: 800 .85rem var(--titre); }
+.voie-etapes strong { font-family: var(--titre); }
+.voie-etapes span { color: var(--encre2); font-size: .95rem; line-height: 1.45; }
+.voie-chiffres, .voie-lien { margin: 0; color: var(--encre2); font-size: .93rem; line-height: 1.5; }
+.voie .actions { margin-top: auto; }
+.voie-examens { display: grid; gap: .6rem; }
+.examen { position: relative; display: grid; gap: .15rem; padding: .75rem 2.4rem .8rem .9rem; border: 2px solid var(--trait); border-radius: 12px; background: var(--fond); color: inherit; text-decoration: none; }
+.examen:hover { border-color: var(--bleu); }
+.examen .ex-classe { font: 800 .72rem var(--titre); text-transform: uppercase; letter-spacing: .08em; color: var(--bleu); }
+.examen strong { font-family: var(--titre); font-size: 1.05rem; }
+.examen span:not(.ex-classe):not(.ex-go) { color: var(--encre2); font-size: .9rem; line-height: 1.45; }
+.examen .ex-go { position: absolute; right: .9rem; top: 50%; transform: translateY(-50%); color: var(--bleu); font-weight: 800; font-size: 1.2rem; }
+@media (max-width: 760px) { .deux-voies { grid-template-columns: 1fr; } }
+/* Illustrations des domaines : traits plus fins, repères fléchés, noms de vecteurs fléchés */
+.illus .il-axe { stroke-width: 2.4; stroke-linecap: butt; }
+.illus .il-pointe-axe { fill: var(--encre); }
+.illus .il-trait { stroke-width: 2.5; }
+.illus .il-courbe { stroke-width: 4.2; }
+.illus .il-pointille { stroke-width: 2.6; }
+.illus .il-vec { stroke-width: 3.8; }
+.illus .il-tangente { stroke-width: 3; fill: none; }
+.illus .il-fin { stroke-width: 1.8; stroke-dasharray: 4 4; }
+.illus .il-escalier { stroke: var(--encre); stroke-width: 2; fill: none; stroke-linejoin: round; }
+.illus .il-nomvec { fill: var(--encre); font: italic 700 21px "Times New Roman", Georgia, serif; }
+.illus .il-nomvec.il-acc { fill: var(--accent); } .illus .il-nomvec.il-bleu { fill: var(--bleu); }
+.illus .il-mini { stroke: var(--encre); stroke-width: 1.8; fill: none; }
+.illus .il-mini.il-acc { stroke: var(--accent); } .illus .il-mini.il-bleu { stroke: var(--bleu); }
+.illus .il-mini-pointe { fill: var(--encre); } .illus .il-mini-pointe.il-acc { fill: var(--accent); } .illus .il-mini-pointe.il-bleu { fill: var(--bleu); }
+.illus .il-math { font: 700 15px var(--titre); fill: var(--encre); }
