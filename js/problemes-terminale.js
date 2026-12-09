@@ -5,6 +5,10 @@
 
 const pbT = (id, titre, profils, theme, caps, gen) => probleme(id, titre, profils, theme, caps, gen, 5);
 const arr = (v, k) => { const p = 10 ** k; return texDec(Q(Math.round(v * p), p)); };
+/* Programme Python affiché dans un énoncé (indentation conservée, « < » échappé). */
+const codePy = lignes => `<pre class="code-py"><code>${lignes.join("\n").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code></pre>`;
+const pyDec = v => String(v);                       // 0.01 → « 0.01 » : point décimal, comme en Python
+const decFr = v => texDec(Q(Math.round(v * 1e6), 1e6)); // 0.01 → 0{,}01
 
 /* 1. Suite arithmético-géométrique : récurrence, suite auxiliaire, limite */
 pbT("t-suite", "Une suite arithmético-géométrique", ["tspe", "tcomp"], "Suites, récurrence, limites", ["recurrence", "limites-suites", "suites-geo"], r => {
@@ -35,7 +39,10 @@ pbT("t-suite", "Une suite arithmético-géométrique", ["tspe", "tcomp"], "Suite
         indices: [T`$-1<${aT}<1$ donc $\lim ${aT}^n=0$.`], correction: T`$\lim u_n=${l}$` },
       { consigne: T`À l'aide de la calculatrice, donne le plus petit entier $n$ tel que $|u_n-${l}|<1$.`, cap: "limites-suites",
         attendu: N(String(nMin)),
-        indices: [T`$|u_n-${l}|=${Math.abs(u0 - l)}\times${aT}^n$ : cherche quand ce nombre passe sous 1 (tableau de valeurs ou logarithme).`], correction: T`$${Math.abs(u0 - l)}\times${aT}^n<1\iff n>\frac{-\ln(${Math.abs(u0 - l)})}{\ln(${aT})}$, soit $n\geqslant ${nMin}$.` }
+        indices: [T`$|u_n-${l}|=${Math.abs(u0 - l)}\times${aT}^n$ : cherche quand ce nombre passe sous 1 (tableau de valeurs ou logarithme).`], correction: T`$${Math.abs(u0 - l)}\times${aT}^n<1\iff n>\frac{-\ln(${Math.abs(u0 - l)})}{\ln(${aT})}$, soit $n\geqslant ${nMin}$.` },
+      { consigne: T`On veut obtenir ce rang avec la fonction Python ci-dessous.` + codePy(["def rang():", `    u = ${u0}`, "    n = 0", `    while abs(u - ${l}) >= 1:`, "        ...", "        n = n + 1", "    return n"]) + "Par quelle instruction faut-il remplacer les pointillés ?", cap: "recurrence",
+        attendu: qcm(r, `u = ${qVal(a)}*u + ${qVal(b)}`, [[`u = ${qVal(a)}*u`, T`La relation de récurrence est $u_{n+1}=${aT}\,u_n+${bT}$ : il manque $+${bT}$.`], [`n = ${qVal(a)}*n + ${qVal(b)}`, "C'est la suite u qu'on calcule de proche en proche ; n compte seulement les étapes."]]),
+        indices: ["Dans la boucle, on passe du terme u_n au terme suivant."], correction: T`On remplace $u$ par le terme suivant : <code>u = ${qVal(a)}*u + ${qVal(b)}</code>. La fonction renvoie alors $${nMin}$.` }
     ]
   };
 });
@@ -629,11 +636,6 @@ Object.entries({ "t-logistique": "fonctions", "t-deux-etats": "suites", "t-suite
   .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
 
 /* ---------- Questions d'algorithmique (Python) et lecture de courbes, d'après les annales ---------- */
-/* Programme Python affiché dans un énoncé (indentation conservée, « < » échappé). */
-const codePy = lignes => `<pre class="code-py"><code>${lignes.join("\n").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code></pre>`;
-const pyDec = v => String(v);                       // 0.01 → « 0.01 » : point décimal, comme en Python
-const decFr = v => texDec(Q(Math.round(v * 1e6), 1e6)); // 0.01 → 0{,}01
-
 /* 27. f(x) = ln(1 + e^x) : limites, dérivée, convexité, asymptote, seuil en Python */
 pbT("t-softplus", "Une fonction logarithme d'exponentielle", ["tspe"], "Logarithme, exponentielle, convexité, algorithmique", ["logarithme", "limites-fonctions", "derivee-composee", "convexite"], r => {
   const s = r.choix([0.1, 0.01, 0.001]);
@@ -764,4 +766,107 @@ pbT("t-courbes-fpp", "Trois courbes : f, f′ et f″", ["tspe", "tcomp"], "Dér
 });
 
 Object.entries({ "t-softplus": "fonctions", "t-suite-ln": "suites", "t-suite-racine": "suites", "t-courbes-fpp": "fonctions" })
+  .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
+
+/* 31. f(x) = x ln(x − a) : dérivée, étude d'une fonction auxiliaire, sens de variation, seuil en Python */
+pbT("t-xln", "Un produit avec un logarithme", ["tspe"], "Logarithme, dérivée d'un produit, fonction auxiliaire, algorithmique", ["logarithme", "derivee-composee", "limites-fonctions"], r => {
+  const a = r.choix([1, 2, 3]), m = r.choix([10, 20, 50]);
+  let x = a + 1; while (x * Math.log(x - a) < m) x++;
+  const gmin = a === 1 ? "2" : T`\ln(${a})+2`, fx = v => v * Math.log(v - a);
+  return {
+    contexte: T`On considère la fonction $f$ définie sur $]${a}\,;+\infty[$ par $f(x)=x\ln(x-${a})$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Détermine la limite de $f$ en $${a}$ (à droite).`, cap: "limites-fonctions", attendu: LIM("-\\infty", [er("0", T`$x\to${a}$ mais $\ln(x-${a})\to-\infty$ : le produit tend vers $-\infty$.`), er("+\\infty", T`$\ln(X)\to-\infty$ quand $X\to0$ avec $X>0$.`)]),
+        indices: [T`Quand $x\to${a}$, $x-${a}\to0$ avec $x-${a}>0$.`], correction: T`$\lim\limits_{x\to${a}}x=${a}>0$ et $\lim\limits_{x\to${a}}\ln(x-${a})=-\infty$, donc $f(x)\to-\infty$ : la droite d'équation $x=${a}$ est asymptote.` },
+      { consigne: T`Calcule $f'(x)$.`, cap: "derivee-composee",
+        attendu: FN(T`\ln(x-${a})+\frac{x}{x-${a}}`, [er(T`\frac{x}{x-${a}}`, T`Dérivée d'un produit : $(uv)'=u'v+uv'$ ; il manque $u'v=1\times\ln(x-${a})$.`), er(T`\ln(x-${a})+\frac{1}{x-${a}}`, T`$uv'=x\times\frac{1}{x-${a}}$ : n'oublie pas le facteur $x$.`)], { prefixe: "f'(x)=", points: [a + .5, a + 1, a + 2, a + 3, a + 5] }),
+        indices: [T`$u(x)=x$, $v(x)=\ln(x-${a})$, $v'(x)=\frac{1}{x-${a}}$.`], correction: T`$f'(x)=1\times\ln(x-${a})+x\times\frac{1}{x-${a}}=\ln(x-${a})+\frac{x}{x-${a}}$` },
+      { consigne: T`En posant $t=x-${a}$, on obtient $f'(x)=g(t)$ avec $g(t)=\ln t+1+\dfrac{${a}}{t}$ pour $t>0$, et $g'(t)=\dfrac{t-${a}}{t^2}$. Quelle est la valeur minimale de $g$ sur $]0\,;+\infty[$ ? Valeur exacte.`, cap: "logarithme",
+        attendu: RE(gmin, [er(a === 1 ? "1" : T`\ln(${a})+1`, T`En $t=${a}$, le terme $\frac{${a}}{t}$ vaut aussi 1 : $g(${a})=\ln(${a})+1+1$.`)]),
+        indices: [T`$g'$ est du signe de $t-${a}$ : $g$ est décroissante puis croissante, son minimum est $g(${a})$.`], correction: T`$g$ admet son minimum en $t=${a}$ : $g(${a})=\ln(${a})+1+1=${gmin}>0$.` },
+      { consigne: T`On en déduit que $f$ est, sur $]${a}\,;+\infty[$ :`, cap: "derivee-composee",
+        attendu: qcm(r, "strictement croissante", [["strictement décroissante", T`$f'(x)=g(t)\geqslant${gmin}>0$.`], ["décroissante puis croissante", T`C'est $g$ qui est décroissante puis croissante ; $f'$, elle, reste positive.`]]),
+        indices: [T`Le minimum de $g$ est strictement positif : quel est le signe de $f'$ ?`], correction: T`$f'(x)=g(x-${a})\geqslant${gmin}>0$ : $f$ est strictement croissante sur $]${a}\,;+\infty[$.` },
+      { consigne: T`Résous l'équation $f(x)=0$ sur $]${a}\,;+\infty[$.`, cap: "logarithme",
+        attendu: SOL(String(a + 1), [er(`0;${a + 1}`, T`$x=0$ n'appartient pas à $]${a}\,;+\infty[$.`)]),
+        indices: [T`Un produit est nul si l'un des facteurs est nul ; $\ln X=0\iff X=1$.`], correction: T`$x\neq0$ sur l'intervalle, donc $\ln(x-${a})=0\iff x-${a}=1\iff x=${a + 1}$.` },
+      { consigne: "On considère la fonction Python suivante." + codePy(["from math import log", "", "def seuil(m):", `    x = ${a + 1}`, `    while x * log(x - ${a}) < m:`, "        x = x + 1", "    return x"]) + T`Quelle valeur renvoie l'appel <code>seuil(${m})</code> ?`, cap: "logarithme",
+        attendu: N(String(x), "fini", [er(String(x - 1), T`$f(${x - 1})\approx${arr(fx(x - 1), 2)}<${m}$ : la boucle continue.`)]),
+        indices: [T`La fonction renvoie le plus petit entier $x\geqslant${a + 1}$ tel que $f(x)\geqslant${m}$ : tableau de valeurs à la calculatrice.`],
+        correction: T`$f(${x - 1})\approx${arr(fx(x - 1), 2)}<${m}$ et $f(${x})\approx${arr(fx(x), 2)}\geqslant${m}$ : la fonction renvoie $${x}$ (et $f$ est croissante, donc les entiers suivants conviennent aussi).` }
+    ]
+  };
+});
+
+/* 32. f(x) = (x² + px + q)eˣ : limites, dérivée, extremums, seuil en Python */
+pbT("t-poly-exp", "Un polynôme multiplié par l'exponentielle", ["tspe"], "Exponentielle, dérivée d'un produit, extremums, algorithmique", ["limites-fonctions", "derivee-composee"], r => {
+  const [r1, r2] = r.choix([[-4, -1], [-3, 0], [-3, 1], [-2, 1], [-1, 2], [-4, 0], [-2, 0], [-1, 1]]);
+  const p = -(r1 + r2) - 2, q = r1 * r2 - p, P = x => x * x + p * x + q, M = r.choix([100, 1000]);
+  if (p === 0 && q === 0) return PROBLEMES.find(z => z.id === "t-poly-exp").gen(r);
+  let x = Math.max(r2, 0); while (P(x) * Math.exp(x) < M) x++;
+  const expTex = (k, e) => k === 0 ? "0" : e === 0 ? String(k) : (k === 1 ? "" : k === -1 ? "-" : String(k)) + (e === 1 ? "e" : T`e^{${e}}`);
+  const pyP = ["x**2", p ? `${p > 0 ? " + " : " - "}${Math.abs(p) === 1 ? "" : Math.abs(p) + "*"}x` : "", q ? `${q > 0 ? " + " : " - "}${Math.abs(q)}` : ""].join("");
+  const dev = T`x^2e^{x}` + (p ? (p === 1 ? "+" : p === -1 ? "-" : plusT(p)) + T`xe^{x}` : "") + (q ? (q === 1 ? "+" : q === -1 ? "-" : plusT(q)) + T`e^{x}` : "");
+  const Pt = texPoly({ 2: 1, 1: p, 0: q }), dPt = texPoly({ 2: 1, 1: p + 2, 0: p + q }), Dpt = texPoly({ 1: 2, 0: p });
+  return {
+    contexte: T`On considère la fonction $f$ définie sur $\mathbb{R}$ par $f(x)=(${Pt})e^{x}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Détermine la limite de $f$ en $+\infty$.`, cap: "limites-fonctions", attendu: LIM("+\\infty", [er("0", T`$${Pt}\to+\infty$ et $e^{x}\to+\infty$ : pas de forme indéterminée.`)]), indices: ["Limite d'un produit."], correction: T`$${Pt}\to+\infty$ et $e^{x}\to+\infty$, donc $f(x)\to+\infty$.` },
+      { consigne: T`On admet que $\lim\limits_{x\to-\infty}x^2e^{x}=0$ et $\lim\limits_{x\to-\infty}xe^{x}=0$ (croissances comparées). Détermine la limite de $f$ en $-\infty$.`, cap: "limites-fonctions",
+        attendu: LIM("0", [er("+\\infty", T`Développe : $f(x)=${dev}$ ; chaque terme tend vers 0.`)]),
+        indices: [T`Développe $f(x)$ et utilise les limites données.`], correction: T`$f(x)=${dev}$ et chaque terme tend vers 0 : $\lim\limits_{x\to-\infty}f(x)=0$.` },
+      { consigne: T`Calcule $f'(x)$.`, cap: "derivee-composee",
+        attendu: FN(T`(${dPt})e^{x}`, [er(T`(${Dpt})e^{x}`, T`Dérivée d'un produit : $(uv)'=u'v+uv'$ ; il manque $uv'=(${Pt})e^{x}$.`)], { prefixe: "f'(x)=", points: [-2, -1, 0, 1, 2] }),
+        indices: [T`$u(x)=${Pt}$, $v(x)=e^{x}$ : $f'=u'v+uv'=(u'+u)e^{x}$.`], correction: T`$f'(x)=(${Dpt})e^{x}+(${Pt})e^{x}=(${dPt})e^{x}$` },
+      { consigne: T`Résous l'équation $f'(x)=0$.`, cap: "derivee-composee",
+        attendu: SOL(`${r1};${r2}`, [er(`${-r1};${-r2}`, "Attention au signe des racines : vérifie en remplaçant dans le trinôme.")].filter(() => r1 !== -r2)),
+        indices: [T`$e^{x}>0$ : $f'(x)=0\iff ${dPt}=0$ (discriminant ou racine évidente).`], correction: T`$e^{x}\neq0$, et $${dPt}=(${texPoly({ 1: 1, 0: -r1 })})(${texPoly({ 1: 1, 0: -r2 })})$ : solutions $${r1}$ et $${r2}$.` },
+      { consigne: T`En quelle valeur $f$ admet-elle un minimum local ?`, cap: "derivee-composee",
+        attendu: N(String(r2), "fini", [er(String(r1), T`Le trinôme est positif à l'extérieur des racines : $f'$ passe de $+$ à $-$ en $${r1}$, c'est un maximum local.`)]),
+        indices: ["Le coefficient de x² est positif : signe du trinôme à l'extérieur et entre les racines."], correction: T`$f'$ est négative entre $${r1}$ et $${r2}$, positive à l'extérieur : $f$ admet un maximum local en $${r1}$ et un minimum local en $${r2}$.` },
+      { consigne: T`Donne la valeur exacte de ce minimum local.`, cap: "limites-fonctions",
+        attendu: RE(expTex(P(r2), r2), [er(String(P(r2)), T`N'oublie pas le facteur $e^{${r2}}$.`)].filter(() => r2 !== 0 && P(r2) !== 0)),
+        indices: [T`Calcule $f(${r2})$.`], correction: T`$f(${r2})=(${r2 * r2}${plusT(p * r2)}${plusT(q)})e^{${r2}}=${expTex(P(r2), r2)}$` },
+      { consigne: "On considère la fonction Python suivante." + codePy(["from math import exp", "", "def seuil(M):", `    x = ${Math.max(r2, 0)}`, `    while (${pyP}) * exp(x) < M:`, "        x = x + 1", "    return x"]) + T`Quelle valeur renvoie l'appel <code>seuil(${M})</code> ?`, cap: "limites-fonctions",
+        attendu: N(String(x), "fini", [er(String(x - 1), T`$f(${x - 1})\approx${arr(P(x - 1) * Math.exp(x - 1), 1)}<${M}$ : la boucle continue.`)]),
+        indices: [T`Tableau de valeurs de $f$ pour $x=${Math.max(r2, 0)},${Math.max(r2, 0) + 1},\dots$`],
+        correction: T`$f(${x - 1})\approx${arr(P(x - 1) * Math.exp(x - 1), 1)}<${M}$ et $f(${x})\approx${arr(P(x) * Math.exp(x), 1)}\geqslant${M}$ : la fonction renvoie $${x}$.` }
+    ]
+  };
+});
+
+/* 33. Expertes : deux algorithmes Python d'arithmétique (Euclide, puissance modulo m) */
+pbT("x-algos", "Deux algorithmes d'arithmétique en Python", ["texp"], "PGCD, algorithme d'Euclide, congruences, petit théorème de Fermat", ["pgcd-bezout", "congruences", "premiers"], r => {
+  const d = r.choix([3, 4, 6, 7, 12]), [m1, m2] = r.choix([[13, 8], [21, 13], [17, 10], [19, 7], [11, 4]]);
+  const A = d * m1, B = d * m2;
+  let a = A, b = B, tours = 0; while (b !== 0) { [a, b] = [b, a % b]; tours++; }
+  const m = r.choix([7, 11, 13]), base = r.choix([2, 3, 5]), Ne = r.choix([2026, 2027, 1000]);
+  const v3 = modPow(base, 3, m), vN = modPow(base, Ne, m), reste = Ne % (m - 1), div = T`${Ne}=${m - 1}\times${Math.floor(Ne / (m - 1))}` + (reste ? `+${reste}` : "");
+  return {
+    contexte: "On considère les deux fonctions Python suivantes, où a, b, n et m sont des entiers naturels (b et m non nuls)." + codePy(["def mystere(a, b):", "    while b != 0:", "        a, b = b, a % b", "    return a", "", "def puissance_mod(a, n, m):", "    r = 1", "    for k in range(n):", "        r = (r * a) % m", "    return r"]) + "On rappelle que <code>a % b</code> est le reste de la division euclidienne de a par b.",
+    aide: "",
+    questions: [
+      { consigne: T`Quelle valeur renvoie l'appel <code>mystere(${A}, ${B})</code> ?`, cap: "pgcd-bezout",
+        attendu: N(String(d), "fini", [er(String(A % B), "Ça, c'est le premier reste : la boucle continue tant que b n'est pas nul."), er("1", T`$${A}$ et $${B}$ sont tous deux multiples de $${d}$.`)].filter(e => e.valeur !== String(d))),
+        indices: ["Fais tourner la boucle à la main : à chaque tour, (a, b) devient (b, reste de a par b)."], correction: T`Les couples successifs sont ${(() => { let x = A, y = B, t = [`$(${x}\,;${y})$`]; while (y) { [x, y] = [y, x % y]; t.push(T`$(${x}\,;${y})$`); } return t.join(", "); })()} : la fonction renvoie $${d}$.` },
+      { consigne: T`Que renvoie <code>mystere(a, b)</code> en général ?`, cap: "pgcd-bezout",
+        attendu: qcm(r, "le PGCD de a et b", [["le PPCM de a et b", "La valeur renvoyée divise a et b : ce n'est pas un multiple commun."], ["le reste de la division de a par b", "Le premier reste n'est qu'une étape : la boucle recommence jusqu'à un reste nul."]]),
+        indices: [T`$\mathrm{PGCD}(a\,;b)=\mathrm{PGCD}(b\,;r)$ où $r$ est le reste de $a$ par $b$.`], correction: T`C'est l'algorithme d'Euclide : comme $\mathrm{PGCD}(a\,;b)=\mathrm{PGCD}(b\,;r)$, le dernier reste non nul est le PGCD.` },
+      { consigne: T`Combien de fois la boucle <code>while</code> est-elle exécutée lors de l'appel <code>mystere(${A}, ${B})</code> ?`, cap: "pgcd-bezout",
+        attendu: N(String(tours), "fini", [er(String(tours - 1), "Compte aussi le dernier tour, celui qui rend b nul.")]),
+        indices: ["Compte les passages de (a, b) à (b, a % b) jusqu'à b = 0."], correction: T`On passe de $(${A}\,;${B})$ à un couple de la forme $(${d}\,;0)$ en $${tours}$ tours de boucle.` },
+      { consigne: T`Quelle valeur renvoie l'appel <code>puissance_mod(${base}, 3, ${m})</code> ?`, cap: "congruences",
+        attendu: N(String(v3), "fini", [er(String(base ** 3), T`La fonction renvoie un reste modulo $${m}$ : il est compris entre $0$ et $${m - 1}$.`)].filter(() => base ** 3 !== v3)),
+        indices: [T`La fonction calcule le reste de $${base}^3$ modulo $${m}$.`], correction: T`$${base}^3=${base ** 3}\equiv${v3}\ [${m}]$` },
+      { consigne: T`$${m}$ est premier. Sans faire tourner le programme, donne la valeur renvoyée par <code>puissance_mod(${base}, ${Ne}, ${m})</code>.`, cap: "premiers",
+        attendu: N(String(vN), "fini", [er(String(modPow(base, Ne % m, m)), T`Le petit théorème de Fermat donne $${base}^{${m - 1}}\equiv1$ : on divise l'exposant par $${m - 1}$, pas par $${m}$.`)].filter(e => e.valeur !== String(vN))),
+        indices: [T`Petit théorème de Fermat : $${base}^{${m - 1}}\equiv1\ [${m}]$.`, T`$${div}$`],
+        correction: T`$${base}^{${m - 1}}\equiv1\ [${m}]$ et $${div}$, donc $${base}^{${Ne}}${reste ? T`\equiv${base}^{${reste}}` : ""}\equiv${vN}\ [${m}]$.` }
+    ]
+  };
+});
+
+Object.entries({ "t-xln": "fonctions", "t-poly-exp": "fonctions", "x-algos": "arithmetique" })
   .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });

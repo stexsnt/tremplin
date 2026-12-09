@@ -863,3 +863,13 @@ label.eteint { opacity: .4; }
 .code-py { margin: .6rem 0; padding: .6rem .9rem; background: #f4f6fa; border: 1px solid var(--trait); border-left: 4px solid var(--bleu, #2b5cab); border-radius: 8px; font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: .92rem; line-height: 1.45; overflow-x: auto; white-space: pre; color: #172033; }
 .code-py code { font: inherit; background: none; padding: 0; }
 .feuille .code-py { background: #fff; border-left-color: #111; }
+/* Onglets du Bac sur téléphone : trois boutons côte à côte au lieu d'onglets qui débordent */
+@media (max-width: 640px) {
+  .onglets-bac { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; border-bottom: 0; margin-bottom: 1.1rem; }
+  .onglets-bac a { flex-direction: column; justify-content: center; gap: .2rem; min-width: 0; padding: .5rem .25rem .45rem; margin: 0; border: 2px solid var(--trait); border-radius: 12px; background: transparent; font-size: .86rem; line-height: 1.15; text-align: center; }
+  .onglets-bac a span { width: 1.45rem; height: 1.45rem; font-size: .78rem; }
+  .onglets-bac a small { font-size: .7rem; white-space: normal; }
+  .onglets-bac a[aria-current] { border-color: var(--accent); background: var(--carte); box-shadow: 0 2px 0 var(--accent); }
+}
+/* Nom de fonction Python dans une phrase */
+:not(pre) > code { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: .86em; background: #eef1f6; color: #172033; padding: .05em .3em; border-radius: 4px; }
