@@ -138,6 +138,7 @@ function goTimeline() {
 V.grandoral = z => {
   const g = chargerGO();
   z.innerHTML = `<div class="etroit go">
+    ${typeof navBac === "function" ? navBac(4) : ""}
     <p class="sur-titre">Terminale · voie générale et technologique</p>
     <h1>Préparer le Grand oral</h1>
     <p class="intro">Vingt minutes pour montrer que tu sais défendre une idée avec ce que tu as appris. Voici les règles de la session 2027, une méthode pour construire ta problématique, ce qu'attend le jury et de quoi t'entraîner.</p>

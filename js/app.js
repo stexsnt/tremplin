@@ -655,7 +655,7 @@ function aller() {
   clearInterval(copieEnCours);
   const z = $("#app"), [page, a, b] = location.hash.replace(/^#\/?/, "").split("/");
   try { if (window.mathVirtualKeyboard) mathVirtualKeyboard.hide(); } catch (e) { /* rien */ }
-  $$(".menu a").forEach(l => l.toggleAttribute("aria-current", l.dataset.nav === page || ((page === "cap" || page === "capacites" || page === "devoir") && l.dataset.nav === "carte") || ((page === "epreuve2" || page === "terminale" || page === "grandoral") && l.dataset.nav === "bac")));
+  $$(".menu a").forEach(l => l.toggleAttribute("aria-current", l.dataset.nav === page || ((page === "cap" || page === "capacites" || page === "devoir") && l.dataset.nav === "carte") || ((page === "epreuve2" || page === "terminale") && l.dataset.nav === "bac")));
   if (page === "carte") V.carte(z, a);
   else if (page === "test") V.test(z, a);
   else if (page === "cap") V.cap(z, a, b);

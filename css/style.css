@@ -866,7 +866,7 @@ label.eteint { opacity: .4; }
 .feuille .code-py { background: #fff; border-left-color: #111; }
 /* Onglets du Bac sur téléphone : trois boutons côte à côte au lieu d'onglets qui débordent */
 @media (max-width: 640px) {
-  .onglets-bac { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; border-bottom: 0; margin-bottom: 1.1rem; }
+  .onglets-bac { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; border-bottom: 0; margin-bottom: 1.1rem; }
   .onglets-bac a { flex-direction: column; justify-content: center; gap: .2rem; min-width: 0; padding: .5rem .25rem .45rem; margin: 0; border: 2px solid var(--trait); border-radius: 12px; background: transparent; font-size: .86rem; line-height: 1.15; text-align: center; }
   .onglets-bac a span { width: 1.45rem; height: 1.45rem; font-size: .78rem; }
   .onglets-bac a small { font-size: .7rem; white-space: normal; }
@@ -1154,3 +1154,20 @@ label.eteint { opacity: .4; }
   .gf-l strong { font-size: 9.5pt; color: #444; }
   .go-nav, .go-outils, .go-qchoix, #go-imprimer { display: none !important; }
 }
+
+/* Menu : « Grand oral » devient « Oral » sur téléphone ; onglets du bac en 2 × 2 sur petit écran */
+.menu .m-court { display: none; }
+@media (max-width: 780px) { .menu .m-long { display: none; } .menu .m-court { display: inline; } }
+.onglets-bac a { white-space: nowrap; }
+@media (max-width: 440px) {
+  .onglets-bac { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .onglets-bac a { flex-direction: row; justify-content: flex-start; flex-wrap: wrap; gap: .1rem .45rem; padding: .45rem .55rem; text-align: left; }
+  .onglets-bac a small { flex-basis: 100%; padding-left: 1.9rem; margin-top: -.15rem; }
+}
+/* Quatre onglets du Bac sur grand écran : le barème passe sous le nom pour que tout tienne */
+@media (min-width: 641px) {
+  .onglets-bac a { display: grid; grid-template-columns: auto auto; column-gap: .55rem; align-items: center; padding: .45rem .8rem .5rem; line-height: 1.2; }
+  .onglets-bac a span { grid-row: span 2; }
+  .onglets-bac a small { grid-column: 2; font-size: .8rem; }
+}
+@media (min-width: 561px) and (max-width: 780px) { .menu { gap: 0; } .menu a { padding: .4rem .5rem; } }

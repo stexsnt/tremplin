@@ -35,7 +35,7 @@ function exercicesBac(id) {
   return l.map(p => ({ p, k: mien(p) })).sort((a, b) => a.k - b.k).map(x => x.p);
 }
 const lienBac = p => `<a href="#/${examenDe(p).route}/${p.id}">${p.titre}</a> <span class="muet">(${examenDe(p) === EXAMENS.terminale ? "terminale" : "1<sup>re</sup>"}, ${p.points} pts)</span>`;
-const navBac = actif => `<nav class="onglets-bac" aria-label="Épreuves"><a href="#/bac" ${actif === 1 ? 'aria-current="page"' : ""}><span>1</span>Automatismes <small>1<sup>re</sup> · 6 points</small></a><a href="#/epreuve2" ${actif === 2 ? 'aria-current="page"' : ""}><span>2</span>Exercices <small>1<sup>re</sup> · 14 points</small></a><a href="#/terminale" ${actif === 3 ? 'aria-current="page"' : ""}><span>T</span>Terminale <small>exercices</small></a></nav>`;
+const navBac = actif => `<nav class="onglets-bac" aria-label="Épreuves"><a href="#/bac" ${actif === 1 ? 'aria-current="page"' : ""}><span>1</span>Automatismes <small>1<sup>re</sup> · 6 points</small></a><a href="#/epreuve2" ${actif === 2 ? 'aria-current="page"' : ""}><span>2</span>Exercices <small>1<sup>re</sup> · 14 points</small></a><a href="#/terminale" ${actif === 3 ? 'aria-current="page"' : ""}><span>T</span>Terminale <small>exercices</small></a><a href="#/grandoral" ${actif === 4 ? 'aria-current="page"' : ""}><span>O</span>Grand oral <small>terminale</small></a></nav>`;
 const navEx = ex => navBac(ex === EXAMENS.terminale ? 3 : 2);
 const boiteContexte = g => `<div class="contexte-pb">${rendre(g.contexte)}</div>${g.aide ? `<p class="aide-calcul"><strong>Aide au calcul</strong> ${rendre(g.aide)}</p>` : ""}`;
 const pointsQ = (p, g) => Q(p.points, g.questions.length);
