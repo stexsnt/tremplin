@@ -1486,25 +1486,25 @@ pbT("x-parfaits", "Des nombres parfaits", ["texp"], "Diviseurs, nombres premiers
   };
 });
 
-/* 64. Un graphe et sa matrice d'adjacence */
-pbT("x-adjacence", "Un réseau de pistes cyclables", ["texp"], "Graphes, matrice d'adjacence", ["graphes", "matrices"], r => {
-  const S = ["A", "B", "C", "D", "E"]; let ar;
-  do {
-    const tout = []; for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) tout.push([i, j]);
-    ar = tout.filter(() => r.ent(0, 9) < 6);
-  } while (ar.length < 6 || ar.length > 7 || !(() => { const vu = new Set([0]); let ch = true; while (ch) { ch = false; ar.forEach(([i, j]) => { if (vu.has(i) !== vu.has(j)) { vu.add(i); vu.add(j); ch = true; } }); } return vu.size === 5; })());
-  const M = [0, 1, 2, 3, 4].map(i => [0, 1, 2, 3, 4].map(j => ar.some(([a, b]) => (a === i && b === j) || (a === j && b === i)) ? 1 : 0));
+/* 64. Un graphe orienté : vols à sens unique */
+pbT("x-adjacence", "Des vols à sens unique", ["texp"], "Graphes orientés, matrice d'adjacence", ["graphes", "matrices"], r => {
+  const S = ["A", "B", "C", "D", "E"]; let M;
+  do { M = S.map((_, i) => S.map((_, j) => i !== j && r.ent(0, 9) < 4 ? 1 : 0)); }
+  while (M.some(l => !l.some(x => x)) || S.some((_, j) => !M.some(l => l[j])) || M.flat().reduce((a, b) => a + b, 0) < 8 || M.flat().reduce((a, b) => a + b, 0) > 11 || !M.some((l, i) => l.some((x, j) => x && !M[j][i])));
   const mul = (X, Y) => X.map((l, i) => Y[0].map((_, j) => l.reduce((t, v, k) => t + v * Y[k][j], 0))), M2 = mul(M, M), M3 = mul(M2, M);
-  const deg = M.map(l => l.reduce((a, b) => a + b, 0)), s = r.ent(0, 4), [i2, j2] = r.choix([[0, 2], [1, 3], [0, 4], [2, 4]]), [i3, j3] = r.choix([[0, 1], [1, 4], [2, 3], [0, 3]]);
+  const arcs = []; M.forEach((l, i) => l.forEach((x, j) => { if (x) arcs.push(`${S[i]}→${S[j]}`); }));
+  const so = r.ent(0, 4), dsort = M[so].reduce((a, b) => a + b, 0), dent = M.reduce((t, l) => t + l[so], 0);
+  const [i0, j0] = (() => { for (const [i, j] of r.melange(S.map((_, i) => S.map((_, j) => [i, j])).flat())) if (M[i][j] && !M[j][i]) return [i, j]; })();
+  const [i2, j2] = r.choix([[0, 2], [1, 3], [2, 4], [3, 0], [4, 1]]), [i3, j3] = r.choix([[0, 3], [1, 4], [2, 0], [3, 1], [4, 2]]);
   return {
-    contexte: T`Cinq quartiers ${S.join(", ")} sont reliés par des pistes cyclables : ${ar.map(([i, j]) => `${S[i]}–${S[j]}`).join(", ")}. On modélise par un graphe non orienté de matrice d'adjacence $M$ (sommets dans l'ordre alphabétique).`,
+    contexte: T`Une petite compagnie aérienne relie cinq villes ${S.join(", ")} par des vols directs, certains dans un seul sens : ${arcs.join(", ")}. On modélise par un graphe orienté de matrice d'adjacence $M$ (sommets dans l'ordre alphabétique ; $m_{ij}=1$ s'il existe un vol de la ville $i$ vers la ville $j$).`,
     aide: "",
     questions: [
-      { consigne: T`Quel est le degré du sommet ${S[s]} ?`, cap: "graphes", attendu: N(String(deg[s])), indices: [T`Compte les pistes qui partent de ${S[s]}.`], correction: T`${S[s]} est relié à ${M[s].map((v, j) => v ? S[j] : "").filter(x => x).join(", ")} : degré ${deg[s]}.` },
-      { consigne: T`Donne la première ligne de $M$ (celle du sommet A), sous la forme d'une liste de 5 nombres.`, cap: "matrices", attendu: NU(M[0].join(";")), indices: ["1 si A est relié au sommet de la colonne, 0 sinon (A n'est pas relié à lui-même)."], correction: T`$(${M[0].join("\;\;")})$` },
-      { consigne: T`Combien de chaînes de longueur 2 relient ${S[i2]} à ${S[j2]} ?`, cap: "graphes", attendu: N(String(M2[i2][j2]), "fini", M[i2][j2] !== M2[i2][j2] ? [er(String(M[i2][j2]), "Ça, ce sont les pistes directes : on cherche les trajets en deux pistes.")] : []), indices: [T`Coefficient ligne ${S[i2]}, colonne ${S[j2]} de $M^2$ : les sommets voisins à la fois de ${S[i2]} et de ${S[j2]}.`], correction: T`$\left(M^2\right)_{${S[i2]}${S[j2]}}=${M2[i2][j2]}$` },
-      { consigne: T`À l'aide de la calculatrice, combien de chaînes de longueur 3 relient ${S[i3]} à ${S[j3]} ?`, cap: "graphes", attendu: N(String(M3[i3][j3]), "fini", M2[i3][j3] !== M3[i3][j3] ? [er(String(M2[i3][j3]), "Ça, c'est pour la longueur 2 : il faut M³.")] : []), indices: [T`Coefficient de $M^3$.`], correction: T`$\left(M^3\right)_{${S[i3]}${S[j3]}}=${M3[i3][j3]}$` },
-      { consigne: "Combien de pistes faudrait-il ajouter pour que le graphe soit complet ?", cap: "graphes", attendu: N(String(10 - ar.length), "fini", [er("10", "Il y a déjà " + ar.length + " pistes.")]), indices: [T`Un graphe complet à 5 sommets a $\frac{5\times4}{2}=10$ arêtes.`], correction: T`$10-${ar.length}=${10 - ar.length}$ pistes.` }
+      { consigne: T`Combien de vols partent de ${S[so]} ? Combien y arrivent ? (Donne les deux nombres dans cet ordre.)`, cap: "graphes", attendu: NU(`${dsort};${dent}`, dsort !== dent ? [er(`${dent};${dsort}`, "Dans l'ordre : départs puis arrivées.")] : []), indices: [T`Départs : la ligne ${S[so]} de $M$ ; arrivées : la colonne ${S[so]}.`], correction: T`${dsort} vol(s) au départ de ${S[so]} et ${dent} à l'arrivée.` },
+      { consigne: T`La matrice $M$ est-elle symétrique ?`, cap: "graphes", attendu: qcm(r, T`Non : il existe un vol ${S[i0]}→${S[j0]} mais pas de vol ${S[j0]}→${S[i0]}`, [["Oui : la matrice d'un graphe est toujours symétrique", "Seulement pour un graphe non orienté."], ["On ne peut pas le savoir sans M²", "Il suffit de comparer mᵢⱼ et mⱼᵢ."]]), indices: [T`Compare $m_{ij}$ et $m_{ji}$.`], correction: T`$m_{${S[i0]}${S[j0]}}=1$ et $m_{${S[j0]}${S[i0]}}=0$ : $M$ n'est pas symétrique, le graphe est orienté.` },
+      { consigne: T`Donne la première ligne de $M$ (celle de A), sous la forme d'une liste de 5 nombres.`, cap: "matrices", attendu: NU(M[0].join(";"), [er(M.map(l => l[0]).join(";"), "Ça, c'est la première colonne (les vols qui arrivent en A).")].filter(e => e.valeur !== M[0].join(";"))), indices: ["Un 1 en colonne j s'il existe un vol de A vers la j-ième ville."], correction: T`$(${M[0].join("\;\;")})$` },
+      { consigne: T`Combien de trajets en exactement deux vols mènent de ${S[i2]} à ${S[j2]} ?`, cap: "graphes", attendu: N(String(M2[i2][j2]), "fini", M2[i2][j2] !== M2[j2][i2] ? [er(String(M2[j2][i2]), "Ça, c'est dans l'autre sens.")] : []), indices: [T`Coefficient ligne ${S[i2]}, colonne ${S[j2]} de $M^2$ : les escales $k$ avec ${S[i2]}→$k$ et $k$→${S[j2]}.`], correction: T`$\left(M^2\right)_{${S[i2]}${S[j2]}}=${M2[i2][j2]}$` },
+      { consigne: T`À l'aide de la calculatrice, combien de trajets en exactement trois vols mènent de ${S[i3]} à ${S[j3]} ?`, cap: "graphes", attendu: N(String(M3[i3][j3]), "fini", M2[i3][j3] !== M3[i3][j3] ? [er(String(M2[i3][j3]), "Ça, c'est en deux vols : il faut M³.")] : []), indices: [T`Coefficient de $M^3$.`], correction: T`$\left(M^3\right)_{${S[i3]}${S[j3]}}=${M3[i3][j3]}$` }
     ]
   };
 });
@@ -1562,4 +1562,62 @@ pbT("c-suite-racine-e", "Une suite et son logarithme", ["tcomp"], "Suites, logar
 });
 
 Object.entries({ "x-fibonacci": "arithmetique", "x-pell": "arithmetique", "x-rotation": "complexes", "x-somme-puissances": "complexes", "x-parfaits": "arithmetique", "x-adjacence": "matrices", "c-four": "fonctions", "c-caisses": "probas", "c-suite-racine-e": "suites" })
+  .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
+
+
+/* ===================== Options : d'après les annales du bac ES 2018 (APMEP) ===================== */
+
+/* 68. Une chaîne de Markov avec un état absorbant */
+pbT("x-machines", "Des machines qui s'usent", ["texp"], "Chaînes de Markov, état absorbant, algorithme", ["markov", "matrices"], r => {
+  const [f, fT] = r.choix([[.9, T`0{,}9`], [.85, T`0{,}85`]]), [s, sT] = r.choix([[.8, T`0{,}8`], [.7, T`0{,}7`], [.75, T`0{,}75`]]), d = x => texDec(Q(Math.round(x * 10000), 10000));
+  const P = [[f, 1 - f, 0], [0, s, 1 - s], [0, 0, 1]], P2 = [f * f, f * (1 - f) + (1 - f) * s, (1 - f) * (1 - s)];
+  const f1 = +(1 - f).toFixed(2), s1 = +(1 - s).toFixed(2); let F = 1, Sx = 0, D = 0, n = 0; while (D < .3) { [F, Sx, D] = [f * F, f1 * F + s * Sx, s1 * Sx + D]; n++; }
+  return {
+    contexte: T`Les machines d'une usine sont dans l'un de trois états : en fonctionnement (F), fragilisée (S) ou en panne (D), définitivement. Chaque semaine, une machine F reste F avec la probabilité $${fT}$ et devient S sinon ; une machine S reste S avec la probabilité $${sT}$ et tombe en panne sinon. Au départ, toutes les machines fonctionnent : $\pi_0=(1\;\;0\;\;0)$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Donne la matrice de transition $P$ (états dans l'ordre F, S, D).`, cap: "markov", attendu: NU(P.flat().map(d).join(";"), [er([[f, 0, 0], [1 - f, s, 0], [0, 1 - s, 1]].flat().map(d).join(";"), "Chaque LIGNE donne les probabilités de départ d'un état : la somme de chaque ligne vaut 1.")], { matrice: 3, prefixe: "P=" }), indices: ["La ligne de D : une machine en panne le reste (boucle de poids 1)."], correction: T`$P=${texMatrice(P.flat().map(d).join(";"), 3)}$` },
+      { consigne: T`Calcule $\pi_2=\pi_0P^2$.`, cap: "markov", attendu: NU(P2.map(d).join(";")), indices: [T`$\pi_1=(${d(f)}\;\;${d(1 - f)}\;\;0)$, puis $\pi_2=\pi_1P$.`], correction: T`$\pi_2=(${P2.map(d).join("\;\;")})$` },
+      { consigne: "Quelle est la distribution invariante π (telle que πP = π) ?", cap: "markov", attendu: NU("0;0;1"), indices: ["Première colonne : x = " + d(f) + "x, donc x = 0."], correction: T`$x=${d(f)}x$ donne $x=0$, puis $y=${d(s)}y$ donne $y=0$ : $\pi=(0\;\;0\;\;1)$. À long terme, toutes les machines finissent en panne : D est un état absorbant.` },
+      { consigne: T`Le programme suivant calcule l'évolution semaine après semaine.` + codePy(["F, S, D = 1, 0, 0", "n = 0", "while D < 0.3:", `    F, S, D = ${pyDec(f)}*F, ${pyDec(+(1 - f).toFixed(2))}*F + ${pyDec(s)}*S, ${pyDec(+(1 - s).toFixed(2))}*S + D`, "    n = n + 1", "print(n)"]) + T`Que représente la valeur affichée ?`, cap: "markov", attendu: qcm(r, "la première semaine où au moins 30 % des machines sont en panne", [["le nombre de machines en panne au bout de 30 semaines", "La boucle s'arrête quand D atteint 0,3 : n compte les semaines."], ["la proportion de machines en panne à long terme", "À long terme, cette proportion vaut 1."]]), indices: ["La boucle continue tant que D < 0,3."], correction: T`$n$ compte les semaines ; la boucle s'arrête au premier $n$ tel que la proportion de machines en panne atteint $30\,\%$.` },
+      { consigne: "Quelle valeur ce programme affiche-t-il ?", cap: "markov", attendu: N(String(n), "fini", [er(String(n - 1), "À ce rang, la proportion est encore sous 0,3.")]), indices: ["Calcule les états successifs à la calculatrice (ou avec un tableur)."], correction: T`La proportion de machines en panne dépasse $0{,}3$ pour la première fois à la semaine $${n}$ ($\approx${arr(D, 3)}$).` }
+    ]
+  };
+});
+
+/* 69. Complémentaires : deux modèles de croissance (géométrique, arithmético-géométrique) */
+pbT("c-deux-modeles", "Deux magasins, deux croissances", ["tcomp"], "Suites géométriques et arithmético-géométriques, seuils", ["suites-modeles", "limites-suites", "logarithme"], r => {
+  const [qa, qaT, pa] = r.choix([[1.08, T`1{,}08`, 8], [1.1, T`1{,}1`, 10]]), [qb, qbT, bb] = r.choix([[.9, T`0{,}9`, 110], [.8, T`0{,}8`, 200]]), v0 = r.choix([500, 600]), u0 = r.choix([300, 400]);
+  const L = Math.round(bb / (1 - qb)), v1 = Math.round(qb * v0 + bb), nL = Math.floor(Math.log(L / u0) / Math.log(qa)) + 1;
+  let u = u0, v = v0, n = 0; while (!(u > v)) { u *= qa; v = qb * v + bb; n++; }
+  return {
+    contexte: T`En 2027, le magasin A réalise un chiffre d'affaires de ${u0} milliers d'euros, en hausse de $${pa}\,\%$ par an : $u_n=${u0}\times${qaT}^n$. Le magasin B part de ${v0} milliers d'euros, avec $v_{n+1}=${qbT}v_n+${bb}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $v_1$.`, cap: "suites-modeles", attendu: N(String(v1)), indices: [T`$${qbT}\times${v0}+${bb}$`], correction: T`$v_1=${v1}$` },
+      { consigne: T`On pose $w_n=v_n-${L}$. Quelle est l'expression de $v_n$ ?`, cap: "suites-modeles", attendu: qcm(r, T`$v_n=${L}${v0 - L < 0 ? "-" : "+"}${Math.abs(v0 - L)}\times${qbT}^n$`, [[T`$v_n=${v0}\times${qbT}^n+${bb}$`, "v n'est pas géométrique : c'est w qui l'est."], [T`$v_n=${L}${v0 - L < 0 ? "+" : "-"}${Math.abs(v0 - L)}\times${qbT}^n$`, T`$w_0=v_0-${L}=${v0 - L}$.`]]), indices: [T`$w_{n+1}=${qbT}w_n$ et $w_0=${v0 - L}$.`], correction: T`$w_n=${v0 - L}\times${qbT}^n$, donc $v_n=${L}${v0 - L < 0 ? "-" : "+"}${Math.abs(v0 - L)}\times${qbT}^n$.` },
+      { consigne: T`Le chiffre d'affaires de B atteindra-t-il un jour ${L + 400} milliers d'euros ?`, cap: "limites-suites", attendu: ouiNon(false, T`$v_n$ augmente mais reste inférieur à sa limite ${L}.`), indices: [T`Quelle est la limite de $v_n$ ? Et $v_n$ la dépasse-t-elle ?`], correction: T`$v_n=${L}-${L - v0}\times${qbT}^n<${L}$ : la suite croît vers ${L} sans jamais l'atteindre, donc jamais ${L + 400}.` },
+      { consigne: T`À partir de quel rang $n$ le chiffre d'affaires de A dépasse-t-il ${L} milliers d'euros ?`, cap: "logarithme", attendu: N(String(nL), "fini", [er(String(nL - 1), "Arrondis au-dessus.")]), indices: [T`$${u0}\times${qaT}^n>${L}\iff n>\frac{\ln(${texDec(Q(L * 100, u0 * 100))})}{\ln ${qaT}}$`], correction: T`$n>\frac{\ln(${L}/${u0})}{\ln ${qaT}}\approx${arr(Math.log(L / u0) / Math.log(qa), 2)}$ : à partir de $n=${nL}$, soit en ${2027 + nL}.` },
+      { consigne: T`En quelle année le magasin A dépasse-t-il le magasin B pour la première fois ? (Calculatrice ou tableur.)`, cap: "suites-modeles", attendu: N(String(2027 + n), "fini", [er(String(2027 + nL), "Ça, c'est quand A dépasse " + L + " : B est encore en dessous de sa limite.")].filter(e => e.valeur !== String(2027 + n))), indices: [T`Compare $u_n$ et $v_n$ année par année, ou programme une boucle « tant que u <= v ».`], correction: T`Au rang $${n - 1}$ : $u\approx${Math.round(u0 * qa ** (n - 1))}$ et $v\approx${Math.round(L - (L - v0) * qb ** (n - 1))}$ ; au rang $${n}$ : $u\approx${Math.round(u)}>v\approx${Math.round(v)}$ : en ${2027 + n}.` }
+    ]
+  };
+});
+
+/* 70. Complémentaires : un coût moyen (x + a − ln x)/x */
+pbT("c-cout-moyen", "Le coût moyen d'une production", ["tcomp"], "Logarithme, dérivée, minimum, primitive", ["logarithme", "derivee-composee", "primitives"], r => {
+  const a = r.choix([1, 2, 3]), b = a + 1;
+  return {
+    contexte: T`Une entreprise fabrique entre 100 et 10 000 pièces. Pour $x$ centaines de pièces ($1\leqslant x\leqslant100$), le coût moyen d'une pièce, en euros, est $f(x)=\dfrac{x+${a}-\ln x}{x}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $f'(x)$ sous la forme d'un seul quotient.`, cap: "derivee-composee", attendu: FN(T`\frac{\ln(x)-${b}}{x^2}`, [er(T`\frac{${b}-\ln(x)}{x^2}`, T`Écris $f(x)=1+\frac{${a}}{x}-\frac{\ln x}{x}$ et dérive terme à terme.`)], { prefixe: "f'(x)=", points: [1, 2, 3, 5] }), indices: [T`$f(x)=1+\frac{${a}}{x}-\frac{\ln x}{x}$ et $\left(\frac{\ln x}{x}\right)'=\frac{1-\ln x}{x^2}$.`], correction: T`$f'(x)=-\frac{${a}}{x^2}-\frac{1-\ln x}{x^2}=\frac{\ln x-${b}}{x^2}$` },
+      { consigne: T`Pour quelle valeur de $x$ le coût moyen est-il minimal ? Valeur exacte.`, cap: "logarithme", attendu: RE(T`e^{${b}}`, [er(T`e^{${a}}`, T`$\ln x-${b}=0\iff x=e^{${b}}$.`)]), indices: [T`$f'(x)$ a le signe de $\ln x-${b}$.`], correction: T`$f'$ est négative puis positive, et s'annule en $x=e^{${b}}\approx${arr(Math.exp(b), 2)}$.` },
+      { consigne: "Combien de pièces faut-il alors produire ? Arrondis à l'unité.", cap: "logarithme", attendu: N(String(Math.round(100 * Math.exp(b))), "fini", [er(String(Math.round(Math.exp(b))), "x est en centaines de pièces.")]), indices: [T`$x$ est en centaines : multiplie $e^{${b}}$ par 100.`], correction: T`$100e^{${b}}\approx${Math.round(100 * Math.exp(b))}$ pièces.` },
+      { consigne: "Quel est ce coût moyen minimal ? Valeur exacte.", cap: "logarithme", attendu: RE(T`1-e^{-${b}}`, [er("1", T`$f(e^{${b}})=\frac{e^{${b}}+${a}-${b}}{e^{${b}}}$.`)]), indices: [T`$\ln\left(e^{${b}}\right)=${b}$.`], correction: T`$f\left(e^{${b}}\right)=\frac{e^{${b}}-1}{e^{${b}}}=1-e^{-${b}}\approx${arr(1 - Math.exp(-b), 3)}$ euro.` },
+      { consigne: "Une primitive de f sur [1 ; 100] est :", cap: "primitives", attendu: qcm(r, T`$F(x)=x+${a}\ln x-\frac{(\ln x)^2}{2}$`, [[T`$F(x)=x+${a}\ln x+\frac{(\ln x)^2}{2}$`, T`Une primitive de $\frac{\ln x}{x}$ est $\frac{(\ln x)^2}{2}$, et il y a un signe moins.`], [T`$F(x)=x+${a}\ln x-\frac{\ln x}{x}$`, "Dérive : on ne retrouve pas f."]]), indices: [T`$f(x)=1+\frac{${a}}{x}-\frac{\ln x}{x}$, et $\frac{\ln x}{x}=u'u$ avec $u=\ln x$.`], correction: T`$F'(x)=1+\frac{${a}}{x}-\frac{\ln x}{x}=f(x)$` }
+    ]
+  };
+});
+
+Object.entries({ "x-machines": "matrices", "c-deux-modeles": "suites", "c-cout-moyen": "fonctions" })
   .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
