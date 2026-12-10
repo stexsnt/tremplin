@@ -972,3 +972,8 @@ label.eteint { opacity: .4; }
 .voie-classes span { color: var(--encre2); }
 .voie-classes em { font-style: normal; font-weight: 700; color: var(--accent); white-space: nowrap; }
 @media (max-width: 480px) { .voie-classes li { grid-template-columns: 1fr auto; } .voie-classes span { grid-column: 1 / -1; grid-row: 2; } }
+.gen-rem { border-color: var(--accent); }
+.gen-rem .gen-tirage { color: var(--accent); }
+.gen-rem .question { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.gen-rem .gen-question { min-width: 0; }
+.gen-rem .q-actions { margin-top: .5rem; }

@@ -1396,3 +1396,170 @@ pbT("c-ln-moyenne", "Un logarithme et un quotient", ["tcomp"], "Logarithme, conv
 
 Object.entries({ "x-bassins": "matrices", "x-larves": "matrices", "x-suite-pgcd": "arithmetique", "x-cubes": "arithmetique", "x-meteo": "matrices", "x-suite-complexe": "complexes", "c-velos": "suites", "c-demande": "fonctions", "c-attente": "probas", "c-ln-moyenne": "fonctions" })
   .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
+
+/* ===================== Options : d'après les annales du bac S 2018 (APMEP) =====================
+   Exercices de spécialité (Fibonacci, équations de Pell, nombres parfaits), exercices communs (complexes,
+   refroidissement, loi exponentielle, suite définie avec une racine) ; énoncés et nombres propres à Tremplin. */
+
+/* 59. Fibonacci et matrices */
+pbT("x-fibonacci", "Fibonacci et matrices", ["texp"], "Matrices, PGCD, divisibilité", ["matrices", "pgcd-bezout", "premiers"], r => {
+  const fib = [0, 1]; for (let i = 2; i < 30; i++) fib.push(fib[i - 1] + fib[i - 2]);
+  const k = r.choix([3, 4, 5]), m = r.choix([10, 12, 15]), nC = r.choix([5, 6, 7, 8]), [nc, bon, faux1, faux2] = r.choix([
+    [15, T`$a_3=2$ et $a_5=5$ divisent $a_{15}$`, T`$a_{15}$ est pair`, T`$15$ n'est pas premier, donc $a_{15}$ non plus, sans autre argument`],
+    [21, T`$a_3=2$ et $a_7=13$ divisent $a_{21}$`, T`$a_{21}$ est divisible par 21`, T`$21$ n'est pas premier, donc $a_{21}$ non plus, sans autre argument`],
+    [25, T`$a_5=5$ divise $a_{25}$`, T`$a_{25}$ est divisible par 25`, T`$25$ n'est pas premier, donc $a_{25}$ non plus, sans autre argument`]]);
+  return {
+    contexte: T`La suite de Fibonacci est définie par $a_0=0$, $a_1=1$ et $a_{n+2}=a_{n+1}+a_n$. On pose $F=\begin{pmatrix}1&1\\1&0\end{pmatrix}$ et on admet que, pour tout $n\geqslant1$, $F^n=\begin{pmatrix}a_{n+1}&a_n\\a_n&a_{n-1}\end{pmatrix}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $F^{${k}}$.`, cap: "matrices", attendu: NU(`${fib[k + 1]};${fib[k]};${fib[k]};${fib[k - 1]}`, [er(`${fib[k]};${fib[k - 1]};${fib[k - 1]};${fib[k - 2]}`, T`Ça, c'est $F^{${k - 1}}$.`)], { matrice: 2, prefixe: `F^${k}=` }), indices: [T`$F^2=\begin{pmatrix}2&1\\1&1\end{pmatrix}$, puis multiplie par $F$.`], correction: T`$F^{${k}}=${texMatrice(`${fib[k + 1]};${fib[k]};${fib[k]};${fib[k - 1]}`, 2)}$` },
+      { consigne: T`Calcule $a_{${m}}$.`, cap: "matrices", attendu: N(String(fib[m]), "fini", [er(String(fib[m + 1]), T`Ça, c'est $a_{${m + 1}}$ : $a_0=0$.`)]), indices: ["Calcule les termes de proche en proche."], correction: T`$a_{${m}}=${fib[m]}$` },
+      { consigne: T`En utilisant $\det\left(F^n\right)=(\det F)^n$, calcule $a_{${nC + 1}}a_{${nC - 1}}-a_{${nC}}^2$.`, cap: "matrices", attendu: N(String((-1) ** nC), "fini", [er(String(-((-1) ** nC)), T`$\det F=-1$ et $n=${nC}$.`)]), indices: [T`$\det F=1\times0-1\times1=-1$.`], correction: T`$a_{${nC + 1}}a_{${nC - 1}}-a_{${nC}}^2=\det\left(F^{${nC}}\right)=(-1)^{${nC}}=${(-1) ** nC}$ ; on vérifie : $${fib[nC + 1]}\times${fib[nC - 1]}-${fib[nC]}^2=${(-1) ** nC}$.` },
+      { consigne: T`Déduis-en $\mathrm{PGCD}\left(a_{${m}}\,;a_{${m + 1}}\right)$.`, cap: "pgcd-bezout", attendu: N("1"), indices: [T`$a_{n+1}a_{n-1}-a_n^2=\pm1$ est une relation de Bézout entre $a_n$ et $a_{n+1}$ ?`], correction: T`Un diviseur commun de $a_n$ et $a_{n+1}$ divise $a_{n+1}a_{n-1}-a_n^2=\pm1$ : $\mathrm{PGCD}=1$, deux termes consécutifs sont premiers entre eux.` },
+      { consigne: T`On admet que $a_p$ divise $a_{np}$. Pourquoi $a_{${nc}}=${fib[nc]}$ n'est-il pas premier ?`, cap: "premiers", attendu: qcm(r, bon, [[faux1, "Ce n'est pas l'argument : utilise la propriété admise."], [faux2, T`La réciproque est fausse : $a_{19}=4181=37\times113$ n'est pas premier, alors que 19 l'est. Il faut un diviseur.`]]), indices: [T`Écris $${nc}$ comme un produit et utilise la propriété.`], correction: T`${bon} : $a_{${nc}}$ a un diviseur différent de 1 et de lui-même.` }
+    ]
+  };
+});
+
+/* 60. Équation de Pell-Fermat et matrices */
+pbT("x-pell", "L'équation x² − dy² = 1", ["texp"], "Arithmétique, matrices", ["congruences", "matrices"], r => {
+  const [dd, x1, y1] = r.choix([[2, 3, 2], [3, 2, 1], [8, 3, 1], [5, 9, 4], [6, 5, 2]]);
+  const A = [x1, dd * y1, y1, x1], s2 = [x1 * x1 + dd * y1 * y1, 2 * x1 * y1], s3 = [x1 * s2[0] + dd * y1 * s2[1], y1 * s2[0] + x1 * s2[1]];
+  return {
+    contexte: T`On cherche les couples d'entiers naturels $(x\,;y)$ tels que $x^2-${dd}y^2=1$. On pose $A=${texMatrice(A.join(";"), 2)}$ et, pour un couple $(x\,;y)$, on calcule $\begin{pmatrix}x'\\y'\end{pmatrix}=A\begin{pmatrix}x\\y\end{pmatrix}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Donne la solution $(x\,;y)$ avec $y\geqslant1$ le plus petit possible.`, cap: "congruences", attendu: NU(`${x1};${y1}`), indices: [T`Essaie $y=1$, $2$, … : $${dd}y^2+1$ doit être un carré.`], correction: T`$${x1}^2-${dd}\times${y1}^2=${x1 * x1}-${dd * y1 * y1}=1$` },
+      { consigne: T`Calcule $x'^2-${dd}y'^2$ en fonction de $x^2-${dd}y^2$.`, cap: "matrices", attendu: qcm(r, T`$x'^2-${dd}y'^2=x^2-${dd}y^2$`, [[T`$x'^2-${dd}y'^2=${x1}\left(x^2-${dd}y^2\right)$`, "Développe vraiment : les termes croisés s'annulent."], [T`$x'^2-${dd}y'^2=\left(x^2-${dd}y^2\right)^2$`, "Développe vraiment : les termes croisés s'annulent."]]), indices: [T`$x'=${(monoT(x1, "x") + monoT(dd * y1, "y")).slice(1)}$, $y'=${(monoT(y1, "x") + monoT(x1, "y")).slice(1)}$.`], correction: T`En développant, les termes en $xy$ s'annulent et il reste $(${x1}^2-${dd}\times${y1}^2)(x^2-${dd}y^2)=x^2-${dd}y^2$ : $A$ transforme une solution en solution.` },
+      { consigne: T`Applique $A$ à la solution $(${x1}\,;${y1})$ : quelle solution obtiens-tu ?`, cap: "matrices", attendu: NU(`${s2[0]};${s2[1]}`, [er(`${s2[1]};${s2[0]}`, "Dans l'ordre : x' puis y'.")]), indices: [T`$x'=${x1}\times${x1}+${dd * y1}\times${y1}$ et $y'=${y1}\times${x1}+${x1}\times${y1}$.`], correction: T`$(${s2[0]}\,;${s2[1]})$ : $${s2[0]}^2-${dd}\times${s2[1]}^2=1$.` },
+      { consigne: T`Applique encore $A$ : donne la solution suivante.`, cap: "matrices", attendu: NU(`${s3[0]};${s3[1]}`), indices: [T`$A\begin{pmatrix}${s2[0]}\\${s2[1]}\end{pmatrix}$`], correction: T`$(${s3[0]}\,;${s3[1]})$` },
+      { consigne: "L'équation a-t-elle une infinité de solutions ?", cap: "matrices", attendu: qcm(r, "oui : en appliquant A, x augmente strictement, on obtient des solutions toujours nouvelles", [["non : il n'y en a que trois", "Rien n'arrête la construction."], ["on ne peut pas savoir", "A donne toujours une nouvelle solution, plus grande."]]), indices: [T`$x'=${x1}x+${dd * y1}y>x$.`], correction: T`$x'>x$ : les solutions construites sont toutes distinctes, il y en a une infinité.` }
+    ]
+  };
+});
+
+/* 61. Rotation de centre O dans le plan complexe */
+pbT("x-rotation", "Tourner d'un tiers de tour", ["texp"], "Nombres complexes, forme exponentielle, géométrie", ["complexes-module", "complexes-algebrique"], r => {
+  const a = -r.ent(2, 5), b = r.ent(1, 3), c = r.ent(b + 1, 6);
+  return {
+    contexte: T`On pose $j=-\frac{1}{2}+\frac{\sqrt{3}}{2}i$. Les points $A$, $B$, $C$ ont pour affixes $${a}$, $${b}$ et $${c}$ ; on note $A'$, $B'$, $C'$ les points d'affixes $ja$, $jb$, $jc$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Quelle est la forme exponentielle de $j$ ?`, cap: "complexes-module", attendu: qcm(r, T`$e^{i\frac{2\pi}{3}}$`, [[T`$e^{i\frac{\pi}{3}}$`, T`$\cos\frac{\pi}{3}=\frac12$, mais la partie réelle de $j$ est $-\frac12$.`], [T`$e^{-i\frac{2\pi}{3}}$`, "La partie imaginaire de j est positive."]]), indices: [T`$|j|=1$ ; cherche $\theta$ avec $\cos\theta=-\frac12$ et $\sin\theta=\frac{\sqrt3}{2}$.`], correction: T`$|j|=\sqrt{\frac14+\frac34}=1$ et $j=e^{i\frac{2\pi}{3}}$.` },
+      { consigne: T`Quel est le module de l'affixe de $B'$ ?`, cap: "complexes-module", attendu: N(String(b)), indices: [T`$|jb|=|j|\times|b|$`], correction: T`$|jb|=1\times${b}=${b}$ : $OB'=OB$.` },
+      { consigne: T`Donne un argument de l'affixe de $A'$ dans $]-\pi\,;\pi]$.`, cap: "complexes-module", attendu: RE(T`-\frac{\pi}{3}`, [er(T`\frac{2\pi}{3}`, T`$a<0$ : $\arg a=\pi$, donc $\arg(ja)=\pi+\frac{2\pi}{3}$, à ramener.`)]), indices: [T`$\arg(ja)=\arg j+\arg a$ et $\arg(${a})=\pi$.`], correction: T`$\pi+\frac{2\pi}{3}=\frac{5\pi}{3}\equiv-\frac{\pi}{3}$ : $ja=${-a}e^{-i\frac{\pi}{3}}$.` },
+      { consigne: T`Quelle est la distance $A'C'$ ?`, cap: "complexes-module", attendu: N(String(c - a)), indices: [T`$|jc-ja|=|j|\times|c-a|$`], correction: T`$A'C'=|j(c-a)|=|c-a|=${c - a}$ : la multiplication par $j$ conserve les distances.` },
+      { consigne: T`Les points $A'$, $B'$, $C'$ sont-ils alignés ?`, cap: "complexes-algebrique", attendu: qcm(r, T`oui : $\frac{jc-jb}{ja-jb}=\frac{c-b}{a-b}$ est réel`, [["non : ils sont sur trois cercles différents", "Être sur des cercles différents n'empêche pas l'alignement."], ["on ne peut pas le savoir sans figure", "Le quotient des affixes suffit."]]), indices: [T`Calcule $\frac{z_{C'}-z_{B'}}{z_{A'}-z_{B'}}$.`], correction: T`$\frac{j(c-b)}{j(a-b)}=\frac{${c - b}}{${a - b}}\in\mathbb{R}$ : $A'$, $B'$, $C'$ sont alignés, images de points alignés par la rotation de centre $O$ d'angle $\frac{2\pi}{3}$.` }
+    ]
+  };
+});
+
+/* 62. Somme de puissances de 1 + i et 1 − i */
+pbT("x-somme-puissances", "Une somme toujours réelle", ["texp"], "Nombres complexes, forme exponentielle", ["complexes-module", "complexes-algebrique"], r => {
+  const m = r.choix([3, 4, 5, 7, 8, 9]), S = Math.round(2 * Math.SQRT2 ** m * Math.cos(m * Math.PI / 4));
+  return {
+    contexte: T`Pour tout entier naturel $n$, on pose $S_n=(1+i)^n+(1-i)^n$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Quelle est la forme exponentielle de $1+i$ ?`, cap: "complexes-module", attendu: qcm(r, T`$\sqrt{2}\,e^{i\frac{\pi}{4}}$`, [[T`$2\,e^{i\frac{\pi}{4}}$`, T`$|1+i|=\sqrt{1+1}$.`], [T`$\sqrt{2}\,e^{i\frac{\pi}{2}}$`, T`$\cos\theta=\sin\theta=\frac{\sqrt2}{2}$ : $\theta=\frac{\pi}{4}$.`]]), indices: [T`Module $\sqrt{1^2+1^2}$, puis l'argument.`], correction: T`$1+i=\sqrt{2}e^{i\frac{\pi}{4}}$ et $1-i=\sqrt{2}e^{-i\frac{\pi}{4}}$.` },
+      { consigne: T`Alors $S_n$ est égal à :`, cap: "complexes-module", attendu: qcm(r, T`$2\left(\sqrt{2}\right)^n\cos\left(\frac{n\pi}{4}\right)$`, [[T`$2\left(\sqrt{2}\right)^n\sin\left(\frac{n\pi}{4}\right)$`, T`$e^{i\theta}+e^{-i\theta}=2\cos\theta$.`], [T`$2^n\cos\left(\frac{n\pi}{4}\right)$`, T`Le module de $1+i$ est $\sqrt2$, pas 2.`]]), indices: [T`$e^{i\theta}+e^{-i\theta}=2\cos\theta$.`], correction: T`$S_n=\left(\sqrt2\right)^n\left(e^{i\frac{n\pi}{4}}+e^{-i\frac{n\pi}{4}}\right)=2\left(\sqrt2\right)^n\cos\frac{n\pi}{4}$` },
+      { consigne: T`Calcule $S_{${m}}$.`, cap: "complexes-algebrique", attendu: N(String(S), "fini", S !== 0 ? [er(String(-S), "Attention au signe du cosinus.")] : []), indices: [T`$2\left(\sqrt2\right)^{${m}}\cos\frac{${m}\pi}{4}$`], correction: T`$S_{${m}}=2\left(\sqrt2\right)^{${m}}\cos\frac{${m}\pi}{4}=${S}$` },
+      { consigne: T`Affirmation : « $S_n$ est un réel pour tout entier $n$. »`, cap: "complexes-module", attendu: vraiFaux(true, T`$S_n$ est la somme de $z^n$ et de son conjugué : c'est $2\,\mathrm{Re}(z^n)$.`), indices: [T`$1-i=\overline{1+i}$`], correction: T`$(1-i)^n=\overline{(1+i)^n}$, donc $S_n=2\,\mathrm{Re}\left((1+i)^n\right)$ est réel.` },
+      { consigne: T`Pour quels entiers $n$ a-t-on $S_n=0$ ?`, cap: "complexes-module", attendu: qcm(r, T`ceux qui s'écrivent $n=4k+2$`, [[T`aucun`, T`$S_2=(1+i)^2+(1-i)^2=2i-2i=0$.`], [T`les multiples de 4`, T`$\cos\frac{4k\pi}{4}=\cos(k\pi)=\pm1$.`]]), indices: [T`$\cos\frac{n\pi}{4}=0\iff\frac{n\pi}{4}=\frac{\pi}{2}+k\pi$.`], correction: T`$\frac{n\pi}{4}=\frac{\pi}{2}+k\pi\iff n=2+4k$ : il y a une infinité de tels entiers.` }
+    ]
+  };
+});
+
+/* 63. Nombres parfaits */
+pbT("x-parfaits", "Des nombres parfaits", ["texp"], "Diviseurs, nombres premiers", ["premiers", "congruences"], r => {
+  const [n, p] = r.choix([[2, 7], [4, 31], [6, 127]]), u = 2 ** n * p, [nf, uf] = r.choix([[3, 120], [5, 2016]]);
+  return {
+    contexte: T`Un entier est <b>parfait</b> si la somme de tous ses diviseurs positifs (lui compris) vaut le double de l'entier. On note $\sigma(N)$ cette somme. Pour $n\geqslant1$, on pose $p_n=2^{n+1}-1$ et $u_n=2^n\,p_n$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $\sigma(28)$. L'entier 28 est-il parfait ?`, cap: "premiers", attendu: N("56", "fini", [er("28", "Compte aussi 28 lui-même parmi les diviseurs.")]), indices: ["Diviseurs de 28 : 1, 2, 4, 7, 14, 28."], correction: T`$1+2+4+7+14+28=56=2\times28$ : 28 est parfait (c'est $u_2=4\times7$).` },
+      { consigne: T`Calcule $1+2+2^2+\dots+2^{${n}}$.`, cap: "premiers", attendu: N(String(2 ** (n + 1) - 1), "fini", [er(String(2 ** (n + 1)), "Somme géométrique : (2^(n+1) − 1)/(2 − 1).")]), indices: [T`Somme des termes d'une suite géométrique de raison 2.`], correction: T`$\frac{2^{${n + 1}}-1}{2-1}=${2 ** (n + 1) - 1}$` },
+      { consigne: T`Le nombre $p_{${n}}=${p}$ est premier. Calcule $\sigma\left(u_{${n}}\right)$, avec $u_{${n}}=2^{${n}}\times${p}=${u}$.`, cap: "premiers", attendu: N(String(2 * u), "fini", [er(String(2 ** (n + 1) - 1 + p), "Les diviseurs sont les 2^k ET les 2^k × p.")]), indices: [T`Les diviseurs sont $2^k$ et $2^k\times${p}$ pour $0\leqslant k\leqslant${n}$ : $\sigma=(1+2+\dots+2^{${n}})(1+${p})$.`], correction: T`$\sigma(${u})=${2 ** (n + 1) - 1}\times${p + 1}=${2 * u}=2\times${u}$ : $${u}$ est parfait.` },
+      { consigne: T`Dans le cas général, si $p_n$ est premier, $\sigma(u_n)$ vaut :`, cap: "premiers", attendu: qcm(r, T`$(2^{n+1}-1)(1+p_n)=2u_n$`, [[T`$2^{n+1}-1+p_n$`, "Il manque les diviseurs 2^k × pₙ."], [T`$u_n+1$`, "C'est le cas d'un nombre premier, pas de uₙ."]]), indices: [T`$1+p_n=2^{n+1}$.`], correction: T`$\sigma(u_n)=(2^{n+1}-1)(1+p_n)=p_n\times2^{n+1}=2u_n$ : $u_n$ est parfait dès que $p_n$ est premier.` },
+      { consigne: T`$u_{${nf}}=${uf}$ est-il parfait ?`, cap: "premiers", attendu: ouiNon(false, T`$p_{${nf}}=${2 ** (nf + 1) - 1}$ n'est pas premier ($${2 ** (nf + 1) - 1}=${nf === 3 ? "3\\times5" : "3^2\\times7"}$) et le calcul de $\sigma$ donne autre chose que $${2 * uf}$.`), indices: [T`Est-ce que $p_{${nf}}=${2 ** (nf + 1) - 1}$ est premier ?`], correction: T`$p_{${nf}}=${2 ** (nf + 1) - 1}$ n'est pas premier. On trouve $\sigma(${uf})=${nf === 3 ? 360 : 6552}\neq${2 * uf}$ : $${uf}$ n'est pas parfait.` }
+    ]
+  };
+});
+
+/* 64. Un graphe et sa matrice d'adjacence */
+pbT("x-adjacence", "Un réseau de pistes cyclables", ["texp"], "Graphes, matrice d'adjacence", ["graphes", "matrices"], r => {
+  const S = ["A", "B", "C", "D", "E"]; let ar;
+  do {
+    const tout = []; for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) tout.push([i, j]);
+    ar = tout.filter(() => r.ent(0, 9) < 6);
+  } while (ar.length < 6 || ar.length > 7 || !(() => { const vu = new Set([0]); let ch = true; while (ch) { ch = false; ar.forEach(([i, j]) => { if (vu.has(i) !== vu.has(j)) { vu.add(i); vu.add(j); ch = true; } }); } return vu.size === 5; })());
+  const M = [0, 1, 2, 3, 4].map(i => [0, 1, 2, 3, 4].map(j => ar.some(([a, b]) => (a === i && b === j) || (a === j && b === i)) ? 1 : 0));
+  const mul = (X, Y) => X.map((l, i) => Y[0].map((_, j) => l.reduce((t, v, k) => t + v * Y[k][j], 0))), M2 = mul(M, M), M3 = mul(M2, M);
+  const deg = M.map(l => l.reduce((a, b) => a + b, 0)), s = r.ent(0, 4), [i2, j2] = r.choix([[0, 2], [1, 3], [0, 4], [2, 4]]), [i3, j3] = r.choix([[0, 1], [1, 4], [2, 3], [0, 3]]);
+  return {
+    contexte: T`Cinq quartiers ${S.join(", ")} sont reliés par des pistes cyclables : ${ar.map(([i, j]) => `${S[i]}–${S[j]}`).join(", ")}. On modélise par un graphe non orienté de matrice d'adjacence $M$ (sommets dans l'ordre alphabétique).`,
+    aide: "",
+    questions: [
+      { consigne: T`Quel est le degré du sommet ${S[s]} ?`, cap: "graphes", attendu: N(String(deg[s])), indices: [T`Compte les pistes qui partent de ${S[s]}.`], correction: T`${S[s]} est relié à ${M[s].map((v, j) => v ? S[j] : "").filter(x => x).join(", ")} : degré ${deg[s]}.` },
+      { consigne: T`Donne la première ligne de $M$ (celle du sommet A), sous la forme d'une liste de 5 nombres.`, cap: "matrices", attendu: NU(M[0].join(";")), indices: ["1 si A est relié au sommet de la colonne, 0 sinon (A n'est pas relié à lui-même)."], correction: T`$(${M[0].join("\;\;")})$` },
+      { consigne: T`Combien de chaînes de longueur 2 relient ${S[i2]} à ${S[j2]} ?`, cap: "graphes", attendu: N(String(M2[i2][j2]), "fini", M[i2][j2] !== M2[i2][j2] ? [er(String(M[i2][j2]), "Ça, ce sont les pistes directes : on cherche les trajets en deux pistes.")] : []), indices: [T`Coefficient ligne ${S[i2]}, colonne ${S[j2]} de $M^2$ : les sommets voisins à la fois de ${S[i2]} et de ${S[j2]}.`], correction: T`$\left(M^2\right)_{${S[i2]}${S[j2]}}=${M2[i2][j2]}$` },
+      { consigne: T`À l'aide de la calculatrice, combien de chaînes de longueur 3 relient ${S[i3]} à ${S[j3]} ?`, cap: "graphes", attendu: N(String(M3[i3][j3]), "fini", M2[i3][j3] !== M3[i3][j3] ? [er(String(M2[i3][j3]), "Ça, c'est pour la longueur 2 : il faut M³.")] : []), indices: [T`Coefficient de $M^3$.`], correction: T`$\left(M^3\right)_{${S[i3]}${S[j3]}}=${M3[i3][j3]}$` },
+      { consigne: "Combien de pistes faudrait-il ajouter pour que le graphe soit complet ?", cap: "graphes", attendu: N(String(10 - ar.length), "fini", [er("10", "Il y a déjà " + ar.length + " pistes.")]), indices: [T`Un graphe complet à 5 sommets a $\frac{5\times4}{2}=10$ arêtes.`], correction: T`$10-${ar.length}=${10 - ar.length}$ pistes.` }
+    ]
+  };
+});
+
+/* 65. Complémentaires : refroidissement d'un four (suite, puis équation différentielle) */
+pbT("c-four", "Le refroidissement d'un four", ["tcomp"], "Suites, équation différentielle, valeur moyenne", ["suites-modeles", "equations-diff", "integrales"], r => {
+  const [q, qT, k, kT] = r.choix([[.82, T`0{,}82`, .2, T`0{,}2`], [.8, T`0{,}8`, .25, T`0{,}25`], [.85, T`0{,}85`, .2, T`0{,}2`]]);
+  const L = r.choix([20, 25]), T0 = 1000, b = texDec(Q(Math.round(L * (1 - q) * 100), 100)), Sc = r.choix([70, 100]), D = T0 - L;
+  const rap = texDec(Q(D, Sc - L)), moy = L + D * (1 - Math.exp(-15 * k)) / (15 * k), T1 = q * T0 + L * (1 - q);
+  return {
+    contexte: T`Un four de céramiste est à $${T0}\,°$C quand on l'éteint ; la pièce est à $${L}\,°$C. <b>Modèle discret</b> : la température $T_n$ après $n$ heures vérifie $T_0=${T0}$ et $T_{n+1}=${qT}T_n+${b}$. <b>Modèle continu</b> : la température $f(t)$ vérifie $f'(t)=-${kT}f(t)+${texDec(Q(Math.round(k * L * 100), 100))}$ et $f(0)=${T0}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $T_1$.`, cap: "suites-modeles", attendu: N(texDec(Q(Math.round(T1 * 100), 100))), indices: [T`$${qT}\times${T0}+${b}$`], correction: T`$T_1=${texDec(Q(Math.round(T1 * 100), 100))}\,°$C` },
+      { consigne: T`Quelle est l'expression de $T_n$ ?`, cap: "suites-modeles", attendu: qcm(r, T`$T_n=${D}\times${qT}^n+${L}$`, [[T`$T_n=${T0}\times${qT}^n+${L}$`, T`Vérifie $T_0$ : $(T_n-${L})$ est géométrique de premier terme $${D}$.`], [T`$T_n=${D}\times${qT}^n-${L}$`, "Vérifie avec n = 0."]]), indices: [T`$(T_n-${L})$ est géométrique de raison $${qT}$.`], correction: T`$T_n-${L}=${D}\times${qT}^n$` },
+      { consigne: T`Résous l'équation différentielle : donne $f(t)$.`, cap: "equations-diff", attendu: FN(T`${D}e^{-${kT}t}+${L}`, [er(T`${T0}e^{-${kT}t}+${L}`, T`$f(0)=${T0}$ impose une constante égale à $${T0}-${L}$.`)], { lettre: "t", prefixe: "f(t)=", points: [0, 1, 2, 5] }), indices: [T`Solutions de $y'=ay+b$ : $Ce^{at}-\frac{b}{a}$, ici la solution constante vaut $${L}$.`], correction: T`$f(t)=Ce^{-${kT}t}+${L}$ et $f(0)=C+${L}=${T0}$ : $f(t)=${D}e^{-${kT}t}+${L}$.` },
+      { consigne: T`Avec le modèle continu, au bout de combien d'heures la température descend-elle à $${Sc}\,°$C ? Valeur exacte.`, cap: "equations-diff", attendu: RE(T`\frac{\ln(${rap})}{${kT}}`, [er(T`\ln(${rap})`, T`N'oublie pas de diviser par $${kT}$.`)]), indices: [T`$${D}e^{-${kT}t}+${L}=${Sc}\iff e^{-${kT}t}=\frac{${Sc - L}}{${D}}$`], correction: T`$-${kT}t=\ln\frac{${Sc - L}}{${D}}\iff t=\frac{\ln(${rap})}{${kT}}\approx${arr(Math.log(D / (Sc - L)) / k, 1)}$ heures.` },
+      { consigne: T`Quelle est la température moyenne du four pendant les 15 premières heures ? Arrondis au degré.`, cap: "integrales", attendu: N(String(Math.round(moy)), "fini", [er(String(Math.round(moy * 15)), "Divise l'intégrale par 15.")]), indices: [T`$\frac{1}{15}\int_0^{15}f(t)\,dt$, avec une primitive $-\frac{${D}}{${kT}}e^{-${kT}t}+${L}t$.`], correction: T`$\frac{1}{15}\left[-${Math.round(D / k)}e^{-${kT}t}+${L}t\right]_0^{15}\approx${Math.round(moy)}\,°$C.` }
+    ]
+  };
+});
+
+/* 66. Complémentaires : attente aux caisses (loi exponentielle, probabilités totales, seuil binomial) */
+pbT("c-caisses", "Passer en caisse", ["tcomp"], "Loi exponentielle, probabilités totales, loi binomiale", ["lois-densite", "loi-binomiale", "logarithme"], r => {
+  const [lam, lT] = r.choix([[.2, T`0{,}2`], [.25, T`0{,}25`], [.15, T`0{,}15`]]), b = r.choix([5, 10]), [pg, pgT] = r.choix([[.01, T`0{,}01`], [.02, T`0{,}02`], [.05, T`0{,}05`]]);
+  const p10 = Math.exp(-10 * lam), pa = arr(1 - p10, 2), pA = Number(pa.replace("{,}", ".")), pc = .6, cible = .7, xmin = Math.ceil(100 * (cible - pc) / (pA - pc) - 1e-9);
+  const nS = Math.floor(Math.log(.5) / Math.log(1 - pg)) + 1;
+  return {
+    contexte: T`Dans un magasin, le temps d'attente $X$ (en minutes) à une borne automatique suit la loi exponentielle de paramètre $\lambda=${lT}$ : $P(X>t)=e^{-${lT}t}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Quel est le temps d'attente moyen à une borne ? Arrondis au dixième si besoin.`, cap: "lois-densite", attendu: N(texDec(Q(Math.round(1 / lam * 10), 10)), "fini", [er(lT, T`$E(X)=\frac{1}{\lambda}$.`)]), indices: [T`$E(X)=\frac{1}{\lambda}$`], correction: T`$E(X)=\frac{1}{${lT}}=${texDec(Q(Math.round(1 / lam * 10), 10))}$ minutes.` },
+      { consigne: T`Calcule $P(X>10)$, arrondie au millième.`, cap: "lois-densite", attendu: N(arr(p10, 3), "fini", [er(arr(1 - p10, 3), T`Ça, c'est $P(X\leqslant10)$.`)]), indices: [T`$e^{-${lT}\times10}$`], correction: T`$P(X>10)=e^{-${texDec(Q(Math.round(lam * 100), 10))}}\approx${arr(p10, 3)}$` },
+      { consigne: T`Un client attend déjà depuis ${b} minutes. Quelle est la probabilité qu'il attende encore plus de 10 minutes ? Arrondis au millième.`, cap: "lois-densite", attendu: N(arr(p10, 3), "fini", [er(arr(Math.exp(-(10 + b) * lam), 3), T`Il faut la probabilité conditionnelle $P_{X>${b}}(X>${b + 10})$.`)]), indices: [T`$P_{X>${b}}(X>${b + 10})=\frac{e^{-${lT}\times${b + 10}}}{e^{-${lT}\times${b}}}$`], correction: T`$\frac{e^{-${lT}\times${b + 10}}}{e^{-${lT}\times${b}}}=e^{-${lT}\times10}\approx${arr(p10, 3)}$ : la loi exponentielle est « sans mémoire ».` },
+      { consigne: T`À une borne, $${pa}$ des clients attendent moins de 10 minutes ; en caisse classique, seulement $0{,}6$. On note $x$ la proportion de clients qui passent aux bornes. Quel pourcentage minimal (entier) faut-il pour que plus de $70\,\%$ des clients attendent moins de 10 minutes ?`, cap: "loi-binomiale", attendu: N(String(xmin), "fini", [er(String(xmin - 1), "Arrondis au-dessus : l'inégalité doit être stricte.")]), indices: [T`Probabilités totales : $${pa}x+0{,}6(1-x)>0{,}7$.`], correction: T`$(${pa}-0{,}6)x>0{,}1\iff x>${arr(.1 / (pA - pc), 4)}$ : au moins $${xmin}\,\%$.` },
+      { consigne: T`Chaque passage en caisse donne une carte à gratter gagnante avec la probabilité $${pgT}$, de façon indépendante. Combien de passages au minimum pour avoir plus d'une chance sur deux de gagner au moins une fois ?`, cap: "logarithme", attendu: N(String(nS), "fini", [er(String(nS - 1), "Il faut dépasser strictement 1/2 : arrondis au-dessus.")]), indices: [T`$1-(1-${pgT})^n>0{,}5\iff n>\frac{\ln 0{,}5}{\ln(1-${pgT})}$`], correction: T`$\frac{\ln0{,}5}{\ln${texDec(Q(Math.round((1 - pg) * 100), 100))}}\approx${arr(Math.log(.5) / Math.log(1 - pg), 2)}$ : $${nS}$ passages.` }
+    ]
+  };
+});
+
+/* 67. Complémentaires : u(n+1) = e^a √u(n), avec un logarithme */
+pbT("c-suite-racine-e", "Une suite et son logarithme", ["tcomp"], "Suites, logarithme, limite", ["suites-modeles", "logarithme", "limites-suites"], r => {
+  const a = r.choix([1, 2]), eA = a === 1 ? "e" : "e^{2}", nS = Math.floor(Math.log2(2 * a / -Math.log(.99))) + 1;
+  return {
+    contexte: T`On considère la suite définie par $u_0=1$ et $u_{n+1}=${eA}\sqrt{u_n}$. On pose $v_n=\ln(u_n)-${2 * a}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $u_1$. Valeur exacte.`, cap: "suites-modeles", attendu: RE(eA, [er("1", T`$u_1=${eA}\times\sqrt{1}$.`)]), indices: [T`$\sqrt1=1$`], correction: T`$u_1=${eA}$` },
+      { consigne: T`Exprime $v_{n+1}$ en fonction de $v_n$ : $(v_n)$ est géométrique, de quelle raison ?`, cap: "logarithme", attendu: N(T`0{,}5`, "fini", [er("2", T`$\ln\sqrt{u}=\frac12\ln u$.`)]), indices: [T`$\ln(u_{n+1})=${a}+\frac12\ln(u_n)$.`], correction: T`$v_{n+1}=${a}+\frac12\ln u_n-${2 * a}=\frac12\left(\ln u_n-${2 * a}\right)=\frac12v_n$` },
+      { consigne: T`Quelle est l'expression de $u_n$ ?`, cap: "suites-modeles", attendu: qcm(r, T`$u_n=e^{${2 * a}-${2 * a}\times0{,}5^n}$`, [[T`$u_n=${2 * a}-${2 * a}\times0{,}5^n$`, T`Ça, c'est $\ln(u_n)$.`], [T`$u_n=e^{${2 * a}+${2 * a}\times0{,}5^n}$`, T`$v_0=\ln1-${2 * a}=-${2 * a}$.`]]), indices: [T`$v_n=-${2 * a}\times0{,}5^n$ et $u_n=e^{v_n+${2 * a}}$.`], correction: T`$v_n=-${2 * a}\times0{,}5^n$, donc $u_n=e^{${2 * a}-${2 * a}\times0{,}5^n}$.` },
+      { consigne: T`Vers quel réel converge $(u_n)$ ? Valeur exacte.`, cap: "limites-suites", attendu: RE(T`e^{${2 * a}}`, [er(String(2 * a), T`Ça, c'est la limite de $\ln(u_n)$.`)]), indices: [T`$0{,}5^n\to0$ et la fonction exponentielle est continue.`], correction: T`$u_n\to e^{${2 * a}}\approx${arr(Math.exp(2 * a), 2)}$` },
+      { consigne: T`À partir de quel rang a-t-on $u_n>0{,}99\,e^{${2 * a}}$ ?`, cap: "logarithme", attendu: N(String(nS), "fini", [er(String(nS - 1), "Arrondis au-dessus.")]), indices: [T`$u_n>0{,}99e^{${2 * a}}\iff v_n>\ln0{,}99\iff${2 * a}\times0{,}5^n<-\ln0{,}99$.`], correction: T`$0{,}5^n<\frac{-\ln0{,}99}{${2 * a}}\iff n>${arr(Math.log2(2 * a / -Math.log(.99)), 2)}$ : à partir de $n=${nS}$.` }
+    ]
+  };
+});
+
+Object.entries({ "x-fibonacci": "arithmetique", "x-pell": "arithmetique", "x-rotation": "complexes", "x-somme-puissances": "complexes", "x-parfaits": "arithmetique", "x-adjacence": "matrices", "c-four": "fonctions", "c-caisses": "probas", "c-suite-racine-e": "suites" })
+  .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });

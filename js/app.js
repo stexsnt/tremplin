@@ -130,7 +130,7 @@ function brancherTerminale(z) {
 /* Vitrine du générateur : un exercice de bac (première ou terminale) dont on change les nombres d'un clic. */
 const DEMO_GEN = {};
 function demoGenerateur(z) {
-  const boite = z.querySelector(".gen-demo"); if (!boite || typeof PROBLEMES === "undefined" || typeof examenDe !== "function") return;
+  const boite = z.querySelector(".gen-bac"); if (!boite || typeof PROBLEMES === "undefined" || typeof examenDe !== "function") return;
   const sansFig = t => !/<svg|<table|<pre/.test(t || "");
   const candidats = cle => DEMO_GEN[cle] || (DEMO_GEN[cle] = PROBLEMES.filter(p => examenDe(p) === EXAMENS[cle]).filter(p => {
     try {
@@ -160,6 +160,27 @@ function demoGenerateur(z) {
   prendre(); if (!p) { boite.hidden = true; return; }
   dessiner();
 }
+/* Vitrine de la remédiation : un exercice d'une capacité de la classe de l'élève, à faire sur place. */
+function demoRemediation(z) {
+  const boite = z.querySelector(".gen-rem"); if (!boite) return;
+  const ok = it => it && it.attendu && !["point", "droite"].includes(it.attendu.type) && !/<svg|<table/.test(it.enonce || it.consigne || "") && String(it.enonce || it.consigne || "").length < 280;
+  const ids = [...new Set(domainesDu(niveauCourant()).flatMap(d => d.capacites))].filter(id => { const c = capParId(id); return c && c.exos && c.exos.length; });
+  if (!ids.length) { boite.hidden = true; return; }
+  let c = capParId(ids[Math.floor(Math.random() * ids.length)]), n = 0;
+  const tirer = () => { for (let k = 0; k < 12; k++) { const it = c.exos[Math.floor(Math.random() * c.exos.length)](Alea(graine())); if (ok(it)) return it; } return null; };
+  const dessiner = () => {
+    let item = tirer(), k = 0;
+    while (!item && ++k < 8) { c = capParId(ids[Math.floor(Math.random() * ids.length)]); item = tirer(); }
+    if (!item) { boite.hidden = true; return; }
+    n++;
+    boite.innerHTML = `<div class="gen-tete"><span>Essaie : <strong>${c.titre}</strong></span><span class="gen-tirage">Tirage ${n}</span></div><div class="gen-question"></div>
+      <div class="gen-actions"><button type="button" class="btn lien petit" data-rem="nombres">Changer les nombres</button><button type="button" class="btn lien petit" data-rem="autre">Une autre capacité</button><a class="gen-faire" href="#/cap/${c.id}">Travailler cette capacité →</a></div>`;
+    Question(boite.querySelector(".gen-question"), item, { mode: "entrainement", focus: false });
+    boite.querySelector('[data-rem="nombres"]').onclick = () => { dessiner(); boite.querySelector('[data-rem="nombres"]').focus(); };
+    boite.querySelector('[data-rem="autre"]').onclick = () => { const autres = ids.filter(id => id !== c.id); if (autres.length) c = capParId(autres[Math.floor(Math.random() * autres.length)]); n = 0; dessiner(); boite.querySelector('[data-rem="autre"]').focus(); };
+  };
+  dessiner();
+}
 V.accueil = z => {
   const et = prochaineEtape(), dejaVu = DOMAINES.some(evalue);
   const carteDom = d => { const acq = d.capacites.filter(id => niveau(id) >= 3).length; return `<a class="domaine" href="#/carte/${d.id}">
@@ -184,6 +205,7 @@ V.accueil = z => {
         <li><strong>Remédier</strong><span>Fiche méthode, exemple résolu, exercice guidé pas à pas, puis des exercices générés à volonté : chaque erreur reçoit une explication ciblée.</span></li>
         <li><strong>Consolider</strong><span>Des révisions espacées dans le temps, et des séries flash d'automatismes.</span></li>
       </ol>
+      <div class="gen-demo gen-rem"></div>
       <ul class="voie-classes">${["Seconde", "Première", "Terminale"].map(cl => { const nvs = NIVEAUX_SCOL().filter(nv => CLASSE_DE(nv) === cl), nc = new Set(nvs.flatMap(nv => domainesDu(nv).flatMap(d => d.capacites))).size; return nvs.length ? `<li><strong>${cl}</strong><span>${nvs.length > 1 ? nvs.map(nv => NOM_NIVEAU[nv] || nv).join(" · ") : "tronc commun"}</span><em>${nc} capacités</em></li>` : ""; }).join("")}</ul>
       <p class="voie-chiffres"><strong>${CAPACITES.length}</strong> capacités · <strong>${DOMAINES.length}</strong> domaines · de la seconde à la terminale · des exercices aux nombres toujours nouveaux</p>
       <div class="actions"><a class="btn" href="${et.lien}">${et.bouton}</a><a class="btn secondaire" href="#/carte">${dejaVu ? "Ma carte" : "Voir les capacités"}</a></div>
@@ -191,7 +213,7 @@ V.accueil = z => {
     <article class="voie voie-bac" id="voie-bac">
       <header><span class="voie-ico" aria-hidden="true">2</span><div><p class="voie-sur">Préparer le bac</p><h2>Un générateur d'exercices de bac</h2></div></header>
       <p class="voie-chiffres">Chaque exercice est un modèle écrit d'après les sujets de bac : les nombres sont tirés au hasard. Un exercice raté se refait avec d'autres nombres, et chaque sujet blanc est nouveau. Essaie, en première ou en terminale :</p>
-      <div class="gen-demo" aria-live="polite"></div>
+      <div class="gen-demo gen-bac" aria-live="polite"></div>
       <div class="voie-examens">${voiesBac()}</div>
       <p class="voie-lien">Le même générateur fabrique les exercices de remédiation de chaque capacité. Chaque question de bac renvoie à la capacité à retravailler, et chaque capacité aux exercices de bac qui la mobilisent : les deux chemins se rejoignent.</p>
       <div class="actions"><a class="btn" href="${CLASSE_DE(niveauCourant()) === "Terminale" ? "#/terminale" : "#/epreuve2"}">Faire un sujet blanc</a><a class="btn secondaire" href="#/flash">Séries flash</a></div>
@@ -206,6 +228,7 @@ V.accueil = z => {
   ${S.serie.n > 1 && S.serie.jour >= plusJours(-1) ? `<p class="serie">🔥 ${S.serie.n} jours d'affilée. Continue !</p>` : ""}`;
   z.querySelectorAll("[data-voie]").forEach(b => b.onclick = () => { const c = document.getElementById(b.dataset.voie); c.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); (c.querySelector("a.btn") || c.querySelector("button.btn")).focus({ preventScroll: true }); });
   demoGenerateur(z);
+  demoRemediation(z);
   brancherTerminale(z);
 };
 
