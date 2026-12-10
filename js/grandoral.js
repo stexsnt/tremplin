@@ -97,9 +97,8 @@ function analyserQuestion(texte) {
   if (nbQ > 1) r.push(["non", "Tu poses plusieurs questions. Garde la principale : les autres deviendront les étapes de ton plan."]);
   else if (!/\?\s*$/.test(q)) r.push(["att", "Une problématique est une question : termine-la par un point d'interrogation."]);
   if (/^(qu['’]est[- ]ce qu|quelle est la définition|c['’]est quoi)/i.test(q)) r.push(["non", "Question de définition : elle appelle un exposé de cours. Pars plutôt d'une situation où la notion sert à quelque chose."]);
-  else if (/^(est[- ]ce qu|y a[- ]t[- ]il|existe[- ]t[- ]il|est[- ](il|elle)s?\b|sont[- ](il|elle)s\b)/i.test(q)) r.push(["att", "Question fermée : on peut y répondre par oui ou par non. Essaie « Dans quelle mesure… », « Pourquoi… » ou « Comment… »."]);
-  else if (/^(comment|pourquoi|dans quelle mesure|en quoi|jusqu['’]à quel point|jusqu['’]où|à quelles? conditions?|quel|quelle|quels|quelles|combien|peut[- ]on|faut[- ]il|doit[- ]on|à quoi|de quelle|que |qu['’]|où )/i.test(q)) r.push(["ok", "Question ouverte : elle appelle une explication argumentée."]);
-  else if (/^(les?|la|l['’]|des|un|une) .*-(t-)?(il|elle|ils|elles|on)\b/i.test(q)) r.push(["att", "Si la réponse est oui ou non, ta question est fermée. Elle reste possible si ta réponse est nuancée, sinon reformule-la."]);
+  else if (/^(comment|pourquoi|dans quelle mesure|en quoi|jusqu['’]à quel point|jusqu['’]où|à quelles? conditions?|quel|quelle|quels|quelles|combien|à quoi|de quelle|que |qu['’]|où )/i.test(q)) r.push(["ok", "Question ouverte : elle appelle une explication argumentée."]);
+  else if (/^(est[- ]ce qu|y a[- ]t[- ]il|existe[- ]t[- ]il|peut[- ]on|faut[- ]il|doit[- ]on)/i.test(q) || /^\S+(\s\S+){0,5}-(t-)?(il|elle|ils|elles|on)\b/i.test(q)) r.push(["info", "Question en oui ou non : elle fonctionne si ta réponse est nuancée et justifiée (« Non, parce que… »). Sinon, essaie « Dans quelle mesure… » ou « Pourquoi… »."]);
   if (n < 5) r.push(["att", "Très courte : elle ressemble encore à un thème. Précise la situation ou l'enjeu."]);
   else if (n > 24) r.push(["att", `Longue (${n} mots) : le jury doit la comprendre à l'oral du premier coup. Vise 8 à 20 mots.`]);
   else r.push(["ok", `Longueur adaptée (${n} mots) : elle se retient et se dit en une respiration.`]);

@@ -67,5 +67,17 @@ async def main():
             await tel.wait_for_timeout(400)
             await tel.screenshot(path=f"{DOS}/telephone.png"); rm = 1
             break
+        # Grand oral : le haut de la page, puis l'atelier rempli (problématique et repères sur la formulation)
+        go = await b.new_page(viewport={"width": 1180, "height": 820}, device_scale_factor=2)
+        await go.goto(BASE + "#/grandoral"); await go.wait_for_timeout(1200)
+        await go.screenshot(path=f"{DOS}/grandoral.png")
+        for k, v in [("question", "Un test positif signifie-t-il qu'on est malade ?"), ("spe", "Maths"), ("pourquoi", "Un article sur le dépistage m'a surpris : la plupart des tests positifs étaient des erreurs."), ("notions", "Probabilités conditionnelles, arbre pondéré, probabilités totales"), ("p1", "Construire l'arbre d'un dépistage"), ("p2", "Calculer la probabilité d'être malade sachant le test positif")]:
+            await go.fill(f'textarea[data-k="{k}"]', v)
+        await go.evaluate("() => { document.activeElement.blur(); document.querySelector('.entete').style.visibility = 'hidden'; }"); await go.wait_for_timeout(300)
+        y0 = await go.evaluate("() => Math.round(document.querySelector('#go-atelier').getBoundingClientRect().top + scrollY)")
+        y1 = await go.evaluate("() => Math.round(document.querySelector('[data-k=\"p1\"]').getBoundingClientRect().top + scrollY - 40)")
+        x0 = await go.evaluate("() => Math.round(document.querySelector('#go-atelier').getBoundingClientRect().left - 16)")
+        await go.screenshot(path=f"{DOS}/grandoral-atelier.png", full_page=True, clip={"x": x0, "y": y0, "width": 740, "height": y1 - y0})
+        await go.evaluate("localStorage.clear()"); await go.close()
         await b.close()
 asyncio.run(main())

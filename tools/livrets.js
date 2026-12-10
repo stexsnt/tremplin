@@ -11,6 +11,8 @@ const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
 const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("capacites-graphiques.js") + src("automatismes.js") + src("problemes.js") + src("problemes-terminale.js") +
   "; return { CAPACITES, DOMAINES, FAMILLES, PROFILS, NIVEAUX_GENS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes, PROBLEMES };")();
 const { CAPACITES, DOMAINES, FAMILLES, PROFILS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes, PROBLEMES } = M;
+/* Page Grand oral : mêmes exemples, travers, questions du jury et grille que sur le site. */
+const GO = new Function("const V = { terminale() {} };" + src("grandoral.js") + "; return { GO_EXEMPLES, GO_TRANSVERSALES, GO_TRAVERS, GO_JURY, GO_GRILLE, GO_NIVEAUX, GO_CRITERES };")();
 const OUT = path.resolve(process.argv[2] || "livrets"), FIG = path.join(OUT, "figures");
 fs.mkdirSync(FIG, { recursive: true });
 const SITE = "https://stexsnt.github.io/tremplin/";
@@ -474,6 +476,17 @@ L'onglet \textbf{Flash} couvre toute la liste « Automatismes » du programme de
 \item \textbf{En rituel} : une série Flash (5 à 10 minutes) sur un bloc du programme d'automatismes, ou un sujet blanc d'automatismes.
 \item \textbf{Sur papier} : l'onglet Bac propose une \textbf{version papier} des deux parties : 1 à 4 sujets différents (A, B, C, D) et leurs corrigés, prêts à imprimer, grilles foncées pour la photocopie ; en deuxième partie, des lignes pour rédiger. Depuis la page d'une capacité, une \textbf{feuille d'exercices de bac} qui la travaillent (première ou terminale, 1 à 4 exercices, questions de la capacité repérées par un losange), avec son corrigé : utile pour un groupe de besoin.
 \end{itemize}
+\section{Le Grand oral}
+En terminale, la page \textbf{Grand oral} (lien depuis l'accueil, la page des exercices de terminale et le pied de page) prépare l'épreuve selon les règles de la session 2027 (notes de service du 10 septembre 2026 : deux temps de 10 minutes, plus de temps sur l'orientation, coefficient 8 en voie générale). Elle explique comment construire une problématique, avec six exemples « première idée, problématique » et des questions transversales, puis les 10 minutes d'exposé, l'échange, les 20 minutes de préparation et les travers à éviter.
+\begin{center}\begin{minipage}{\linewidth}\centering\ecran[.86\linewidth]{grandoral.png}\par\vspace{3pt}{\small\color{encre2}Le haut de la page : le déroulement de l'épreuve et les sections.}\end{minipage}\end{center}
+Quatre outils servent en accompagnement personnalisé ou à la maison :
+\begin{itemize}
+\item un \textbf{atelier} pour les deux questions (problématique, notions, plan, réponse en une phrase, questions du jury à préparer), qui signale une question de définition, une question trop courte, un catalogue ou une notion de maths expertes, et imprime une fiche à apporter en entretien ;
+\item un \textbf{chronomètre} (exposé, échange, préparation) qui donne des repères : motivation dite, plan annoncé, mi-parcours, conclusion ;
+\item un \textbf{tirage de questions de jury} (approfondir, modèle, représentations, définitions, méthodes, recul, juré curieux), pour s'entraîner par deux ;
+\item une \textbf{auto-évaluation} sur la grille indicative, qui désigne un point d'appui et une priorité.
+\end{itemize}
+Le livret de terminale spécialité reprend ces contenus sur papier, avec deux fiches de travail à remplir et la grille à cocher. Le travail de l'élève reste dans son navigateur et n'apparaît pas dans son code de progression.
 \section{L'espace professeur}
 Lien « Espace professeur » en bas du site. Les élèves vous envoient leur code (préfixe \texttt{TRE1}) ; vous collez tous les codes reçus, toutes classes mélangées : ils se rangent seuls.
 \begin{center}\ecran[.92\linewidth]{prof.png}\par\vspace{3pt}{\small\color{encre2}Avec deux classes fictives : la part d'élèves qui maîtrisent chaque capacité.}\end{center}
@@ -486,6 +499,94 @@ Lien « Espace professeur » en bas du site. Les élèves vous envoient leur cod
 \begin{center}\begin{minipage}{\linewidth}\centering\ecran[.86\linewidth]{prof-devoir.png}\par\vspace{3pt}{\small\color{encre2}Un devoir créé : son lien et son QR code, à envoyer par l'ENT ou à projeter.}\end{minipage}\end{center}
 \begin{astuce}\textbf{Rien n'est envoyé sur Internet} : pas de compte, pas de serveur. Tout est calculé dans votre navigateur, à partir des codes que les élèves vous transmettent.\end{astuce}
 `;
+
+/* ---------- Grand oral (livret de terminale) ---------- */
+const goT = t => texte(String(t).replace(/\u00a0/g, " "));
+const lignesEcrire = n => Array.from({ length: n }, () => "\\makebox[\\linewidth]{\\color{sable2}\\dotfill}").join("\\\\[6pt]\n");
+function ficheGO(k) {
+  const champ = (titre, n) => `{\\small\\bfseries ${titre}}\\par\\vspace{2pt}${lignesEcrire(n)}\\par\\vspace{7pt}`;
+  return `\\begin{entrainement}[Ma question ${k}]
+${champ("Ma problématique", 2)}${champ("Adossée à (spécialité, ou les deux si elle est transversale)", 1)}${champ("Pourquoi je l'ai choisie (je le dis au début de l'exposé)", 2)}${champ("Les notions du programme que je mobilise", 2)}${champ("Partie 1", 1)}${champ("Partie 2", 1)}${champ("Partie 3 (facultative)", 1)}${champ("Ma réponse en une phrase (le début de ma conclusion)", 2)}${champ("Les questions du jury que je prépare", 2)}
+{\\small\\bfseries Ma question passe-t-elle le test ?}\\par\\vspace{3pt}
+{\\small ${GO.GO_CRITERES.map(([, t]) => `\\caseavide\\ \\ ${goT(t)}`).join("\\par\\vspace{2pt}\n")}\\par}
+\\end{entrainement}\n`;
+}
+function grandOral() {
+  const ex = GO.GO_EXEMPLES.map(e => `{\\color{encre2}${goT(e.avant)}}\\par{\\footnotesize\\itshape\\color{encre2}${goT(e.defaut)}} & \\textbf{${goT(e.apres)}}\\par{\\footnotesize\\color{encre2}${goT(e.notions)}}\\\\\\hline`).join("\n");
+  const cats = [...new Set(GO.GO_JURY.map(([c]) => c))];
+  const jury = cats.map(c => `\\item[\\textbf{${goT(c)}}] ${GO.GO_JURY.filter(([x]) => x === c).map(([, q]) => goT(q)).join(" \\quad ")}`).join("\n");
+  const grille = GO.GO_GRILLE.map(c => `\\textbf{${goT(c.nom)}} & ${c.desc.map(d => `\\caseavide\\ {\\footnotesize ${goT(d)}}`).join(" & ")}\\\\\\hline`).join("\n");
+  return String.raw`\chapitre[Vingt minutes pour défendre une idée avec ce que tu as appris. Les règles de la session 2027, une méthode pour construire ta problématique, deux fiches de travail et une grille pour t'évaluer. Sur le site, la page \textbf{Grand oral} ajoute un atelier, un chronomètre et un tirage de questions du jury.]{Terminale \textperiodcentered{} l'autre épreuve de juin}{Préparer le Grand oral}
+\section{L'épreuve, session 2027}
+\begin{tcbraster}[raster columns=3,raster equal height,raster column skip=9pt,raster before skip=4pt]
+\etape{20}{Préparation}{Sur la question que le jury choisit parmi tes deux. Tu peux préparer un support sur papier (plan, mots-clés, schéma), non évalué. Pas de calculatrice.}
+\etape{10}{Exposé, debout}{Tu dis pourquoi tu as choisi la question, puis tu la développes et tu y réponds. En principe, le jury ne t'interrompt pas.}
+\etape{10}{Échange}{Le jury t'amène à préciser et approfondir, sur tout le programme du cycle terminal en lien avec ton exposé. Tableau possible.}
+\end{tcbraster}
+\begin{astuce}\textbf{Nouveau en 2027.} Une note de service du 10 septembre 2026 remplace les règles de 2021 : le troisième temps, sur le projet d'orientation, disparaît ; l'exposé passe de 5 à 10 minutes ; le coefficient passe de 10 à \textbf{8} en voie générale (de 14 à 12 en voie technologique).\end{astuce}
+\begin{itemize}
+\item Tu prépares \textbf{deux questions} avec tes professeurs. Elles ne portent pas sur la même spécialité : une par spécialité, une sur une spécialité et une transversale, ou deux transversales. Elles figurent sur une feuille signée par tes professeurs, avec le cachet du lycée.
+\item Le jury a deux membres, qui ne sont pas tes professeurs. L'un enseigne la spécialité de la question retenue, l'autre peut venir de n'importe quelle discipline.
+\item La note est globale. La question elle-même n'est pas notée, mais c'est elle qui te permet d'argumenter.
+\item Sans questions, avec une seule ou avec des questions qui ne respectent pas la règle des deux spécialités, l'épreuve n'a pas lieu : tu es convoqué à la session de remplacement, et une nouvelle fois sans questions conformes, ta note est 0.
+\end{itemize}
+\needspace{7\baselineskip}\begin{piege}\textbf{Maths expertes, maths complémentaires.} Tu peux citer une notion de maths expertes, mais ta problématique doit reposer sur le programme de spécialité. Les maths complémentaires sont une option, pas une spécialité : elles peuvent servir l'argumentation d'une question adossée à une autre spécialité, sans la porter.\end{piege}
+\section{Construire ta problématique}
+Un \textbf{thème} est un domaine (« les probabilités »), un \textbf{sujet} le précise (« les tests de dépistage »), une \textbf{problématique} pose la question que ton exposé va trancher (« Un test positif signifie-t-il qu'on est malade ? »).
+\begin{methode}\begin{enumerate}
+\item \textbf{Pars de ce qui t'intrigue} : un objet, une situation, un chiffre surprenant, un exercice qui t'a plu. Note ces idées dès la première.
+\item \textbf{Repère les notions du programme} (première et terminale) qui l'éclairent. Il en faut au moins deux : elles feront ton argumentation.
+\item \textbf{Trouve l'enjeu} : ce qui surprend, fait débat, permet de décider ou de prévoir.
+\item \textbf{Formule une vraie question} : ouverte, courte, compréhensible par le juré non spécialiste. \emph{Comment\ldots{}}, \emph{Pourquoi\ldots{}}, \emph{Dans quelle mesure\ldots{}}, \emph{Peut-on\ldots{}}, \emph{Faut-il\ldots{}}
+\item \textbf{Teste-la} : peux-tu écrire ta réponse en une phrase, et la justifier en deux ou trois étapes en 10 minutes ?
+\end{enumerate}\end{methode}
+\needspace{12\baselineskip}
+{\renewcommand{\arraystretch}{1.45}\arrayrulecolor{sable}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{6.2cm}@{\hspace{12pt}}>{\raggedright\arraybackslash}X@{}}
+\footnotesize\bfseries\color{encre2}PREMIÈRE IDÉE, ET CE QUI COINCE & \footnotesize\bfseries\color{encre2}UNE PROBLÉMATIQUE, ET SES NOTIONS\\\hline
+${ex}
+\end{tabularx}}
+\par\medskip
+\textbf{Des questions transversales.} ${GO.GO_TRANSVERSALES.map(([sp, q, n]) => String.raw`\textbf{Maths et ${goT(sp)}} : ${goT(q)} {\small\color{encre2}(${goT(n)})}`).join(" ; ")}.
+\section{Les 10 minutes d'exposé et les 20 minutes de préparation}
+{\renewcommand{\arraystretch}{1.5}\arrayrulecolor{sable}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{orange}}l@{\hspace{12pt}}X@{}}
+0:00 & \textbf{Accroche et motivation} : une situation ou un chiffre qui donne envie d'écouter, puis pourquoi tu as choisi cette question.\\\hline
+1:30 & \textbf{Ta question et ton plan}, énoncés lentement.\\\hline
+2:00 & \textbf{Le développement} : une idée par partie, avec sa notion et un exemple chiffré ou un schéma.\\\hline
+8:30 & \textbf{La conclusion} : d'abord la réponse à ta question en une phrase, puis ses limites et une ouverture.\\
+\end{tabularx}}
+\par\medskip
+\begin{astuce}\textbf{Pendant les 20 minutes.} De 0 à 2 min : écris ta première phrase et ta réponse finale. De 2 à 12 min : ton support, en blocs numérotés et en mots-clés, avec la formule ou le schéma pivot. De 12 à 17 min : le minutage dans la marge et deux ou trois questions du jury. De 17 à 20 min : répète ton début à voix basse.\end{astuce}
+\textbf{Des maths à l'oral} : un calcul clé plutôt qu'une démonstration complète (garde le détail pour l'échange) ; un exemple chiffré simple ; chaque terme technique défini d'une phrase ; les hypothèses de ton modèle et ses limites ; un schéma assez grand pour être montré.
+\section{L'échange avec le jury}
+Ce n'est pas une interrogation de cours : c'est un entretien argumentatif. Écoute la question jusqu'au bout, prends trois secondes, réponds d'abord puis développe, relie à ton exposé. Si tu ne sais pas, dis-le, puis propose ce que tu sais de proche. Une objection n'est pas un piège : discute-la. Voici des questions que posent les jurys ; entraîne-toi à y répondre à voix haute, en une minute.
+\begin{description}[leftmargin=0pt,itemsep=4pt,font=\normalfont]
+${jury}
+\end{description}
+\section{Les travers à éviter}
+{\renewcommand{\arraystretch}{1.4}\arrayrulecolor{sable}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.6cm}@{\hspace{12pt}}>{\raggedright\arraybackslash}X@{}}
+\footnotesize\bfseries\color{rouge}AU LIEU DE & \footnotesize\bfseries\color{st-ac}FAIS PLUTÔT\\\hline
+${GO.GO_TRAVERS.map(([a, b]) => String.raw`$\times$\ \textbf{${goT(a)}} & ${goT(b)}\\\hline`).join("\n")}
+\end{tabularx}}
+\section{Mes deux questions}
+${ficheGO(1)}\clearpage
+${ficheGO(2)}
+\clearpage
+\section{M'évaluer après une répétition}
+Fais-toi écouter, ou filme-toi, puis coche ton niveau sur chaque critère de la grille du jury. Recommence quelques jours plus tard : la colonne cochée doit glisser vers la droite.
+\par\medskip
+{\renewcommand{\arraystretch}{1.35}\arrayrulecolor{sable}\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}*{4}{>{\raggedright\arraybackslash}X}@{}}
+& ${GO.GO_NIVEAUX.map(n => String.raw`\footnotesize\bfseries\color{encre2}${goT(n).toUpperCase()}`).join(" & ")}\\\hline
+${grille}
+\end{tabularx}}
+\needspace{13\baselineskip}\section{Sur le site}
+\begin{minipage}[c]{.3\linewidth}\ecran[\linewidth]{grandoral-atelier.png}\end{minipage}\hfill
+\begin{minipage}[c]{.64\linewidth}La page \textbf{Grand oral} reprend tout ce chapitre, avec un \textbf{atelier} pour tes deux questions (des repères sur la formulation, une fiche à imprimer), un \textbf{chronomètre} qui te dit où tu devrais en être, un \textbf{tirage de questions du jury} et la grille d'auto-évaluation.\par\medskip\centering\colorbox{white}{\qrcode[height=2.2cm]{${SITE}\#/grandoral}}\par{\footnotesize\color{encre2}stexsnt.github.io/tremplin, puis Grand oral}\end{minipage}
+`;
+}
 
 /* ---------- Écriture des trois documents ---------- */
 function livretEleve(niveau) {
@@ -510,6 +611,7 @@ function livretEleve(niveau) {
   else if (niveau.startsWith("Première")) t += `\\chapitre[Un sujet au format de la première partie de l'épreuve anticipée de mathématiques. Pour en avoir d'autres, corrigés automatiquement, va dans l'onglet \\textbf{Bac} du site.]{Première \\textperiodcentered{} épreuve anticipée}{Un sujet blanc d'automatismes}\n` + sujet({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau], 2027, false);
   const PROF_T = { "Terminale": "tspe", "Maths expertes": "texp", "Maths complémentaires": "tcomp" }[niveau];
   if (PROF_T) t += `\\chapitre[Deux exercices à questions enchaînées, comme à l'épreuve écrite de terminale (calculatrice autorisée). Sur ta copie, justifie chaque réponse. Sur le site, onglet \\textbf{Bac}, puis \\textbf{Terminale} : d'autres exercices, corrigés question par question.]{Terminale \\textperiodcentered{} vers l'épreuve écrite}{Deux exercices longs}\n` + sujet2(PROF_T, 4027, false, true);
+  if (niveau === "Terminale") t += grandOral();
   if (niveau.startsWith("Première")) t += `\\chapitre[Les exercices au format de la deuxième partie de l'épreuve (14 points). Sur ta copie, justifie chaque réponse. Sur le site, onglet \\textbf{Bac}, puis \\textbf{Exercices} : d'autres sujets, corrigés question par question.]{Première \\textperiodcentered{} épreuve anticipée}{Deuxième partie : exercices}\n` + ((pr) => sujet2(pr, GRAINE_1RE[pr], false))({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau]);
   return t + "\\end{document}\n";
 }
@@ -552,6 +654,10 @@ function priseEnMain() {
 \\begin{tcolorbox}[enhanced,arc=8pt,boxrule=.9pt,colframe=sable2,colback=white,left=12pt,right=12pt,top=9pt,bottom=9pt,before skip=6pt,after skip=6pt]
 {\\small\\bfseries\\color{encre2}PREMIÈRE \\textperiodcentered{} ÉPREUVE ANTICIPÉE}\\par{\\titremoyen\\large Sujets blancs d'automatismes}\\par\\vspace{5pt}
 {\\small\\raggedright ${FAMILLES.map(f => texte(f.titre)).join(" \\textperiodcentered{} ")}\\par}
+\\end{tcolorbox}
+\\begin{tcolorbox}[enhanced,arc=8pt,boxrule=.9pt,colframe=sable2,colback=white,left=12pt,right=12pt,top=9pt,bottom=9pt,before skip=6pt,after skip=6pt]
+{\\small\\bfseries\\color{encre2}TERMINALE \\textperiodcentered{} GRAND ORAL}\\par{\\titremoyen\\large Préparer le Grand oral}\\par\\vspace{5pt}
+{\\small\\raggedright Règles de la session 2027, méthode pour construire une problématique, ${GO.GO_EXEMPLES.length} exemples et ${GO.GO_TRANSVERSALES.length} questions transversales, ${GO.GO_TRAVERS.length} travers à éviter ; atelier, chronomètre, ${GO.GO_JURY.length} questions de jury, auto-évaluation.\\par}
 \\end{tcolorbox}
 \\begin{astuce}Le \\textbf{guide complet}, avec tout le contenu, les erreurs repérées et les corrigés, se demande à \\href{mailto:jean-marc.kraeber@ac-poitiers.fr}{\\textbf{jean-marc.kraeber@ac-poitiers.fr}}.\\end{astuce}
 \\end{document}\n`;

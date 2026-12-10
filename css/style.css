@@ -1074,6 +1074,7 @@ label.eteint { opacity: .4; }
 .go-analyse li::before { position: absolute; left: .6rem; font-weight: 800; }
 .go-ok { background: var(--pale-ac); } .go-ok::before { content: "✓"; color: var(--st-ac); }
 .go-att { background: var(--pale-ec); } .go-att::before { content: "!"; color: var(--st-ec); }
+.go-info { background: var(--bleu-pale); } .go-info::before { content: "i"; color: var(--bleu); font-style: italic; font-family: Georgia, serif; }
 .go-analyse .go-non { background: var(--pale-tr); } .go-analyse .go-non::before { content: "✗"; color: var(--st-tr); }
 .go-analyse p { margin: 0; font-size: .9rem; }
 .go-check { margin: .2rem 0 0; padding: .7rem .9rem; border: 1.5px dashed var(--trait2); border-radius: 12px; display: grid; gap: .35rem; }
