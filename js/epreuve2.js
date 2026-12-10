@@ -181,7 +181,9 @@ V.bacpapier = (z, id, reglage) => {
   const tous = exercicesBac(id);
   if (!tous.length) { z.innerHTML = `<div class="etroit"><h1>Pas d'exercice de bac</h1><p>Aucun exercice de bac ne travaille encore « ${c.titre} ».</p><p><a class="btn" href="#/cap/${id}">Retour à la capacité</a></p></div>`; return; }
   const ex1 = tous.filter(p => examenDe(p) === EXAMENS.premiere), exT = tous.filter(p => examenDe(p) === EXAMENS.terminale);
+  if (typeof reglage === "string") reglage = { classe: reglage };          // #/bacpapier/<id>/terminale (lien de l'espace professeur)
   const R = Object.assign({ classe: exT.length && (!ex1.length || CLASSE_DE(niveauCourant()) === "Terminale") ? "terminale" : ex1.length ? "premiere" : "terminale", nb: 3, corrige: true }, reglage || {});
+  if ((R.classe === "premiere" && !ex1.length) || (R.classe === "terminale" && !exT.length)) R.classe = ex1.length ? "premiere" : "terminale";
   const r = Alea(graine()), cle = p => p.caps.includes(id) ? 0 : 1;
   const liste = r.melange(R.classe === "terminale" ? exT : R.classe === "premiere" ? ex1 : tous).sort((a, b) => cle(a) - cle(b)).slice(0, R.nb), tirs = liste.map(p => ({ p, g: p.gen(r) })), TOT = tirs.reduce((t, x) => t + x.p.points, 0);
   const marque = q => q.cap === id ? `<span class="q-cap" title="Question qui travaille la capacité">◆</span> ` : "";

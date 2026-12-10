@@ -140,15 +140,37 @@ function groupes(liste) {
   if (!parCap.length) return `<h2>Groupes de besoin</h2><p class="muet">Aucune capacité à retravailler pour le moment.</p>`;
   const noms = l => l.map(o => h(o.nom)).join(", ");
   return `<h2>Groupes de besoin</h2>
-    <p class="muet">Pour chaque capacité, les élèves à faire travailler en priorité. Sur le site, la page de la capacité propose une fiche méthode, un exercice guidé et des exercices corrigés.</p>
+    <p class="muet">Pour chaque capacité, les élèves à faire travailler en priorité. Sur le site, la page de la capacité propose une fiche méthode, un exercice guidé et des exercices corrigés ; quand des exercices de bac la travaillent, une feuille à imprimer (avec corrigé) les rassemble.</p>
     <div class="groupes">${parCap.map(g => `<article class="groupe">
       <h3><span class="num-cap">${g.c.num + 1}</span> ${h(g.c.titre)}</h3>
       <button type="button" class="btn lien petit" data-lien-cap="${g.c.id}">Lien et QR code de cette capacité</button>
       <div class="lien-cap" hidden></div>
+      ${lienFeuilleBac(g.c, liste)}
       ${g.tr.length ? `<p><span class="puce st-tr">À travailler · ${g.tr.length}</span> ${noms(g.tr)}</p>` : ""}
       ${g.ec.length ? `<p><span class="puce st-ec">En cours · ${g.ec.length}</span> ${noms(g.ec)}</p>` : ""}
       ${g.nv.length ? `<p class="muet">Non évalués : ${noms(g.nv)}</p>` : ""}
     </article>`).join("")}</div>`;
+}
+/* Exercices de bac qui travaillent chaque capacité (mêmes règles que exercicesBac sur le site), pour la feuille à imprimer. */
+let BAC_CAP = null;
+function bacDeCap(id) {
+  if (!BAC_CAP) {
+    BAC_CAP = new Map();
+    if (typeof PROBLEMES !== "undefined") PROBLEMES.forEach(p => {
+      let qs = []; try { qs = p.gen(Alea(1)).questions.map(q => q.cap); } catch (e) { /* exercice ignoré */ }
+      const term = p.profils.some(x => ["tspe", "texp", "tcomp"].includes(x));
+      new Set([...p.caps, ...qs]).forEach(c => { const e = BAC_CAP.get(c) || { p: 0, t: 0 }; e[term ? "t" : "p"]++; BAC_CAP.set(c, e); });
+    });
+  }
+  return BAC_CAP.get(id) || { p: 0, t: 0 };
+}
+/* Classe visée : d'après le nom des classes du groupe (T… = terminale, 1… = première), sinon d'après le numéro de la capacité. */
+function lienFeuilleBac(c, liste) {
+  const b = bacDeCap(c.id), n = b.p + b.t; if (!n) return "";
+  const cls = [...new Set((liste || []).map(o => String(o.cl || "")[0]))];
+  const veut = cls.length === 1 && cls[0] === "T" ? "terminale" : cls.length === 1 && cls[0] === "1" ? "premiere" : c.num + 1 >= 62 ? "terminale" : "premiere";
+  const cl = veut === "terminale" ? (b.t ? "terminale" : "premiere") : (b.p ? "premiere" : "terminale");
+  return `<a class="btn lien petit feuille-bac" href="index.html#/bacpapier/${c.id}/${cl}" target="_blank" rel="noopener">Feuille d'exercices de bac à imprimer (${n})</a>`;
 }
 /* Lien direct vers la page d'une capacité (à envoyer par l'ENT à un groupe de besoin), avec son QR code. */
 const urlCap = id => new URL("index.html#/cap/" + id, location.href).href;

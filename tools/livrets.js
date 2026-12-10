@@ -470,7 +470,7 @@ L'onglet \textbf{Flash} couvre toute la liste « Automatismes » du programme de
 \section{En classe}
 \begin{itemize}
 \item \textbf{En début de chapitre ou d'année} : le test de positionnement d'un domaine (10 minutes environ) donne une carte de la classe.
-\item \textbf{En accompagnement personnalisé} : les \textbf{groupes de besoin} de l'espace professeur indiquent, pour chaque capacité, les élèves à faire travailler ; chacun suit l'onglet Comprendre puis Pas à pas, sur téléphone ou en salle informatique.
+\item \textbf{En accompagnement personnalisé} : les \textbf{groupes de besoin} de l'espace professeur indiquent, pour chaque capacité, les élèves à faire travailler ; chacun suit l'onglet Comprendre puis Pas à pas, sur téléphone ou en salle informatique ; la feuille d'exercices de bac de la capacité sert de prolongement sur papier.
 \item \textbf{En rituel} : une série Flash (5 à 10 minutes) sur un bloc du programme d'automatismes, ou un sujet blanc d'automatismes.
 \item \textbf{Sur papier} : l'onglet Bac propose une \textbf{version papier} des deux parties : 1 à 4 sujets différents (A, B, C, D) et leurs corrigés, prêts à imprimer, grilles foncées pour la photocopie ; en deuxième partie, des lignes pour rédiger. Depuis la page d'une capacité, une \textbf{feuille d'exercices de bac} qui la travaillent (première ou terminale, 1 à 4 exercices, questions de la capacité repérées par un losange), avec son corrigé : utile pour un groupe de besoin.
 \end{itemize}
@@ -479,7 +479,7 @@ Lien « Espace professeur » en bas du site. Les élèves vous envoient leur cod
 \begin{center}\ecran[.92\linewidth]{prof.png}\par\vspace{3pt}{\small\color{encre2}Avec deux classes fictives : la part d'élèves qui maîtrisent chaque capacité.}\end{center}
 \begin{itemize}
 \item un tableau élèves $\times$ capacités (niveau de chaque capacité, exercices faits, progrès depuis le code précédent, meilleur score Flash, dernier sujet blanc), filtrable par domaine et triable par colonne ;
-\item les \textbf{groupes de besoin} : pour chaque capacité, les élèves « à travailler » et « en cours », les capacités les plus problématiques en premier, avec un lien et un QR code qui ouvrent directement la capacité (à envoyer par l'ENT au groupe) ;
+\item les \textbf{groupes de besoin} : pour chaque capacité, les élèves « à travailler » et « en cours », les capacités les plus problématiques en premier, avec un lien et un QR code qui ouvrent directement la capacité (à envoyer par l'ENT au groupe), et, quand des exercices de bac la travaillent, leur feuille à imprimer avec corrigé (de première ou de terminale selon la classe) ;
 \item les \textbf{devoirs} : vous choisissez des capacités et une date limite, Tremplin fabrique un lien et un QR code ; l'élève voit le devoir sur son accueil, et le menu « Afficher » du tableau de classe montre qui l'a reçu et où chacun en est ;
 \item un lien et un QR code de classe (la classe est alors préremplie dans le profil de l'élève), l'export CSV, l'impression du tableau, la sauvegarde des classes dans un fichier.
 \end{itemize}

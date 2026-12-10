@@ -692,10 +692,11 @@ label.eteint { opacity: .4; }
   .index-liste { border-color: #999; } .index-dom { break-inside: avoid; }
 }
 .groupe .btn.lien.petit { padding: 0; min-height: 0; margin: -.2rem 0 .5rem; font-size: .88rem; }
+.groupe .feuille-bac { display: block; width: fit-content; margin-top: .1rem !important; }
 .lien-cap { display: flex; gap: .9rem; align-items: center; margin: 0 0 .7rem; padding: .7rem; border-radius: 12px; background: var(--fond); font-size: .9rem; }
 .lien-cap .qr { width: 6.5rem; flex: none; border: 1px solid var(--trait); border-radius: 6px; overflow: hidden; }
 .lien-cap code { word-break: break-all; font-size: .82rem; }
-@media print { .groupe .btn.lien, .lien-cap { display: none; } }
+@media print { .groupe .btn.lien, .lien-cap, .groupe .feuille-bac { display: none; } }
 /* ---------- Carte : mêmes tons que les tuiles de l'accueil (plus de grands aplats noirs) ---------- */
 .t-peche { --teinte: var(--accent-pale); } .t-bleu { --teinte: var(--bleu-pale); } .t-vert { --teinte: var(--pale-ac); }
 .pg-go { background: var(--accent-pale); color: var(--encre); border: 2px solid var(--trait); box-shadow: var(--ombre); }
