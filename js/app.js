@@ -121,7 +121,8 @@ function sectionTerminale() {
   }).join("");
   return cartes ? `<section class="terminale-accueil" id="voie-t" aria-labelledby="titre-t">
     <div class="t-tete"><p class="voie-sur">Terminale</p><h2 id="titre-t">Trois parcours, une préparation au bac</h2><p>Les capacités du nouveau programme de spécialité et des deux options, évaluées et retravaillées comme en seconde et en première, et des exercices de 5 points écrits d'après les sujets de bac, de 2019 à 2026.</p></div>
-    <div class="parc-grille">${cartes}</div></section>` : "";
+    <div class="parc-grille">${cartes}</div>
+    <a class="go-lien" href="#/grandoral"><span class="go-lien-sur">Grand oral 2027</span><strong>Construire ta problématique, préparer tes 20 minutes</strong><span>Les nouvelles règles, la méthode, les travers à éviter, un atelier pour tes deux questions et un chronomètre.</span><span class="ex-go" aria-hidden="true">→</span></a></section>` : "";
 }
 function brancherTerminale(z) {
   z.querySelectorAll("[data-parcours]").forEach(b => b.onclick = () => { S.niveau = b.dataset.parcours; sauver(); location.hash = "#/carte"; });
@@ -654,7 +655,7 @@ function aller() {
   clearInterval(copieEnCours);
   const z = $("#app"), [page, a, b] = location.hash.replace(/^#\/?/, "").split("/");
   try { if (window.mathVirtualKeyboard) mathVirtualKeyboard.hide(); } catch (e) { /* rien */ }
-  $$(".menu a").forEach(l => l.toggleAttribute("aria-current", l.dataset.nav === page || ((page === "cap" || page === "capacites" || page === "devoir") && l.dataset.nav === "carte") || ((page === "epreuve2" || page === "terminale") && l.dataset.nav === "bac")));
+  $$(".menu a").forEach(l => l.toggleAttribute("aria-current", l.dataset.nav === page || ((page === "cap" || page === "capacites" || page === "devoir") && l.dataset.nav === "carte") || ((page === "epreuve2" || page === "terminale" || page === "grandoral") && l.dataset.nav === "bac")));
   if (page === "carte") V.carte(z, a);
   else if (page === "test") V.test(z, a);
   else if (page === "cap") V.cap(z, a, b);
