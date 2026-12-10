@@ -1621,3 +1621,109 @@ pbT("c-cout-moyen", "Le coût moyen d'une production", ["tcomp"], "Logarithme, d
 
 Object.entries({ "x-machines": "matrices", "c-deux-modeles": "suites", "c-cout-moyen": "fonctions" })
   .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
+
+/* ===================== Options : d'après les annales des bacs S et ES 2017 (APMEP) ===================== */
+
+/* 71. Une équation de degré 4 et un quadrilatère */
+pbT("x-degre4", "Une équation de degré 4", ["texp"], "Nombres complexes, équations, géométrie", ["complexes-equations", "complexes-module"], r => {
+  const m = r.choix([2, 3, 4]), los = m === 2;
+  return {
+    contexte: T`On considère dans $\mathbb{C}$ l'équation $(E)$ : $z^4+${m}z^3-z-${m}=0$. On note $A$, $B$, $C$, $D$ les points d'affixes $1$, $-${m}$, $-\frac12+\frac{\sqrt3}{2}i$ et $-\frac12-\frac{\sqrt3}{2}i$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Que vaut $1^4+${m}\times1^3-1-${m}$ ?`, cap: "complexes-equations", attendu: N("0"), indices: ["Calcule simplement."], correction: T`$1+${m}-1-${m}=0$ : $1$ est solution de $(E)$.` },
+      { consigne: T`Le polynôme $z^4+${m}z^3-z-${m}$ se factorise en :`, cap: "complexes-equations", attendu: qcm(r, T`$\left(z^2+${m - 1 === 1 ? "" : m - 1}z-${m}\right)\left(z^2+z+1\right)$`, [[T`$\left(z^2+${m - 1 === 1 ? "" : m - 1}z+${m}\right)\left(z^2+z-1\right)$`, "Développe : le terme constant doit valoir −" + m + "."], [T`$\left(z^2-${m - 1 === 1 ? "" : m - 1}z-${m}\right)\left(z^2-z+1\right)$`, "Développe : le coefficient de z³ doit valoir " + m + "."]]), indices: [T`Remarque : $z^4+${m}z^3-z-${m}=z^3(z+${m})-(z+${m})$.`], correction: T`$z^4+${m}z^3-z-${m}=(z+${m})(z^3-1)=(z+${m})(z-1)(z^2+z+1)=\left(z^2+${m - 1 === 1 ? "" : m - 1}z-${m}\right)\left(z^2+z+1\right)$` },
+      { consigne: T`Les solutions de $z^2+z+1=0$ sont :`, cap: "complexes-equations", attendu: qcm(r, T`$-\frac12+\frac{\sqrt3}{2}i$ et $-\frac12-\frac{\sqrt3}{2}i$`, [[T`$\frac12+\frac{\sqrt3}{2}i$ et $\frac12-\frac{\sqrt3}{2}i$`, T`La somme des solutions vaut $-\frac{b}{a}=-1$.`], [T`$-1$ et $0$`, T`$\Delta=-3<0$ : pas de solution réelle.`]]), indices: [T`$\Delta=1-4=-3$`], correction: T`$\Delta=-3$ : $z=\frac{-1\pm i\sqrt3}{2}$.` },
+      { consigne: T`Quel est le module de ces deux solutions ?`, cap: "complexes-module", attendu: N("1", "fini", [er(T`\frac{1}{2}`, T`$\sqrt{\frac14+\frac34}$.`)]), indices: [T`$\sqrt{\left(-\frac12\right)^2+\left(\frac{\sqrt3}{2}\right)^2}$`], correction: T`$\sqrt{\frac14+\frac34}=1$ : $C$ et $D$ sont sur le cercle de centre $O$ et de rayon 1, comme $A$.` },
+      { consigne: T`Le quadrilatère $ACBD$ est-il un losange ?`, cap: "complexes-module", attendu: ouiNon(los, los ? T`Les diagonales $[AB]$ et $[CD]$ ont le même milieu $-\frac12$ et sont perpendiculaires.` : T`Le milieu de $[AB]$ est $${texQ(Q(1 - m, 2))}$, celui de $[CD]$ est $-\frac12$ : ce n'est pas un parallélogramme.`), indices: [T`Compare les milieux des diagonales $[AB]$ et $[CD]$, et regarde leurs directions.`], correction: los ? T`Milieux confondus en $-\frac12$ et diagonales perpendiculaires (l'une horizontale, l'autre verticale) : $ACBD$ est un losange.` : T`Les milieux $${texQ(Q(1 - m, 2))}$ et $-\frac12$ diffèrent : $ACBD$ n'est pas un parallélogramme, donc pas un losange ($AC=AD$ et $BC=BD$ : c'est un cerf-volant).` }
+    ]
+  };
+});
+
+/* 72. Une clé de contrôle modulo 10 */
+pbT("x-cle", "Une clé de contrôle", ["texp"], "Congruences, divisibilité", ["congruences", "pgcd-bezout"], r => {
+  const a = r.choix([3, 7]), c = [r.ent(1, 9), r.ent(0, 9), r.ent(0, 9), r.ent(0, 9), r.ent(0, 9)], S = c[0] + c[2] + c[4] + a * (c[1] + c[3]), k = S % 10;
+  const c3 = r.ent(0, 4);
+  return {
+    contexte: T`Un code est formé de cinq chiffres $c_1c_2c_3c_4c_5$, suivis d'une clé $k$ : le reste de la division par 10 de $S=c_1+c_3+c_5+a\,(c_2+c_4)$, où $a$ est un entier de 1 à 9 choisi une fois pour toutes.`,
+    aide: "",
+    questions: [
+      { consigne: T`Avec $a=${a}$, quelle est la clé du code ${c.join("")} ?`, cap: "congruences", attendu: N(String(k), "fini", S !== k ? [er(String(S), "La clé est le reste de S modulo 10, un seul chiffre.")] : []), indices: [T`$S=${c[0]}+${c[2]}+${c[4]}+${a}\times(${c[1]}+${c[3]})$`], correction: T`$S=${S}\equiv${k}\ [10]$ : la clé est ${k}.` },
+      { consigne: T`Avec $a=2$, on se trompe sur $c_2$ : on écrit 8 au lieu de 3. L'erreur est-elle détectée ?`, cap: "congruences", attendu: ouiNon(false, T`$S$ change de $2\times5=10\equiv0\ [10]$ : la clé ne change pas.`), indices: [T`De combien $S$ change-t-il, modulo 10 ?`], correction: T`$S'-S=2\times(8-3)=10\equiv0\ [10]$ : même clé, l'erreur passe inaperçue.` },
+      { consigne: T`On intervertit $c_3$ et $c_4$. De combien change $S$ ?`, cap: "congruences", attendu: qcm(r, T`$S'-S=(a-1)(c_3-c_4)$`, [[T`$S'-S=a\,(c_3-c_4)$`, T`$c_3$ passe avec le coefficient $a$, et $c_4$ avec le coefficient 1.`], [T`$S'-S=0$`, "Les coefficients de c₃ et c₄ ne sont pas les mêmes."]]), indices: [T`$S'=c_1+c_4+c_5+a(c_2+c_3)$`], correction: T`$S'-S=c_4+ac_3-c_3-ac_4=(a-1)(c_3-c_4)$` },
+      { consigne: T`Avec $a=${a}$, intervertir $c_3=${c3}$ et $c_4=${c3 + 5}$ est-il détecté ?`, cap: "congruences", attendu: ouiNon(false, T`$(${a}-1)\times(${c3}-${c3 + 5})=${(a - 1) * -5}\equiv0\ [10]$.`), indices: [T`Calcule $(a-1)(c_3-c_4)$ modulo 10.`], correction: T`$${a - 1}\times(-5)=${(a - 1) * -5}$, multiple de 10 : la clé ne change pas.` },
+      { consigne: T`Pour quelles valeurs de $a$ (de 1 à 9) toute interversion de deux chiffres différents $c_3$ et $c_4$ est-elle détectée ?`, cap: "pgcd-bezout", attendu: qcm(r, "2, 4 et 8", [["3, 7 et 9", "Pour a = 3, (a − 1) × 5 = 10 : non détecté."], ["toutes sauf 1", "Il faut que a − 1 soit premier avec 10."]]), indices: [T`$(a-1)(c_3-c_4)\not\equiv0\ [10]$ pour tout $c_3-c_4$ non nul : il faut $\mathrm{PGCD}(a-1\,;10)=1$.`], correction: T`$a-1$ doit être premier avec 10 : $a-1\in\{1\,;3\,;7\}$ (avec $a\leqslant9$), donc $a\in\{2\,;4\,;8\}$.` }
+    ]
+  };
+});
+
+/* 73. Un chiffrement affine modulo 26 */
+pbT("x-affine", "Un chiffrement affine", ["texp"], "Congruences, inverse modulo 26", ["congruences", "pgcd-bezout"], r => {
+  const [a, ai] = r.choix([[3, 9], [5, 21], [7, 15], [9, 3], [11, 19]]), b = r.ent(1, 25), L = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const n1 = r.ent(0, 25), m1 = (a * n1 + b) % 26, n2 = r.ent(0, 25), m2 = (a * n2 + b) % 26;
+  const autres = (bon, k) => r.melange([...L].filter(x => x !== bon)).slice(0, k);
+  const [f1, f2] = autres(L[m1], 2), [g1, g2] = autres(L[n2], 2);
+  return {
+    contexte: T`On numérote les lettres de A = 0 à Z = 25. Pour coder une lettre de rang $n$, on calcule le reste $m$ de $${a}n+${b}$ dans la division par 26 : la lettre codée est celle de rang $m$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Comment se code la lettre ${L[n1]} ?`, cap: "congruences", attendu: qcm(r, L[m1], [[f1, `${L[n1]} a le rang ${n1} : calcule ${a} × ${n1} + ${b} modulo 26.`], [f2, `${L[n1]} a le rang ${n1} : calcule ${a} × ${n1} + ${b} modulo 26.`]]), indices: [T`$${a}\times${n1}+${b}=${a * n1 + b}$`], correction: T`$${a * n1 + b}\equiv${m1}\ [26]$ : ${L[n1]} se code ${L[m1]}.` },
+      { consigne: T`Quel entier $u$ entre 0 et 25 vérifie $${a}u\equiv1\ [26]$ ?`, cap: "pgcd-bezout", attendu: N(String(ai), "fini", [er(String(26 - ai), T`Vérifie : $${a}\times${26 - ai}=${a * (26 - ai)}\equiv-1$.`)]), indices: [T`Teste les multiples de ${a}, ou cherche une relation de Bézout $${a}u+26v=1$.`], correction: T`$${a}\times${ai}=${a * ai}=${Math.floor(a * ai / 26)}\times26+1$ : $u=${ai}$.` },
+      { consigne: "Alors, pour décoder une lettre de rang m, on calcule n :", cap: "congruences", attendu: qcm(r, T`$n\equiv${ai}(m-${b})\ [26]$`, [[T`$n\equiv${ai}m-${b}\ [26]$`, T`Il faut d'abord retirer ${b}, puis multiplier par l'inverse.`], [T`$n\equiv${a}(m-${b})\ [26]$`, T`On multiplie par l'inverse de ${a}, pas par ${a}.`]]), indices: [T`$m\equiv${a}n+${b}\iff${a}n\equiv m-${b}$, puis multiplie par ${ai}.`], correction: T`$${a}n\equiv m-${b}\iff n\equiv${ai}(m-${b})\ [26]$` },
+      { consigne: T`Décode la lettre ${L[m2]}.`, cap: "congruences", attendu: qcm(r, L[n2], [[g1, "Applique la formule de décodage avec m = " + m2 + "."], [g2, "Applique la formule de décodage avec m = " + m2 + "."]]), indices: [T`$${ai}\times(${m2}-${b})$ modulo 26.`], correction: T`$${ai}\times(${m2 - b})=${ai * (m2 - b)}\equiv${n2}\ [26]$ : c'est ${L[n2]}.` },
+      { consigne: "Pourquoi ne pourrait-on pas utiliser 13 à la place de " + a + " ?", cap: "pgcd-bezout", attendu: qcm(r, "13 n'est pas premier avec 26 : deux lettres différentes auraient le même code", [["13 est un nombre premier", `${a === 3 || a === 5 || a === 7 || a === 11 ? a + " est premier aussi" : "Le caractère premier de 13 n'est pas en cause"} : c'est le PGCD avec 26 qui compte.`], ["le calcul serait trop long", "La raison est arithmétique."]]), indices: [T`$13\times0$ et $13\times2$ modulo 26 ?`], correction: T`$13\times2=26\equiv0=13\times0$ : A et C auraient le même code. Le codage est inversible si et seulement si $\mathrm{PGCD}(a\,;26)=1$.` }
+    ]
+  };
+});
+
+/* 74. Des lignes de transmission : diagonalisation et seuil */
+pbT("x-transmission", "Un signal qui traverse des relais", ["texp"], "Matrices, diagonalisation, chaînes de Markov", ["matrices", "markov"], r => {
+  const [p, pT, rT] = r.choix([[.98, T`0{,}98`, T`0{,}96`], [.99, T`0{,}99`, T`0{,}98`], [.95, T`0{,}95`, T`0{,}9`]]), rr = 2 * p - 1, q2 = 2 * p * (1 - p);
+  const nM = Math.floor(Math.log(.5) / Math.log(rr));
+  return {
+    contexte: T`Un bit (0 ou 1) traverse une suite de relais. Chaque relais le transmet correctement avec la probabilité $p=${pT}$ et l'inverse sinon. On modélise par la matrice $A=${texMatrice(`${texDec(Q(Math.round(p * 100), 100))};${texDec(Q(Math.round((1 - p) * 100), 100))};${texDec(Q(Math.round((1 - p) * 100), 100))};${texDec(Q(Math.round(p * 100), 100))}`, 2)}$. On pose $P=\begin{pmatrix}1&1\\1&-1\end{pmatrix}$ et on admet que $A=PDP^{-1}$ avec $D=\begin{pmatrix}1&0\\0&${rT}\end{pmatrix}$. On note $q_n$ la probabilité que le bit soit faux après $n$ relais : on admet que $q_n=\dfrac{1-${rT}^n}{2}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $P^{-1}$.`, cap: "matrices", attendu: NU("0,5;0,5;0,5;-0,5", [er("1;1;1;-1", T`$P^2=2I$, donc $P^{-1}=\frac12P$.`)], { matrice: 2, prefixe: "P^{-1}=" }), indices: [T`Calcule $P^2$.`], correction: T`$P^2=2I$, donc $P^{-1}=\frac12P=${texMatrice("0,5;0,5;0,5;-0,5", 2)}$` },
+      { consigne: T`Vérifie le second coefficient de $D$ : que vaut $2p-1$ ?`, cap: "matrices", attendu: N(rT), indices: [T`$2\times${pT}-1$`], correction: T`$2\times${pT}-1=${rT}$` },
+      { consigne: T`Calcule $q_2$, la probabilité d'erreur après deux relais.`, cap: "markov", attendu: N(texDec(Q(Math.round(q2 * 10000), 10000)), "fini", [er(texDec(Q(Math.round((1 - p) * 100), 100)), "Ça, c'est pour un seul relais.")]), indices: [T`$q_2=\frac{1-${rT}^2}{2}$ ; ou : une seule des deux transmissions est fausse.`], correction: T`$q_2=2p(1-p)=${texDec(Q(Math.round(q2 * 10000), 10000))}$` },
+      { consigne: T`Quelle est la limite de $q_n$ ?`, cap: "markov", attendu: LIM(T`0{,}5`, [er("1", T`$${rT}^n\to0$, donc $q_n\to\frac12$.`)]), indices: [T`$0<${rT}<1$`], correction: T`$q_n\to\frac12$ : après beaucoup de relais, le bit reçu est tiré à pile ou face.` },
+      { consigne: T`Combien de relais au maximum pour que la probabilité d'erreur reste inférieure ou égale à $0{,}25$ ?`, cap: "markov", attendu: N(String(nM), "fini", [er(String(nM + 1), "Arrondis au-dessous : n doit rester inférieur à la valeur trouvée.")]), indices: [T`$q_n\leqslant0{,}25\iff${rT}^n\geqslant0{,}5\iff n\leqslant\frac{\ln0{,}5}{\ln${rT}}$`], correction: T`$\frac{\ln0{,}5}{\ln${rT}}\approx${arr(Math.log(.5) / Math.log(rr), 2)}$ : au plus $${nM}$ relais.` }
+    ]
+  };
+});
+
+/* 75. Complémentaires : la loi de Benford */
+pbT("c-benford", "La loi du premier chiffre", ["tcomp"], "Logarithme, loi de probabilité discrète", ["logarithme", "loi-binomiale"], r => {
+  const k = r.choix([2, 3, 4]), c9 = Math.log(10 / 9) / Math.LN10;
+  return {
+    contexte: T`Dans beaucoup de tableaux de données (populations des communes, montants de factures…), le premier chiffre $X$ d'un nombre suit la loi de Benford : pour $c$ de 1 à 9, $P(X=c)=\dfrac{\ln\left(1+\frac{1}{c}\right)}{\ln 10}$.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $P(X=1)$, valeur exacte.`, cap: "logarithme", attendu: RE(T`\frac{\ln(2)}{\ln(10)}`, [er(T`\frac{1}{9}`, "La loi n'est pas uniforme : c'est tout son intérêt.")]), indices: [T`$1+\frac11=2$`], correction: T`$P(X=1)=\frac{\ln 2}{\ln10}\approx${arr(Math.LN2 / Math.LN10, 3)}$ : environ 30 % des nombres commencent par 1, bien plus que $\frac19$.` },
+      { consigne: T`Calcule $P(X=9)$, arrondie au millième.`, cap: "logarithme", attendu: N(arr(c9, 3)), indices: [T`$1+\frac19=\frac{10}{9}$`], correction: T`$P(X=9)=\frac{\ln\frac{10}{9}}{\ln10}\approx${arr(c9, 3)}$` },
+      { consigne: T`Montre que $P(X\leqslant${k})$ se simplifie : quelle est sa valeur exacte ?`, cap: "logarithme", attendu: RE(T`\frac{\ln(${k + 1})}{\ln(10)}`), indices: [T`$\ln\left(1+\frac1c\right)=\ln(c+1)-\ln c$ : les termes se télescopent.`], correction: T`$\frac{(\ln2-\ln1)+${[...Array(k - 1)].map((_, i) => `(\\ln${i + 3}-\\ln${i + 2})`).join("+")}}{\ln10}=\frac{\ln ${k + 1}}{\ln10}$` },
+      { consigne: "La somme des neuf probabilités vaut-elle bien 1 ?", cap: "logarithme", attendu: ouiNon(true, T`Par télescopage, la somme vaut $\frac{\ln10-\ln1}{\ln10}=1$.`), indices: ["Même télescopage, jusqu'à c = 9."], correction: T`$\sum_{c=1}^{9}P(X=c)=\frac{\ln10-\ln1}{\ln10}=1$ : c'est bien une loi de probabilité.` },
+      { consigne: T`Affirmation : « $P(X\geqslant5)=P(X=1)$. »`, cap: "logarithme", attendu: vraiFaux(true, T`$P(X\geqslant5)=\frac{\ln10-\ln5}{\ln10}=\frac{\ln2}{\ln10}$.`), indices: [T`$P(X\geqslant5)=1-P(X\leqslant4)$, puis $\ln10-\ln5=\ln2$.`], correction: T`$P(X\geqslant5)=\frac{\ln10-\ln5}{\ln10}=\frac{\ln2}{\ln10}=P(X=1)$ : il y a autant de nombres commençant par 1 que par 5, 6, 7, 8 ou 9 réunis.` }
+    ]
+  };
+});
+
+/* 76. Complémentaires : aire entre deux courbes */
+pbT("c-motif", "Un motif décoratif", ["tcomp"], "Exponentielle, convexité, primitive, aire", ["derivee-composee", "convexite", "primitives", "integrales"], r => {
+  const k = r.choix([3, 4]), aire = k === 3 ? T`\frac{e^{3}-7}{9}` : T`\frac{3e^{4}-31}{48}`, aireV = (Math.exp(k) - 1 - k) / (k * k) - 1 / 3;
+  return {
+    contexte: T`Un motif est délimité, sur $[0\,;1]$, par les courbes de $f(x)=(1-x)e^{${k}x}$ et de $g(x)=(1-x)^2$ ; la courbe de $f$ est au-dessus de celle de $g$. Unité : le décimètre.`,
+    aide: "",
+    questions: [
+      { consigne: T`Calcule $f'(x)$.`, cap: "derivee-composee", attendu: FN(T`(${texPoly({ 1: -k, 0: k - 1 })})e^{${k}x}`, [er(T`-e^{${k}x}`, "Dérivée d'un produit : (uv)' = u'v + uv'.")], { prefixe: "f'(x)=", points: [0, .5, 1, 2] }), indices: [T`$u=1-x$, $v=e^{${k}x}$, $v'=${k}e^{${k}x}$.`], correction: T`$f'(x)=-e^{${k}x}+${k}(1-x)e^{${k}x}=(${texPoly({ 1: -k, 0: k - 1 })})e^{${k}x}$` },
+      { consigne: T`On admet que $f''(x)=${k}(${texPoly({ 1: -k, 0: k - 2 })})e^{${k}x}$. Quelle est l'abscisse du point d'inflexion ?`, cap: "convexite", attendu: N(texQ(Q(k - 2, k)), "fini", [er(texQ(Q(k - 1, k)), "Ça, c'est où f' s'annule (le maximum).")]), indices: [T`$f''$ change de signe quand $${texPoly({ 1: -k, 0: k - 2 })}=0$.`], correction: T`$x=${texQ(Q(k - 2, k))}$ : $f$ est convexe avant, concave après.` },
+      { consigne: "Une primitive de f est :", cap: "primitives", attendu: qcm(r, T`$F(x)=\frac{${k + 1}-${k}x}{${k * k}}e^{${k}x}$`, [[T`$F(x)=\frac{1-x}{${k}}e^{${k}x}$`, "Dérive : il manque un terme."], [T`$F(x)=\frac{${k + 1}-${k}x}{${k}}e^{${k}x}$`, T`Dérive : le dénominateur doit être $${k}^2$.`]]), indices: ["Dérive chaque proposition."], correction: T`$F'(x)=\frac{-${k}}{${k * k}}e^{${k}x}+\frac{${k + 1}-${k}x}{${k}}e^{${k}x}=\frac{-1+${k + 1}-${k}x}{${k}}e^{${k}x}=(1-x)e^{${k}x}$` },
+      { consigne: T`Calcule $\displaystyle\int_0^1 f(x)\,dx$, valeur exacte.`, cap: "integrales", attendu: RE(T`\frac{e^{${k}}-${k + 1}}{${k * k}}`, [er(T`\frac{e^{${k}}}{${k * k}}`, T`$F(0)=\frac{${k + 1}}{${k * k}}$ n'est pas nul.`)]), indices: [T`$F(1)-F(0)$ avec $F(1)=\frac{1}{${k * k}}e^{${k}}$.`], correction: T`$F(1)-F(0)=\frac{e^{${k}}}{${k * k}}-\frac{${k + 1}}{${k * k}}=\frac{e^{${k}}-${k + 1}}{${k * k}}$` },
+      { consigne: T`Calcule l'aire du motif, en dm², valeur exacte.`, cap: "integrales", attendu: RE(aire, [er(T`\frac{e^{${k}}-${k + 1}}{${k * k}}`, T`Retire l'intégrale de $g$, qui vaut $\frac13$.`)]), indices: [T`Aire $=\int_0^1(f-g)$ et $\int_0^1(1-x)^2dx=\frac13$.`], correction: T`$\frac{e^{${k}}-${k + 1}}{${k * k}}-\frac13=${aire}\approx${arr(aireV, 2)}$ dm².` }
+    ]
+  };
+});
+
+Object.entries({ "x-degre4": "complexes", "x-cle": "arithmetique", "x-affine": "arithmetique", "x-transmission": "matrices", "c-benford": "probas", "c-motif": "fonctions" })
+  .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
