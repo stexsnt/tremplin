@@ -24,7 +24,7 @@ function reperesCap(c) {
       <div><dt>Objectif</dt><dd>${OBJECTIFS[c.id] ? OBJECTIFS[c.id].charAt(0).toUpperCase() + OBJECTIFS[c.id].slice(1) + "." : c.titre}</dd></div>
       <div><dt>Durée indicative</dt><dd>${dureeCap(c)} min environ, fiche et exercice guidé compris</dd></div>
       ${pre.length ? `<div><dt>Prérequis</dt><dd>${pre.map(lien).join(" · ")}</dd></div>` : ""}
-      ${bac.length ? `<div class="rep-bac"><dt>Exercices de bac</dt><dd>${bac.slice(0, 4).map(lienBac).join(" · ")}${bac.length > 4 ? `<details class="bac-plus"><summary>et ${bac.length - 4} autre${bac.length > 5 ? "s" : ""}</summary>${bac.slice(4).map(lienBac).join(" · ")}</details>` : ""}</dd></div>` : ""}
+      ${bac.length ? `<div class="rep-bac"><dt>Exercices de bac</dt><dd>${bac.slice(0, 4).map(lienBac).join(" · ")}${bac.length > 4 ? `<details class="bac-plus"><summary>et ${bac.length - 4} autre${bac.length > 5 ? "s" : ""}</summary>${bac.slice(4).map(lienBac).join(" · ")}</details>` : ""}<a class="bac-papier" href="#/bacpapier/${c.id}">🖨 Version papier, avec corrigé</a></dd></div>` : ""}
       ${dv ? `<div class="rep-devoir"><dt>Devoir</dt><dd><a href="#/devoir/${dv.id}">${esc(dv.t)}</a>, pour le ${dateFr(dv.d)}</dd></div>` : ""}
     </dl>
     ${faibles.length && !(niveau(c.id) >= 3) ? `<p class="conseil-pre"><strong>Conseil :</strong> revois d'abord ${faibles.map(id => `<a href="#/cap/${id}">${capParId(id).titre.toLowerCase()}</a>`).join(" et ")} : cette capacité s'appuie dessus.</p>` : ""}`;

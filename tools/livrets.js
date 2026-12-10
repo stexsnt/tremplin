@@ -402,7 +402,7 @@ const utiliser = (titre, carte, doms) => String.raw`\chapitre[Tremplin est un si
 \begin{center}\def\reperesEcran{\repereEn{.052}{.669}{1}\repereEn{.663}{.822}{2}\repereEn{.052}{.57}{3}\repereEn{.052}{.409}{4}\repereEn{.052}{.324}{5}\repereEn{.631}{.324}{6}}\ecran[.97\linewidth]{capacite.png}\end{center}
 \begin{tabularx}{\linewidth}{@{}c@{\hspace{7pt}}X@{\hspace{12pt}}c@{\hspace{7pt}}X@{}}
 \repere{1} & Ce que dit le \textbf{programme officiel}. & \repere{2} & Ton \textbf{niveau} : cinq cases et une pastille.\\[3pt]
-\repere{3} & L'\textbf{objectif}, la durée, les \textbf{prérequis} avec ton niveau et les \textbf{exercices de bac} qui travaillent la capacité. & \repere{4} & Les \textbf{trois onglets}, dans l'ordre.\\[3pt]
+\repere{3} & L'\textbf{objectif}, la durée, les \textbf{prérequis} avec ton niveau et les \textbf{exercices de bac} qui travaillent la capacité, et leur version papier. & \repere{4} & Les \textbf{trois onglets}, dans l'ordre.\\[3pt]
 \repere{5} & \textbf{L'essentiel} et \textbf{la méthode}. & \repere{6} & \textbf{Le piège} : l'erreur la plus fréquente.\\
 \end{tabularx}
 \par\medskip
@@ -435,7 +435,7 @@ Une réponse juste mais mal présentée (fraction non simplifiée, expression pa
 \begin{itemize}
 \item \textbf{Séance} : les révisions du jour et les capacités en cours, rassemblées pour toi. Quelques minutes suffisent.
 \item \textbf{Flash} : 10 questions sur les automatismes de seconde, corrigées aussitôt, sur un thème au choix ou tout mélangé. Chaque question manquée est rappelée à la fin avec sa réponse. Essaie de battre ton record.
-\item \textbf{Bac} : en première, les deux parties de l'épreuve anticipée de mathématiques, sans calculatrice. \textbf{Automatismes} (6 points) : des sujets blancs de questions à réponses courtes, avec ou sans chronomètre, corrigés à la fin. \textbf{Exercices} (14 points) : des exercices à plusieurs questions qui s'enchaînent, à faire question par question avec indices et corrections, ou en sujet blanc de deux ou trois exercices noté sur 14. En terminale, des exercices de 5 points, calculatrice autorisée, en demi-sujets ou en sujets complets de quatre exercices. Ces exercices sont écrits d'après les sujets de bac (spécialité de 2021 à 2026 ; pour les options, sujets de S et d'ES de 2017 à 2019, adaptés aux programmes actuels) ; la page de chaque capacité indique ceux qui la travaillent.
+\item \textbf{Bac} : en première, les deux parties de l'épreuve anticipée de mathématiques, sans calculatrice. \textbf{Automatismes} (6 points) : des sujets blancs de questions à réponses courtes, avec ou sans chronomètre, corrigés à la fin. \textbf{Exercices} (14 points) : des exercices à plusieurs questions qui s'enchaînent, à faire question par question avec indices et corrections, ou en sujet blanc de deux ou trois exercices noté sur 14. En terminale, des exercices de 5 points, calculatrice autorisée, en demi-sujets ou en sujets complets de quatre exercices. Ces exercices sont écrits d'après les sujets de bac (spécialité de 2021 à 2026 ; pour les options, sujets de S et d'ES de 2017 à 2019, adaptés aux programmes actuels) ; la page de chaque capacité indique ceux qui la travaillent et en propose une version papier.
 \end{itemize}
 \begin{center}\begin{minipage}{\linewidth}\centering\ecran[.8\linewidth]{epreuve2.png}\par\vspace{3pt}{\small\color{encre2}Un sujet blanc de deuxième partie : comme en 2026, deux ou trois exercices pour 14 points (ici 5 + 5 + 4), avec un chronomètre.}\end{minipage}\end{center}
 \section{Les devoirs de ton professeur}
@@ -472,7 +472,7 @@ L'onglet \textbf{Flash} couvre toute la liste « Automatismes » du programme de
 \item \textbf{En début de chapitre ou d'année} : le test de positionnement d'un domaine (10 minutes environ) donne une carte de la classe.
 \item \textbf{En accompagnement personnalisé} : les \textbf{groupes de besoin} de l'espace professeur indiquent, pour chaque capacité, les élèves à faire travailler ; chacun suit l'onglet Comprendre puis Pas à pas, sur téléphone ou en salle informatique.
 \item \textbf{En rituel} : une série Flash (5 à 10 minutes) sur un bloc du programme d'automatismes, ou un sujet blanc d'automatismes.
-\item \textbf{Sur papier} : l'onglet Bac propose une \textbf{version papier} des deux parties : 1 à 4 sujets différents (A, B, C, D) et leurs corrigés, prêts à imprimer, grilles foncées pour la photocopie ; en deuxième partie, des lignes pour rédiger.
+\item \textbf{Sur papier} : l'onglet Bac propose une \textbf{version papier} des deux parties : 1 à 4 sujets différents (A, B, C, D) et leurs corrigés, prêts à imprimer, grilles foncées pour la photocopie ; en deuxième partie, des lignes pour rédiger. Depuis la page d'une capacité, une \textbf{feuille d'exercices de bac} qui la travaillent (première ou terminale, 1 à 4 exercices, questions de la capacité repérées par un losange), avec son corrigé : utile pour un groupe de besoin.
 \end{itemize}
 \section{L'espace professeur}
 Lien « Espace professeur » en bas du site. Les élèves vous envoient leur code (préfixe \texttt{TRE1}) ; vous collez tous les codes reçus, toutes classes mélangées : ils se rangent seuls.

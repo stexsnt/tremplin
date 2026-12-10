@@ -977,3 +977,10 @@ label.eteint { opacity: .4; }
 .gen-rem .question { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 .gen-rem .gen-question { min-width: 0; }
 .gen-rem .q-actions { margin-top: .5rem; }
+/* Version papier des exercices de bac d'une capacité */
+.rep-bac .bac-papier { display: inline-block; margin-top: .35rem; font-weight: 700; }
+.barre-papier label { display: inline-flex; align-items: center; gap: .35rem; font-size: .92rem; }
+.barre-papier select { font: inherit; padding: .25rem .4rem; border-radius: 8px; border: 1.5px solid var(--trait); background: var(--carte); color: var(--encre); }
+.feuille .q-cap { color: #C4471A; font-size: .85em; }
+.feuille .titre-exo { margin: -.3rem 0 .4rem; font-style: italic; color: #444; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

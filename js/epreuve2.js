@@ -171,3 +171,37 @@ function papier2(z, ex, prof, n, avecCorrige, nb = ex.nb) {
   $("#retirer", z).onclick = () => papier2(z, ex, prof, n, avecCorrige, nb);
   window.scrollTo(0, 0);
 }
+
+/* ---------- Version papier des exercices de bac d'une capacité (#/bacpapier/<id>) ----------
+   Les exercices de bac qui travaillent la capacité (exercicesBac), aux nombres tirés au hasard :
+   énoncés avec lignes pour rédiger, questions de la capacité repérées par un losange, puis le corrigé. */
+V.bacpapier = (z, id, reglage) => {
+  const c = capParId(id);
+  if (!c) { location.hash = "#/carte"; return; }
+  const tous = exercicesBac(id);
+  if (!tous.length) { z.innerHTML = `<div class="etroit"><h1>Pas d'exercice de bac</h1><p>Aucun exercice de bac ne travaille encore « ${c.titre} ».</p><p><a class="btn" href="#/cap/${id}">Retour à la capacité</a></p></div>`; return; }
+  const ex1 = tous.filter(p => examenDe(p) === EXAMENS.premiere), exT = tous.filter(p => examenDe(p) === EXAMENS.terminale);
+  const R = Object.assign({ classe: exT.length && (!ex1.length || CLASSE_DE(niveauCourant()) === "Terminale") ? "terminale" : ex1.length ? "premiere" : "terminale", nb: 3, corrige: true }, reglage || {});
+  const r = Alea(graine()), cle = p => p.caps.includes(id) ? 0 : 1;
+  const liste = r.melange(R.classe === "terminale" ? exT : R.classe === "premiere" ? ex1 : tous).sort((a, b) => cle(a) - cle(b)).slice(0, R.nb), tirs = liste.map(p => ({ p, g: p.gen(r) })), TOT = tirs.reduce((t, x) => t + x.p.points, 0);
+  const marque = q => q.cap === id ? `<span class="q-cap" title="Question qui travaille la capacité">◆</span> ` : "";
+  const exo = ({ p, g }, e, corr) => { const ex = examenDe(p); return `<section class="exo-papier"><h2>Exercice ${e + 1} <small>(${p.points} points · ${ex === EXAMENS.terminale ? "terminale" : "1<sup>re</sup>"} · calculatrice ${ex.calc ? "autorisée" : "interdite"})</small></h2>${corr ? `<p class="titre-exo">${p.titre}</p>` : `<div class="contexte-papier">${rendre(g.contexte)}</div>${g.aide ? `<p class="aide-calcul"><strong>Aide au calcul</strong> ${rendre(g.aide)}</p>` : ""}`}
+    <ol class="questions-papier">${g.questions.map(q => corr ? `<li><p class="rep-attendue">${marque(q)}<strong>Réponse :</strong> ${texReponse(q.attendu)}</p><div class="detail">${rendre(q.correction || "")}</div></li>`
+      : `<li><div class="enonce">${marque(q)}${rendre(q.consigne)}</div>${q.attendu.type === "qcm" ? `<p class="choix-papier">${q.attendu.choix.map(ch => `<span>☐ ${rendre(ch)}</span>`).join("")}</p>` : ""}<div class="lignes-redac" aria-hidden="true"><span></span><span></span>${q.attendu.type === "qcm" ? "" : "<span></span>"}</div></li>`).join("")}</ol></section>`; };
+  const tete = corr => `<header class="tete-feuille"><p class="titre-feuille">Tremplin · Exercices de bac${corr ? " · Corrigé" : ""}</p>
+    <p><strong>Capacité : ${c.titre}</strong> · ${pluriel(tirs.length, "exercice")} · ${TOT} points</p>
+    ${corr ? "" : `<p class="identite">Nom : <span></span> Prénom : <span></span> Classe : <span class="court"></span></p>`}</header>`;
+  const opt = (v, t, n) => n ? `<option value="${v}" ${R.classe === v ? "selected" : ""}>${t} (${n})</option>` : "";
+  z.innerHTML = `<div class="barre-papier">
+      <label>Exercices de <select id="bp-classe">${opt("premiere", "première", ex1.length)}${opt("terminale", "terminale", exT.length)}${ex1.length && exT.length ? opt("tous", "première et terminale", tous.length) : ""}</select></label>
+      <label>Nombre <select id="bp-nb">${[1, 2, 3, 4].map(k => `<option ${R.nb === k ? "selected" : ""}>${k}</option>`).join("")}</select></label>
+      <label class="case"><input type="checkbox" id="bp-corr" ${R.corrige ? "checked" : ""}> avec le corrigé</label>
+      <button class="btn" id="imprimer">Imprimer</button><button class="btn secondaire" id="retirer">Nouveaux tirages</button><a class="btn lien" href="#/cap/${id}">Retour à la capacité</a>
+      <p class="muet">Chaque tirage choisit d'autres exercices (d'abord ceux centrés sur la capacité) et d'autres nombres. ◆ repère les questions qui travaillent « ${c.court || c.titre} ».</p></div>
+    <section class="feuille"><h1 class="sr-only">Exercices de bac : ${c.titre}</h1>${tete(false)}<p class="consigne-papier">Les exercices sont indépendants. Toute réponse doit être justifiée.</p>${tirs.map((x, e) => exo(x, e, false)).join("")}</section>
+    ${R.corrige ? `<section class="feuille corrige">${tete(true)}${tirs.map((x, e) => exo(x, e, true)).join("")}</section>` : ""}`;
+  const relire = () => V.bacpapier(z, id, { classe: $("#bp-classe", z).value, nb: +$("#bp-nb", z).value, corrige: $("#bp-corr", z).checked });
+  ["#bp-classe", "#bp-nb", "#bp-corr"].forEach(s => $(s, z).onchange = relire);
+  $("#retirer", z).onclick = relire;
+  $("#imprimer", z).onclick = () => window.print();
+};
