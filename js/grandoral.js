@@ -135,7 +135,43 @@ function goTimeline() {
   </div>`;
 }
 
-V.grandoral = z => {
+/* Section de l'accueil : déroulement, quatre entrées vers la page, vitrine « de la première idée à la problématique ». */
+const GO_ANCRES = { epreuve: "go-epreuve", problematique: "go-pb", expose: "go-expose", echange: "go-echange", preparation: "go-prep", travers: "go-travers", atelier: "go-atelier", entrainer: "go-entrainer" };
+function sectionGrandOral() {
+  const tuiles = [
+    ["epreuve", "Les règles 2027", "Deux questions, 20 minutes de préparation, 10 d'exposé, 10 d'échange, coefficient 8 : ce qui change cette année."],
+    ["problematique", "Construire ta problématique", "Une méthode en cinq étapes et six exemples, de la première idée à la question qui fonctionne."],
+    ["atelier", "Mon atelier", "Tes deux questions, des repères sur leur formulation, ton plan et une fiche à imprimer."],
+    ["entrainer", "S'entraîner", `Un chronomètre qui te dit où tu en es, ${GO_JURY.length} questions de jury, une auto-évaluation sur la grille.`]];
+  return `<section class="go-accueil" id="voie-go" aria-labelledby="titre-go">
+    <div class="t-tete"><p class="voie-sur">Terminale · Grand oral 2027</p><h2 id="titre-go">Préparer le Grand oral</h2><p>Vingt minutes pour défendre une idée avec ce que tu as appris. Cette année, le temps sur l'orientation disparaît : 10 minutes d'exposé, 10 minutes d'échange avec le jury. La méthode, les conseils, les travers à éviter et de quoi t'entraîner.</p></div>
+    <div class="go-acc-grille">
+      <div class="go-acc-g">${goTimeline()}
+        <div class="go-tuiles">${tuiles.map(([id, t, d]) => `<a class="go-tuile" href="#/grandoral/${id}"><strong>${t}</strong><span>${d}</span></a>`).join("")}</div>
+      </div>
+      <article class="go-vitrine" aria-live="polite">
+        <p class="voie-sur">De la première idée à la problématique</p>
+        <div class="go-vit-corps"></div>
+        <div class="actions"><button type="button" class="btn secondaire petit" id="go-vit-autre">Un autre exemple</button><span class="muet go-vit-n"></span></div>
+      </article>
+    </div>
+    <div class="actions"><a class="btn" href="#/grandoral">Préparer mon Grand oral</a><a class="btn secondaire" href="#/grandoral/atelier">Écrire mes deux questions</a></div>
+  </section>`;
+}
+function brancherGrandOral(z) {
+  const corps = z.querySelector(".go-vit-corps"); if (!corps) return;
+  let i = Math.floor(Math.random() * GO_EXEMPLES.length);
+  const montrer = () => {
+    const e = GO_EXEMPLES[i];
+    corps.innerHTML = `<p class="go-avant"><span>Première idée</span>${e.avant}</p><p class="go-defaut">${e.defaut}</p><p class="go-apres"><span>Problématique</span>${e.apres}</p><p class="go-notions"><strong>Notions :</strong> ${e.notions}</p>`;
+    z.querySelector(".go-vit-n").textContent = `${i + 1} / ${GO_EXEMPLES.length}`;
+    corps.classList.remove("gen-neuf"); void corps.offsetWidth; corps.classList.add("gen-neuf");
+  };
+  z.querySelector("#go-vit-autre").onclick = () => { i = (i + 1) % GO_EXEMPLES.length; montrer(); };
+  montrer();
+}
+
+V.grandoral = (z, partie) => {
   const g = chargerGO();
   z.innerHTML = `<div class="etroit go">
     ${typeof navBac === "function" ? navBac(4) : ""}
@@ -301,6 +337,7 @@ V.grandoral = z => {
 
   /* Navigation interne : des boutons, car le # de l'adresse sert déjà au routeur. */
   const doux = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  if (GO_ANCRES[partie]) requestAnimationFrame(() => { const s = document.getElementById(GO_ANCRES[partie]); if (s) { s.scrollIntoView({ block: "start" }); const h = s.querySelector("h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } } });
   z.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { const s = document.getElementById(b.dataset.go); s.scrollIntoView({ behavior: doux(), block: "start" }); const h = s.querySelector("h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } });
 
   /* Atelier */

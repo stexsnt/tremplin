@@ -121,8 +121,7 @@ function sectionTerminale() {
   }).join("");
   return cartes ? `<section class="terminale-accueil" id="voie-t" aria-labelledby="titre-t">
     <div class="t-tete"><p class="voie-sur">Terminale</p><h2 id="titre-t">Trois parcours, une préparation au bac</h2><p>Les capacités du nouveau programme de spécialité et des deux options, évaluées et retravaillées comme en seconde et en première, et des exercices de 5 points écrits d'après les sujets de bac, de 2019 à 2026.</p></div>
-    <div class="parc-grille">${cartes}</div>
-    <a class="go-lien" href="#/grandoral"><span class="go-lien-sur">Grand oral 2027</span><strong>Construire ta problématique, préparer tes 20 minutes</strong><span>Les nouvelles règles, la méthode, les travers à éviter, un atelier pour tes deux questions et un chronomètre.</span><span class="ex-go" aria-hidden="true">→</span></a></section>` : "";
+    <div class="parc-grille">${cartes}</div></section>` : "";
 }
 function brancherTerminale(z) {
   z.querySelectorAll("[data-parcours]").forEach(b => b.onclick = () => { S.niveau = b.dataset.parcours; sauver(); location.hash = "#/carte"; });
@@ -192,8 +191,8 @@ V.accueil = z => {
   <section class="hero">
     <div class="hero-texte">
       <h1>Reprendre pied<br>en maths.</h1>
-      <p>De la seconde à la terminale, deux chemins qui se rejoignent : combler ses lacunes capacité par capacité, et préparer le bac, l'épreuve anticipée de première comme l'épreuve écrite de terminale et ses options. Un générateur fabrique les exercices : de nouveaux nombres à chaque essai, une correction à chaque question.</p>
-      <div class="actions"><button type="button" class="btn grand" data-voie="voie-rem">Reprendre pied</button><button type="button" class="btn secondaire grand" data-voie="voie-bac">Préparer le bac</button><button type="button" class="btn secondaire grand" data-voie="voie-t">La terminale</button></div>
+      <p>De la seconde à la terminale, deux chemins qui se rejoignent : combler ses lacunes capacité par capacité, et préparer le bac, l'épreuve anticipée de première comme l'épreuve écrite de terminale et ses options, jusqu'au Grand oral. Un générateur fabrique les exercices : de nouveaux nombres à chaque essai, une correction à chaque question.</p>
+      <div class="actions"><button type="button" class="btn grand" data-voie="voie-rem">Reprendre pied</button><button type="button" class="btn secondaire grand" data-voie="voie-bac">Préparer le bac</button><button type="button" class="btn secondaire grand" data-voie="voie-t">La terminale</button><button type="button" class="btn secondaire grand" data-voie="voie-go">Le Grand oral</button></div>
     </div>
     <div class="hero-visuel">${logoSaut}</div>
   </section>
@@ -221,6 +220,7 @@ V.accueil = z => {
     </article>
   </section>
   ${sectionTerminale()}
+  ${typeof sectionGrandOral === "function" ? sectionGrandOral() : ""}
   <section class="domaines">
     <h2>Les domaines</h2>
     ${DOMAINES.map(carteDom).join("")}
@@ -230,6 +230,7 @@ V.accueil = z => {
   z.querySelectorAll("[data-voie]").forEach(b => b.onclick = () => { const c = document.getElementById(b.dataset.voie); c.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); (c.querySelector("a.btn") || c.querySelector("button.btn")).focus({ preventScroll: true }); });
   demoGenerateur(z);
   demoRemediation(z);
+  if (typeof brancherGrandOral === "function") brancherGrandOral(z);
   brancherTerminale(z);
 };
 
