@@ -12,7 +12,7 @@ const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-f
   "; return { CAPACITES, DOMAINES, FAMILLES, PROFILS, NIVEAUX_GENS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes, PROBLEMES };")();
 const { CAPACITES, DOMAINES, FAMILLES, PROFILS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes, PROBLEMES } = M;
 /* Page Grand oral : mêmes exemples, travers, questions du jury et grille que sur le site. */
-const GO = new Function("const V = { terminale() {} };" + src("grandoral.js") + "; return { GO_EXEMPLES, GO_TRANSVERSALES, GO_TRAVERS, GO_JURY, GO_GRILLE, GO_NIVEAUX, GO_CRITERES };")();
+const GO = new Function("const V = { terminale() {} };" + src("grandoral.js") + "; return { GO_FIL, GO_EXEMPLES, GO_TRANSVERSALES, GO_TRAVERS, GO_JURY, GO_GRILLE, GO_NIVEAUX, GO_CRITERES };")();
 const OUT = path.resolve(process.argv[2] || "livrets"), FIG = path.join(OUT, "figures");
 fs.mkdirSync(FIG, { recursive: true });
 const SITE = "https://stexsnt.github.io/tremplin/";
@@ -23,7 +23,7 @@ const UNI = [["−", "$-$"], ["⩾", "$\\geqslant$"], ["⩽", "$\\leqslant$"], [
   ["₁", "$_1$"], ["₃", "$_3$"], ["𝒞f", "$\\mathcal{C}_f$"], ["ℓ", "$\\ell$"], ["€", "\\texteuro{}"], ["\u202f", "\\,"], ["\u00a0", "~"], ["–", "--"], ["—", "---"], ["🎉", ""], ["🏆", ""], ["🔥", ""],
   ["ᵇ", "\\textsuperscript{b}"], ["ᵘ", "\\textsuperscript{u}"], ["ⁿ", "\\textsuperscript{n}"], ["ˣ", "\\textsuperscript{x}"], ["⁰", "\\textsuperscript{0}"], ["¹", "\\textsuperscript{1}"], ["⁴", "\\textsuperscript{4}"], ["⁵", "\\textsuperscript{5}"], ["⁶", "\\textsuperscript{6}"],
   ["₀", "$_0$"], ["₂", "$_2$"], ["ₐ", "$_a$"], ["ₙ₊₁", "$_{n+1}$"], ["ₙ", "$_n$"], ["′", "$'$"], ["θ", "$\\theta$"], ["λ", "$\\lambda$"], ["σ", "$\\sigma$"], ["μ", "$\\mu$"], ["δ", "$\\delta$"],
-  ["ℂ", "$\\mathbb{C}$"], ["ℝ", "$\\mathbb{R}$"], ["ℤ", "$\\mathbb{Z}$"], ["ℕ", "$\\mathbb{N}$"], ["↦", "$\\mapsto$"], ["⟺", "$\\iff$"], ["≡", "$\\equiv$"], ["√", "$\\surd$"], ["∫", "$\\int$"], ["∩", "$\\cap$"], ["∪", "$\\cup$"], ["∈", "$\\in$"], ["ᵃ", "\\textsuperscript{a}"], ["₅", "$_5$"], ["₆", "$_6$"]];
+  ["ℂ", "$\\mathbb{C}$"], ["ℝ", "$\\mathbb{R}$"], ["ℤ", "$\\mathbb{Z}$"], ["ℕ", "$\\mathbb{N}$"], ["↦", "$\\mapsto$"], ["⟺", "$\\iff$"], ["≡", "$\\equiv$"], ["√", "$\\surd$"], ["≈", "$\\approx$"], ["∫", "$\\int$"], ["∩", "$\\cap$"], ["∪", "$\\cup$"], ["∈", "$\\in$"], ["ᵃ", "\\textsuperscript{a}"], ["₅", "$_5$"], ["₆", "$_6$"]];
 function texte(t) {          // morceau de texte hors formule
   let s = String(t).replace(/\\/g, "\u0000").replace(/([%&#_])/g, "\\$1").replace(/\u0000/g, "\\textbackslash{}");
   s = s.replace(/<strong>(.*?)<\/strong>/g, "\\textbf{$1}").replace(/<em>(.*?)<\/em>/g, "\\emph{$1}").replace(/<sup>(.*?)<\/sup>/g, "\\textsuperscript{$1}").replace(/<code>(.*?)<\/code>/g, "\\texttt{$1}").replace(/<sub>(.*?)<\/sub>/g, "\\textsubscript{$1}").replace(/<[^>]+>/g, "");
@@ -588,6 +588,15 @@ ${grille}
 `;
 }
 
+/* Guide de l'enseignant : les questions du jury avec ce qu'il attend et un exemple de réponse. */
+function juryCorrige() {
+  const cats = [...new Set(GO.GO_JURY.map(([c]) => c))];
+  return String.raw`\chapitre[Les ${GO.GO_JURY.length} questions du tirage de la page Grand oral, avec, pour chacune, ce qu'attend le jury et un exemple de réponse. Sur le site, l'élève découvre ces éléments après avoir répondu à voix haute.]{Terminale \textperiodcentered{} Grand oral : réponses attendues}{Les questions du jury}
+Les exemples portent tous sur le même exposé, celui qui sert de modèle sur la page : \emph{${goT(GO.GO_FIL)}} L'élève garde la démarche et transpose à sa propre question.
+` + cats.map(c => `\\section{${goT(c)}}\n\\begin{enumerate}[leftmargin=*,itemsep=9pt]\n` + GO.GO_JURY.filter(([x]) => x === c).map(([, q, a, e]) =>
+    `\\item \\textbf{${goT(q)}}\\par\\nopagebreak\\vspace{2pt}${goT(a)}\\par\\nopagebreak\\vspace{3pt}{\\small\\color{encre2}\\textbf{Exemple de réponse.} ${goT(e)}\\par}`).join("\n") + "\n\\end{enumerate}\n").join("");
+}
+
 /* ---------- Écriture des trois documents ---------- */
 function livretEleve(niveau) {
   const doms = DOMAINES.filter(d => d.niveau === niveau), seconde = niveau === "Seconde";
@@ -632,6 +641,7 @@ function guideEnseignant() {
     t += ouvertureDomaine(d, DOMAINES.filter(e => e.niveau === d.niveau).indexOf(d) + 1);
     d.capacites.filter(id => !dejaVus.has(id) && dejaVus.add(id)).forEach(id => { const c = capParId(id); t += "\\needspace{0.42\\textheight}\\vspace{14pt}\n" + fiche(c) + erreursReperees(c) + exercicesPapier(c, 4, 1000 + c.num * 17, true); });
   });
+  t += juryCorrige();
   t += `\\chapitre[Les nombres indiquent combien de générateurs de questions relèvent de chaque liste d'automatismes.]{Annexe}{Les automatismes par famille}\n{\\renewcommand{\\arraystretch}{1.5}\\arrayrulecolor{sable}\\begin{tabularx}{\\linewidth}{@{}>{\\raggedright\\arraybackslash}p{3.6cm}>{\\raggedright\\arraybackslash}X@{\\hspace{10pt}}c@{\\hspace{10pt}}c@{}}
 \\footnotesize\\bfseries\\color{encre2}FAMILLE & \\footnotesize\\bfseries\\color{encre2}CONTENU & \\footnotesize\\bfseries\\color{encre2}SECONDE & \\footnotesize\\bfseries\\color{encre2}PREMIÈRE\\\\\\hline\n` +
     FAMILLES.map(f => `\\textbf{${texte(f.titre)}} & ${texte(f.resume)} & \\balle{${f.gens.filter(g => g.niv === 2).length}} & \\balle{${f.gens.filter(g => g.niv === 1).length}}\\\\\\hline`).join("\n") +

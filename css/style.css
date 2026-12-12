@@ -1204,3 +1204,17 @@ label.eteint { opacity: .4; }
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M0 63L13 55L28 81L53 0H60V5H58.5L33 100H28L7 62L2 66Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M0 63L13 55L28 81L53 0H60V5H58.5L33 100H28L7 62L2 66Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
 .illus .il-rad { text-decoration: overline; }
+/* Grand oral : ce qu'attend le jury (tirage et liste complète) */
+.go-rep { margin-top: .6rem; border-radius: 12px; border: 2px solid var(--trait); background: var(--fond); }
+.go-rep > summary, .go-toutes > summary { cursor: pointer; font-weight: 800; padding: .55rem .8rem; }
+.go-rep > div { padding: 0 .9rem .8rem; }
+.go-attendu { margin: 0 0 .5rem; }
+.go-exemple { margin: 0; padding: .55rem .75rem; border-left: 4px solid var(--bleu); border-radius: 0 10px 10px 0; background: var(--carte); line-height: 1.5; }
+.go-exemple > span { display: block; font: 800 .7rem var(--titre); text-transform: uppercase; letter-spacing: .08em; color: var(--bleu); margin-bottom: .15rem; }
+.go-toutes { margin: 1rem 0 0; border-radius: 16px; border: 2px solid var(--trait); background: var(--carte); }
+.go-toutes > :not(summary) { margin-left: 1rem; margin-right: 1rem; }
+.go-toutes > summary { padding: .8rem 1rem; }
+.go-toutes h4 { margin-top: 1.1rem; margin-bottom: .3rem; font-family: var(--titre); color: var(--bleu); }
+.go-toutes ol { padding-left: 1.3rem; margin-bottom: 1rem; }
+.go-toutes li { margin-bottom: .9rem; }
+.go-tq { font-weight: 700; margin: 0 0 .3rem; }
