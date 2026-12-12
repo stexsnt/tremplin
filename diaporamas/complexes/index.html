@@ -97,6 +97,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .frise b{font-family:var(--display);font-weight:400;font-style:italic;font-size:1.6em;line-height:1;color:var(--ink)}
 .frise span{font-size:.72em;color:var(--muted)}
 .src{font-size:.66em;color:var(--muted)}
+.rac{white-space:nowrap}.rac::before{content:"√";display:inline-block;transform:scaleY(1.08);transform-origin:50% 85%;margin-right:-.04em}
+.rac-sous{display:inline-block;line-height:1;border-top:.07em solid currentColor;padding:.02em .08em 0 .1em}
 a{color:inherit}
 #notes{background:var(--surface);border-top:1px solid var(--line);padding:.8em clamp(18px,6vw,112px);font-size:clamp(14px,1.25vw,18px);max-height:26vh;overflow-y:auto;color:var(--muted)}
 #notes[hidden]{display:none}
@@ -361,6 +363,7 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg
 var css=function(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();};
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function fr(x,d){return x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');}
+function rac(t){return String(t).replace(/√(−?\d+|−?[a-z](?![a-zà-ÿ]))/g,'<span class="rac"><span class="rac-sous">$1</span></span>');}
 function el(tag,attrs,html){var e=document.createElement(tag),k;for(k in attrs)e.setAttribute(k,attrs[k]);if(html!==undefined)e.innerHTML=html;return e;}
 function fit(canvas){
   var r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
@@ -470,7 +473,7 @@ var figures=[];
     c.stroke();
     point(c,X(4),Y(0),css('--im'),6);
     if(cb.checked){point(c,X(-2+Math.sqrt(3)),Y(0),css('--im'),6);point(c,X(-2-Math.sqrt(3)),Y(0),css('--im'),6);}
-    st.textContent=cb.checked?'Trois solutions réelles : 4, −2 + √3 ≈ −0,27 et −2 − √3 ≈ −3,73. Toutes passent par √−121 dans la formule.':'La courbe coupe l’axe en x = 4.';
+    st.innerHTML=rac(cb.checked?'Trois solutions réelles : 4, −2 + √3 ≈ −0,27 et −2 − √3 ≈ −3,73. Toutes passent par √−121 dans la formule.':'La courbe coupe l’axe en x = 4.');
   }
   cb.addEventListener('change',draw);figures.push(draw);
 })();
@@ -640,7 +643,7 @@ function show(i,fromHash){
   cur=Math.max(0,Math.min(slides.length-1,i));
   slides.forEach(function(s,k){s.classList.toggle('on',k===cur);s.setAttribute('aria-hidden',k===cur?'false':'true');});
   count.textContent=(cur+1)+' / '+slides.length;prog.value=cur+1;
-  notes.innerHTML='<b>À dire.</b> '+(slides[cur].dataset.note||'');
+  notes.innerHTML='<b>À dire.</b> '+rac(slides[cur].dataset.note||'');
   if(!fromHash){try{history.replaceState(null,'','#diapo-'+(cur+1));}catch(e){}}
   redraw();
 }

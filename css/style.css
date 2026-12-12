@@ -1195,3 +1195,9 @@ label.eteint { opacity: .4; }
 .go-vit-corps .go-avant span { color: var(--st-tr); text-decoration: none; display: inline-block; width: 100%; }
 .go-vit-corps .go-apres span { color: var(--st-ac); }
 .parc-diapo { font-size: .88rem; font-weight: 700; color: var(--bleu); }
+
+/* Racine carrée : barre horizontale au-dessus de tout le radicande, comme en France */
+.rac { white-space: nowrap; }
+.rac::before { content: "√"; display: inline-block; transform: scaleY(1.08); transform-origin: 50% 85%; font-style: normal; margin-right: -.04em; }
+.rac-sous { display: inline-block; line-height: 1; border-top: .07em solid currentColor; padding: .02em .08em 0 .1em; }
+.illus .il-rad { text-decoration: overline; }

@@ -21,7 +21,7 @@ const ILLUS = {
   statistiques: `<path class="il-axe" d="M10 80h100"/><rect class="il-encre" x="18" y="48" width="14" height="32" rx="3"/><rect class="il-accent" x="38" y="24" width="14" height="56" rx="3"/><rect class="il-pale" x="58" y="36" width="14" height="44" rx="3"/><rect class="il-encre" x="78" y="56" width="14" height="24" rx="3"/>
     <path class="il-trait" d="M14 12h26M72 12h32M14 6v12M104 6v12"/><rect class="il-boite" x="40" y="5" width="32" height="14" rx="3"/><path class="il-med" d="M54 5v14"/>`,
   nombres: `<path class="il-axe" d="M6 52h108"/><path class="il-trait" d="M16 46v12M104 46v12"/><rect class="il-accent" x="36" y="49" width="48" height="6" rx="3"/><path class="il-crochet" d="M42 38h-6v28h6M78 38h6v28h-6"/>
-    <circle class="il-encre" cx="55.9" cy="52" r="5.5"/><text class="il-txt" x="56" y="30" text-anchor="middle">√2</text><text class="il-txt il-petit" x="36" y="86" text-anchor="middle">1,4</text><text class="il-txt il-petit" x="84" y="86" text-anchor="middle">1,5</text>`,
+    <circle class="il-encre" cx="55.9" cy="52" r="5.5"/><text class="il-txt" x="56" y="30" text-anchor="middle">√<tspan class="il-rad">2</tspan></text><text class="il-txt il-petit" x="36" y="86" text-anchor="middle">1,4</text><text class="il-txt il-petit" x="84" y="86" text-anchor="middle">1,5</text>`,
   geometrie: `${grille([6, 18, 30, 42, 54, 66, 78, 90, 102, 114], [12, 24, 36, 48, 60, 72, 84], 6, 114, 6, 84)}
     <path class="il-pointille" d="M42 24H90M66 72L90 24"/>${fleche(18, 72, 42, 24, "")}${fleche(18, 72, 66, 72, "il-bleu")}${fleche(18, 72, 90, 24, "il-acc")}<circle class="il-encre" cx="18" cy="72" r="4.5"/>${nomVec(20, 40, "u")}${nomVec(44, 88, "v", "il-bleu")}`,
   suites: `<path class="il-axe" d="M10 82h102M14 86V6"/><path class="il-pointille" d="M${PTS_SUITE.map(p => p.join(" ")).join("L")}"/>${PTS_SUITE.map(([x, y], k) => `<circle class="${k === 5 ? "il-accent" : "il-encre"}" cx="${x}" cy="${y}" r="${k === 5 ? 6.5 : 4.5}"/>`).join("")}`,
@@ -313,3 +313,28 @@ V.capacites = z => {
   z.querySelector("#imprimer-index").onclick = () => window.print();
   dessiner();
 };
+
+
+/* ----- Racines carrées à la française dans le texte courant : le trait du radical couvre tout le radicande ----- */
+/* Les formules rendues par KaTeX ont déjà leur radical ; ici, seul le texte simple (« √2/2 », « √u », « √(−Δ) »). */
+const RE_RAC = /√(\(([^()]*)\)|[−-]?\d+(?:,\d+)?|[−-]?[A-Za-zΔ](?![A-Za-zÀ-ÿ]))/;
+function racinesFrancaises(racine) {
+  const vus = [], w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.includes("√") && !n.parentElement.closest("code, pre, textarea, script, style, svg, math-field, .katex, .ML__keyboard, .rac, [contenteditable]") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+  while (w.nextNode()) vus.push(w.currentNode);
+  vus.forEach(n => {
+    let t = n.nodeValue, m; const frag = document.createDocumentFragment();
+    while ((m = RE_RAC.exec(t))) {
+      if (m.index) frag.append(t.slice(0, m.index));
+      const r = document.createElement("span"), sous = document.createElement("span");
+      r.className = "rac"; sous.className = "rac-sous"; sous.textContent = m[2] !== undefined ? m[2] : m[1];
+      r.append(sous); frag.append(r); t = t.slice(m.index + m[0].length);
+    }
+    if (frag.childNodes.length) { if (t) frag.append(t); n.replaceWith(frag); }
+  });
+}
+if (typeof MutationObserver !== "undefined" && document.body) {
+  let prevu = false;
+  const passer = () => { prevu = false; racinesFrancaises(document.body); };
+  new MutationObserver(() => { if (!prevu) { prevu = true; requestAnimationFrame(passer); } }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  passer();
+}
