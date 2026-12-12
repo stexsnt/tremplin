@@ -1194,3 +1194,4 @@ label.eteint { opacity: .4; }
 .go-vit-corps span { display: block; font: 800 .7rem var(--titre); text-transform: uppercase; letter-spacing: .08em; margin-bottom: .1rem; }
 .go-vit-corps .go-avant span { color: var(--st-tr); text-decoration: none; display: inline-block; width: 100%; }
 .go-vit-corps .go-apres span { color: var(--st-ac); }
+.parc-diapo { font-size: .88rem; font-weight: 700; color: var(--bleu); }

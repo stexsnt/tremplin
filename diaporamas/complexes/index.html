@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Des nombres impossibles aux nombres complexes</title>
+<meta name="description" content="Diaporama interactif : l'émergence des nombres complexes, de Cardan et Bombelli à Euler, Argand, Gauss et Hamilton.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* Registre éditorial calme, comme les autres diaporamas du portail : serif fin pour les titres,
+   texte discret, fond papier, filets fins. Deux couleurs portent le sens partout :
+   bleu de Prusse = partie réelle, vermillon = partie imaginaire (et i). Teinte parchemin pour les énoncés clés. */
+:root{
+  --bg:#f4f2ec; --surface:#fbfaf6; --ink:#17181c; --muted:#6b6a66; --line:#dcd8cd; --grid:#e8e4da;
+  --re:#23406b; --im:#b0442b; --pop:#efe3c4; --on-pop:#17181c;
+  --ok:#1d6b4f; --no:#b3261e;
+  --display:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#111214; --surface:#1a1b1f; --ink:#eceae4; --muted:#a3a19b; --line:#2f3036; --grid:#25262b;
+    --re:#8fb4e8; --im:#f2967c; --pop:#2c2817; --on-pop:#efe3c4;
+    --ok:#7fd1ac; --no:#f08a80;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#111214; --surface:#1a1b1f; --ink:#eceae4; --muted:#a3a19b; --line:#2f3036; --grid:#25262b;
+  --re:#8fb4e8; --im:#f2967c; --pop:#2c2817; --on-pop:#efe3c4;
+  --ok:#7fd1ac; --no:#f08a80;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+.deck{position:relative;flex:1;min-height:0}
+.slide{position:absolute;inset:0;visibility:hidden;overflow-y:auto;
+  padding:clamp(18px,3.6vw,64px) clamp(18px,6vw,112px);
+  font-size:clamp(15px,min(1.6vw,2.75vh),26px);line-height:1.5;
+  display:flex;flex-direction:column;gap:.9em}
+.slide.on{visibility:visible}
+.eyebrow{font-size:.62em;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:500;display:flex;align-items:center;gap:.9em}
+.eyebrow::before{content:"";width:2.4em;height:1px;background:var(--muted)}
+h1,h2{font-family:var(--display);font-weight:400;line-height:1.02;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-size:5em}
+h2{font-size:2.6em}
+h1 em,h2 em{font-style:italic;color:var(--im)}
+h3{font-family:var(--body);font-weight:600;font-size:.8em;letter-spacing:.06em;text-transform:uppercase;margin:0}
+p,ul,ol{margin:0}
+ul,ol{padding-left:1.1em;display:flex;flex-direction:column;gap:.45em}
+ul li::marker{color:var(--muted)}
+.lead{font-size:1.2em;max-width:30em;color:var(--muted)}
+.muted{color:var(--muted)}
+.r{color:var(--re);font-weight:600}
+.i{color:var(--im);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:2.4em;align-items:center;flex:1;min-height:0}
+.col{display:flex;flex-direction:column;gap:.8em}
+.center{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1.1em}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.9em 1.1em}
+.card.re{border-top:2px solid var(--re)}
+.card.im{border-top:2px solid var(--im)}
+.box{background:var(--pop);color:var(--on-pop);border-radius:14px;padding:.8em 1.1em;font-weight:500}
+.quote{font-family:var(--display);font-style:italic;font-size:1.35em;line-height:1.25;border-left:2px solid var(--im);padding-left:.8em}
+.quote small{display:block;font-family:var(--body);font-style:normal;font-size:.5em;color:var(--muted);margin-top:.4em;letter-spacing:.02em}
+.math{font-size:1.05em;overflow-x:auto;padding:.2em 0;max-width:100%;min-width:0}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.col,.two>*{min-width:0}
+.fig{display:flex;flex-direction:column;gap:.5em;align-items:center}
+.fig canvas{display:block;width:min(100%,calc(42vh * 16 / 10));aspect-ratio:16/10;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.fig.carre canvas{width:min(100%,46vh);aspect-ratio:1}
+.ctl{display:flex;flex-wrap:wrap;gap:.5em 1.1em;align-items:center;justify-content:center;font-size:.72em;width:100%}
+.ctl label{display:flex;align-items:center;gap:.5em}
+.ctl input[type=range]{width:11em;accent-color:var(--ink)}
+.ctl input[type=checkbox]{accent-color:var(--ink);width:1.05em;height:1.05em}
+button{font:inherit;font-weight:500;color:var(--bg);background:var(--ink);border:1px solid var(--ink);border-radius:99em;padding:.3em 1.1em;cursor:pointer;transition:opacity .15s}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:hover{opacity:.82}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--im);outline-offset:3px}
+.status{font-size:.78em;min-height:2.6em;text-align:center;max-width:32em;color:var(--muted)}
+.read{font-size:.72em;font-variant-numeric:tabular-nums;display:grid;grid-template-columns:auto auto;gap:.2em 1.2em;justify-content:center;margin:0}
+.read dt{color:var(--muted)}
+.read dd{margin:0;font-weight:600;text-align:right;min-width:5em}
+.pill{display:inline-block;white-space:nowrap;font-family:var(--body);font-size:.7em;font-weight:600;letter-spacing:.02em;border-radius:99em;padding:.15em .9em;border:1px solid;vertical-align:middle}
+.pill.ok{color:var(--ok)} .pill.no{color:var(--no)}
+.big{font-family:var(--display);font-size:1.7em;line-height:1.2;font-variant-numeric:tabular-nums;text-align:center}
+.etapes{list-style:none;padding:0;display:flex;flex-direction:column;gap:.55em}
+.etapes li{display:none}
+.etapes li.vu{display:block}
+.answer{visibility:hidden}
+.answer.shown{visibility:inherit}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em}
+.frise{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.1em 1em;position:relative}
+.frise li{display:flex;flex-direction:column;gap:.25em;border-top:1px solid var(--line);padding-top:.5em;position:relative}
+.frise li::before{content:"";position:absolute;top:-5px;left:0;width:9px;height:9px;border-radius:50%;background:var(--im)}
+.frise b{font-family:var(--display);font-weight:400;font-style:italic;font-size:1.6em;line-height:1;color:var(--ink)}
+.frise span{font-size:.72em;color:var(--muted)}
+.src{font-size:.66em;color:var(--muted)}
+a{color:inherit}
+#notes{background:var(--surface);border-top:1px solid var(--line);padding:.8em clamp(18px,6vw,112px);font-size:clamp(14px,1.25vw,18px);max-height:26vh;overflow-y:auto;color:var(--muted)}
+#notes[hidden]{display:none}
+#notes b{font-family:var(--display);font-style:italic;font-weight:400;font-size:1.2em;color:var(--ink)}
+nav{display:flex;align-items:center;gap:.9em;padding:.6em clamp(18px,6vw,112px);border-top:1px solid var(--line);font-size:14px}
+nav button{background:transparent;color:var(--ink);border-color:var(--line);padding:.25em .9em}
+nav .count{font-variant-numeric:tabular-nums;color:var(--muted);min-width:4.5em;text-align:center}
+nav progress{flex:1;height:3px;accent-color:var(--ink);min-width:40px}
+@media (max-width:760px){
+  .two,.grid3{grid-template-columns:1fr}
+  .frise{grid-template-columns:repeat(2,minmax(0,1fr))}
+  h1{font-size:2.7em} h2{font-size:2em}
+  nav .hint{display:none}
+}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide" data-note="Annoncer l'enjeu : pendant près de trois siècles, des mathématiciens ont calculé avec des racines carrées de nombres négatifs sans savoir ce que c'était. Ce diaporama raconte comment ces « nombres impossibles » sont devenus des nombres comme les autres, puis indispensables.">
+  <div class="center">
+    <p class="eyebrow">Terminale · Maths expertes · Histoire des mathématiques</p>
+    <h1>Des nombres <em>impossibles</em><br>aux nombres complexes</h1>
+    <p class="lead">De Cardan à Hamilton, trois siècles pour donner un sens à \(\sqrt{-1}\).</p>
+  </div>
+</section>
+
+<section class="slide" data-note="Faire glisser c vers les valeurs positives : la parabole décolle de l'axe et les solutions disparaissent. Pour les mathématiciens de l'Antiquité et du Moyen Âge, une telle équation est simplement « impossible » ; on ne cherche pas plus loin. Même les nombres négatifs sont encore suspects à la Renaissance.">
+  <p class="eyebrow">Le point de départ</p>
+  <h2>Une équation <em>sans solution</em></h2>
+  <div class="two">
+    <div class="col">
+      <p>L'équation \(x^2+c=0\) a deux solutions réelles si \(c&lt;0\), une seule si \(c=0\)…</p>
+      <ul>
+        <li>… et aucune si \(c&gt;0\) : un carré n'est jamais négatif.</li>
+        <li>Faites varier \(c\) et regardez la parabole quitter l'axe.</li>
+      </ul>
+      <p class="box">Pendant des siècles, la réponse est la même : l'équation est <b>impossible</b>, on s'arrête là.</p>
+    </div>
+    <div class="fig" id="parab"></div>
+  </div>
+</section>
+
+<section class="slide" data-note="Le problème est posé par Cardan dans l'Ars Magna (1545). Le produit de deux nombres de somme 10 vaut au plus 25 (rectangle carré de côté 5) : atteindre 40 est impossible. Pourtant, avec la formule du second degré, Cardan obtient 5 + √−15 et 5 − √−15, et vérifie que leur produit fait bien 40. Il conclut que c'est subtil mais inutile.">
+  <p class="eyebrow">1545 · Jérôme Cardan, <i>Ars Magna</i></p>
+  <h2>Partager 10 en deux parts de <em>produit 40</em></h2>
+  <div class="two">
+    <div class="col">
+      <p>On cherche \(x\) et \(10-x\) avec \(x(10-x)=40\), soit \(x^2-10x+40=0\), et \(\Delta=-60\).</p>
+      <p>Cardan écrit quand même \(5+\sqrt{-15}\) et \(5-\sqrt{-15}\) : leur somme vaut 10, et</p>
+      <p class="math">\[\begin{aligned}\left(5+\sqrt{-15}\right)\left(5-\sqrt{-15}\right)&=25-(-15)\\&=40.\end{aligned}\]</p>
+      <p class="quote">« Aussi subtil qu'inutile. »<small>Cardan, à propos de ce calcul (<i>tam subtilis quam inutilis</i>)</small></p>
+    </div>
+    <div class="fig" id="rect"></div>
+  </div>
+</section>
+
+<section class="slide" data-note="Raconter l'histoire : vers 1515, Scipione del Ferro trouve la méthode et la garde secrète. En 1535, Tartaglia la retrouve et gagne un défi public contre Fior, élève de del Ferro. Cardan obtient la méthode de Tartaglia en promettant le secret, puis la publie en 1545 en apprenant qu'elle venait d'abord de del Ferro. Tartaglia ne le lui pardonnera pas. Ne pas démontrer la formule : seule sa structure compte ici.">
+  <p class="eyebrow">Le troisième degré</p>
+  <h2>Une formule gardée <em>secrète</em></h2>
+  <div class="grid3">
+    <div class="card re"><h3>Vers 1515</h3><p>Scipione del Ferro, à Bologne, résout les équations \(x^3=px+q\)… et ne publie rien.</p></div>
+    <div class="card re"><h3>1535</h3><p>Tartaglia retrouve la méthode et l'emporte dans un défi public de résolution d'équations.</p></div>
+    <div class="card im"><h3>1545</h3><p>Cardan, qui avait promis le secret à Tartaglia, la publie dans l'<i>Ars Magna</i>.</p></div>
+  </div>
+  <p>Pour \(x^3=px+q\), la formule donne</p>
+  <p class="math">\[x=\sqrt[3]{\frac q2+\sqrt{\frac{q^2}{4}-\frac{p^3}{27}}}+\sqrt[3]{\frac q2-\sqrt{\frac{q^2}{4}-\frac{p^3}{27}}}.\]</p>
+  <p class="box">Que se passe-t-il quand le nombre sous la racine carrée, \(\frac{q^2}{4}-\frac{p^3}{27}\), est négatif ?</p>
+</section>
+
+<section class="slide" data-note="Le paradoxe de Bombelli. L'équation x³ = 15x + 4 a une solution évidente, 4 (vérifier : 64 = 60 + 4), et même trois solutions réelles (cocher la case). Pourtant la formule de Cardan, appliquée avec p = 15 et q = 4, fait apparaître √−121. Impossible de dire ici que l'équation n'a pas de solution : le passage par l'impossible est obligatoire.">
+  <p class="eyebrow">1572 · Rafael Bombelli, <i>L'Algebra</i></p>
+  <h2>Une solution réelle… qui passe par <em>\(\sqrt{-121}\)</em></h2>
+  <div class="two">
+    <div class="col">
+      <p>Pour \(x^3=15x+4\), on a \(p=15\), \(q=4\) et \(\frac{q^2}{4}-\frac{p^3}{27}=4-125=-121\). La formule donne</p>
+      <p class="math">\[x=\sqrt[3]{2+\sqrt{-121}}+\sqrt[3]{2-\sqrt{-121}}.\]</p>
+      <p>Or \(4\) est solution : \(4^3=64=15\times4+4\).</p>
+      <p class="box">Cette fois, impossible de conclure « pas de solution » : il faut savoir calculer avec \(\sqrt{-1}\).</p>
+    </div>
+    <div class="fig" id="cubique"></div>
+  </div>
+</section>
+
+<section class="slide" data-note="Dévoiler les étapes une à une. Bombelli pose des règles de calcul pour « plus de moins » (notre i) et « moins de moins » (−i) : le produit de plus de moins par plus de moins fait moins, autrement dit i × i = −1. Il devine que la racine cubique de 2 + √−121 est de la forme 2 + b√−1 et trouve b = 1. Il appelle lui-même cette idée une « pensée sauvage » (pensiero selvatico).">
+  <p class="eyebrow">L'idée « sauvage » de Bombelli</p>
+  <h2>Calculer avec \(\sqrt{-1}\) <em>comme avec un nombre</em></h2>
+  <div class="two">
+    <div class="col">
+      <p>Bombelli fixe une règle : \(\sqrt{-1}\times\sqrt{-1}=-1\). Puis il calcule \(\left(2+\sqrt{-1}\right)^3\).</p>
+      <ol class="etapes" id="bomb">
+        <li>\(\left(2+\sqrt{-1}\right)^2=4+4\sqrt{-1}+(-1)=3+4\sqrt{-1}\)</li>
+        <li>\(\left(2+\sqrt{-1}\right)^3=\left(3+4\sqrt{-1}\right)\left(2+\sqrt{-1}\right)=6+3\sqrt{-1}+8\sqrt{-1}-4\)</li>
+        <li>\(\left(2+\sqrt{-1}\right)^3=2+11\sqrt{-1}=2+\sqrt{-121}\)</li>
+        <li>De même \(\left(2-\sqrt{-1}\right)^3=2-\sqrt{-121}\), donc \(x=\left(2+\sqrt{-1}\right)+\left(2-\sqrt{-1}\right)=4\).</li>
+      </ol>
+      <div class="ctl" style="justify-content:flex-start"><button type="button" id="bomb-suite">Étape suivante</button><button type="button" class="ghost" id="bomb-raz">Recommencer</button></div>
+    </div>
+    <div class="col">
+      <p class="box">Les parties « impossibles » \(+\sqrt{-1}\) et \(-\sqrt{-1}\) s'annulent : il reste le nombre réel 4.</p>
+      <p class="quote">« Une pensée sauvage. »<small>Bombelli, à propos de sa méthode (<i>pensiero selvatico</i>)</small></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-note="Les nombres « impossibles » servent, mais on ne sait pas ce qu'ils sont. Descartes les baptise imaginaires dans La Géométrie (1637), un nom un peu méprisant qui est resté. Leibniz les décrit en 1702 comme une sorte d'amphibie entre l'être et le non-être. Euler les manipule avec une virtuosité totale et introduit la lettre i en 1777.">
+  <p class="eyebrow">xvii<sup>e</sup>–xviii<sup>e</sup> siècles</p>
+  <h2>Des nombres utiles, mais <em>imaginaires</em></h2>
+  <div class="grid3">
+    <div class="card"><h3>1637 · Descartes</h3><p>Dans <i>La Géométrie</i>, il distingue les racines « réelles » et les racines « imaginaires ». Le mot restera.</p></div>
+    <div class="card"><h3>1702 · Leibniz</h3><p class="quote" style="font-size:1.1em">« Un amphibie entre l'être et le non-être. »<small><i>inter Ens et non Ens Amphibio</i></small></p></div>
+    <div class="card im"><h3>1777 · Euler</h3><p>Il note \(i\) le nombre tel que \(i^2=-1\). Les calculs deviennent lisibles : \(5+\sqrt{-15}\) s'écrit \(5+i\sqrt{15}\).</p></div>
+  </div>
+  <p class="box">On calcule, on obtient des résultats justes… sans savoir ce qu'est \(i\). Il manque une image.</p>
+</section>
+
+<section class="slide" data-note="Formule d'Euler, publiée en 1748 dans l'Introductio in analysin infinitorum. Faire tourner θ : le point e^{iθ} parcourt le cercle unité, ses coordonnées sont cos θ et sin θ. Pour θ = π, on arrive en −1 : e^{iπ} + 1 = 0, qui relie cinq constantes fondamentales. Signaler que cette lecture géométrique est anachronique pour Euler : elle viendra un demi-siècle plus tard.">
+  <p class="eyebrow">1748 · Leonhard Euler</p>
+  <h2>\(e^{i\theta}=\cos\theta+i\sin\theta\)</h2>
+  <div class="two">
+    <div class="col">
+      <p>Euler relie l'exponentielle et la trigonométrie par les nombres imaginaires.</p>
+      <ul>
+        <li>Faites tourner \(\theta\) : le point \(e^{i\theta}\) parcourt le cercle de rayon 1.</li>
+        <li>Pour \(\theta=\pi\), on arrive en \(-1\).</li>
+      </ul>
+      <p class="box big" style="text-align:left">\(e^{i\pi}+1=0\)</p>
+    </div>
+    <div class="fig carre" id="euler"></div>
+  </div>
+</section>
+
+<section class="slide" data-note="Le tournant géométrique. Caspar Wessel, arpenteur danois, présente en 1797 (publication 1799) une représentation des nombres par des segments orientés du plan ; il passe inaperçu. Jean-Robert Argand, Suisse installé à Paris, comptable et mathématicien amateur, publie en 1806 son Essai sur une manière de représenter les quantités imaginaires. Idée clé : multiplier par i, c'est tourner d'un quart de tour. Faire cliquer quatre fois sur « × i » : on revient au point de départ, car i⁴ = 1.">
+  <p class="eyebrow">1799 · Wessel — 1806 · Argand</p>
+  <h2>Multiplier par \(i\), c'est <em>tourner</em></h2>
+  <div class="two">
+    <div class="col">
+      <p>On place \(a+ib\) au point de coordonnées \((a\,;b)\) : la partie <span class="r">réelle</span> en abscisse, la partie <span class="i">imaginaire</span> en ordonnée.</p>
+      <ul>
+        <li>\(i\times(a+ib)=-b+ia\) : le point tourne d'un quart de tour autour de l'origine.</li>
+        <li>Deux quarts de tour : \(i^2=-1\), le demi-tour.</li>
+      </ul>
+      <p class="box">\(i\) n'est plus « impossible » : c'est une <b>rotation</b>.</p>
+    </div>
+    <div class="fig carre" id="rot"></div>
+  </div>
+</section>
+
+<section class="slide" data-note="Généraliser : multiplier deux nombres complexes, c'est multiplier les longueurs (modules) et ajouter les angles (arguments). Régler z et w, puis observer zw. C'est exactement le contenu de la forme exponentielle : r e^{iα} × s e^{iβ} = rs e^{i(α+β)}.">
+  <p class="eyebrow">La géométrie du produit</p>
+  <h2>Les longueurs se multiplient, <em>les angles s'ajoutent</em></h2>
+  <div class="two">
+    <div class="col">
+      <p>Avec \(z=r\,e^{i\alpha}\) et \(w=s\,e^{i\beta}\) :</p>
+      <p class="math">\[zw=rs\,e^{i(\alpha+\beta)}.\]</p>
+      <ul>
+        <li>\(|zw|=|z|\times|w|\)</li>
+        <li>\(\arg(zw)=\arg z+\arg w\) (à \(2\pi\) près)</li>
+      </ul>
+      <p class="box">Les calculs « imaginaires » de Cardan et Bombelli deviennent des constructions géométriques.</p>
+    </div>
+    <div class="fig carre" id="prod"></div>
+  </div>
+</section>
+
+<section class="slide" data-note="Gauss démontre dans sa thèse (1799) que toute équation polynomiale a une racine dans les nombres complexes, après une tentative de d'Alembert en 1746 : c'est le théorème fondamental de l'algèbre. Conséquence : une équation de degré n a exactement n solutions, comptées avec leur multiplicité. Exemple avec zⁿ = 1 : les n solutions forment un polygone régulier. En 1831, Gauss adopte le nom de nombres complexes, et sa réputation achève de les faire accepter.">
+  <p class="eyebrow">1799 · 1831 · Carl Friedrich Gauss</p>
+  <h2>Toute équation a <em>ses solutions</em></h2>
+  <div class="two">
+    <div class="col">
+      <p><b>Théorème fondamental de l'algèbre</b> (thèse de Gauss, 1799) : une équation polynomiale de degré \(n\) a exactement \(n\) solutions complexes, comptées avec leur multiplicité.</p>
+      <p>Exemple : \(z^n=1\) a \(n\) solutions, les sommets d'un polygone régulier inscrit dans le cercle unité.</p>
+      <p class="box">Avec les complexes, plus aucune équation n'est « impossible ». Gauss les appelle <b>nombres complexes</b> (1831).</p>
+    </div>
+    <div class="fig carre" id="racines"></div>
+  </div>
+</section>
+
+<section class="slide" data-note="Dernière étape : la définition rigoureuse. William Rowan Hamilton (1833, publié en 1837) définit un complexe comme un couple de réels (a ; b), avec une règle de multiplication. Le nombre i est simplement le couple (0 ; 1), et on vérifie (0 ; 1) × (0 ; 1) = (−1 ; 0). Plus rien de mystérieux. Anecdote : en 1843, Hamilton cherche l'équivalent en dimension 3, trouve les quaternions en dimension 4 et grave la formule sur un pont de Dublin.">
+  <p class="eyebrow">1833 · William Rowan Hamilton</p>
+  <h2>Un complexe, c'est <em>un couple de réels</em></h2>
+  <div class="two">
+    <div class="col">
+      <p>Hamilton définit les complexes comme des couples \((a\,;b)\) de réels, avec</p>
+      <p class="math">\[\begin{aligned}(a\,;b)+(c\,;d)&=(a+c\,;b+d)\\(a\,;b)\times(c\,;d)&=(ac-bd\,;ad+bc)\end{aligned}\]</p>
+      <p>Alors \(i=(0\,;1)\) et \((0\,;1)\times(0\,;1)=(-1\,;0)\), c'est-à-dire \(i^2=-1\).</p>
+    </div>
+    <div class="col">
+      <p class="box">Le mystère disparaît : \(\mathbb{C}\), c'est le plan muni d'une multiplication.</p>
+      <div class="card"><h3>1843 · les quaternions</h3><p>Hamilton cherche à aller plus loin et invente des nombres à quatre composantes, \(i^2=j^2=k^2=ijk=-1\), qu'il grave sur un pont de Dublin.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-note="Aujourd'hui, les complexes sont partout : en électricité (les électriciens notent j pour ne pas confondre avec l'intensité i), en traitement du signal (transformée de Fourier, son, image, téléphonie), en mécanique quantique (i figure dans l'équation de Schrödinger). Et ils produisent des images fascinantes : l'ensemble de Mandelbrot, qu'on obtient en itérant z ↦ z² + c. Cliquer pour zoomer.">
+  <p class="eyebrow">Et aujourd'hui ?</p>
+  <h2>Des nombres <em>indispensables</em></h2>
+  <div class="two">
+    <div class="col">
+      <ul>
+        <li><b>Électricité</b> : courants alternatifs et impédances (les électriciens notent \(j\)).</li>
+        <li><b>Signal</b> : son, image, téléphonie, avec les transformées de Fourier.</li>
+        <li><b>Physique quantique</b> : \(i\) figure dans l'équation de Schrödinger.</li>
+        <li><b>Fractales</b> : l'ensemble de Mandelbrot, les \(c\) pour lesquels la suite \(z_{n+1}=z_n^2+c\), \(z_0=0\), reste bornée.</li>
+      </ul>
+    </div>
+    <div class="fig" id="mandel"></div>
+  </div>
+</section>
+
+<section class="slide" data-note="Récapituler en suivant la frise : trois siècles entre le premier calcul « impossible » de Cardan et la définition de Hamilton. Insister sur l'ordre : on a d'abord calculé, puis nommé, puis représenté, enfin défini. C'est souvent ainsi que naissent les notions mathématiques.">
+  <p class="eyebrow">En résumé</p>
+  <h2>Calculer, nommer, représenter, <em>définir</em></h2>
+  <ol class="frise">
+    <li><b>1545</b><span>Cardan : \(5\pm\sqrt{-15}\), « subtil et inutile »</span></li>
+    <li><b>1572</b><span>Bombelli : règles de calcul, \(x^3=15x+4\)</span></li>
+    <li><b>1637</b><span>Descartes : le mot « imaginaire »</span></li>
+    <li><b>1748</b><span>Euler : \(e^{i\theta}=\cos\theta+i\sin\theta\)</span></li>
+    <li><b>1777</b><span>Euler : la notation \(i\)</span></li>
+    <li><b>1799</b><span>Wessel : le plan ; Gauss : le théorème fondamental</span></li>
+    <li><b>1806</b><span>Argand : multiplier par \(i\), c'est tourner</span></li>
+    <li><b>1831</b><span>Gauss : le nom « nombres complexes »</span></li>
+    <li><b>1833</b><span>Hamilton : des couples de réels</span></li>
+    <li><b>1843</b><span>Hamilton : les quaternions</span></li>
+  </ol>
+</section>
+
+<section class="slide" data-note="Trois questions pour vérifier la compréhension, à faire chercher avant de dévoiler. La deuxième fait retrouver les deux autres solutions réelles de l'équation de Bombelli : c'est précisément le cas où la formule de Cardan est obligée de passer par les complexes.">
+  <p class="eyebrow">À vous</p>
+  <h2>Refaire les calculs <em>des pionniers</em></h2>
+  <div class="grid3">
+    <div class="card"><h3>1. Cardan</h3><p>Vérifier que \(5+i\sqrt{15}\) et \(5-i\sqrt{15}\) ont pour somme 10 et pour produit 40.</p>
+      <p class="answer" id="q1">Somme : \(10\). Produit : \(25-i^2\times15=25+15=40\).</p>
+      <button type="button" class="ghost reveal" data-target="q1">Voir</button></div>
+    <div class="card"><h3>2. Bombelli</h3><p>Factoriser \(x^3-15x-4\) par \(x-4\), puis trouver les deux autres solutions.</p>
+      <p class="answer" id="q2">\(x^3-15x-4=(x-4)(x^2+4x+1)\), donc \(x=-2\pm\sqrt3\).</p>
+      <button type="button" class="ghost reveal" data-target="q2">Voir</button></div>
+    <div class="card im"><h3>3. Argand</h3><p>Calculer \(i^{2026}\). Interpréter avec les quarts de tour.</p>
+      <p class="answer" id="q3">\(2026=4\times506+2\), donc \(i^{2026}=i^2=-1\) : 2026 quarts de tour reviennent à un demi-tour.</p>
+      <button type="button" class="ghost reveal" data-target="q3">Voir</button></div>
+  </div>
+  <p class="src">Pour s'entraîner : <a href="../../index.html#/cap/complexes-algebrique">calculer avec les nombres complexes</a> · <a href="../../index.html#/cap/complexes-module">module, argument, forme exponentielle</a> · <a href="../../index.html#/cap/complexes-equations">équations du second degré dans ℂ</a>, sur Tremplin.</p>
+</section>
+
+</main>
+<aside id="notes" hidden aria-live="polite"></aside>
+<nav aria-label="Navigation du diaporama">
+  <button type="button" id="prev" aria-label="Diapositive précédente">←</button>
+  <span class="count" id="count"></span>
+  <button type="button" id="next" aria-label="Diapositive suivante">→</button>
+  <progress id="prog" value="1" max="15" aria-label="Avancement"></progress>
+  <span class="hint muted">Flèches du clavier pour naviguer</span>
+  <button type="button" id="notesBtn" aria-pressed="false">Notes (N)</button>
+</nav>
+<script>
+(function(){
+"use strict";
+var css=function(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();};
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fr(x,d){return x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');}
+function el(tag,attrs,html){var e=document.createElement(tag),k;for(k in attrs)e.setAttribute(k,attrs[k]);if(html!==undefined)e.innerHTML=html;return e;}
+function fit(canvas){
+  var r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  if(r.width<2) return null;
+  canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);
+  var c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,r.width,r.height);
+  return {c:c,W:r.width,H:r.height};
+}
+function cplx(a,b,d){ /* écriture a + ib à d décimales */
+  var A=Math.abs(a)<5e-13?0:a,B=Math.abs(b)<5e-13?0:b;
+  if(B===0) return fr(A,d);
+  var im=(Math.abs(Math.abs(B)-1)<1e-12?'':fr(Math.abs(B),d))+'i';
+  if(A===0) return (B<0?'−':'')+im;
+  return fr(A,d)+(B<0?' − ':' + ')+im;
+}
+/* Repère orthonormé centré : unités u pixels, centre (cx, cy). */
+function plan(g,R){
+  var c=g.c,W=g.W,H=g.H,u=Math.min(W,H)/(2*R+0.6),cx=W/2,cy=H/2,k;
+  c.lineWidth=1;c.strokeStyle=css('--grid');
+  for(k=-R;k<=R;k++){c.beginPath();c.moveTo(cx+k*u,0);c.lineTo(cx+k*u,H);c.stroke();c.beginPath();c.moveTo(0,cy-k*u);c.lineTo(W,cy-k*u);c.stroke();}
+  c.strokeStyle=css('--re');c.lineWidth=1.5;c.beginPath();c.moveTo(0,cy);c.lineTo(W,cy);c.stroke();
+  c.strokeStyle=css('--im');c.beginPath();c.moveTo(cx,0);c.lineTo(cx,H);c.stroke();
+  c.font='12px '+css('--body');c.fillStyle=css('--re');c.textAlign='right';c.textBaseline='top';c.fillText('réels',W-6,cy+4);
+  c.fillStyle=css('--im');c.textAlign='left';c.fillText('imaginaires',cx+6,4);
+  return {u:u,cx:cx,cy:cy,X:function(x){return cx+x*u;},Y:function(y){return cy-y*u;}};
+}
+function point(c,x,y,col,r){c.fillStyle=col;c.beginPath();c.arc(x,y,r||5,0,6.2832);c.fill();}
+function fleche(c,x0,y0,x1,y1,col,w){
+  var a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0),h=Math.min(10,L/3);
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w||2;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1-h*Math.cos(a)*.8,y1-h*Math.sin(a)*.8);c.stroke();
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-h*Math.cos(a-.4),y1-h*Math.sin(a-.4));c.lineTo(x1-h*Math.cos(a+.4),y1-h*Math.sin(a+.4));c.closePath();c.fill();
+}
+var figures=[];
+
+/* ---------- parabole x² + c ---------- */
+(function(){
+  var host=document.getElementById('parab');
+  var canvas=el('canvas',{role:'img','aria-label':'Parabole d’équation y = x² + c et ses points d’intersection avec l’axe des abscisses'});
+  var ctl=el('div',{'class':'ctl'},'<label for="parab-c">c <input type="range" id="parab-c" min="-4" max="4" step="0.25" value="-2.25"></label>');
+  var big=el('p',{'class':'status','aria-live':'polite'});
+  host.appendChild(canvas);host.appendChild(ctl);host.appendChild(big);
+  var s=ctl.querySelector('input');
+  function draw(){
+    var g=fit(canvas);if(!g)return;
+    var c=g.c,W=g.W,H=g.H,cc=+s.value,X0=W/2,Y0=H*0.62,u=Math.min(W/8.5,H/9),x;
+    c.strokeStyle=css('--grid');c.lineWidth=1;
+    for(x=-4;x<=4;x++){c.beginPath();c.moveTo(X0+x*u,0);c.lineTo(X0+x*u,H);c.stroke();}
+    c.strokeStyle=css('--ink');c.lineWidth=1.5;c.beginPath();c.moveTo(0,Y0);c.lineTo(W,Y0);c.moveTo(X0,0);c.lineTo(X0,H);c.stroke();
+    c.strokeStyle=css('--re');c.lineWidth=2.5;c.beginPath();
+    for(x=-4.2;x<=4.2;x+=0.05){var y=x*x+cc,px=X0+x*u,py=Y0-y*u;if(x<=-4.2)c.moveTo(px,py);else c.lineTo(px,py);}
+    c.stroke();
+    if(cc<=0){var r=Math.sqrt(-cc);point(c,X0-r*u,Y0,css('--im'),6);if(r>0)point(c,X0+r*u,Y0,css('--im'),6);}
+    big.innerHTML=cc<0?'Deux solutions : x = ± '+fr(Math.sqrt(-cc),2)+' <span class="pill ok">possible</span>':cc===0?'Une seule solution : x = 0 <span class="pill ok">possible</span>':'x² = '+fr(-cc,2)+' : un carré négatif <span class="pill no">impossible</span>';
+  }
+  s.addEventListener('input',draw);figures.push(draw);
+})();
+
+/* ---------- rectangle de périmètre fixé (Cardan) ---------- */
+(function(){
+  var host=document.getElementById('rect');
+  var canvas=el('canvas',{role:'img','aria-label':'Rectangle de côtés x et 10 − x ; son aire ne dépasse jamais 25'});
+  var ctl=el('div',{'class':'ctl'},'<label for="rect-x">x <input type="range" id="rect-x" min="0" max="10" step="0.1" value="2"></label>');
+  var read=el('dl',{'class':'read'});
+  host.appendChild(canvas);host.appendChild(ctl);host.appendChild(read);
+  var s=ctl.querySelector('input');
+  function draw(){
+    var g=fit(canvas);if(!g)return;
+    var c=g.c,W=g.W,H=g.H,x=+s.value,u=Math.min((W*0.55)/10,(H-30)/10),x0=16,y0=H-14;
+    c.fillStyle=css('--pop');c.strokeStyle=css('--re');c.lineWidth=2;
+    c.fillRect(x0,y0-(10-x)*u,x*u,(10-x)*u);c.strokeRect(x0,y0-(10-x)*u,x*u,(10-x)*u);
+    c.setLineDash([5,4]);c.strokeStyle=css('--muted');c.lineWidth=1;c.strokeRect(x0,y0-5*u,5*u,5*u);c.setLineDash([]);
+    c.font='13px '+css('--body');c.fillStyle=css('--ink');c.textAlign='center';c.textBaseline='top';
+    
+    /* graphe de l'aire */
+    var gx=x0+10*u*0.0+W*0.6,gw=W-gx-12,gh=H-40,gy=H-16,t;
+    var Y=function(a){return gy-gh*a/45;},Xg=function(v){return gx+gw*v/10;};
+    c.strokeStyle=css('--ink');c.lineWidth=1.2;c.beginPath();c.moveTo(gx,gy-gh);c.lineTo(gx,gy);c.lineTo(gx+gw,gy);c.stroke();
+    c.strokeStyle=css('--im');c.setLineDash([4,4]);c.beginPath();c.moveTo(gx,Y(40));c.lineTo(gx+gw,Y(40));c.stroke();c.setLineDash([]);
+    c.fillStyle=css('--im');c.textAlign='right';c.textBaseline='bottom';c.fillText('40',gx+gw,Y(40)-2);
+    c.strokeStyle=css('--re');c.lineWidth=2;c.beginPath();
+    for(t=0;t<=10.001;t+=0.1){var px=Xg(t),py=Y(t*(10-t));if(t===0)c.moveTo(px,py);else c.lineTo(px,py);}
+    c.stroke();point(c,Xg(x),Y(x*(10-x)),css('--re'),5);
+    c.fillStyle=css('--muted');c.textAlign='left';c.textBaseline='top';c.fillText('aire',gx+4,gy-gh+14);
+    read.innerHTML='<dt>x × (10 − x)</dt><dd>'+fr(x*(10-x),2)+'</dd><dt>Aire maximale</dt><dd>25 (x = 5)</dd><dt>Atteindre 40 ?</dt><dd>'+'<span class="pill no">impossible</span></dd>';
+  }
+  s.addEventListener('input',draw);figures.push(draw);
+})();
+
+/* ---------- cubique x³ − 15x − 4 (Bombelli) ---------- */
+(function(){
+  var host=document.getElementById('cubique');
+  var canvas=el('canvas',{role:'img','aria-label':'Courbe de y = x³ − 15x − 4, qui coupe l’axe des abscisses en trois points dont x = 4'});
+  var ctl=el('div',{'class':'ctl'},'<label for="cub-r"><input type="checkbox" id="cub-r"> Montrer les trois solutions réelles</label>');
+  var st=el('p',{'class':'status','aria-live':'polite'},'La courbe coupe l’axe en x = 4.');
+  host.appendChild(canvas);host.appendChild(ctl);host.appendChild(st);
+  var cb=ctl.querySelector('input');
+  function draw(){
+    var g=fit(canvas);if(!g)return;
+    var c=g.c,W=g.W,H=g.H,L=22,Rr=10,xmin=-5,xmax=5,ymin=-40,ymax=40,x;
+    var X=function(v){return L+(W-L-Rr)*(v-xmin)/(xmax-xmin);},Y=function(v){return H-14-(H-28)*(v-ymin)/(ymax-ymin);};
+    c.strokeStyle=css('--grid');c.lineWidth=1;for(x=xmin;x<=xmax;x++){c.beginPath();c.moveTo(X(x),0);c.lineTo(X(x),H);c.stroke();}
+    c.strokeStyle=css('--ink');c.lineWidth=1.4;c.beginPath();c.moveTo(0,Y(0));c.lineTo(W,Y(0));c.moveTo(X(0),0);c.lineTo(X(0),H);c.stroke();
+    c.font='12px '+css('--body');c.fillStyle=css('--muted');c.textAlign='center';c.textBaseline='top';
+    for(x=xmin;x<=xmax;x++)if(x)c.fillText(String(x).replace('-','−'),X(x),Y(0)+4);
+    c.strokeStyle=css('--re');c.lineWidth=2.5;c.beginPath();
+    for(x=xmin;x<=xmax+1e-9;x+=0.02){var y=x*x*x-15*x-4,py=Y(Math.max(ymin-5,Math.min(ymax+5,y)));if(x===xmin)c.moveTo(X(x),py);else c.lineTo(X(x),py);}
+    c.stroke();
+    point(c,X(4),Y(0),css('--im'),6);
+    if(cb.checked){point(c,X(-2+Math.sqrt(3)),Y(0),css('--im'),6);point(c,X(-2-Math.sqrt(3)),Y(0),css('--im'),6);}
+    st.textContent=cb.checked?'Trois solutions réelles : 4, −2 + √3 ≈ −0,27 et −2 − √3 ≈ −3,73. Toutes passent par √−121 dans la formule.':'La courbe coupe l’axe en x = 4.';
+  }
+  cb.addEventListener('change',draw);figures.push(draw);
+})();
+
+/* ---------- étapes de Bombelli ---------- */
+(function(){
+  var items=[].slice.call(document.querySelectorAll('#bomb li')),n=0,b=document.getElementById('bomb-suite');
+  function maj(){items.forEach(function(li,k){li.classList.toggle('vu',k<n);});b.disabled=n>=items.length;b.style.opacity=n>=items.length?.4:1;}
+  b.addEventListener('click',function(){n=Math.min(items.length,n+1);maj();});
+  document.getElementById('bomb-raz').addEventListener('click',function(){n=0;maj();});
+  maj();
+})();
+
+/* ---------- Euler : e^{iθ} sur le cercle unité ---------- */
+(function(){
+  var host=document.getElementById('euler');
+  var canvas=el('canvas',{role:'img','aria-label':'Point e puissance i thêta sur le cercle de rayon 1, avec ses coordonnées cos thêta et sin thêta'});
+  var ctl=el('div',{'class':'ctl'},'<label for="eu-t">θ <input type="range" id="eu-t" min="0" max="360" step="5" value="45"></label><button type="button" class="ghost" id="eu-pi">θ = π</button>');
+  var read=el('dl',{'class':'read'});
+  host.appendChild(canvas);host.appendChild(ctl);host.appendChild(read);
+  var s=ctl.querySelector('input');
+  function draw(){
+    var g=fit(canvas);if(!g)return;
+    var c=g.c,P=plan(g,1.4),t=+s.value*Math.PI/180,x=Math.cos(t),y=Math.sin(t);
+    c.strokeStyle=css('--muted');c.lineWidth=1.2;c.beginPath();c.arc(P.cx,P.cy,P.u,0,6.2832);c.stroke();
+    c.strokeStyle=css('--ink');c.lineWidth=1.2;c.beginPath();c.arc(P.cx,P.cy,P.u*0.25,0,-t,t>0);c.stroke();
+    c.setLineDash([4,4]);c.strokeStyle=css('--re');c.beginPath();c.moveTo(P.X(x),P.Y(y));c.lineTo(P.X(x),P.Y(0));c.stroke();
+    c.strokeStyle=css('--im');c.beginPath();c.moveTo(P.X(x),P.Y(y));c.lineTo(P.X(0),P.Y(y));c.stroke();c.setLineDash([]);
+    c.strokeStyle=css('--re');c.lineWidth=3;c.beginPath();c.moveTo(P.X(0),P.Y(0));c.lineTo(P.X(x),P.Y(0));c.stroke();
+    c.strokeStyle=css('--im');c.beginPath();c.moveTo(P.X(x),P.Y(0));c.lineTo(P.X(x),P.Y(y));c.stroke();
+    point(c,P.X(x),P.Y(y),css('--ink'),6);
+    c.font='14px '+css('--body');c.fillStyle=css('--ink');c.textAlign=x>=0?'left':'right';c.textBaseline='bottom';
+    c.fillText('e^(iθ)',P.X(x)+(x>=0?8:-8),P.Y(y)-4);
+    var deg=+s.value,rad=deg===180?'π':deg===90?'π/2':deg===270?'3π/2':deg===360?'2π':deg===0?'0':fr(t,2);
+    read.innerHTML='<dt>θ</dt><dd>'+rad+'</dd><dt><span class="r">cos θ</span></dt><dd>'+fr(x,2)+'</dd><dt><span class="i">sin θ</span></dt><dd>'+fr(y,2)+'</dd><dt>e<sup>iθ</sup></dt><dd>'+cplx(Math.round(x*100)/100,Math.round(y*100)/100,2)+'</dd>';
+  }
+  s.addEventListener('input',draw);
+  document.getElementById('eu-pi').addEventListener('click',function(){s.value=180;draw();});
+  figures.push(draw);
+})();
+
+/* ---------- multiplication par i : rotation d'un quart de tour ---------- */
+(function(){
+  var host=document.getElementById('rot');
+  var canvas=el('canvas',{role:'img','aria-label':'Point z du plan et ses images successives par multiplication par i, qui tournent d’un quart de tour'});
+  var ctl=el('div',{'class':'ctl'},'<label for="rot-a">a <input type="range" id="rot-a" min="-3" max="3" step="1" value="2"></label><label for="rot-b">b <input type="range" id="rot-b" min="-3" max="3" step="1" value="1"></label>');
+  var bt=el('div',{'class':'ctl'},'<button type="button" id="rot-i">× i</button><button type="button" class="ghost" id="rot-raz">Recommencer</button>');
+  var st=el('p',{'class':'status','aria-live':'polite'});
+  host.appendChild(canvas);host.appendChild(ctl);host.appendChild(bt);host.appendChild(st);
+  var sa=document.getElementById('rot-a'),sb=document.getElementById('rot-b'),k=0,anim=1,raf=0;
+  function z(m){var a=+sa.value,b=+sb.value;for(var j=0;j<m;j++){var t=a;a=-b;b=t;}return [a,b];}
+  var noms=['z','iz','i²z = −z','i³z = −iz','i⁴z = z'];
+  function draw(){
+    var g=fit(canvas);if(!g)return;
+    var c=g.c,P=plan(g,3.6),j;
+    c.strokeStyle=css('--line');c.lineWidth=1;var r0=Math.hypot(+sa.value,+sb.value);c.beginPath();c.arc(P.cx,P.cy,r0*P.u,0,6.2832);c.stroke();
+    for(j=0;j<=k;j++){
+      var p=z(j),q=p;
+      if(j===k&&k>0&&anim<1){var p0=z(k-1),ang=anim*Math.PI/2,ca=Math.cos(ang),sn=Math.sin(ang);q=[p0[0]*ca-p0[1]*sn,p0[0]*sn+p0[1]*ca];}
+      var col=j===k?css('--im'):css('--muted');
+      fleche(c,P.X(0),P.Y(0),P.X(q[0]),P.Y(q[1]),col,j===k?2.5:1.3);
+      c.font='13px '+css('--body');c.fillStyle=col;c.textAlign=q[0]>=0?'left':'right';c.textBaseline=q[1]>=0?'bottom':'top';
+      c.fillText(noms[Math.min(j,4)],P.X(q[0])+(q[0]>=0?6:-6),P.Y(q[1])+(q[1]>=0?-4:4));
+    }
+    var p=z(k);
+    st.textContent=(k===0?'z = ':noms[Math.min(k,4)]+' = ')+cplx(p[0],p[1],0)+(k>=4?' : quatre quarts de tour, retour au départ.':'');
+  }
+  function tourner(){
+    if(k>=4){k=0;}
+    k++;cancelAnimationFrame(raf);
+    if(reduce){anim=1;draw();return;}
+    var t0=null;(function pas(ts){if(t0===null)t0=ts;anim=Math.min(1,(ts-t0)/600);draw();if(anim<1)raf=requestAnimationFrame(pas);})(performance.now());
+  }
+  document.getElementById('rot-i').addEventListener('click',tourner);
+  document.getElementById('rot-raz').addEventListener('click',function(){k=0;anim=1;draw();});
+  sa.addEventListener('input',function(){k=0;anim=1;draw();});sb.addEventListener('input',function(){k=0;anim=1;draw();});
+  figures.push(draw);
+})();
+
+/* ---------- produit zw ---------- */
+(function(){
+  var host=document.getElementById('prod');
+  var canvas=el('canvas',{role:'img','aria-label':'Deux nombres complexes z et w et leur produit zw dans le plan'});
+  var ctl=el('div',{'class':'ctl'},
+    '<label for="pz-r">|z| <input type="range" id="pz-r" min="0.5" max="2" step="0.1" value="1.5"></label>'+
+    '<label for="pz-a">arg z <input type="range" id="pz-a" min="0" max="180" step="15" value="30"></label>'+
+    '<label for="pw-r">|w| <input type="range" id="pw-r" min="0.5" max="2" step="0.1" value="1.2"></label>'+
+    '<label for="pw-a">arg w <input type="range" id="pw-a" min="0" max="180" step="15" value="60"></label>');
+  var read=el('dl',{'class':'read'});
+  host.appendChild(canvas);host.appendChild(ctl);host.appendChild(read);
+  var ids=['pz-r','pz-a','pw-r','pw-a'].map(function(i){return document.getElementById(i);});
+  function draw(){
+    var g=fit(canvas);if(!g)return;
+    var c=g.c,P=plan(g,4.2),r=+ids[0].value,a=+ids[1].value,s=+ids[2].value,b=+ids[3].value,R=r*s,A=a+b,rad=Math.PI/180;
+    function vec(m,deg,col,nom,w){var x=m*Math.cos(deg*rad),y=m*Math.sin(deg*rad);fleche(c,P.X(0),P.Y(0),P.X(x),P.Y(y),col,w);
+      c.font='14px '+css('--body');c.fillStyle=col;c.textAlign=x>=0?'left':'right';c.textBaseline='bottom';c.fillText(nom,P.X(x)+(x>=0?6:-6),P.Y(y)-4);}
+    c.lineWidth=1.2;
+    [[r,a,css('--re')],[s,b,css('--re')],[R,A,css('--im')]].forEach(function(v,k){c.strokeStyle=v[2];c.globalAlpha=.5;c.beginPath();c.arc(P.cx,P.cy,P.u*(0.35+0.22*k),0,-v[1]*rad,true);c.stroke();c.globalAlpha=1;});
+    vec(r,a,css('--re'),'z',2);vec(s,b,css('--re'),'w',2);vec(R,A,css('--im'),'zw',3);
+    read.innerHTML='<dt>|zw| = '+fr(r,1)+' × '+fr(s,1)+'</dt><dd>'+fr(R,2)+'</dd><dt>arg(zw) = '+a+'° + '+b+'°</dt><dd>'+A+'°</dd>';
+  }
+  ids.forEach(function(i){i.addEventListener('input',draw);});figures.push(draw);
+})();
+
+/* ---------- racines n-ièmes de l'unité ---------- */
+(function(){
+  var host=document.getElementById('racines');
+  var canvas=el('canvas',{role:'img','aria-label':'Les n solutions de z puissance n égale 1, sommets d’un polygone régulier inscrit dans le cercle unité'});
+  var ctl=el('div',{'class':'ctl'},'<label for="rac-n">n <input type="range" id="rac-n" min="2" max="12" step="1" value="5"></label>');
+  var st=el('p',{'class':'status','aria-live':'polite'});
+  host.appendChild(canvas);host.appendChild(ctl);host.appendChild(st);
+  var s=ctl.querySelector('input');
+  function draw(){
+    var g=fit(canvas);if(!g)return;
+    var c=g.c,P=plan(g,1.4),n=+s.value,k;
+    c.strokeStyle=css('--muted');c.lineWidth=1;c.beginPath();c.arc(P.cx,P.cy,P.u,0,6.2832);c.stroke();
+    c.fillStyle=css('--pop');c.strokeStyle=css('--im');c.lineWidth=2;c.beginPath();
+    for(k=0;k<=n;k++){var t=2*Math.PI*k/n;if(k===0)c.moveTo(P.X(Math.cos(t)),P.Y(Math.sin(t)));else c.lineTo(P.X(Math.cos(t)),P.Y(Math.sin(t)));}
+    c.globalAlpha=.55;c.fill();c.globalAlpha=1;c.stroke();
+    for(k=0;k<n;k++){var t2=2*Math.PI*k/n;point(c,P.X(Math.cos(t2)),P.Y(Math.sin(t2)),k===0?css('--re'):css('--im'),5.5);}
+    var reelles=n%2===0?'deux réelles (1 et −1)':'une seule réelle (1)';
+    st.textContent='z^'+n+' = 1 : '+n+' solutions, dont '+reelles+'. Elles sont de la forme e^(2ikπ/'+n+').';
+  }
+  s.addEventListener('input',draw);figures.push(draw);
+})();
+
+/* ---------- ensemble de Mandelbrot ---------- */
+(function(){
+  var host=document.getElementById('mandel');
+  var canvas=el('canvas',{role:'img','aria-label':'Ensemble de Mandelbrot : les points c du plan pour lesquels la suite z ↦ z² + c reste bornée'});
+  var ctl=el('div',{'class':'ctl'},'<button type="button" class="ghost" id="md-raz">Vue d’ensemble</button>');
+  var st=el('p',{'class':'status','aria-live':'polite'},'Cliquez sur l’image pour zoomer (× 3).');
+  host.appendChild(canvas);host.appendChild(ctl);host.appendChild(st);
+  var vue={cx:-0.6,cy:0,w:3.4};
+  function rgb(h){var m=/^#?([0-9a-f]{6})$/i.exec(h);var v=m?parseInt(m[1],16):0;return [v>>16&255,v>>8&255,v&255];}
+  function draw(){
+    var slide=host.closest('.slide');if(!slide||!slide.classList.contains('on'))return;
+    var g=fit(canvas);if(!g)return;
+    var c=g.c,W=g.W,H=g.H,dpr=window.devicePixelRatio||1,pw=Math.max(1,Math.round(W*dpr/2)),ph=Math.max(1,Math.round(H*dpr/2));
+    var img=c.createImageData(pw,ph),d=img.data,bg=rgb(css('--surface')),re=rgb(css('--re')),im=rgb(css('--im')),ink=rgb(css('--ink'));
+    var h=vue.w*H/W,MAX=Math.min(400,60+Math.round(40*Math.log2(3.4/vue.w))),x,y,k;
+    for(y=0;y<ph;y++)for(x=0;x<pw;x++){
+      var cr=vue.cx-vue.w/2+vue.w*(x+0.5)/pw,ci=vue.cy+h/2-h*(y+0.5)/ph,zr=0,zi=0,n=0;
+      while(n<MAX&&zr*zr+zi*zi<=4){var t=zr*zr-zi*zi+cr;zi=2*zr*zi+ci;zr=t;n++;}
+      var o=4*(y*pw+x),col;
+      if(n>=MAX)col=ink;else{var f=Math.sqrt(n/MAX),m=f<0.5?f*2:(f-0.5)*2,a=f<0.5?bg:re,b=f<0.5?re:im;col=[a[0]+(b[0]-a[0])*m,a[1]+(b[1]-a[1])*m,a[2]+(b[2]-a[2])*m];}
+      d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255;
+    }
+    var tmp=document.createElement('canvas');tmp.width=pw;tmp.height=ph;tmp.getContext('2d').putImageData(img,0,0);
+    c.imageSmoothingEnabled=true;c.drawImage(tmp,0,0,W,H);
+  }
+  canvas.addEventListener('click',function(e){
+    var r=canvas.getBoundingClientRect(),h=vue.w*r.height/r.width;
+    vue={cx:vue.cx-vue.w/2+vue.w*(e.clientX-r.left)/r.width,cy:vue.cy+h/2-h*(e.clientY-r.top)/r.height,w:vue.w/3};
+    st.textContent='Zoom × '+fr(3.4/vue.w,0)+'. Cliquez encore pour zoomer.';draw();
+  });
+  document.getElementById('md-raz').addEventListener('click',function(){vue={cx:-0.6,cy:0,w:3.4};st.textContent='Cliquez sur l’image pour zoomer (× 3).';draw();});
+  figures.push(draw);
+})();
+
+function redraw(){figures.forEach(function(d){d();});}
+/* ---------- navigation ---------- */
+var slides=[].slice.call(document.querySelectorAll('.slide')),cur=0;
+var count=document.getElementById('count'),prog=document.getElementById('prog'),notes=document.getElementById('notes'),notesBtn=document.getElementById('notesBtn');
+prog.max=slides.length;
+function show(i,fromHash){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach(function(s,k){s.classList.toggle('on',k===cur);s.setAttribute('aria-hidden',k===cur?'false':'true');});
+  count.textContent=(cur+1)+' / '+slides.length;prog.value=cur+1;
+  notes.innerHTML='<b>À dire.</b> '+(slides[cur].dataset.note||'');
+  if(!fromHash){try{history.replaceState(null,'','#diapo-'+(cur+1));}catch(e){}}
+  redraw();
+}
+function fromHash(){var m=/^#diapo-(\d+)$/.exec(location.hash);show(m?parseInt(m[1],10)-1:0,true);}
+function toggleNotes(){notes.hidden=!notes.hidden;notesBtn.setAttribute('aria-pressed',String(!notes.hidden));redraw();}
+document.getElementById('prev').addEventListener('click',function(){show(cur-1);});
+document.getElementById('next').addEventListener('click',function(){show(cur+1);});
+notesBtn.addEventListener('click',toggleNotes);
+document.addEventListener('keydown',function(e){
+  var tag=e.target.tagName;
+  if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA') return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){show(cur+1);e.preventDefault();}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){show(cur-1);e.preventDefault();}
+  else if(e.key==='n'||e.key==='N'){toggleNotes();}
+});
+document.querySelectorAll('.reveal').forEach(function(b){
+  var label=b.textContent;
+  b.addEventListener('click',function(){
+    var on=document.getElementById(b.dataset.target).classList.toggle('shown');
+    b.textContent=on?'Masquer':label;
+  });
+});
+window.addEventListener('hashchange',fromHash);
+window.addEventListener('resize',redraw);
+if(window.matchMedia){var mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',redraw);}
+new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(redraw);
+fromHash();
+})();
+</script>
+</body>
+</html>

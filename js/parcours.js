@@ -15,6 +15,9 @@ function dureeCap(c) {                    // minutes, d'après la longueur de l'
 const devoirsActifs = () => (S.devoirs || []).filter(d => d.d >= plusJours(-7) || d.caps.some(id => !(niveau(id) >= 3)));
 const devoirDe = id => devoirsActifs().find(d => d.caps.includes(id));
 
+/* Diaporamas liés à une capacité (dossier diaporamas/, ouverts dans un nouvel onglet). */
+const DIAPO_CX = { url: "diaporamas/complexes/", titre: "Des nombres impossibles aux nombres complexes", sous: "l'histoire, de Cardan à Hamilton" };
+const DIAPOS_CAP = { "complexes-algebrique": DIAPO_CX, "complexes-module": DIAPO_CX, "complexes-equations": DIAPO_CX };
 function reperesCap(c) {
   const pre = (c.prerequis || []).filter(id => capParId(id));
   const faibles = pre.filter(id => { const b = niveau(id); return b !== undefined && b < 3; });
@@ -25,6 +28,7 @@ function reperesCap(c) {
       <div><dt>Durée indicative</dt><dd>${dureeCap(c)} min environ, fiche et exercice guidé compris</dd></div>
       ${pre.length ? `<div><dt>Prérequis</dt><dd>${pre.map(lien).join(" · ")}</dd></div>` : ""}
       ${bac.length ? `<div class="rep-bac"><dt>Exercices de bac</dt><dd>${bac.slice(0, 4).map(lienBac).join(" · ")}${bac.length > 4 ? `<details class="bac-plus"><summary>et ${bac.length - 4} autre${bac.length > 5 ? "s" : ""}</summary>${bac.slice(4).map(lienBac).join(" · ")}</details>` : ""}<a class="bac-papier" href="#/bacpapier/${c.id}">🖨 Version papier, avec corrigé</a></dd></div>` : ""}
+      ${DIAPOS_CAP[c.id] ? `<div class="rep-diapo"><dt>Diaporama</dt><dd><a href="${DIAPOS_CAP[c.id].url}" target="_blank" rel="noopener">${DIAPOS_CAP[c.id].titre}</a> : ${DIAPOS_CAP[c.id].sous}</dd></div>` : ""}
       ${dv ? `<div class="rep-devoir"><dt>Devoir</dt><dd><a href="#/devoir/${dv.id}">${esc(dv.t)}</a>, pour le ${dateFr(dv.d)}</dd></div>` : ""}
     </dl>
     ${faibles.length && !(niveau(c.id) >= 3) ? `<p class="conseil-pre"><strong>Conseil :</strong> revois d'abord ${faibles.map(id => `<a href="#/cap/${id}">${capParId(id).titre.toLowerCase()}</a>`).join(" et ")} : cette capacité s'appuie dessus.</p>` : ""}`;

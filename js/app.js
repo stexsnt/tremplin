@@ -114,7 +114,7 @@ function sectionTerminale() {
   const cartes = PARCOURS_T.filter(([nv]) => NIVEAUX_SCOL().includes(nv)).map(([nv, prof, nom, txt]) => {
     const doms = domainesDu(nv), nc = doms.reduce((n, d) => n + d.capacites.length, 0), np = nbPb(p => p.profils.includes(prof)), moi = niveauCourant() === nv;
     return `<article class="parc-t${moi ? " parc-moi" : ""}">
-      <p class="parc-sur">${moi ? "Ton parcours" : "Terminale"}</p><h3>${nom}</h3><p class="parc-txt">${txt}</p>
+      <p class="parc-sur">${moi ? "Ton parcours" : "Terminale"}</p><h3>${nom}</h3><p class="parc-txt">${txt}</p>${prof === "texp" ? `<a class="parc-diapo" href="diaporamas/complexes/" target="_blank" rel="noopener">Diaporama : des nombres impossibles aux nombres complexes →</a>` : ""}
       <p class="parc-chiffres"><span><strong>${nc}</strong> capacités</span><span><strong>${doms.length}</strong> domaines</span><span><strong>${np}</strong> exercices de bac</span></p>
       <div class="parc-actions"><button type="button" class="btn petit" data-parcours="${nv}">${moi ? "Ma carte" : "Choisir ce parcours"}</button><button type="button" class="btn secondaire petit" data-bac-t="${prof}">Exercices de bac</button></div>
     </article>`;

@@ -63,6 +63,15 @@ et linéaires, droite graduée, repérage, périmètres, aires et volumes, Pytha
 diagrammes (barres, circulaires, courbes), indicateurs, classes, boîtes à moustaches, probabilités.
 En fin de série, chaque question manquée est rappelée avec sa réponse et, s'il y a lieu, la capacité à reprendre.
 
+## Diaporama : des nombres impossibles aux nombres complexes
+
+`diaporamas/complexes/index.html`, sur le modèle des diaporamas du portail (un seul fichier, navigation au clavier,
+notes de présentation avec la touche N, figures interactives sur canevas, MathJax) : Cardan (1545), Bombelli (1572),
+Descartes, Leibniz, Euler (formule de 1748, notation i), Wessel et Argand (multiplier par i, c'est tourner), Gauss
+(théorème fondamental, le nom « nombres complexes »), Hamilton (couples de réels, quaternions), usages actuels
+et ensemble de Mandelbrot. Lien depuis les pages des capacités de nombres complexes, la carte Maths expertes de
+l'accueil et la section diaporamas du portail.
+
 ## Comment ça marche
 
 - `js/moteur.js` : le moteur mathématique. Il lit la réponse de l'élève (LaTeX du clavier mathématique
