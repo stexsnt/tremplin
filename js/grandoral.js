@@ -45,105 +45,38 @@ const GO_TRAVERS = [
   ["Te taire après « je ne sais pas »", "Dis ce que tu sais de proche, propose une piste, raisonne à voix haute : c'est cela que le jury évalue."],
   ["Arriver sans tes deux questions signées", "Sans la feuille conforme, l'épreuve n'a pas lieu : tu es convoqué en septembre, et une deuxième fois sans questions conformes vaut 0."]];
 
-/* Questions que le jury peut poser au deuxième temps (d'après les relances proposées aux jurys de mathématiques).
-   Pour chacune : ce que le jury attend, puis un exemple de réponse, toujours sur le même exposé (GO_FIL). */
-const GO_FIL = "Un test positif signifie-t-il qu'on est malade ? Une maladie touche 0,5 % de la population ; le test est positif chez 99 % des malades et chez 5 % des personnes saines.";
-const GO_PTM = "<em>P</em><sub><em>T</em></sub>(<em>M</em>)";
+/* Questions que le jury peut poser au deuxième temps (d'après les relances proposées aux jurys de mathématiques). */
 const GO_JURY = [
-  ["Approfondir", "D'où vient la formule que tu as utilisée ? Peux-tu la justifier ?",
-    "La retrouver à partir du cours, sans la réciter : dire de quelle définition ou de quelle propriété elle découle, et pourquoi on a le droit de l'utiliser ici.",
-    `${GO_PTM} = <em>P</em>(<em>M</em> ∩ <em>T</em>) ÷ <em>P</em>(<em>T</em>) : c'est la définition d'une probabilité conditionnelle. Au numérateur, <em>P</em>(<em>M</em> ∩ <em>T</em>) = 0,005 × 0,99, lu sur l'arbre. Au dénominateur, <em>P</em>(<em>T</em>) vient de la formule des probabilités totales, parce que « malade » et « sain » forment une partition de la population.`],
-  ["Approfondir", "Tu as donné le résultat sans le calcul : comment l'as-tu obtenu ?",
-    "Refaire le calcul au tableau, étape par étape, en nommant chaque étape. Le jury vérifie que le résultat est bien le tien.",
-    `<em>P</em>(<em>T</em>) = 0,005 × 0,99 + 0,995 × 0,05 = 0,004 95 + 0,049 75 = 0,054 7. Puis ${GO_PTM} = 0,004 95 ÷ 0,054 7 ≈ 0,09 : environ 9 % des personnes positives sont malades.`],
-  ["Approfondir", "Peux-tu refaire ce raisonnement sur un exemple plus simple ?",
-    "Changer de support sans changer de raisonnement : des effectifs ronds, un cas particulier, un dessin. C'est la preuve que tu as compris et pas seulement appliqué.",
-    "Sur 10 000 personnes : 50 sont malades et presque toutes ont un test positif, soit environ 50 positifs ; 9 950 sont saines, et 5 % d'entre elles, environ 500, ont aussi un test positif. Sur 550 positifs, 50 seulement sont malades : moins d'un sur dix."],
-  ["Approfondir", "Quelle propriété du cours as-tu utilisée à cette étape ?",
-    "Nommer précisément la propriété, donner ses conditions d'application, et montrer qu'elles sont remplies.",
-    "La formule des probabilités totales. Les événements <em>M</em> (« malade ») et <em>S</em> (« sain ») forment une partition de l'univers : toute personne est soit malade, soit saine, et pas les deux. Donc <em>P</em>(<em>T</em>) = <em>P</em>(<em>M</em> ∩ <em>T</em>) + <em>P</em>(<em>S</em> ∩ <em>T</em>)."],
-  ["Approfondir", "Ce résultat est-il toujours vrai, ou seulement sous certaines conditions ?",
-    "Distinguer ce qui est démontré en général de ce qui dépend des nombres choisis, et dire de quoi dépend le résultat.",
-    "La méthode est générale, mais le « 9 % » dépend de la proportion de malades parmi les personnes testées. Il vaut pour un dépistage de toute la population. Chez des personnes qui consultent parce qu'elles ont des symptômes, la maladie est bien plus fréquente et le résultat change complètement."],
-  ["Le modèle", "Pourquoi as-tu choisi ce modèle plutôt qu'un autre ?",
-    "Justifier le choix par ce qu'il permet de faire, et citer au moins une autre possibilité.",
-    "L'arbre pondéré sépare ce qui vient de la maladie (la prévalence) de ce qui vient du test (ses deux taux de réussite). Un tableau d'effectifs donne le même résultat et parle davantage au public, mais l'arbre conduit à une formule où l'on peut faire varier la prévalence."],
-  ["Le modèle", "Quelles sont les limites de ce modèle ? Quand cesse-t-il d'être réaliste ?",
-    "Citer des limites concrètes, liées à la situation, et dire ce qu'elles changeraient au résultat.",
-    "La prévalence n'est pas la même partout ni à tout âge ; la fiabilité d'un test dépend souvent du stade de la maladie ; et les personnes testées ne sont pas tirées au hasard. Chacune de ces limites modifie la probabilité a priori, donc la conclusion."],
-  ["Le modèle", "Que se passe-t-il si l'on double ce paramètre ?",
-    "Faire le calcul, ou au moins prévoir le sens de variation, puis commenter : effet proportionnel ou non ?",
-    `Avec une prévalence de 1 % au lieu de 0,5 %, ${GO_PTM} = 0,009 9 ÷ 0,059 4 ≈ 17 %. La probabilité presque double, mais ce n'est pas proportionnel : à 2 %, on obtient environ 29 % et non 34 %.`],
-  ["Le modèle", "Quelles hypothèses as-tu faites sans les dire ?",
-    "Expliciter les hypothèses implicites et dire lesquelles sont discutables.",
-    "La personne testée est prise au hasard dans la population ; le test a la même fiabilité pour tout le monde ; et, si l'on refait un test, son résultat ne dépend pas du premier une fois connu l'état de santé. Cette dernière hypothèse est la plus fragile."],
-  ["Les représentations", "Comment as-tu construit ce graphique ? Que représente chaque axe ?",
-    "Dire ce qui est en abscisse et en ordonnée, avec les unités, d'où viennent les points (formule, tableur, mesures) et pourquoi ce graphique éclaire la question.",
-    `En abscisse, la prévalence <em>p</em>, entre 0 et 1 ; en ordonnée, la probabilité d'être malade sachant le test positif, <em>f</em>(<em>p</em>) = 0,99<em>p</em> ÷ (0,94<em>p</em> + 0,05). J'ai tracé cette fonction à la calculatrice : elle montre d'un coup d'œil comment la conclusion dépend de la fréquence de la maladie.`],
-  ["Les représentations", "Ton résultat est-il cohérent avec la courbe ? Montre-le.",
-    "Placer le point qui correspond à ton calcul, et vérifier un ou deux cas faciles.",
-    `Le point d'abscisse 0,005 a pour ordonnée environ 0,09, c'est mon résultat. Les cas extrêmes sont cohérents : <em>f</em>(0) = 0, car personne n'est malade, et <em>f</em>(1) = 1, car tout le monde l'est.`],
-  ["Les représentations", "Que lis-tu sur cette partie de la courbe ?",
-    "Décrire l'allure (croissance, vitesse, palier) et la traduire en phrase sur la situation.",
-    "Près de 0, la courbe monte très vite : la dérivée en 0 vaut 0,99 ÷ 0,05 = 19,8, donc pour une maladie rare <em>f</em>(<em>p</em>) ≈ 19,8 <em>p</em>. Ensuite elle s'infléchit vers 1. Elle dépasse 50 % dès que la prévalence atteint 0,05 ÷ 1,04 ≈ 4,8 %."],
-  ["Les définitions", "Qu'entends-tu exactement par « limite » ? Peux-tu le dire sans formule ?",
-    "Une définition juste en mots simples, puis un exemple pris dans ton exposé.",
-    "Une suite a pour limite ℓ si ses termes deviennent aussi proches de ℓ qu'on le veut, à partir d'un certain rang, et le restent. Dans mon exposé, quand la prévalence tend vers 0, la probabilité d'être malade sachant le test positif tend vers 0 : pour une maladie très rare, presque tous les positifs sont des faux positifs."],
-  ["Les définitions", "Quelle est la différence entre une suite géométrique et une suite arithmético-géométrique ?",
-    "La question sort de ton sujet : le jury peut interroger sur tout le programme. Il attend les deux définitions, une différence nette et le lien entre les deux.",
-    "Géométrique : <em>u</em><sub><em>n</em>+1</sub> = <em>q</em> <em>u</em><sub><em>n</em></sub>, on multiplie toujours par le même nombre. Arithmético-géométrique : <em>u</em><sub><em>n</em>+1</sub> = <em>a</em> <em>u</em><sub><em>n</em></sub> + <em>b</em>, on multiplie puis on ajoute. On se ramène à une suite géométrique en étudiant l'écart à la valeur ℓ = <em>b</em> ÷ (1 − <em>a</em>) : <em>v</em><sub><em>n</em></sub> = <em>u</em><sub><em>n</em></sub> − ℓ est géométrique de raison <em>a</em>."],
-  ["Les définitions", "Tu as parlé de probabilité conditionnelle : qu'est-ce qui la distingue d'une probabilité d'intersection ?",
-    "Préciser par rapport à quelle population on calcule, puis donner la relation entre les deux.",
-    `<em>P</em>(<em>M</em> ∩ <em>T</em>) ≈ 0,5 % : c'est la part de toute la population qui est malade et positive. ${GO_PTM} ≈ 9 % : c'est la part des malades parmi les seuls positifs. On passe de l'une à l'autre par <em>P</em>(<em>M</em> ∩ <em>T</em>) = <em>P</em>(<em>T</em>) × ${GO_PTM}. Et ${GO_PTM}, environ 9 %, n'a rien à voir avec <em>P</em><sub><em>M</em></sub>(<em>T</em>) = 99 % : confondre les deux, c'est précisément l'erreur que dénonce mon exposé.`],
-  ["Les méthodes", "Existe-t-il une autre méthode pour arriver à ce résultat ? Laquelle préfères-tu, et pourquoi ?",
-    "Présenter une autre méthode, puis comparer avec un critère clair : rapidité, généralité, clarté pour le public.",
-    "Le tableau d'effectifs sur 10 000 personnes donne le même résultat sans formule ; c'est celui que je préfère pour convaincre à l'oral. L'arbre et la formule sont plus généraux : ils permettent de faire varier la prévalence et de tracer la courbe."],
-  ["Les méthodes", "As-tu utilisé un logiciel, un tableur ou un programme ? Qu'a-t-il apporté ?",
-    "Dire honnêtement ce que l'outil a fait et ce que toi tu as fait ; il vérifie ou explore, il ne démontre pas.",
-    "Un tableur : une colonne de prévalences de 0,1 % à 20 %, la formule dans la colonne voisine, puis le graphique. Il m'a fait voir le seuil de 50 % vers 5 %, que j'ai ensuite retrouvé par le calcul. J'ai aussi simulé 100 000 personnes avec un programme Python : environ 9 % des positifs étaient malades."],
-  ["Les méthodes", "Comment pourrait-on obtenir une valeur approchée si le calcul exact était impossible ?",
-    "Proposer une méthode d'approximation du programme (simulation, balayage, dichotomie, méthode des rectangles) et dire comment on en contrôle la précision.",
-    "Par simulation : on tire au hasard un grand nombre de personnes, puis on compte les malades parmi les positifs. La loi des grands nombres dit que la fréquence obtenue se rapproche de la probabilité, et l'inégalité de Bienaymé-Tchebychev indique combien de tirages faire pour une précision donnée."],
-  ["Les méthodes", "Ton programme a vérifié la propriété sur des milliers de cas : est-ce une démonstration ? Que faudrait-il de plus ?",
-    "Distinguer vérifier et démontrer : un nombre fini de cas ne prouve pas une propriété qui porte sur une infinité de cas, alors qu'un seul contre-exemple suffit à la réfuter. Dire quel raisonnement général permettrait de conclure.",
-    "Non. Le nombre <em>n</em>² + <em>n</em> + 41 est premier pour tous les entiers de 0 à 39, et pourtant 40² + 40 + 41 = 41². Pour démontrer, il faut un argument valable pour tout <em>n</em>, par exemple une récurrence. Dans mon exposé, la simulation de 100 000 personnes confirmait les 9 %, mais c'est le calcul avec la formule des probabilités totales qui le démontre."],
-  ["Prendre du recul", "En quoi as-tu répondu à ta question ? Résume ta réponse en une phrase.",
-    "Une phrase nette qui répond à la problématique, éventuellement suivie de sa nuance principale.",
-    "Non : pour une maladie rare, un test positif ne signifie pas qu'on est malade, puisqu'environ 9 positifs sur 10 sont des faux positifs ; il fait passer le risque de 0,5 % à 9 % et appelle un second test."],
-  ["Prendre du recul", "Ta démarche s'appliquerait-elle à une autre situation ? Laquelle ?",
-    "Transposer le raisonnement à une autre situation précise et dire ce qui joue le rôle de chaque élément.",
-    "Oui, à tout détecteur d'un événement rare : un filtre anti-spam, un contrôle antidopage, une alarme incendie, la détection de fraude bancaire. Chaque fois, la rareté de l'événement fait que la plupart des alertes sont fausses, même avec un détecteur fiable."],
-  ["Prendre du recul", "Qu'est-ce qui t'a le plus surpris en préparant cette question ?",
-    "Une réponse sincère et précise, de préférence liée aux mathématiques, qui montre un cheminement.",
-    "Qu'un test fiable à 95 % sur les personnes saines se trompe environ neuf fois sur dix quand il annonce un résultat positif. Au début, j'ai moi-même confondu la probabilité d'être positif sachant qu'on est malade et celle d'être malade sachant qu'on est positif."],
-  ["Prendre du recul", "Si tu avais une heure de plus, qu'ajouterais-tu ?",
-    "Un prolongement réaliste et mathématique, que tu sais au moins esquisser.",
-    `L'effet d'un second test. Après un premier test positif, la probabilité d'être malade passe à 9 %. Si un second test est aussi positif, et en le supposant indépendant du premier, elle monte à environ 66 % : 0,99 × 0,09 ÷ (0,99 × 0,09 + 0,05 × 0,91).`],
-  ["Le juré curieux", "Peux-tu m'expliquer cela comme à quelqu'un qui n'a pas fait de maths depuis la seconde ?",
-    "Changer de registre : une image, des nombres entiers, pas de notation. Le juré non spécialiste évalue ta clarté.",
-    "Imaginez une ville de 10 000 habitants que l'on teste tous. Il y a 50 malades, et le test les repère. Mais parmi les 9 950 personnes en bonne santé, le test se trompe 5 fois sur 100 : cela fait 500 fausses alertes. Au total, sur 550 personnes positives, seulement 50 sont malades."],
-  ["Le juré curieux", "Pourquoi cette question t'intéresse-t-elle, toi ?",
-    "Une raison personnelle et vraie, pas « parce que c'est au programme ». C'est aussi l'occasion de faire le lien avec ton projet.",
-    "Un article sur un dépistage m'a surpris : la plupart des personnes rappelées n'étaient pas malades. Je voulais comprendre si c'était une erreur du test ou un effet normal, et c'est un effet normal."],
-  ["Le juré curieux", "Où as-tu trouvé tes informations ? Comment sais-tu qu'elles sont fiables ?",
-    "Citer des sources précises, dire comment tu les as recoupées, et distinguer les données réelles des valeurs choisies pour illustrer.",
-    "Les ordres de grandeur viennent des pages de la Haute Autorité de santé et de Santé publique France sur le dépistage, que j'ai recoupées avec mon manuel. Les nombres de l'exposé sont arrondis pour l'illustration ; je ne prétends pas décrire un test réel précis."],
-  ["Le juré curieux", "Est-ce que ce travail a changé ton regard sur les mathématiques ?",
-    "Une réponse honnête et argumentée, avec un exemple, plutôt qu'un « oui » de politesse.",
-    "Oui : je voyais les probabilités comme des exercices de dés et de boules. Elles m'ont servi ici à comprendre une information de santé, et à repérer une erreur de raisonnement que beaucoup de gens font."],
-  ["Le juré curieux", "Ce sujet a-t-il un lien avec ce que tu aimerais faire après le bac ?",
-    "Relier la question à ton projet d'orientation de façon concrète, ou dire franchement ce qu'elle t'a appris pour ton choix ; dans la session 2027, cette partie compte davantage.",
-    "Je souhaite entrer en formation de soins infirmiers. Les soignants expliquent des résultats d'examens aux patients ; savoir dire qu'un test positif n'est pas un diagnostic, et pourquoi, fait partie du métier."],
-  ["Le juré curieux", "Quelqu'un pourrait-il soutenir le contraire de ta conclusion ? Que lui répondrais-tu ?",
-    "Reconnaître le cas où l'autre position est juste, le chiffrer si possible, puis préciser le domaine de validité de ta conclusion.",
-    `Oui, un médecin qui teste des patients ayant des symptômes : si 30 % d'entre eux sont malades, ${GO_PTM} = 0,297 ÷ 0,332 ≈ 89 %, et un test positif est alors très probablement juste. Ma conclusion vaut pour un dépistage de toute la population, pas pour un diagnostic.`],
-  ["Le juré curieux", "On lit parfois qu'une IA a « démontré » un théorème célèbre. Comment saurais-tu si c'est vrai ?",
-    "Montrer de l'esprit critique sur la source, puis dire ce qui fait qu'une démonstration est acceptée : elle est publiée et elle se vérifie, par des mathématiciens ou par un logiciel.",
-    "Je chercherais l'annonce d'origine plutôt qu'un titre d'article : qui l'affirme, et la démonstration est-elle publiée ? Ensuite, une démonstration se contrôle : des mathématiciens la relisent, ou elle est écrite dans un vérificateur de preuves comme Lean, qui valide chaque étape. Je regarderais aussi ce qui est annoncé exactement : trouver une démonstration nouvelle n'est pas la même chose que traduire dans un tel logiciel une démonstration déjà connue."]];
-
-
-/* Ce qu'attend le jury, puis l'exemple de réponse sur l'exposé fil rouge. */
-const goReponse = ([, , attendu, exemple]) => `<p class="go-attendu">${attendu}</p><p class="go-exemple"><span>Exemple de réponse</span>${exemple}</p>`;
+  ["Approfondir", "D'où vient la formule que tu as utilisée ? Peux-tu la justifier ?"],
+  ["Approfondir", "Tu as donné le résultat sans le calcul : comment l'as-tu obtenu ?"],
+  ["Approfondir", "Peux-tu refaire ce raisonnement sur un exemple plus simple ?"],
+  ["Approfondir", "Quelle propriété du cours as-tu utilisée à cette étape ?"],
+  ["Approfondir", "Ce résultat est-il toujours vrai, ou seulement sous certaines conditions ?"],
+  ["Le modèle", "Pourquoi as-tu choisi ce modèle plutôt qu'un autre ?"],
+  ["Le modèle", "Quelles sont les limites de ce modèle ? Quand cesse-t-il d'être réaliste ?"],
+  ["Le modèle", "Que se passe-t-il si l'on double ce paramètre ?"],
+  ["Le modèle", "Quelles hypothèses as-tu faites sans les dire ?"],
+  ["Les représentations", "Comment as-tu construit ce graphique ? Que représente chaque axe ?"],
+  ["Les représentations", "Ton résultat est-il cohérent avec la courbe ? Montre-le."],
+  ["Les représentations", "Que lis-tu sur cette partie de la courbe ?"],
+  ["Les définitions", "Qu'entends-tu exactement par « limite » ? Peux-tu le dire sans formule ?"],
+  ["Les définitions", "Quelle est la différence entre une suite géométrique et une suite arithmético-géométrique ?"],
+  ["Les définitions", "Tu as parlé de probabilité conditionnelle : qu'est-ce qui la distingue d'une probabilité d'intersection ?"],
+  ["Les méthodes", "Existe-t-il une autre méthode pour arriver à ce résultat ? Laquelle préfères-tu, et pourquoi ?"],
+  ["Les méthodes", "As-tu utilisé un logiciel, un tableur ou un programme ? Qu'a-t-il apporté ?"],
+  ["Les méthodes", "Comment pourrait-on obtenir une valeur approchée si le calcul exact était impossible ?"],
+  ["Les méthodes", "Ton programme a vérifié la propriété sur des milliers de cas : est-ce une démonstration ? Que faudrait-il de plus ?"],
+  ["Prendre du recul", "En quoi as-tu répondu à ta question ? Résume ta réponse en une phrase."],
+  ["Prendre du recul", "Ta démarche s'appliquerait-elle à une autre situation ? Laquelle ?"],
+  ["Prendre du recul", "Qu'est-ce qui t'a le plus surpris en préparant cette question ?"],
+  ["Prendre du recul", "Si tu avais une heure de plus, qu'ajouterais-tu ?"],
+  ["Le juré curieux", "Peux-tu m'expliquer cela comme à quelqu'un qui n'a pas fait de maths depuis la seconde ?"],
+  ["Le juré curieux", "Pourquoi cette question t'intéresse-t-elle, toi ?"],
+  ["Le juré curieux", "Où as-tu trouvé tes informations ? Comment sais-tu qu'elles sont fiables ?"],
+  ["Le juré curieux", "Est-ce que ce travail a changé ton regard sur les mathématiques ?"],
+  ["Le juré curieux", "Ce sujet a-t-il un lien avec ce que tu aimerais faire après le bac ?"],
+  ["Le juré curieux", "Quelqu'un pourrait-il soutenir le contraire de ta conclusion ? Que lui répondrais-tu ?"],
+  ["Le juré curieux", "On lit parfois qu'une IA a « démontré » un théorème célèbre. Comment saurais-tu si c'est vrai ?"]];
 
 /* Grille indicative (annexe 1 des notes de service), reformulée pour s'auto-évaluer après une répétition. */
 const GO_NIVEAUX = ["Très insuffisant", "Insuffisant", "Satisfaisant", "Très satisfaisant"];
@@ -212,7 +145,7 @@ function sectionGrandOral() {
     ["epreuve", "Les règles 2027", "Deux questions, 20 minutes de préparation, 10 d'exposé, 10 d'échange, coefficient 8 : ce qui change cette année."],
     ["problematique", "Construire ta problématique", "Une méthode en cinq étapes et six exemples, de la première idée à la question qui fonctionne."],
     ["atelier", "Mon atelier", "Tes deux questions, des repères sur leur formulation, ton plan et une fiche à imprimer."],
-    ["entrainer", "S'entraîner", `Un chronomètre qui te dit où tu en es, ${GO_JURY.length} questions de jury avec les réponses attendues, une auto-évaluation sur la grille.`]];
+    ["entrainer", "S'entraîner", `Un chronomètre qui te dit où tu en es, ${GO_JURY.length} questions de jury, une auto-évaluation sur la grille.`]];
   return `<section class="go-accueil" id="voie-go" aria-labelledby="titre-go">
     <div class="t-tete"><p class="voie-sur">Terminale · Grand oral 2027</p><h2 id="titre-go">Préparer le Grand oral</h2><p>Vingt minutes pour défendre une idée avec ce que tu as appris. Cette année, le temps sur l'orientation disparaît : 10 minutes d'exposé, 10 minutes d'échange avec le jury. La méthode, les conseils, les travers à éviter et de quoi t'entraîner.</p></div>
     <div class="go-acc-grille">
@@ -379,17 +312,11 @@ V.grandoral = (z, partie) => {
         </article>
         <article class="go-outil go-jury" id="go-jury">
           <h3>Questions du jury</h3>
-          <p class="muet">Tire une question, réponds à voix haute en moins d'une minute en la reliant à ton exposé, puis compare avec ce qu'attend le jury.</p>
+          <p class="muet">Tire une question, réponds à voix haute en moins d'une minute en la reliant à ton exposé, puis tire la suivante.</p>
           <div class="go-carte-q" id="go-q" aria-live="polite"><span class="go-cat">Prêt ?</span><p>${GO_JURY.length} questions de jurys, de l'approfondissement mathématique à la curiosité du non-spécialiste.</p></div>
-          <details class="go-rep" id="go-rep" hidden><summary>Ce qu'attend le jury</summary><div id="go-rep-corps"></div></details>
           <div class="actions"><button type="button" class="btn" id="go-tirer">Tirer une question</button><span class="muet" id="go-compte"></span></div>
         </article>
       </div>
-      <details class="go-toutes">
-        <summary>Les ${GO_JURY.length} questions, avec ce qu'attend le jury</summary>
-        <p class="muet">Les exemples de réponse portent tous sur le même exposé : <em>${GO_FIL}</em> Pour ta question, garde la démarche et remplace les exemples par les tiens.</p>
-        ${[...new Set(GO_JURY.map(([c]) => c))].map(cat => `<h4>${cat}</h4><ol>${GO_JURY.filter(([c]) => c === cat).map(j => `<li><p class="go-tq">${j[1]}</p>${goReponse(j)}</li>`).join("")}</ol>`).join("")}
-      </details>
       <h3>Après une répétition : où en es-tu ?</h3>
       <p class="prose">Fais-toi écouter par quelqu'un, ou filme-toi, puis situe-toi sur chaque critère de la grille du jury.</p>
       <div class="go-grille" id="go-grille">${GO_GRILLE.map(c => `<fieldset class="go-crit"><legend>${c.nom}</legend><div class="go-niv">${c.desc.map((d, i) => `<label><input type="radio" name="go-${c.id}" value="${i}" ${g.eval[c.id] === i ? "checked" : ""}><span><strong>${GO_NIVEAUX[i]}</strong>${d}</span></label>`).join("")}</div></fieldset>`).join("")}</div>
@@ -483,8 +410,7 @@ V.grandoral = (z, partie) => {
   let pioche = [], tirees = 0;
   $("#go-tirer", z).onclick = () => {
     if (!pioche.length) pioche = GO_JURY.map((_, i) => i).sort(() => Math.random() - .5);
-    const j = GO_JURY[pioche.pop()], [cat, q] = j; tirees++;
-    const rep = $("#go-rep", z); rep.open = false; rep.hidden = false; $("#go-rep-corps", z).innerHTML = goReponse(j);
+    const [cat, q] = GO_JURY[pioche.pop()]; tirees++;
     const c = $("#go-q", z); c.innerHTML = `<span class="go-cat">${cat}</span><p>${q}</p>`; c.classList.remove("gen-neuf"); void c.offsetWidth; c.classList.add("gen-neuf");
     $("#go-tirer", z).textContent = "Question suivante"; $("#go-compte", z).textContent = `${tirees} question${tirees > 1 ? "s" : ""} travaillée${tirees > 1 ? "s" : ""}`;
   };

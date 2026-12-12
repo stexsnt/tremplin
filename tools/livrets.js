@@ -12,7 +12,7 @@ const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-f
   "; return { CAPACITES, DOMAINES, FAMILLES, PROFILS, NIVEAUX_GENS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes, PROBLEMES };")();
 const { CAPACITES, DOMAINES, FAMILLES, PROFILS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes, PROBLEMES } = M;
 /* Page Grand oral : mêmes exemples, travers, questions du jury et grille que sur le site. */
-const GO = new Function("const V = { terminale() {} };" + src("grandoral.js") + "; return { GO_FIL, GO_EXEMPLES, GO_TRANSVERSALES, GO_TRAVERS, GO_JURY, GO_GRILLE, GO_NIVEAUX, GO_CRITERES };")();
+const GO = new Function("const V = { terminale() {} };" + src("grandoral.js") + "; return { GO_EXEMPLES, GO_TRANSVERSALES, GO_TRAVERS, GO_JURY, GO_GRILLE, GO_NIVEAUX, GO_CRITERES };")();
 const OUT = path.resolve(process.argv[2] || "livrets"), FIG = path.join(OUT, "figures");
 fs.mkdirSync(FIG, { recursive: true });
 const SITE = "https://stexsnt.github.io/tremplin/";
@@ -588,13 +588,19 @@ ${grille}
 `;
 }
 
-/* Guide de l'enseignant : les questions du jury avec ce qu'il attend et un exemple de réponse. */
+/* Guide de l'enseignant : les questions du jury avec ce qu'il attend et un exemple de réponse.
+   Ces réponses ne sont PAS publiées : le dépôt est public, elles vivent donc hors du dépôt, dans
+   tools/prive/jury-reponses.json (ignoré par git). Sans ce fichier, le chapitre est simplement omis. */
 function juryCorrige() {
-  const cats = [...new Set(GO.GO_JURY.map(([c]) => c))];
-  return String.raw`\chapitre[Les ${GO.GO_JURY.length} questions du tirage de la page Grand oral, avec, pour chacune, ce qu'attend le jury et un exemple de réponse. Sur le site, l'élève découvre ces éléments après avoir répondu à voix haute.]{Terminale \textperiodcentered{} Grand oral : réponses attendues}{Les questions du jury}
-Les exemples portent tous sur le même exposé, celui qui sert de modèle sur la page : \emph{${goT(GO.GO_FIL)}} L'élève garde la démarche et transpose à sa propre question.
-` + cats.map(c => `\\section{${goT(c)}}\n\\begin{enumerate}[leftmargin=*,itemsep=9pt]\n` + GO.GO_JURY.filter(([x]) => x === c).map(([, q, a, e]) =>
-    `\\item \\textbf{${goT(q)}}\\par\\nopagebreak\\vspace{2pt}${goT(a)}\\par\\nopagebreak\\vspace{3pt}{\\small\\color{encre2}\\textbf{Exemple de réponse.} ${goT(e)}\\par}`).join("\n") + "\n\\end{enumerate}\n").join("");
+  const f = path.join(__dirname, "prive", "jury-reponses.json");
+  if (!fs.existsSync(f)) { console.warn("tools/prive/jury-reponses.json absent : guide sans les réponses attendues du Grand oral."); return ""; }
+  const R = JSON.parse(fs.readFileSync(f, "utf8")), cats = [...new Set(R.questions.map(r => r.categorie))];
+  const sansRep = GO.GO_JURY.filter(([, q]) => !R.questions.some(r => r.question.replace(/\s/g, "") === q.replace(/\s/g, "")));
+  if (sansRep.length) console.warn(`Grand oral : ${sansRep.length} question(s) du site sans réponse attendue dans jury-reponses.json.`);
+  return String.raw`\chapitre[Les ${R.questions.length} questions du tirage de la page Grand oral, avec, pour chacune, ce qu'attend le jury et un exemple de réponse. Ces réponses ne figurent pas sur le site : à utiliser en classe, après que l'élève a répondu à voix haute.]{Terminale \textperiodcentered{} Grand oral : réponses attendues}{Les questions du jury}
+Les exemples portent tous sur le même exposé, celui qui sert de modèle sur la page : \emph{${goT(R.fil)}} L'élève garde la démarche et transpose à sa propre question.
+` + cats.map(c => `\\section{${goT(c)}}\n\\begin{enumerate}[leftmargin=*,itemsep=9pt]\n` + R.questions.filter(r => r.categorie === c).map(r =>
+    `\\item \\textbf{${goT(r.question)}}\\par\\nopagebreak\\vspace{2pt}${goT(r.attendu)}\\par\\nopagebreak\\vspace{3pt}{\\small\\color{encre2}\\textbf{Exemple de réponse.} ${goT(r.exemple)}\\par}`).join("\n") + "\n\\end{enumerate}\n").join("");
 }
 
 /* ---------- Écriture des trois documents ---------- */

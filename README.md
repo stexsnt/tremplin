@@ -128,7 +128,8 @@ Contact : jean-marc.kraeber@ac-poitiers.fr
 - `livret-eleve.tex` (seconde) et `livret-eleve-premiere.tex` (première spécialité) : utilisation du site, fiches, exemples résolus, exercices papier (sans corrigé), automatismes ou sujet blanc ;
 - `guide-prise-en-main.tex` : principes, mise en œuvre, espace professeur (publié dans `documents/`) ;
 - `guide-enseignant.tex` : tout le contenu, les erreurs repérées, les corrigés, trois sujets blancs corrigés,
-  et les questions du jury du Grand oral avec les réponses attendues.
+  et les questions du jury du Grand oral avec les réponses attendues. Ces réponses ne sont pas dans le dépôt
+  (public) : déposer `jury-reponses.json` dans `tools/prive/` (ignoré par git) avant de lancer le script.
   Le guide complet n'est pas publié.
 
 Gabarit : LuaLaTeX + fontspec, aux couleurs du site : Bricolage Grotesque pour les titres, Atkinson Hyperlegible
