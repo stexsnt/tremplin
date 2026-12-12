@@ -503,6 +503,21 @@ const AJOUTS_SECONDE = {
         attendu: qcm(r, T`$${L * l}$ m²`, [[T`$${2 * (L + l)}$ m`, "Ça, c'est le périmètre, en mètres. L'aire s'exprime en m²."], [T`$${milliers(L * l * 100)}$ m²`, "C'est l'aire d'un grand gymnase : une chambre fait quelques m²."], [T`$${milliers(L * l * 10000)}$ m²`, "Tu as converti en cm² sans changer l'unité."]]),
         correction: T`$${L}\times${l}=${L * l}$ m².` };
     } },
+    // Puissances et vraisemblance : presque-solutions de Fermat (1729 de Ramanujan, égalités des Simpson)
+    { cap: "puissances", f(r) {
+      const k = r.ent(0, 2);
+      if (k === 0) {
+        const [a, b, note] = r.choix([[9, 10, T`$=12^3+1$ : il s'en faut d'une unité pour que ce soit un cube. Ramanujan aimait ce nombre : $1729=1^3+12^3=9^3+10^3$.`], [1, 12, T`Et $1729=9^3+10^3$ aussi : c'est le plus petit entier qui s'écrit de deux façons comme somme de deux cubes.`], [6, 8, T`$=9^3-1$ : il s'en faut d'une unité pour que ce soit un cube.`], [3, 4, T`Ce n'est pas un cube : $4^3=64$ et $5^3=125$.`]]);
+        return { enonce: T`Calcule $${a}^3+${b}^3$.`, attendu: N(String(a ** 3 + b ** 3), "fini", [er(String((a + b) ** 3), T`$(${a}+${b})^3$ n'est pas égal à $${a}^3+${b}^3$ : calcule chaque cube séparément.`)]),
+          correction: T`$${a}^3+${b}^3=${a ** 3}+${milliers(b ** 3)}=${milliers(a ** 3 + b ** 3)}$. ${note}` };
+      }
+      if (k === 1) return { enonce: T`Sur un tableau, on lit $3987^{12}+4365^{12}=4472^{12}$, et une calculatrice affiche la même valeur pour les deux membres. Cette égalité est-elle exacte ?`,
+        attendu: qcm(r, "Non : 3987 et 4365 sont divisibles par 3, 4472 ne l'est pas", [["Oui : la calculatrice le confirme", "La calculatrice arrondit : elle n'affiche que les premiers chiffres de nombres qui en ont 44."], ["On ne peut pas savoir sans calcul exact", "Le critère de divisibilité par 3 suffit : sommes des chiffres 27, 18 et 17."]]),
+        correction: T`Sommes des chiffres : $27$ et $18$, divisibles par $3$ ; donc le membre de gauche est divisible par $3$. Celle de $4472$ vaut $17$ : $4472^{12}$ n'est pas divisible par $3$. L'égalité est fausse.` };
+      return { enonce: T`Sur un tableau, on lit $1782^{12}+1841^{12}=1922^{12}$, et une calculatrice affiche la même valeur pour les deux membres. Cette égalité est-elle exacte ?`,
+        attendu: qcm(r, "Non : le membre de gauche est impair, celui de droite est pair", [["Oui : la calculatrice le confirme", "La calculatrice arrondit : elle n'affiche que les premiers chiffres de très grands nombres."], ["On ne peut pas savoir sans calcul exact", "La parité suffit : pair plus impair donne un nombre impair."]]),
+        correction: T`$1782^{12}$ est pair et $1841^{12}$ est impair : leur somme est impaire. Or $1922^{12}$ est pair. L'égalité est fausse.` };
+    } },
     // Conversions : longueurs, volumes, contenances, masses
     { f(r) {
       const k = r.ent(0, 5), aff = q => texDec(q);
@@ -690,7 +705,7 @@ const PROGRAMME_AUTOMATISMES = [
    Les programmes de première ajoutent leur liste à celle de seconde : l'épreuve porte sur les deux.
    Un tableau par famille, dans l'ordre de ses générateurs (tests/verifier.js contrôle les longueurs). */
 const NIVEAUX_GENS = {
-  numerique: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+  numerique: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
   algebrique: [2, 2, 2, 2, 2, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2],
   proportions: [2, 2, 2, 2, 2],
   evolutions: [2, 1, 1, 1, 1, 1, 2],

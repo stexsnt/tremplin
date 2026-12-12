@@ -239,6 +239,39 @@ pbT("x-diophante", "Une équation diophantienne", ["texp"], "Arithmétique, Béz
   };
 });
 
+/* 8 bis. Maths expertes : Fermat et les congruences (carrés modulo 3, cubes modulo 9, presque-solutions) */
+pbT("x-fermat", "Fermat à l'épreuve des congruences", ["texp"], "Arithmétique, congruences", ["congruences"], r => {
+  const [a, b, c, m3] = r.choix([[3, 4, 5, 3], [5, 12, 13, 12], [8, 15, 17, 15], [7, 24, 25, 24], [20, 21, 29, 21], [12, 35, 37, 12], [9, 40, 41, 9], [28, 45, 53, 45], [11, 60, 61, 60], [33, 56, 65, 33]]);
+  const [x, y] = r.oui() ? [a, b] : [b, a];
+  const simpson = r.oui()
+    ? { g: T`3987^{12}+4365^{12}`, d: T`4472^{12}`, n: 3, reste: "1", faux: "2", ind: T`$4472\equiv2\ [3]$ et $2^2=4\equiv1\ [3]$.`, cor: T`$3987$ et $4365$ sont divisibles par $3$ (sommes des chiffres $27$ et $18$) : le membre de gauche est $\equiv0\ [3]$. Or $4472\equiv2\ [3]$, donc $4472^{12}=(2^2)^6\equiv1\ [3]$. Les deux membres sont différents.`, msg: T`$4472\equiv2\ [3]$, mais l'exposant compte : $2^{12}=(2^2)^6$.` }
+    : { g: T`1782^{12}+1841^{12}`, d: T`1922^{12}`, n: 2, reste: "1", faux: "0", ind: "Pair plus impair : quelle parité ?", cor: T`$1782^{12}$ est pair, $1841^{12}$ est impair : la somme est impaire, $\equiv1\ [2]$, alors que $1922^{12}$ est pair. Les deux membres sont différents.`, msg: "1782 est pair mais 1841 est impair : leur somme de puissances est impaire." };
+  return {
+    contexte: T`Vers 1637, Fermat affirme que pour tout entier $n\geqslant3$, l'équation $a^n+b^n=c^n$ n'a pas de solution en entiers strictement positifs. Pour $n=2$, il y en a : ce sont les triplets pythagoriciens. On étudie quelques conséquences de ces équations avec les congruences.`,
+    aide: "",
+    questions: [
+      { consigne: T`Quels sont les restes possibles d'un carré $x^2$ dans la division par $3$ ?`, cap: "congruences",
+        attendu: qcm(r, T`$0$ ou $1$`, [[T`$0$, $1$ ou $2$`, T`Teste $x\equiv0$, $1$, $2\ [3]$ : $2^2=4\equiv1\ [3]$. Le reste $2$ n'apparaît jamais.`], [T`$1$ seulement`, T`Si $x$ est multiple de $3$, $x^2\equiv0\ [3]$.`]]),
+        indices: [T`Il suffit d'étudier $x\equiv0$, $x\equiv1$ et $x\equiv2\ [3]$.`], correction: T`$0^2=0$, $1^2=1$, $2^2=4\equiv1\ [3]$ : un carré est congru à $0$ ou $1$ modulo $3$.` },
+      { consigne: T`On suppose $a^2+b^2=c^2$, avec $a$ et $b$ non divisibles par $3$. Quel serait le reste de $c^2$ dans la division par $3$ ?`, cap: "congruences",
+        attendu: N("2", "fini", [er("1", T`$a^2\equiv1$ et $b^2\equiv1\ [3]$ : additionne.`)]),
+        indices: [T`$a^2\equiv1\ [3]$ et $b^2\equiv1\ [3]$.`], correction: T`$c^2=a^2+b^2\equiv1+1=2\ [3]$, ce qui est impossible pour un carré : dans un triplet pythagoricien, $a$ ou $b$ est divisible par $3$.` },
+      { consigne: T`Vérifie sur le triplet pythagoricien $(${x}\,;${y}\,;${c})$ : lequel de ces trois nombres est divisible par $3$ ?`, cap: "congruences",
+        attendu: N(String(m3), "fini", [er(String(c), T`$${c}$ n'est pas divisible par $3$ : c'est $a$ ou $b$ qui l'est.`)]),
+        indices: [T`Vérifie d'abord que $${x}^2+${y}^2=${c}^2$, puis cherche le multiple de $3$.`], correction: T`$${x}^2+${y}^2=${x * x + y * y}=${c}^2$ et $${m3}=3\times${m3 / 3}$.` },
+      { consigne: T`Si $x$ n'est pas divisible par $3$, quels sont les restes possibles de $x^3$ dans la division par $9$ ?`, cap: "congruences",
+        attendu: qcm(r, T`$1$ ou $8$`, [[T`$1$, $2$, $4$, $5$, $7$ ou $8$`, T`Calcule les cubes : $2^3=8$, $4^3=64\equiv1$, $5^3=125\equiv8\ [9]$… Il ne reste que deux valeurs.`], [T`$0$, $1$ ou $8$`, T`$0$ n'est possible que si $x$ est multiple de $3$.`]]),
+        indices: [T`Calcule $x^3$ modulo $9$ pour $x=1$, $2$, $4$, $5$, $7$, $8$.`], correction: T`$1^3=1$, $2^3=8$, $4^3=64\equiv1$, $5^3=125\equiv8$, $7^3=343\equiv1$, $8^3=512\equiv8\ [9]$.` },
+      { consigne: T`On suppose $a^3+b^3=c^3$, aucun des trois nombres n'étant divisible par $3$. Que peut-on en déduire ?`, cap: "congruences",
+        attendu: qcm(r, T`$a^3+b^3\equiv0$, $2$ ou $7\ [9]$, alors que $c^3\equiv1$ ou $8\ [9]$ : c'est impossible`, [[T`$a^3+b^3\equiv1$ ou $8\ [9]$ : aucune contradiction`, T`$1+1=2$, $1+8=9\equiv0$, $8+8=16\equiv7\ [9]$.`], [T`$a^3+b^3\equiv2\ [9]$ seulement`, T`Il y a trois cas : $1+1$, $1+8$ et $8+8$.`]]),
+        indices: [T`Additionne deux restes pris dans $\{1\,;8\}$, modulo $9$.`], correction: T`$1+1=2$, $1+8\equiv0$, $8+8\equiv7\ [9]$ : jamais $1$ ni $8$. Une solution de $a^3+b^3=c^3$ contient forcément un multiple de $3$. C'est le premier pas d'une démonstration complète pour $n=3$.` },
+      { consigne: T`Une série télévisée affiche $${simpson.g}=${simpson.d}$, que la calculatrice semble confirmer. Quel est le reste de $${simpson.d}$ dans la division par $${simpson.n}$ ?`, cap: "congruences",
+        attendu: N(simpson.reste, "fini", [er(simpson.faux, simpson.msg)]),
+        indices: [simpson.ind], correction: simpson.cor }
+    ]
+  };
+});
+
 /* 9. Maths expertes : chaîne de Markov */
 pbT("x-markov", "Un abonnement à deux formules", ["texp"], "Matrices, chaînes de Markov", ["markov", "matrices"], r => {
   const a = Q(r.ent(1, 4), 10), b = Q(r.ent(1, 4), 10), p0 = Q(r.ent(3, 7), 10), d = texDec;

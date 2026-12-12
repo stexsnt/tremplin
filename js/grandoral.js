@@ -19,6 +19,7 @@ const GO_EXEMPLES = [
   { avant: "Les suites sont-elles utiles en médecine ?", defaut: "Question fermée : la réponse tient en un mot (oui).", apres: "Pourquoi un médicament se prend-il à heure fixe ?", notions: "suite arithmético-géométrique, limite, seuil, algorithme", spe: "Maths, ou transversale maths et SVT" },
   { avant: "Les maths dans la finance", defaut: "Un catalogue : on survole tout, on n'approfondit rien.", apres: "Faut-il rembourser un emprunt le plus vite possible ?", notions: "suites géométriques, somme des termes, comparaison de modèles", spe: "Maths, ou transversale maths et SES" },
   { avant: "L'histoire du calcul intégral", defaut: "Un exposé historique : le jury attend des mathématiques.", apres: "Comment calculer l'aire d'une forme courbe quand aucune formule ne la donne ?", notions: "intégrale, primitive, méthode des rectangles, encadrement", spe: "Maths" },
+  { avant: "Le théorème de Fermat et sa vérification par une IA", defaut: "Repose sur l'arithmétique (maths expertes) et tourne vite à l'exposé d'histoire.", apres: "Vérifier une propriété sur un milliard d'exemples suffit-il à la démontrer ?", notions: "raisonnement par récurrence, contre-exemple, suites, programme Python", spe: "Maths, ou transversale maths et NSI" },
   { avant: "Comment fonctionne le chiffrement RSA ?", defaut: "Repose sur l'arithmétique, qui relève des maths expertes : hors du cadre de la spécialité.", apres: "Pourquoi un long mot de passe vaut-il mieux qu'un mot de passe compliqué ?", notions: "dénombrement (k-uplets), croissance exponentielle, logarithme", spe: "Maths, ou transversale maths et NSI" }];
 
 const GO_TRANSVERSALES = [
@@ -64,6 +65,7 @@ const GO_JURY = [
   ["Les méthodes", "Existe-t-il une autre méthode pour arriver à ce résultat ? Laquelle préfères-tu, et pourquoi ?"],
   ["Les méthodes", "As-tu utilisé un logiciel, un tableur ou un programme ? Qu'a-t-il apporté ?"],
   ["Les méthodes", "Comment pourrait-on obtenir une valeur approchée si le calcul exact était impossible ?"],
+  ["Les méthodes", "Ton programme a vérifié la propriété sur des milliers de cas : est-ce une démonstration ? Que faudrait-il de plus ?"],
   ["Prendre du recul", "En quoi as-tu répondu à ta question ? Résume ta réponse en une phrase."],
   ["Prendre du recul", "Ta démarche s'appliquerait-elle à une autre situation ? Laquelle ?"],
   ["Prendre du recul", "Qu'est-ce qui t'a le plus surpris en préparant cette question ?"],
@@ -73,7 +75,8 @@ const GO_JURY = [
   ["Le juré curieux", "Où as-tu trouvé tes informations ? Comment sais-tu qu'elles sont fiables ?"],
   ["Le juré curieux", "Est-ce que ce travail a changé ton regard sur les mathématiques ?"],
   ["Le juré curieux", "Ce sujet a-t-il un lien avec ce que tu aimerais faire après le bac ?"],
-  ["Le juré curieux", "Quelqu'un pourrait-il soutenir le contraire de ta conclusion ? Que lui répondrais-tu ?"]];
+  ["Le juré curieux", "Quelqu'un pourrait-il soutenir le contraire de ta conclusion ? Que lui répondrais-tu ?"],
+  ["Le juré curieux", "On lit parfois qu'une IA a « démontré » un théorème célèbre. Comment saurais-tu si c'est vrai ?"]];
 
 /* Grille indicative (annexe 1 des notes de service), reformulée pour s'auto-évaluer après une répétition. */
 const GO_NIVEAUX = ["Très insuffisant", "Insuffisant", "Satisfaisant", "Très satisfaisant"];
