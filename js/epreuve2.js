@@ -129,8 +129,9 @@ function sujet2(z, ex, prof, nb = ex.nb) {
     <div class="actions fin"><button class="btn grand" id="rendre-pb2">Rendre ma copie</button></div>
   </div>`;
   const qs = exos.map(({ g }, e) => g.questions.map((q, i) => { const li = document.createElement("li"); li.innerHTML = `<p class="num-q">Question ${i + 1}</p>`; z.querySelector(`[data-exo="${e}"]`).appendChild(li); return Question(li, Object.assign({}, q, { enonce: q.consigne }), { mode: "copie" }); }));
-  const tic = () => { const c = $("#chrono2"); if (!c) return clearInterval(copieEnCours); const s = Math.round((Date.now() - t0) / 1000); c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
-  clearInterval(copieEnCours); copieEnCours = setInterval(tic, 1000); tic();
+  const c2 = $("#chrono2", z); let minuterie = null;
+  const tic = () => { const c = c2; if (!c.isConnected) return clearInterval(minuterie); const s = Math.round((Date.now() - t0) / 1000); c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+  clearInterval(copieEnCours); copieEnCours = minuterie = setInterval(tic, 1000); tic();
   let rendue = false;
   const rendre2 = () => {
     if (rendue) return; rendue = true; clearInterval(copieEnCours);

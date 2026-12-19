@@ -467,9 +467,12 @@ V.flash = (z, themeDemande) => {
       }
       const item = serie[k].item;
       z.innerHTML = `<div class="etroit"><div class="progression"><i style="width:${100 * k / serie.length}%"></i></div>
-        <p class="sur-titre">Question ${k + 1} sur 10 · ${FAMILLES.find(f => f.id === serie[k].famille).titre} <span class="chrono" id="chrono"></span></p><div id="q"></div></div>`;
-      const tic = () => { const s = Math.round((Date.now() - t0) / 1000), c = $("#chrono"); if (c) c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
-      tic(); clearInterval(chrono); chrono = setInterval(tic, 1000);
+        <p class="sur-titre">Question ${k + 1} sur 10 · ${FAMILLES.find(f => f.id === serie[k].famille).titre} <span class="chrono" id="chrono-flash"></span></p><div id="q"></div></div>`;
+      // Le chronomètre ne met à jour que son propre affichage et s'arrête dès qu'on quitte la série
+      // (sinon il continuait d'écrire dans le chronomètre de l'épreuve d'automatismes).
+      const c = $("#chrono-flash", z);
+      const tic = () => { if (!c.isConnected) return clearInterval(chrono); const s = Math.round((Date.now() - t0) / 1000); c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+      tic(); clearInterval(chrono); clearInterval(copieEnCours); chrono = copieEnCours = setInterval(tic, 1000);
       Question($("#q"), item, {
         mode: "flash", fin: ({ qualite }) => {
           res.push({ id: serie[k].cap, fam: serie[k].famille, item, q: qualite }); k++;
@@ -553,8 +556,9 @@ function epreuve(z, R) {
     <div class="actions fin"><button class="btn grand" id="rendre2">Rendre ma copie</button></div>
   </div>`;
   const qs = sujet.map((q, i) => { const li = document.createElement("li"); li.innerHTML = `<p class="num-q">Question ${i + 1}</p>`; $("#liste", z).appendChild(li); return Question(li, q.item, { mode: "copie" }); });
+  const c = $("#chrono", z), minuterie = { id: null };
   const tic = () => {
-    const c = $("#chrono"); if (!c) return clearInterval(copieEnCours);
+    if (!c.isConnected) return clearInterval(minuterie.id);
     const ms = fin ? fin - Date.now() : Date.now() - t0, s = Math.max(0, Math.round(ms / 1000));
     c.textContent = `${fin ? "Reste " : ""}${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
     c.classList.toggle("urgent", !!fin && s <= 60);
@@ -580,7 +584,7 @@ function epreuve(z, R) {
     window.scrollTo(0, 0);
   };
   $("#rendre", z).onclick = () => rendre(false); $("#rendre2", z).onclick = () => rendre(false);
-  clearInterval(copieEnCours); copieEnCours = setInterval(tic, 1000); tic();
+  clearInterval(copieEnCours); copieEnCours = minuterie.id = setInterval(tic, 1000); tic();
 }
 
 /* Version papier : n sujets différents, puis leurs corrigés. Les zones de réponse sont des lignes à remplir. */
