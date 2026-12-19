@@ -207,8 +207,10 @@ math-field::part(virtual-keyboard-toggle) { color: var(--encre2); }
 .zone-qcm { display: grid; gap: .6rem; max-width: 30rem; }
 .choix { text-align: left; padding: .8rem 1rem; border: 2px solid var(--encre2); border-radius: 12px; background: var(--fond); color: var(--encre); font: 1.05rem var(--texte); cursor: pointer; min-height: 3rem; }
 .choix:hover:not(:disabled) { border-color: var(--accent); }
-.choix.bon { border-color: var(--st-ac); background: var(--pale-ac); font-weight: 700; }
-.choix.faux { border-color: var(--st-tr); background: var(--pale-tr); }
+/* Réponse choisie (épreuve blanche : la correction ne vient qu'à la fin) : elle reste visible. */
+.choix[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-pale); font-weight: 700; box-shadow: inset 0 0 0 1px var(--accent); }
+.choix.bon { border-color: var(--st-ac); background: var(--pale-ac); font-weight: 700; box-shadow: none; }
+.choix.faux { border-color: var(--st-tr); background: var(--pale-tr); box-shadow: none; }
 .choix:disabled { cursor: default; }
 .q-actions { margin-bottom: .2rem; }
 .verdict { border-radius: 10px; }
