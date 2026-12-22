@@ -1,6 +1,7 @@
 "use strict";
 /* Première : mathématiques spécifiques (intégrées à l'enseignement scientifique, voie générale) et
    première technologique (STMG et autres séries, enseignement commun). Programmes du BO du 2 avril 2026.
+   Maths spécifiques : la dérivation (« variation instantanée, variation globale ») et les indices n'y figurent plus.
    Une capacité peut appartenir à plusieurs niveaux : elle est alors partagée (même fiche, même progression).
    Certaines capacités reprennent des générateurs existants (reprise), choisis pour coller au programme. */
 
@@ -12,7 +13,6 @@ DOMAINES.push(
   { id: "ms-info", niveau: "Première spécifique", titre: "Information chiffrée", resume: "Taux d'évolution, évolutions successives et réciproques, tableaux croisés, nuage de points et ajustement affine.", capacites: ["evolutions", "croises", "ajustement-affine"] },
   { id: "ms-alea", niveau: "Première spécifique", titre: "Phénomènes aléatoires", resume: "Probabilités conditionnelles, indépendance, répétition d'épreuves de Bernoulli identiques et indépendantes.", capacites: ["proba-cond", "bernoulli-repetition"] },
   { id: "ms-evolution", niveau: "Première spécifique", titre: "Phénomènes d'évolution", resume: "Croissance linéaire et exponentielle avec les suites, modèle quadratique sous forme factorisée, fonctions x ↦ aˣ et taux moyen.", capacites: ["suites-modeles", "degre2-factorise", "fonction-exp-ax"] },
-  { id: "ms-variation", niveau: "Première spécifique", titre: "Variation instantanée, variation globale", resume: "Nombre dérivé et tangente, fonction dérivée d'un polynôme, sens de variation et extremums.", capacites: ["tangente", "derivee-polynome"] },
   { id: "tt-evolutions", niveau: "Première techno", titre: "Proportions, évolutions, indices", resume: "Proportions de proportions, coefficient multiplicateur, évolutions successives et réciproques, indices base 100.", capacites: ["proportions", "evolutions", "indices"] },
   { id: "tt-suites", niveau: "Première techno", titre: "Suites numériques", resume: "Calculer des termes, reconnaître une croissance linéaire ou exponentielle, raison, seuil.", capacites: ["suites-calcul", "suites-modeles"] },
   { id: "tt-fonctions", niveau: "Première techno", titre: "Fonctions polynômes", resume: "Second degré sous forme factorisée (racines, sommet, signe), degré 3 et racine cubique.", capacites: ["degre2-factorise", "degre3"] },
@@ -175,7 +175,7 @@ CAPACITES.push(
 {
   id: "derivee-polynome", num: 54, titre: "Dériver un polynôme, en déduire ses variations", court: "Dérivée et variations",
   bo: "Fonction dérivée d'un polynôme de degré inférieur ou égal à 3 (somme, produit par un réel). Lien entre le signe de la dérivée et le sens de variation ; extremums ; tableau de variations.",
-  prerequis: ["tangente", "signes"],
+  prerequis: ["nombre-derive", "signes"],
   fiche: {
     essentiel: [
       T`$(x^3)'=3x^2$, $(x^2)'=2x$, $(x)'=1$, et la dérivée d'une constante est $0$. On dérive terme à terme : $(5x^3-2x+7)'=15x^2-2$.`,
@@ -207,29 +207,7 @@ CAPACITES.push(
     }],
   flash(r) { return this.exos[r.ent(0, 3)](r); }
 },
-/* ===================================================================== 55. Tangente (maths spécifiques) */
-{
-  id: "tangente", num: 55, titre: "Nombre dérivé et tangente", court: "Tangente",
-  bo: "Variation instantanée : tangente à une courbe, nombre dérivé comme coefficient directeur de la tangente, interprétation dans un modèle.",
-  prerequis: ["affines"],
-  fiche: {
-    essentiel: [
-      T`La <strong>tangente</strong> en un point est la droite qui « épouse » la courbe en ce point.`,
-      T`Le <strong>nombre dérivé</strong> $f'(a)$ est le coefficient directeur de la tangente au point d'abscisse $a$ : il mesure la vitesse de variation de $f$ à cet instant.`,
-      T`Équation de la tangente : $y=f'(a)(x-a)+f(a)$.`
-    ],
-    methode: [
-      "Lecture graphique : sur la tangente, avance d'une unité vers la droite et regarde de combien on monte (ou on descend).",
-      T`Équation : remplace $a$, $f(a)$ et $f'(a)$ dans $y=f'(a)(x-a)+f(a)$, puis développe.`,
-      "Tangente horizontale : f'(a) = 0."
-    ],
-    piege: T`$f(a)$ est la hauteur du point, $f'(a)$ l'inclinaison de la tangente : ce sont deux nombres différents.`
-  },
-  exemple: capParId("nombre-derive").exemple,
-  guide(r) { return capParId("nombre-derive").guide(r); },
-  exos: [reprise("nombre-derive", "lecture"), reprise("nombre-derive", "tangenteDonnees"), reprise("nombre-derive", "tangente")],
-  flash(r) { return this.exos[r.ent(0, 2)](r); }
-},
+/* 55 : « Nombre dérivé et tangente » (maths spécifiques) retirée le 22 décembre 2026, voir nombre-derive. Ne pas réutiliser le numéro 55 (codes de bilan). */
 /* ===================================================================== 56. Suites : modèles */
 {
   id: "suites-modeles", num: 56, titre: "Croissance linéaire ou exponentielle : les suites", court: "Modèles",

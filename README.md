@@ -18,7 +18,7 @@ sens de variation) ; second degré (discriminant, forme canonique, factorisation
 exponentielle, trigonométrie ; produit scalaire et géométrie repérée (vecteur normal, cercles) ; probabilités
 totales, indépendance et variables aléatoires.
 
-**Maths spécifiques** (1re générale sans spécialité, 10 capacités) et **Première technologique**, STMG comprise
+**Maths spécifiques** (1re générale sans spécialité, 8 capacités) et **Première technologique**, STMG comprise
 (15 capacités) : programmes du BO du 2 avril 2026, sans discriminant ni terme général hors programme. Ces parcours
 partagent des capacités avec la seconde et la spécialité (`js/capacites-premiere-tronc.js`).
 

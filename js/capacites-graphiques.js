@@ -111,7 +111,6 @@ function tracerTangente(r) {
   };
 }
 capParId("nombre-derive").exos.push(tracerTangente);
-capParId("tangente").exos.push(tracerTangente);
 
 /* ---------- Terminale ---------- */
 /* Courbe de f dans le cadre [-5 ; 5]², coupée là où elle sort du cadre (asymptotes comprises). */

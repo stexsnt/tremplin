@@ -74,7 +74,7 @@ probleme("fete-foraine", "Le jeu de la fête foraine", ["spe", "techno"], "Proba
 });
 
 /* 3. Étude d'une fonction polynôme de degré 3 */
-probleme("degre3", "Étude d'une fonction polynôme", ["spe", "techno"], "Dérivation, variations, tangente", ["derivees", "variations-derivee", "nombre-derive", "derivee-polynome", "tangente"], r => {
+probleme("degre3", "Étude d'une fonction polynôme", ["spe", "techno"], "Dérivation, variations, tangente", ["derivees", "variations-derivee", "nombre-derive", "derivee-polynome"], r => {
   let al, be, d;
   do { al = r.ent(-3, 1); be = al + 2 * r.ent(1, 2); d = r.ent(-5, 5); } while (al === 0 || be === 0);
   const b = -3 * (al + be) / 2, c = 3 * al * be, f = x => x ** 3 + b * x ** 2 + c * x + d;
@@ -241,7 +241,7 @@ probleme("deux-villes", "Deux villes qui grandissent", ["spec", "techno"], "Suit
 });
 
 /* 9. Évolutions successives et indices */
-probleme("prix-indices", "Le prix d'un article", ["spec", "techno"], "Évolutions successives, indices", ["evolutions", "indices", "proportions"], r => {
+probleme("prix-indices", "Le prix d'un article", ["techno"], "Évolutions successives, indices", ["evolutions", "indices", "proportions"], r => {
   let a, b, P0, cm;
   do { a = r.choix([10, 20, 25, 30, 40, 50]); b = r.choix([10, 20, 25, 30, 40]); P0 = r.choix([40, 60, 80, 120, 200]); cm = qMul(Q(100 + a, 100), Q(100 - b, 100)); } while (a === b || !qEstDecimal(qMul(Q(P0), cm)));
   const ev = qMul(qSub(cm, Q(1)), Q(100)), I2 = qMul(cm, Q(100)), h = r.choix([10, 20]), I3 = qMul(I2, Q(100 + h, 100));
@@ -326,7 +326,8 @@ probleme("depistage", "Un test de dépistage", ["spe", "spec", "techno"], "Proba
 });
 
 /* 12. Bénéfice d'une entreprise : second degré factorisé et dérivée */
-probleme("benefice", "Le bénéfice d'un atelier", ["spec", "techno"], "Second degré factorisé, dérivée", ["degre2-factorise", "derivee-polynome", "signes"], r => {
+/* Deux versions : avec la dérivée (techno), avec le sommet de la parabole (maths spécifiques, où la dérivation n'est pas au programme). */
+const benefice = avecDerivee => r => {
   const k = r.choix([1, 2, 5]), a = r.ent(1, 4) * 2, b = a + 2 * r.ent(3, 8), B = x => -k * (x - a) * (x - b), m = (a + b) / 2;
   const dev = texPoly({ 2: -k, 1: k * (a + b), 0: -k * a * b });
   return {
@@ -334,7 +335,7 @@ probleme("benefice", "Le bénéfice d'un atelier", ["spec", "techno"], "Second d
     aide: "",
     questions: [
       { consigne: T`Calcule $B(0)$ et interprète : donne $B(0)$.`, cap: "degre2-factorise",
-        attendu: N(String(B(0)), "fini", [er(String(-B(0)), T`$B(0)=${-k === -1 ? "-" : -k}\times(-${a})\times(-${b})$ : compte les signes « moins ».`)], { suffixe: T`\text{ €}` }),
+        attendu: N(String(B(0)), "fini", [er(String(-B(0)), T`$B(0)=${-k === -1 ? "-" : -k + T`\times`}(-${a})\times(-${b})$ : compte les signes « moins ».`)], { suffixe: T`\text{ €}` }),
         indices: [T`Remplace $x$ par $0$ dans la forme factorisée.`], correction: T`$B(0)=${B(0)}$ : sans production, l'atelier perd $${-B(0)}$ € (les frais fixes).` },
       { consigne: T`Pour combien d'objets le bénéfice est-il nul ? Résous $B(x)=0$.`, cap: "degre2-factorise",
         attendu: SOL(`${a};${b}`, [er(`${-a};${-b}`, T`$x-${a}=0$ donne $x=${a}$.`)]),
@@ -342,15 +343,26 @@ probleme("benefice", "Le bénéfice d'un atelier", ["spec", "techno"], "Second d
       { consigne: T`Pour quelles quantités l'atelier fait-il un bénéfice positif ? Donne l'intervalle des $x$ tels que $B(x)>0$.`, cap: "signes",
         attendu: INT(I(a, b, true, true), [er(I(a, b, false, false), T`Pour $x=${a}$ et $x=${b}$, le bénéfice est nul, pas strictement positif : les crochets sont ouverts.`), er(I(0, a, false, true), "Avant la première racine, le bénéfice est négatif : regarde le signe du coefficient de x².")]),
         indices: [T`Le coefficient de $x^2$ est $${-k}$ : la parabole est tournée vers le bas, positive entre les racines.`], correction: T`$B(x)>0$ pour $x\in\,]${a}\,;${b}[$.` },
+      ...(avecDerivee ? [
       { consigne: T`Calcule $B'(x)$.`, cap: "derivee-polynome",
         attendu: FN(texPoly({ 1: -2 * k, 0: k * (a + b) }), [er(texPoly({ 1: -k, 0: k * (a + b) }), T`La dérivée de $x^2$ est $2x$.`)], { prefixe: "B'(x)=" }),
         indices: [T`Pars de la forme développée $B(x)=${dev}$.`], correction: T`$B'(x)=${texPoly({ 1: -2 * k, 0: k * (a + b) })}$` },
       { consigne: "Combien d'objets faut-il fabriquer pour un bénéfice maximal, et quel est ce bénéfice ? Donne le bénéfice maximal.", cap: "derivee-polynome",
         attendu: N(String(B(m)), "fini", [er(String(m), `${m} est le nombre d'objets ; on demande le bénéfice B(${m}).`)].filter(e => m !== B(m)), { suffixe: T`\text{ €}` }),
         indices: [T`$B'(x)=0$ pour $x=${m}$, le milieu des racines.`], correction: T`$B'(x)>0$ avant $${m}$ et $B'(x)<0$ après : maximum pour $${m}$ objets, $B(${m})=${B(m)}$ €.` }
+      ] : [
+      { consigne: "Pour combien d'objets le bénéfice est-il maximal ?", cap: "degre2-factorise",
+        attendu: N(String(m), "fini", [er(String(a + b), "Le sommet est au milieu des racines : n'oublie pas de diviser par 2."), er(String((b - a) / 2), T`Le milieu de $${a}$ et $${b}$ se calcule avec leur somme, pas leur différence.`)].filter(e => e.valeur !== String(m))),
+        indices: [T`La parabole est symétrique : son sommet a pour abscisse le milieu des racines $${a}$ et $${b}$.`], correction: T`$\frac{${a}+${b}}{2}=${m}$ : la parabole est tournée vers le bas, le maximum est atteint pour $${m}$ objets.` },
+      { consigne: "Quel est ce bénéfice maximal ?", cap: "degre2-factorise",
+        attendu: N(String(B(m)), "fini", [er(String(m), `${m} est le nombre d'objets ; on demande le bénéfice B(${m}).`)].filter(e => m !== B(m)), { suffixe: T`\text{ €}` }),
+        indices: [T`Calcule $B(${m})$ avec la forme factorisée.`], correction: T`$B(${m})=${-k === -1 ? "-" : -k + T`\times`}(${m}-${a})\times(${m}-${b})=${-k === -1 ? "-" : -k + T`\times`}${m - a}\times(${m - b})=${B(m)}$ €.` }
+      ])
     ]
   };
-});
+};
+probleme("benefice", "Le bénéfice d'un atelier", ["techno"], "Second degré factorisé, dérivée", ["degre2-factorise", "derivee-polynome", "signes"], benefice(true));
+probleme("benefice-sommet", "Le bénéfice d'un atelier", ["spec"], "Second degré factorisé, sommet de la parabole", ["degre2-factorise", "signes"], benefice(false));
 
 /* 13. Répondre au hasard à un QCM : épreuves de Bernoulli répétées */
 probleme("qcm-hasard", "Répondre au hasard à un QCM", ["spe", "spec", "techno"], "Épreuves indépendantes, arbre", ["bernoulli-repetition", "probas-totales", "proba-cond"], r => {
@@ -385,8 +397,8 @@ probleme("qcm-hasard", "Répondre au hasard à un QCM", ["spe", "spec", "techno"
 const vraiFaux = (vrai, msg) => ({ type: "qcm", choix: ["Vrai", "Faux"], valeur: vrai ? 0 : 1, erreurs: [{ valeur: vrai ? 1 : 0, msg }] });
 const decV = v => texDec(Q(Math.round(v * 1e6), 1e6));
 
-const IND_AFF = { "suites-calcul": T`Calcule $u_1$, puis $u_2$, puis $u_3$.`, discriminant: "Calcule le discriminant et étudie son signe.", "suites-geo": T`Géométrique : le quotient $\frac{u_{n+1}}{u_n}$ doit être le même pour tout $n$.`, exponentielle: "Écris l'équation de la tangente, puis remplace x par l'abscisse du point.", "variations-derivee": T`Factorise $f'(x)$ et étudie son signe.`, "probas-totales": T`Compare $P(A\cap B)$ et $P(A)\times P(B)$.`, "produit-scalaire": "Calcule le produit scalaire.",
-  "suites-arith": "Calcule les premiers termes, ou la différence de deux termes consécutifs.", tangente: "Calcule f(1) et f′(1).", "suites-modeles": "Par quel nombre multiplie-t-on pour une baisse en pourcentage ?" };
+const IND_AFF = { evolutions: "Écris les deux coefficients multiplicateurs : que doit valoir leur produit ?", "degre2-factorise": "Le sommet est au milieu des racines ; regarde ensuite le signe du coefficient de x².", "fonction-exp-ax": "Compare la base à 1.", "suites-calcul": T`Calcule $u_1$, puis $u_2$, puis $u_3$.`, discriminant: "Calcule le discriminant et étudie son signe.", "suites-geo": T`Géométrique : le quotient $\frac{u_{n+1}}{u_n}$ doit être le même pour tout $n$.`, exponentielle: "Écris l'équation de la tangente, puis remplace x par l'abscisse du point.", "variations-derivee": T`Factorise $f'(x)$ et étudie son signe.`, "probas-totales": T`Compare $P(A\cap B)$ et $P(A)\times P(B)$.`, "produit-scalaire": "Calcule le produit scalaire.",
+  "suites-arith": "Calcule les premiers termes, ou la différence de deux termes consécutifs.", "nombre-derive": "Calcule f(1) et f′(1).", "suites-modeles": "Par quel nombre multiplie-t-on pour une baisse en pourcentage ?" };
 
 /* 14. Spécialité : trois affirmations indépendantes, vrai ou faux */
 const AFF_1RE = [
@@ -603,7 +615,7 @@ probleme("abonnements", "Deux abonnements", ["spec", "techno"], "Suites arithmé
 }, 5);
 
 /* 22. Maths spécifiques et techno : croissance d'un enfant, tangentes et nombre dérivé */
-probleme("croissance", "La croissance d'une adolescente", ["spec", "techno"], "Lecture graphique, nombre dérivé, tangentes", ["nombre-derive", "tangente"], r => {
+probleme("croissance", "La croissance d'une adolescente", ["techno"], "Lecture graphique, nombre dérivé, tangentes", ["nombre-derive"], r => {
   const H = r.choix([165, 170, 175]), plusVite12 = r.oui();
   const nds = plusVite12 ? [[10, H - 40, 5], [12, H - 30, 7.5], [14, H - 15, 2.5], [17, H, 0], [20, H, 0]] : [[10, H - 40, 2.5], [12, H - 35, 2.5], [14, H - 25, 7.5], [17, H, 0], [20, H, 0]];
   const h = t => { let i = 0; while (i < nds.length - 2 && t > nds[i + 1][0]) i++; const [x0, y0, m0] = nds[i], [x1, y1, m1] = nds[i + 1], d = x1 - x0, s = (t - x0) / d, s2 = s * s, s3 = s2 * s;
@@ -623,10 +635,10 @@ probleme("croissance", "La croissance d'une adolescente", ["spec", "techno"], "L
     aide: "",
     questions: [
       { consigne: "Lis sur le graphique la taille de l'adolescente à 14 ans.", cap: "nombre-derive", attendu: N(String(nds[2][1]), "fini", [], { suffixe: T`\text{ cm}` }), indices: ["Lis l'ordonnée du point B."], correction: T`$f(14)=${nds[2][1]}$ cm.` },
-      { consigne: "À quel âge grandit-elle le plus vite : à 12 ans ou à 14 ans ?", cap: "tangente",
+      { consigne: "À quel âge grandit-elle le plus vite : à 12 ans ou à 14 ans ?", cap: "nombre-derive",
         attendu: qcm(r, plusVite12 ? "à 12 ans" : "à 14 ans", [[plusVite12 ? "à 14 ans" : "à 12 ans", "Compare les pentes des tangentes en A et en B : la plus raide correspond à la plus grande vitesse."], ["à la même vitesse", "Les deux tangentes n'ont pas la même pente."]]),
         indices: ["La vitesse de croissance est la pente de la tangente."], correction: T`$f'(12)=${decFr(pente(12))}$ et $f'(14)=${decFr(pente(14))}$ (pentes des tangentes) : elle grandit plus vite à ${plusVite12 ? "12" : "14"} ans.` },
-      { consigne: T`Quelle est la pente de la tangente en $B$ ? (lis deux points de la tangente)`, cap: "tangente", attendu: N(decFr(pente(14)), "fini", [er(decFr(pente(12)), "Ça, c'est la pente en A.")].filter(e => pente(12) !== pente(14))), indices: ["Depuis B, avance de deux ans, lis de combien la tangente monte, puis divise par 2."], correction: T`$f'(14)=${decFr(pente(14))}$ : à 14 ans, elle grandit d'environ $${decFr(pente(14))}$ cm par an.` },
+      { consigne: T`Quelle est la pente de la tangente en $B$ ? (lis deux points de la tangente)`, cap: "nombre-derive", attendu: N(decFr(pente(14)), "fini", [er(decFr(pente(12)), "Ça, c'est la pente en A.")].filter(e => pente(12) !== pente(14))), indices: ["Depuis B, avance de deux ans, lis de combien la tangente monte, puis divise par 2."], correction: T`$f'(14)=${decFr(pente(14))}$ : à 14 ans, elle grandit d'environ $${decFr(pente(14))}$ cm par an.` },
       { consigne: "Pourquoi peut-on dire qu'elle a fini de grandir à 17 ans ?", cap: "nombre-derive",
         attendu: qcm(r, "la tangente en C est horizontale : f′(17) = 0", [["f(17) = 0", "f(17) est sa taille, pas sa vitesse de croissance."], ["la courbe s'arrête en C", "La courbe continue après C, mais elle reste horizontale."]]), indices: ["Regarde la tangente en C."], correction: T`La tangente en $C$ est horizontale : $f'(17)=0$, la vitesse de croissance est nulle ; ensuite la courbe reste plate.` },
       { consigne: "Quelle est sa taille adulte ?", cap: "nombre-derive", attendu: N(String(H), "fini", [], { suffixe: T`\text{ cm}` }), indices: ["Lis l'ordonnée de C."], correction: T`$${H}$ cm.` }
@@ -635,7 +647,7 @@ probleme("croissance", "La croissance d'une adolescente", ["spec", "techno"], "L
 }, 4);
 
 /* 23. Techno et maths spécifiques : lecture d'une courbe puis calcul (f(x) = −(x − r1)(x − r2)) */
-probleme("lecture-calcul", "Lire une courbe, puis calculer", ["techno", "spec"], "Lecture graphique, nombre dérivé, second degré", ["nombre-derive", "tangente", "derivee-polynome", "degre2-factorise"], r => {
+probleme("lecture-calcul", "Lire une courbe, puis calculer", ["techno"], "Lecture graphique, nombre dérivé, second degré", ["nombre-derive", "derivee-polynome", "degre2-factorise"], r => {
   const [r1, r2] = r.choix([[-1, 3], [-3, 1], [-2, 2], [0, 4], [-4, 0]]), al = (r1 + r2) / 2, gauche = r.oui();
   const f = x => -(x - r1) * (x - r2), a = gauche ? r1 - 1 : r2 + 1, sl = -2 * a + r1 + r2, Cx = gauche ? a + 1 : a - 1, Cy = f(a) + sl * (Cx - a);
   const dev = texPoly({ 2: -1, 1: r1 + r2, 0: -r1 * r2 });
@@ -648,9 +660,9 @@ probleme("lecture-calcul", "Lire une courbe, puis calculer", ["techno", "spec"],
     contexte: T`On a tracé une partie de la courbe d'une fonction $f$ définie sur $\mathbb{R}$, la tangente $(d)$ à la courbe en $A$, qui passe par $C$, et la tangente en $B$, qui est horizontale.` + fig,
     aide: "",
     questions: [
-      { consigne: T`<strong>Partie A : lectures graphiques.</strong> Lis $f'(${a})$.`, cap: "tangente", attendu: N(String(sl), "fini", [er(String(f(a)), T`Ça, c'est $f(${a})$ : $f'(${a})$ est la pente de la tangente en $A$.`), er(String(-sl), "Vérifie le sens : la tangente monte-t-elle ou descend-elle ?")]),
+      { consigne: T`<strong>Partie A : lectures graphiques.</strong> Lis $f'(${a})$.`, cap: "nombre-derive", attendu: N(String(sl), "fini", [er(String(f(a)), T`Ça, c'est $f(${a})$ : $f'(${a})$ est la pente de la tangente en $A$.`), er(String(-sl), "Vérifie le sens : la tangente monte-t-elle ou descend-elle ?")]),
         indices: [T`Pente de $(AC)$ : $\frac{y_C-y_A}{x_C-x_A}$.`], correction: T`$f'(${a})=\frac{${Cy}-(${f(a)})}{${Cx}-${par(a)}}=${sl}$` },
-      { consigne: T`Lis $f'(${al})$.`, cap: "tangente", attendu: N("0", "fini", [er("4", T`Ça, c'est $f(${al})$.`)]), indices: ["La tangente en B est horizontale."], correction: T`Tangente horizontale en $B$ : $f'(${al})=0$.` },
+      { consigne: T`Lis $f'(${al})$.`, cap: "nombre-derive", attendu: N("0", "fini", [er("4", T`Ça, c'est $f(${al})$.`)]), indices: ["La tangente en B est horizontale."], correction: T`Tangente horizontale en $B$ : $f'(${al})=0$.` },
       { consigne: T`Résous graphiquement $f(x)=0$.`, cap: "degre2-factorise", attendu: SOL(`${r1};${r2}`), indices: ["Abscisses des points de la courbe sur l'axe des abscisses."], correction: T`La courbe coupe l'axe des abscisses en $${r1}$ et $${r2}$.` },
       { consigne: T`<strong>Partie B : calculs.</strong> On admet que $f(x)=${dev}$. Calcule $f'(x)$.`, cap: "derivee-polynome", attendu: FN(texPoly({ 1: -2, 0: r1 + r2 }), [er(texPoly({ 1: -1, 0: r1 + r2 }), T`La dérivée de $x^2$ est $2x$.`)], { prefixe: "f'(x)=" }), indices: [T`$(x^2)'=2x$, $(ax)'=a$, constante → 0.`], correction: T`$f'(x)=${texPoly({ 1: -2, 0: r1 + r2 })}$ ; on retrouve $f'(${a})=${sl}$ et $f'(${al})=0$.` },
       { consigne: T`On a aussi $f(x)=-${r1 ? T`(x${plusT(-r1)})` : "x"}${r2 ? T`(x${plusT(-r2)})` : "x"}$. D'après le signe de $f'(x)$, sur quel intervalle $f$ est-elle croissante ?`, cap: "derivee-polynome",
@@ -804,7 +816,7 @@ probleme("objectif-moitie", "Réduire ses déchets de moitié", ["spec", "techno
 }, 6);
 
 /* 30. Maths spécifiques et techno : pic d'une épidémie, f(x) = −x³ + 3kx² + c */
-probleme("epidemie", "Le pic d'une épidémie", ["spec", "techno"], "Dérivée d'un polynôme, variations, maximum", ["derivee-polynome", "nombre-derive"], r => {
+probleme("epidemie", "Le pic d'une épidémie", ["techno"], "Dérivée d'un polynôme, variations, maximum", ["derivee-polynome", "nombre-derive"], r => {
   const k = r.choix([3, 4, 5]), c = r.choix([4, 10, 20]), D = 3 * k, f = x => -(x ** 3) + 3 * k * x * x + c, xm = 2 * k;
   return {
     contexte: T`Le nombre de malades d'une épidémie dans une ville (en centaines) au bout de $x$ semaines est modélisé par $f(x)=-x^3+${3 * k}x^2+${c}$ sur $[0\,;${D}]$.`,
@@ -843,7 +855,7 @@ const AFF_TECHNO = [
   r => { const bon = r.oui(), a = r.choix(bon ? [2, 3] : [3, 4]);
     return { cap: "suites-geo", aff: bon ? T`La suite $u_n=${a}^n$ est géométrique.` : T`La suite $u_n=${a}n^2+1$ est géométrique.`, vrai: bon, msg: bon ? T`$u_{n+1}=${a}\times u_n$ : géométrique de raison $${a}$.` : T`$u_0=1$, $u_1=${a + 1}$, $u_2=${4 * a + 1}$ : $\frac{u_1}{u_0}=${a + 1}$ et $\frac{u_2}{u_1}=\frac{${4 * a + 1}}{${a + 1}}\neq${a + 1}$.` }; },
   r => { const a = r.choix([2, 3, 5]), b = r.hors(-4, 4, [0, -2 * a]), c = r.ent(1, 5), d = 2 * a + b, e = a + b + c - d, bon = r.oui(), ee = bon ? e : e + r.choix([1, -1]);
-    return { cap: "tangente", aff: T`La tangente à la courbe de $f(x)=${texPoly({ 2: a, 1: b, 0: c })}$ au point d'abscisse 1 a pour équation $y=${texPoly({ 1: d, 0: ee })}$.`, vrai: bon, msg: T`$f(1)=${a + b + c}$, $f'(1)=${d}$ : $y=${coefT(d)}(x-1)${plusT(a + b + c)}=${texPoly({ 1: d, 0: e })}$.` }; },
+    return { cap: "nombre-derive", aff: T`La tangente à la courbe de $f(x)=${texPoly({ 2: a, 1: b, 0: c })}$ au point d'abscisse 1 a pour équation $y=${texPoly({ 1: d, 0: ee })}$.`, vrai: bon, msg: T`$f(1)=${a + b + c}$, $f'(1)=${d}$ : $y=${coefT(d)}(x-1)${plusT(a + b + c)}=${texPoly({ 1: d, 0: e })}$.` }; },
   r => { const t = r.choix([15, 10, 20]), R = r.choix([100, 50, 200]), bon = r.oui(), c = bon ? texDec(Q(100 - t, 100)) : texDec(Q(t, 100));
     return { cap: "suites-modeles", aff: T`Une population de truites baisse de $${t}\,\%$ par an, et on ajoute $${R}$ truites chaque année : $u_{n+1}=${c}\,u_n+${R}$.`, vrai: bon, msg: T`Baisser de $${t}\,\%$, c'est multiplier par $${texDec(Q(100 - t, 100))}$, pas par $${texDec(Q(t, 100))}$.` }; },
   r => { const u0 = r.choix([2, 3, 5]), bon = r.oui(), u3 = 8 * u0 + 7, prop = bon ? u3 : u3 + r.choix([2, -2]);
@@ -851,7 +863,7 @@ const AFF_TECHNO = [
   r => { const c = r.choix([2, 4, 5]), d = r.choix([3, 2]), bon = r.oui(), w0 = texQ(Q(c, d));
     return { cap: "suites-arith", aff: T`La suite $w_n=\dfrac{n+${c}}{${d}}$ est arithmétique de premier terme $${bon ? w0 : c}$ et de raison $\frac{1}{${d}}$.`, vrai: bon, msg: T`$w_{n+1}-w_n=\frac{1}{${d}}$ et $w_0=${w0}$.` }; }
 ];
-probleme("vrai-faux-suites", "Quatre affirmations : suites et fonctions", ["techno", "spec"], "Suites, tangente, signe", ["suites-arith", "suites-geo", "tangente", "suites-modeles"], r => {
+probleme("vrai-faux-suites", "Quatre affirmations : suites et fonctions", ["techno"], "Suites, tangente, signe", ["suites-arith", "suites-geo", "nombre-derive", "suites-modeles"], r => {
   const affs = r.melange(AFF_TECHNO.map((g, i) => i)).slice(0, 4).map(i => AFF_TECHNO[i](r));
   return {
     contexte: "Pour chaque affirmation, indique si elle est vraie ou fausse. Sur ta copie, justifie chaque réponse.",
@@ -860,7 +872,27 @@ probleme("vrai-faux-suites", "Quatre affirmations : suites et fonctions", ["tech
   };
 }, 4);
 
-Object.entries({ "urne-equitable": "probas", raccord: "fonctions", montgolfiere: "fonctions", "droite-cercle": "geometrie", "objectif-moitie": "suites", epidemie: "fonctions", tracteurs: "fonctions", "vrai-faux-suites": "suites" })
+/* 32 bis. Maths spécifiques : suites arithmétiques et géométriques, évolutions, parabole, fonction x ↦ aˣ */
+const AFF_SPEC = [AFF_TECHNO[0], AFF_TECHNO[1], AFF_TECHNO[5],
+  r => { const t = r.choix([15, 10, 20]), bon = r.oui(), c = bon ? texDec(Q(100 - t, 100)) : texDec(Q(t, 100));
+    return { cap: "suites-modeles", aff: T`Une population de truites baisse de $${t}\,\%$ par an : $u_{n+1}=${c}\,u_n$.`, vrai: bon, msg: T`Baisser de $${t}\,\%$, c'est multiplier par $${texDec(Q(100 - t, 100))}$, pas par $${texDec(Q(t, 100))}$.` }; },
+  r => { const [h, b] = r.choix([[25, 20], [100, 50]]), bon = r.oui(), x = bon ? b : h === 25 ? 25 : 100;
+    return { cap: "evolutions", aff: T`Un prix augmente de $${h}\,\%$. Pour revenir au prix de départ, il doit ensuite baisser de $${x}\,\%$.`, vrai: bon, msg: T`$${texDec(Q(100 + h, 100))}\times${texDec(Q(100 - b, 100))}=1$ : il faut une baisse de $${b}\,\%$.` }; },
+  r => { const a = r.choix([2, 3, -1, -2]), x1 = r.ent(-4, 2), x2 = x1 + 2 * r.ent(1, 3), m = (x1 + x2) / 2, bon = r.oui(), nat = (a > 0) === bon ? "minimum" : "maximum";
+    return { cap: "degre2-factorise", aff: T`La fonction $f(x)=${facteurs(a, [x1, x2])}$ admet un ${nat} en $x=${m}$.`, vrai: bon, msg: T`Le sommet a pour abscisse le milieu des racines, $${m}$. Le coefficient de $x^2$ est $${a}$, ${a > 0 ? "positif" : "négatif"} : c'est un ${a > 0 ? "minimum" : "maximum"}.` }; },
+  r => { const [t, v] = r.choix([[T`0{,}8`, .8], [T`1{,}2`, 1.2], [T`0{,}95`, .95], [T`1{,}05`, 1.05]]), bon = r.oui(), sens = (v > 1) === bon ? "croissante" : "décroissante";
+    return { cap: "fonction-exp-ax", aff: T`La fonction $f(x)=${t}^x$ est ${sens} sur $[0\,;+\infty[$.`, vrai: bon, msg: T`$${t}${v > 1 ? ">" : "<"}1$ : $x\mapsto${t}^x$ est ${v > 1 ? "croissante" : "décroissante"}.` }; }
+];
+probleme("vrai-faux-spec", "Quatre affirmations : suites et fonctions", ["spec"], "Suites, évolutions, fonctions", ["suites-modeles", "suites-arith", "suites-geo", "evolutions", "degre2-factorise", "fonction-exp-ax"], r => {
+  const affs = r.melange(AFF_SPEC.map((g, i) => i)).slice(0, 4).map(i => AFF_SPEC[i](r));
+  return {
+    contexte: "Pour chaque affirmation, indique si elle est vraie ou fausse. Sur ta copie, justifie chaque réponse.",
+    aide: "",
+    questions: affs.map((a, k) => ({ consigne: `<strong>Affirmation ${k + 1}.</strong> ${a.aff}`, cap: a.cap, attendu: vraiFaux(a.vrai, a.msg), indices: [IND_AFF[a.cap]], correction: `${a.vrai ? "Vrai" : "Faux"}. ${a.msg}` }))
+  };
+}, 4);
+
+Object.entries({ "vrai-faux-spec": "suites", "benefice-sommet": "fonctions", "urne-equitable": "probas", raccord: "fonctions", montgolfiere: "fonctions", "droite-cercle": "geometrie", "objectif-moitie": "suites", epidemie: "fonctions", tracteurs: "fonctions", "vrai-faux-suites": "suites" })
   .forEach(([id, f]) => { const p = PROBLEMES.find(x => x.id === id); if (p) p.famille = f; });
 
 /* ---------- Troisième série d'après les sujets 2026 (Centres étrangers, Antilles, septembre et novembre, sans spécialité et techno) ---------- */

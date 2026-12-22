@@ -17,6 +17,9 @@ const etatVide = () => ({ v: 1, pseudo: "", classe: "", caps: {}, serie: { n: 0,
 function charger() { try { return Object.assign(etatVide(), JSON.parse(localStorage.getItem(CLE) || "{}")); } catch (e) { return etatVide(); } }
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { /* stockage indisponible : la progression reste en mémoire */ } majPastille(); }
 let S = charger();
+/* Capacités retirées ou regroupées : la progression passe à la capacité qui les remplace. */
+const REMPLACEES = { tangente: "nombre-derive" };
+Object.entries(REMPLACEES).forEach(([a, b]) => { if (S.caps && S.caps[a]) { if (!S.caps[b]) S.caps[b] = S.caps[a]; delete S.caps[a]; } });
 const cap = id => S.caps[id] || (S.caps[id] = { n: 0, ok: 0 });
 const niveau = id => S.caps[id] ? S.caps[id].b : undefined;
 const statut = id => statutDe(niveau(id));
@@ -308,7 +311,7 @@ const aideClavier = () => `<details class="aide-clavier"><summary>Comment écrir
 
 /* ---------- Une capacité ---------- */
 V.cap = (z, id, onglet) => {
-  const c = capParId(id); if (!c) return V.carte(z);
+  const c = capParId(REMPLACEES[id] || id); if (!c) return V.carte(z); id = c.id;
   const b = niveau(id);
   onglet = onglet || (b === undefined || b < 1 ? "comprendre" : "entrainer");
   const ong = [["comprendre", "Comprendre"], ["guide", "Pas à pas"], ["entrainer", "S'entraîner"]];

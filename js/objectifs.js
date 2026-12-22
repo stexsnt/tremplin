@@ -56,7 +56,6 @@ const OBJECTIFS = {
   "degre2-factorise": "exploiter la forme factorisée d'une fonction du second degré",
   degre3: "étudier une fonction polynôme de degré 3 sous forme factorisée",
   "derivee-polynome": "dériver un polynôme et en déduire ses variations",
-  tangente: "lire et calculer un nombre dérivé, écrire et tracer une tangente",
   "suites-modeles": "modéliser une croissance linéaire ou exponentielle par une suite",
   "fonction-exp-ax": "utiliser les fonctions x ↦ aˣ et calculer un taux d'évolution moyen",
   "ajustement-affine": "ajuster un nuage de points par une droite et faire une prévision",

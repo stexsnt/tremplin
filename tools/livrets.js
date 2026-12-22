@@ -611,7 +611,7 @@ function livretEleve(niveau) {
   const INFO = {
     "Seconde": ["Livret de l'élève · Seconde", "Faire le point, comprendre ses erreurs, puis ancrer les bons réflexes. Une capacité à la fois, à ton rythme : sur le site, et sur papier avec ce livret."],
     "Première": ["Livret de l'élève · Première", "Suites, second degré, dérivation, exponentielle, trigonométrie, produit scalaire, probabilités : reprendre chaque capacité de première spécialité à ton rythme, et préparer l'épreuve anticipée."],
-    "Première spécifique": ["Livret · Maths spécifiques", "Évolutions, données croisées, ajustement, hasard, suites, fonctions et dérivées : les mathématiques de l'enseignement scientifique, capacité par capacité, et l'épreuve anticipée."],
+    "Première spécifique": ["Livret · Maths spécifiques", "Évolutions, données croisées, ajustement, hasard, suites, paraboles et fonctions exponentielles : les mathématiques de l'enseignement scientifique, capacité par capacité, et l'épreuve anticipée."],
     "Première techno": ["Livret · Première STMG, techno", "Évolutions et indices, suites, polynômes, dérivation, statistiques et probabilités : le programme de première technologique, capacité par capacité, et l'épreuve anticipée."],
     "Terminale": ["Livret · Terminale spécialité", "Récurrence, limites, continuité, convexité, logarithme, fonctions trigonométriques, intégrales, espace, dénombrement et probabilités : le programme de terminale, capacité par capacité."],
     "Maths expertes": ["Livret · Maths expertes", "Nombres complexes, arithmétique, graphes et matrices : l'option maths expertes, capacité par capacité."],
