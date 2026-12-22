@@ -27,7 +27,7 @@ const GO_TRANSVERSALES = [
   ["SVT", "Peut-on prévoir le pic d'une épidémie ?", "suites, fonction logistique, dérivée"],
   ["SES", "Comment mesurer les inégalités de revenus d'un pays ?", "intégrale, courbe de Lorenz, indice de Gini"],
   ["NSI", "Pourquoi certains algorithmes de recherche sont-ils incomparablement plus rapides ?", "logarithme, suites, dichotomie"],
-  ["HGGSP", "Un sondage de 1 000 personnes peut-il dire ce que pensent 68 millions de Français ?", "loi binomiale, espérance, variance, Bienaymé-Tchebychev"],
+  ["HGGSP", "Un sondage de 1 000 personnes peut-il dire ce que pensent des millions de Français ?", "loi binomiale, espérance, variance, Bienaymé-Tchebychev"],
   ["SI", "Quelle forme donner à une canette pour utiliser le moins de métal ?", "fonctions, dérivée, optimisation"]];
 
 const GO_TRAVERS = [
@@ -143,7 +143,7 @@ const GO_ANCRES = { epreuve: "go-epreuve", problematique: "go-pb", expose: "go-e
 function sectionGrandOral() {
   const tuiles = [
     ["epreuve", "Les règles 2027", "Deux questions, 20 minutes de préparation, 10 d'exposé, 10 d'échange, coefficient 8 : ce qui change cette année."],
-    ["problematique", "Construire ta problématique", "Une méthode en cinq étapes et six exemples, de la première idée à la question qui fonctionne."],
+    ["problematique", "Construire ta problématique", "Une méthode en cinq étapes et sept exemples, de la première idée à la question qui fonctionne."],
     ["atelier", "Mon atelier", "Tes deux questions, des repères sur leur formulation, ton plan et une fiche à imprimer."],
     ["entrainer", "S'entraîner", `Un chronomètre qui te dit où tu en es, ${GO_JURY.length} questions de jury, une auto-évaluation sur la grille.`]];
   return `<section class="go-accueil" id="voie-go" aria-labelledby="titre-go">
@@ -231,7 +231,7 @@ V.grandoral = (z, partie) => {
         <li><strong>Formule une vraie question</strong> : ouverte, courte, compréhensible par le juré non spécialiste. Les débuts qui aident : <em>Comment…</em>, <em>Pourquoi…</em>, <em>Dans quelle mesure…</em>, <em>Peut-on…</em>, <em>Faut-il…</em>, <em>En quoi…</em></li>
         <li><strong>Teste-la.</strong> Peux-tu écrire ta réponse en une phrase, et la justifier en deux ou trois étapes en 10 minutes ? Si non, resserre : un objet plus précis, une situation, un cas.</li>
       </ol>
-      <h3>Six premières idées, six problématiques</h3>
+      <h3>Sept premières idées, sept problématiques</h3>
       <div class="go-exemples">${GO_EXEMPLES.map(e => `<article class="go-ex">
         <p class="go-avant"><span>Première idée</span>${e.avant}</p>
         <p class="go-defaut">${e.defaut}</p>

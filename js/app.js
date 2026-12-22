@@ -111,7 +111,7 @@ function voiesBac() {
 }
 /* La terminale à l'accueil : les trois parcours, chacun avec sa carte de capacités et ses exercices de bac. */
 const PARCOURS_T = [
-  ["Terminale", "tspe", "Spécialité", "Le nouveau programme (rentrée 2027) : récurrence et limites, logarithme, primitives et intégrales, géométrie dans l'espace, probabilités. Épreuve écrite de 4 heures."],
+  ["Terminale", "tspe", "Spécialité", "Récurrence et limites, logarithme, primitives et intégrales, géométrie dans l'espace, probabilités : les contenus communs au programme en vigueur et à celui de la rentrée 2027. Épreuve écrite de 4 heures."],
   ["Maths expertes", "texp", "Maths expertes", "L'option des futurs scientifiques : nombres complexes, arithmétique, graphes, matrices et chaînes de Markov."],
   ["Maths complémentaires", "tcomp", "Maths complémentaires", "Les mathématiques utiles en économie, en santé, en sciences : suites et modèles, exponentielle et logarithme, intégrales, lois de probabilité, statistique."]];
 function sectionTerminale() {
@@ -125,7 +125,7 @@ function sectionTerminale() {
     </article>`;
   }).join("");
   return cartes ? `<section class="terminale-accueil" id="voie-t" aria-labelledby="titre-t">
-    <div class="t-tete"><p class="voie-sur">Terminale</p><h2 id="titre-t">Trois parcours, une préparation au bac</h2><p>Les capacités du nouveau programme de spécialité et des deux options, évaluées et retravaillées comme en seconde et en première, et des exercices de 5 points écrits d'après les sujets de bac, de 2019 à 2026.</p></div>
+    <div class="t-tete"><p class="voie-sur">Terminale</p><h2 id="titre-t">Trois parcours, une préparation au bac</h2><p>Les capacités de la spécialité et des deux options, évaluées et retravaillées comme en seconde et en première, et des exercices de 5 points écrits d'après les sujets de bac, de 2019 à 2026.</p></div>
     <div class="parc-grille">${cartes}</div></section>` : "";
 }
 function brancherTerminale(z) {

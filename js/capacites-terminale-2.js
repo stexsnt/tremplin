@@ -14,6 +14,14 @@ const matT = (m, c = 2) => texMatrice(m.join(";"), c);
 const mulM = (A, B) => [A[0] * B[0] + A[1] * B[2], A[0] * B[1] + A[1] * B[3], A[2] * B[0] + A[3] * B[2], A[2] * B[1] + A[3] * B[3]];
 const pgcdT = (a, b) => b ? pgcdT(b, a % b) : Math.abs(a);
 /* i·θ dans un exposant, θ en LaTeX : « i\frac{\pi}{4} », « -i\frac{\pi}{4} » (et non « i-\frac{\pi}{4} »). */
+/* « papier » : nombre d'exercices de la fiche dans les livrets (4 par défaut). */
+/* Plan de vecteur normal n (norme entière), point A hors du plan, projeté orthogonal H = A + t n ; M : point courant de la droite (AH). */
+function planEtProjete(r) {
+  const [a, b, c] = r.choix([[1, 2, 2], [2, 1, 2], [2, 2, 1], [2, 3, 6], [3, 2, 6]]), n = [a, b * r.choix([1, -1]), c * r.choix([1, -1])], nn = a * a + b * b + c * c, t = nn > 9 ? r.choix([1, -1]) : r.nz(-2, 2);
+  let H, A; do { H = [r.ent(-3, 3), r.ent(-3, 3), r.ent(-3, 3)]; A = H.map((h, i) => h - t * n[i]); } while (A.some(x => !x) || H.every(x => !x));
+  const d = -n.reduce((x, k, i) => x + k * H[i], 0), m = (k, l) => `${k < 0 ? "-" : "+"}${Math.abs(k) === 1 ? "" : Math.abs(k)}${l}`;
+  return { n, nn, t, H, A, eq: (m(n[0], "x") + m(n[1], "y") + m(n[2], "z")).slice(1) + (d ? (d < 0 ? d : "+" + d) : ""), M: A.map((x, i) => x + m(n[i], "t")).join("\\,;") };
+}
 const iTh = th => th[0] === "-" ? "-i" + th.slice(1) : "i" + th;
 /* Divisions successives de l'algorithme d'Euclide, en toutes lettres. */
 const euclide = (x, y) => { const l = []; while (y) { l.push(T`$${x}=${y}\times${Math.floor(x / y)}+${x % y}$`); [x, y] = [y, x % y]; } return l.join(", "); };
@@ -38,13 +46,14 @@ DOMAINES.push(
 CAPACITES.push(
 /* ===================================================================== 73. Vecteurs de l'espace */
 {
-  id: "vecteurs-espace", num: 73, titre: "Vecteurs, droites et plans de l'espace", court: "Vecteurs de l'espace",
+  id: "vecteurs-espace", num: 73, papier: 5, titre: "Vecteurs, droites et plans de l'espace", court: "Vecteurs de l'espace",
   bo: "Vecteurs de l'espace, combinaisons linéaires, colinéarité, coplanarité. Repère de l'espace, coordonnées. Représentation paramétrique d'une droite.",
   prerequis: ["vecteurs", "colinearite"],
   fiche: {
     essentiel: [
       T`Dans un repère de l'espace, $\overrightarrow{AB}\begin{pmatrix}x_B-x_A\\y_B-y_A\\z_B-z_A\end{pmatrix}$ et le milieu de $[AB]$ a pour coordonnées les moyennes de celles de $A$ et $B$.`,
       T`Deux vecteurs non nuls $\vec u$ et $\vec v$ sont colinéaires s'il existe un réel $k$ tel que $\vec v=k\vec u$ : leurs coordonnées sont proportionnelles.`,
+      T`Trois vecteurs sont <strong>coplanaires</strong> si l'un d'eux est combinaison linéaire des deux autres, par exemple $\vec w=a\vec u+b\vec v$.`,
       T`La droite passant par $A$ et dirigée par $\vec u$ a pour <strong>représentation paramétrique</strong> $x=x_A+ta$, $y=y_A+tb$, $z=z_A+tc$, $t\in\mathbb{R}$.`
     ],
     methode: ["Toujours « arrivée moins départ » pour les coordonnées d'un vecteur.", "Colinéarité : calcule le rapport sur une coordonnée non nulle, puis vérifie les deux autres.", "Point d'une droite paramétrée : remplace t par sa valeur ; appartenance : cherche t avec une équation, vérifie les deux autres."],
@@ -95,20 +104,31 @@ CAPACITES.push(
         attendu: NU(trip(...A.map((a, i) => a + t * u[i]))),
         indices: [T`Remplace $t$ par $${t}$ dans les trois lignes.`], correction: T`$(${A.map((a, i) => a + t * u[i]).join("\\,;")})$`
       };
+    },
+    function coplanaires(r) {
+      const p = r.nz(-3, 3), q = r.nz(-3, 3), a = r.nz(-3, 3); let b; do b = r.nz(-3, 3); while (b === a);
+      const u = [1, 0, p], v = [0, 1, q], w = [a, b, a * p + b * q];
+      return {
+        enonce: T`On donne $${vec3("u", ...u)}$, $${vec3("v", ...v)}$ et $${vec3("w", ...w)}$. Trouve les réels $a$ et $b$ tels que $\vec w=a\vec u+b\vec v$ (donne $a$ puis $b$).`,
+        attendu: NU(`${a};${b}`, [er(`${b};${a}`, T`Donne $a$, le coefficient de $\vec u$, puis $b$, celui de $\vec v$.`)]),
+        indices: [T`Les deux premières coordonnées donnent $a$ et $b$ ; vérifie avec la troisième.`],
+        correction: T`Première coordonnée : $a=${a}$. Deuxième : $b=${b}$. Troisième, pour vérifier : $${a}\times${par(p)}+${par(b)}\times${par(q)}=${w[2]}$. $\vec w$ est combinaison linéaire de $\vec u$ et $\vec v$ : les trois vecteurs sont coplanaires.`
+      };
     }
   ],
   flash(r) { return this.exos[r.ent(0, 3)](r); }
 },
 /* ===================================================================== 74. Plans de l'espace */
 {
-  id: "plans-espace", num: 74, titre: "Produit scalaire et plans de l'espace", court: "Plans",
+  id: "plans-espace", num: 74, papier: 6, titre: "Produit scalaire et plans de l'espace", court: "Plans",
   bo: "Produit scalaire dans l'espace, orthogonalité. Vecteur normal à un plan ; équation cartésienne ax + by + cz + d = 0. Projeté orthogonal, distance d'un point à un plan.",
   prerequis: ["vecteurs-espace", "produit-scalaire"],
   fiche: {
     essentiel: [
       T`En repère orthonormé : $\vec u\cdot\vec v=xx'+yy'+zz'$ et $\|\vec u\|=\sqrt{x^2+y^2+z^2}$.`,
       T`Un plan de vecteur normal $\vec n\begin{pmatrix}a\\b\\c\end{pmatrix}$ a une équation $ax+by+cz+d=0$ ; on trouve $d$ avec un point du plan.`,
-      "Une droite est orthogonale à un plan si son vecteur directeur est colinéaire à un vecteur normal du plan."
+      "Une droite est orthogonale à un plan si son vecteur directeur est colinéaire à un vecteur normal du plan.",
+      T`Le <strong>projeté orthogonal</strong> $H$ de $A$ sur un plan est le point où la droite passant par $A$ et dirigée par $\vec n$ coupe ce plan. La <strong>distance</strong> de $A$ au plan est $AH$.`
     ],
     methode: ["Produit scalaire nul ⟺ vecteurs orthogonaux.", "Équation de plan : écris ax + by + cz + d = 0 avec n, puis remplace par le point.", "Appartenance : remplace les coordonnées du point dans l'équation."],
     piege: T`$\|\vec u\|=\sqrt{x^2+y^2+z^2}$, pas $x+y+z$ ni $\sqrt{x+y+z}$.`
@@ -157,6 +177,24 @@ CAPACITES.push(
       return {
         enonce: T`Les vecteurs $${vec3("u", ...u)}$ et $${vec3("v", ...v)}$ sont-ils orthogonaux ?`,
         attendu: ouiNon(oui, T`$\vec u\cdot\vec v=${ps}$.`), indices: ["Orthogonaux ⟺ produit scalaire nul."], correction: T`$\vec u\cdot\vec v=${ps}$ : ${oui ? "orthogonaux" : "pas orthogonaux"}.`
+      };
+    },
+    function projete(r) {
+      const { n, A, H, t, nn, eq, M } = planEtProjete(r);
+      return {
+        enonce: T`Le plan $\mathcal{P}$ a pour équation $${eq}=0$. La droite passant par $${pt3("A", ...A)}$ et orthogonale à $\mathcal{P}$ coupe $\mathcal{P}$ au point $H$, projeté orthogonal de $A$. Donne les coordonnées de $H$.`,
+        attendu: NU(H.join(";"), [er(A.map((a, i) => a - t * n[i]).join(";"), T`Vérifie le signe de $t$ : $H$ doit appartenir au plan.`)], { prefixe: "H" }),
+        indices: [T`Un vecteur normal au plan dirige cette droite : ses points sont $M(${M})$.`, T`Remplace ces coordonnées dans l'équation du plan : tu trouves $t$.`],
+        correction: T`Les points de la droite sont $M(${M})$. En remplaçant dans l'équation du plan : $${nn}t${t > 0 ? "-" : "+"}${Math.abs(nn * t)}=0$, donc $t=${t}$ et $H(${H.join("\\,;")})$.`
+      };
+    },
+    function distancePlan(r) {
+      const { A, H, t, nn, eq } = planEtProjete(r), D = Math.abs(t) * Math.sqrt(nn), AH = H.map((h, i) => h - A[i]);
+      return {
+        enonce: T`Le projeté orthogonal de $${pt3("A", ...A)}$ sur le plan $\mathcal{P}$ d'équation $${eq}=0$ est $${pt3("H", ...H)}$. Calcule la distance du point $A$ au plan $\mathcal{P}$ (repère orthonormé).`,
+        attendu: RE(String(D), [er(String(D * D), T`Ça, c'est $AH^2$ : prends la racine carrée.`)]),
+        indices: [T`La distance de $A$ au plan est la longueur $AH$.`],
+        correction: T`$\overrightarrow{AH}\begin{pmatrix}${AH.join("\\\\")}\end{pmatrix}$, donc $AH=\sqrt{${AH.map(c => par(c) + "^2").join("+")}}=\sqrt{${D * D}}=${D}$.`
       };
     }
   ],
@@ -225,7 +263,7 @@ CAPACITES.push(
 /* ===================================================================== 76. Loi binomiale */
 {
   id: "loi-binomiale", num: 76, titre: "Loi binomiale", court: "Binomiale",
-  bo: "Schéma de Bernoulli, loi binomiale B(n, p) : P(X = k), espérance np, variance np(1 − p). Calculs de probabilités avec la calculatrice ; intervalle de fluctuation.",
+  bo: "Schéma de Bernoulli, loi binomiale B(n, p) : P(X = k), espérance np, variance np(1 − p). Calculs de probabilités avec la calculatrice.",
   prerequis: ["bernoulli-repetition", "denombrement"],
   fiche: {
     essentiel: [
@@ -407,14 +445,15 @@ CAPACITES.push(
 },
 /* ===================================================================== 79. Module et argument */
 {
-  id: "complexes-module", num: 79, titre: "Module, argument, forme exponentielle", court: "Module et argument",
+  id: "complexes-module", num: 79, papier: 6, titre: "Module, argument, forme exponentielle", court: "Module et argument",
   bo: "Plan complexe, affixe. Module, argument. Forme trigonométrique, forme exponentielle, formules de Moivre et d'Euler. Interprétation géométrique.",
   prerequis: ["complexes-algebrique", "trigonometrie"],
   fiche: {
     essentiel: [
       T`Le <strong>module</strong> de $z=a+ib$ est $|z|=\sqrt{a^2+b^2}$, la distance de l'origine au point d'affixe $z$.`,
       T`Un <strong>argument</strong> $\theta$ de $z\neq0$ vérifie $\cos\theta=\frac{a}{|z|}$ et $\sin\theta=\frac{b}{|z|}$ ; alors $z=|z|e^{i\theta}$ (forme exponentielle).`,
-      T`$e^{i\theta}e^{i\theta'}=e^{i(\theta+\theta')}$ : les arguments s'ajoutent quand on multiplie, les modules se multiplient.`
+      T`$e^{i\theta}e^{i\theta'}=e^{i(\theta+\theta')}$ : les arguments s'ajoutent quand on multiplie, les modules se multiplient.`,
+      T`<strong>Moivre</strong> : $(\cos\theta+i\sin\theta)^n=\cos(n\theta)+i\sin(n\theta)$. <strong>Euler</strong> : $\cos\theta=\frac{e^{i\theta}+e^{-i\theta}}{2}$ et $\sin\theta=\frac{e^{i\theta}-e^{-i\theta}}{2i}$.`
     ],
     methode: ["Module : racine de la somme des carrés.", "Argument : calcule cos θ et sin θ, puis reconnais un angle remarquable.", T`Forme exponentielle : $z=re^{i\theta}$ ; au clavier, $e^{i\frac{\pi}{3}}$ s'écrit avec la touche $e^{\square}$.`],
     piege: T`L'argument de $-1-i$ n'est pas $\frac\pi4$ : le point est dans le troisième quadrant, $\theta=-\frac{3\pi}{4}$.`
@@ -466,6 +505,24 @@ CAPACITES.push(
         enonce: T`Écris sous forme exponentielle $${r1 === 1 ? "" : r1}e^{i${angT(k1, d)}}\times ${r2 === 1 ? "" : r2}e^{i${angT(k2, d)}}$.`,
         attendu: CX(T`${coefT(r1 * r2)}e^{i${th}}`, [er(T`${r1 + r2}e^{i${th}}`, "Les modules se multiplient.")].filter(e => r1 * r2 !== r1 + r2), { forme: "exponentielle" }),
         indices: [T`$e^{ia}e^{ib}=e^{i(a+b)}$`], correction: T`$${coefT(r1 * r2)}e^{i${th}}$`
+      };
+    },
+    function moivre(r) {
+      const [q, n, th, alg] = r.choix([[8, 4, T`\frac{\pi}{2}`, "i"], [5, 5, T`\pi`, "-1"], [7, 7, T`\pi`, "-1"], [12, 6, T`\frac{\pi}{2}`, "i"], [9, 3, T`\frac{\pi}{3}`, T`\frac{1}{2}+\frac{\sqrt{3}}{2}i`], [18, 3, T`\frac{\pi}{6}`, T`\frac{\sqrt{3}}{2}+\frac{1}{2}i`], [12, 3, T`\frac{\pi}{4}`, T`\frac{\sqrt{2}}{2}+\frac{\sqrt{2}}{2}i`], [15, 10, T`\frac{2\pi}{3}`, T`-\frac{1}{2}+\frac{\sqrt{3}}{2}i`]]);
+      return {
+        enonce: T`Écris sous forme algébrique $\left(\cos\frac{\pi}{${q}}+i\sin\frac{\pi}{${q}}\right)^{${n}}$.`,
+        attendu: CX(alg, [], { forme: "algebrique", msgFaux: T`Formule de Moivre : $(\cos\theta+i\sin\theta)^n=\cos(n\theta)+i\sin(n\theta)$.` }),
+        indices: [T`Formule de Moivre : l'angle est multiplié par $${n}$.`],
+        correction: T`$${n}\times\frac{\pi}{${q}}=${th}$. D'après la formule de Moivre, le résultat est $\cos\left(${th}\right)+i\sin\left(${th}\right)=${alg}$.`
+      };
+    },
+    function euler(r) {
+      const [th, c2, c, s2, s] = r.choix([[T`\frac{\pi}{3}`, "1", T`\frac{1}{2}`, T`i\sqrt{3}`, T`\frac{\sqrt{3}}{2}`], [T`\frac{\pi}{6}`, T`\sqrt{3}`, T`\frac{\sqrt{3}}{2}`, "i", T`\frac{1}{2}`], [T`\frac{\pi}{4}`, T`\sqrt{2}`, T`\frac{\sqrt{2}}{2}`, T`i\sqrt{2}`, T`\frac{\sqrt{2}}{2}`], [T`\frac{2\pi}{3}`, "-1", T`\left(-\frac{1}{2}\right)`, T`i\sqrt{3}`, T`\frac{\sqrt{3}}{2}`]]), somme = r.oui();
+      return {
+        enonce: T`Calcule $e^{i${th}}${somme ? "+" : "-"}e^{-i${th}}$ (valeur exacte).`,
+        attendu: CX(somme ? c2 : s2, [er(somme ? s2 : c2, somme ? T`La somme donne $2\cos\theta$ ; c'est la différence qui donne $2i\sin\theta$.` : T`La différence donne $2i\sin\theta$ ; c'est la somme qui donne $2\cos\theta$.`)], { forme: "algebrique" }),
+        indices: [T`Formules d'Euler : $e^{i\theta}+e^{-i\theta}=2\cos\theta$ et $e^{i\theta}-e^{-i\theta}=2i\sin\theta$.`],
+        correction: somme ? T`D'après la formule d'Euler, c'est $2\cos\left(${th}\right)=2\times${c}=${c2}$.` : T`D'après la formule d'Euler, c'est $2i\sin\left(${th}\right)=2i\times${s}=${s2}$.`
       };
     }
   ],
@@ -877,7 +934,8 @@ CAPACITES.push(
     essentiel: [
       T`Pour une loi à densité $f$, $P(c\leqslant X\leqslant d)=\int_c^d f(x)\,dx$ ; $P(X=c)=0$.`,
       T`<strong>Loi uniforme</strong> sur $[a\,;b]$ : $P(c\leqslant X\leqslant d)=\frac{d-c}{b-a}$ et $E(X)=\frac{a+b}{2}$.`,
-      T`<strong>Loi exponentielle</strong> de paramètre $\lambda>0$, de densité $\lambda e^{-\lambda x}$ sur $[0\,;+\infty[$ : pour $t\geqslant0$, $P(X\leqslant t)=1-e^{-\lambda t}$, $P(X>t)=e^{-\lambda t}$ et $E(X)=\frac{1}{\lambda}$.`
+      T`<strong>Loi exponentielle</strong> de paramètre $\lambda>0$, de densité $\lambda e^{-\lambda x}$ sur $[0\,;+\infty[$ : pour $t\geqslant0$, $P(X\leqslant t)=1-e^{-\lambda t}$, $P(X>t)=e^{-\lambda t}$ et $E(X)=\frac{1}{\lambda}$.`,
+      T`La loi exponentielle est <strong>sans mémoire</strong> : $P_{X>s}(X>s+t)=P(X>t)$. Avoir déjà attendu ne change rien à la suite.`
     ],
     methode: ["Uniforme : proportion de longueur.", T`Exponentielle : passe par $P(X>t)=e^{-\lambda t}$ ; pour $P(s\leqslant X\leqslant t)=e^{-\lambda s}-e^{-\lambda t}$.`, "Durée de vie sans vieillissement : modèle exponentiel."],
     piege: T`Pour une loi à densité, $P(X\leqslant t)=P(X<t)$ : l'inégalité large ou stricte ne change rien.`
@@ -917,6 +975,15 @@ CAPACITES.push(
         enonce: T`La durée de vie (en années) d'un composant suit la loi exponentielle de paramètre $${lt}$. Quelle est sa durée de vie moyenne ?`,
         attendu: N(e, "fini", [er(lt, T`L'espérance est $\frac{1}{\lambda}$, pas $\lambda$.`)]),
         indices: [T`$E(X)=\frac{1}{\lambda}$`], correction: T`$E(X)=\frac{1}{${lt}}=${e}$ ${e === T`0{,}5` ? "an" : "ans"}.`
+      };
+    },
+    function sansMemoire(r) {
+      const [lt, t, k] = r.choix([[T`0{,}5`, 2, 1], [T`0{,}1`, 10, 1], [T`0{,}2`, 10, 2], [T`0{,}25`, 4, 1], [T`0{,}1`, 20, 2]]), m = r.choix([1, 2]), s = m * t;
+      return {
+        enonce: T`La durée de vie $X$ d'un appareil, en années, suit la loi exponentielle de paramètre $${lt}$. L'appareil fonctionne déjà depuis $${s}$ ans. Quelle est la probabilité qu'il fonctionne encore plus de $${t}$ ans à partir de maintenant ? (valeur exacte)`,
+        attendu: RE(`e^{-${k}}`, [er(`e^{-${(m + 1) * k}}`, T`Ça, c'est $P(X>${s + t})$ : tu ne tiens pas compte du fait que l'appareil fonctionne déjà depuis $${s}$ ans.`), er(`1-e^{-${k}}`, T`Ça, c'est la probabilité du contraire : $P(X>t)=e^{-\lambda t}$.`)]),
+        indices: [T`Loi sans mémoire : $P_{X>${s}}(X>${s + t})=P(X>${t})$.`],
+        correction: T`La loi exponentielle est sans mémoire : $P_{X>${s}}(X>${s + t})=P(X>${t})=e^{-${lt}\times${t}}=e^{-${k}}$.`
       };
     }
   ],
