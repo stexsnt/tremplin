@@ -38,6 +38,20 @@ const lienBac = p => `<a href="#/${examenDe(p).route}/${p.id}">${p.titre}</a> <s
 const navBac = actif => `<nav class="onglets-bac" aria-label="Épreuves"><a href="#/bac" ${actif === 1 ? 'aria-current="page"' : ""}><span>1</span>Automatismes <small>1<sup>re</sup> · 6 points</small></a><a href="#/epreuve2" ${actif === 2 ? 'aria-current="page"' : ""}><span>2</span>Exercices <small>1<sup>re</sup> · 14 points</small></a><a href="#/terminale" ${actif === 3 ? 'aria-current="page"' : ""}><span>T</span>Terminale <small>exercices</small></a><a href="#/grandoral" ${actif === 4 ? 'aria-current="page"' : ""}><span>O</span>Grand oral <small>terminale</small></a></nav>`;
 const navEx = ex => navBac(ex === EXAMENS.terminale ? 3 : 2);
 const boiteContexte = g => `<div class="contexte-pb">${rendre(g.contexte)}</div>${g.aide ? `<p class="aide-calcul"><strong>Aide au calcul</strong> ${rendre(g.aide)}</p>` : ""}`;
+/* Capacités à retravailler proposées à un élève : seulement celles de son parcours et des années précédentes
+   (un exercice commun à la spécialité et aux maths complémentaires peut mobiliser une capacité de spécialité). */
+const NIVEAUX_PROFIL = {
+  spe: ["Seconde", "Première"], spec: ["Seconde", "Première spécifique"], techno: ["Seconde", "Première techno"],
+  tspe: ["Seconde", "Première", "Terminale"], texp: ["Seconde", "Première", "Terminale", "Maths expertes"], tcomp: ["Seconde", "Première", "Maths complémentaires"]
+};
+const EQUIVALENTES = {
+  "suites-arith": "suites-modeles", "suites-geo": "suites-modeles", "suites-modeles": "suites-geo", "probas-totales": "proba-cond", "bernoulli-repetition": "probas-totales",
+  "variables-aleatoires": "va-techno", "va-techno": "variables-aleatoires", "derivees": "derivee-polynome", "variations-derivee": "derivee-polynome", "derivee-polynome": "derivees", "somme-va": "loi-binomiale"
+};
+const dansParcours = (id, prof) => !!capParId(id) && DOMAINES.some(d => NIVEAUX_PROFIL[prof].includes(d.niveau) && d.capacites.includes(id));
+/* Fiches du parcours pour une liste de capacités : la capacité elle-même, sinon la fiche équivalente, sinon rien. */
+const fichesPour = (ids, prof) => [...new Set(ids.map(id => dansParcours(id, prof) ? id : EQUIVALENTES[id]).filter(id => id && dansParcours(id, prof)))];
+const profilPour = p => { const d = examenDe(p).defaut(); return p.profils.includes(d) ? d : p.profils[0]; };
 const pointsQ = (p, g) => Q(p.points, g.questions.length);
 const arrondiQuart = v => Math.round(v * 4) / 4;
 const noteTxt = v => txtDec(Q(Math.round(arrondiQuart(v) * 4), 4));
@@ -76,7 +90,7 @@ function pageExamen(z, ex, id) {
     </section>
     <h2>S'entraîner exercice par exercice</h2>
     <p class="muet">Les nombres changent à chaque fois. Indices et correction à chaque question.</p>
-    <div class="liste-pb">${liste.map(p => `<a class="carte-pb" href="#/${ex.route}/${p.id}"><span class="cpb-theme">${p.theme}</span><strong>${p.titre}</strong><span class="muet">${p.points} points · ${p.caps.filter(id => capParId(id)).slice(0, 3).map(id => capParId(id).court).join(", ")}</span></a>`).join("")}</div>
+    <div class="liste-pb">${liste.map(p => `<a class="carte-pb" href="#/${ex.route}/${p.id}"><span class="cpb-theme">${p.theme}</span><strong>${p.titre}</strong><span class="muet">${p.points} points · ${fichesPour(p.caps, prof).slice(0, 3).map(id => capParId(id).court).join(", ")}</span></a>`).join("")}</div>
   </div>`;
   z.querySelectorAll('[name="profil-ex"]').forEach(i => i.onchange = () => { S.bac = Object.assign(S.bac || {}, { [ex.cle]: i.value }); sauver(); pageExamen(z, ex); });
   $("#sujet2", z).onclick = () => sujet2(z, ex, prof);
@@ -88,7 +102,7 @@ V.terminale = (z, id) => pageExamen(z, EXAMENS.terminale, id);
 
 /* Un exercice en entraînement : les questions arrivent l'une après l'autre. */
 function exercicePb(z, p) {
-  const g = p.gen(Alea(graine())), pq = pointsQ(p, g), res = [], ex = examenDe(p);
+  const g = p.gen(Alea(graine())), pq = pointsQ(p, g), res = [], ex = examenDe(p), prof = profilPour(p);
   z.innerHTML = `<div class="etroit exercice-pb">
     ${navEx(ex)}
     <a class="retour" href="#/${ex.route}">Tous les exercices</a>
@@ -106,10 +120,10 @@ function exercicePb(z, p) {
   };
   const finPb = () => {
     const pts = res.reduce((t, q) => t + (q === "franc" ? 1 : q === "aide" ? .5 : 0), 0) * qVal(pq);
-    const revoir = [...new Set(g.questions.filter((q, i) => res[i] !== "franc" && q.cap).map(q => q.cap))].filter(id => capParId(id));
+    const revoir = fichesPour(g.questions.filter((q, i) => res[i] !== "franc" && q.cap).map(q => q.cap), prof), parfait = res.every(q => q === "franc");
     $("#fin-pb", z).innerHTML = `<section class="felicitations bilan-pb"><h2>Exercice terminé : ${noteTxt(pts)} / ${p.points}</h2>
       <p class="muet">Point plein pour une réponse juste du premier coup, la moitié avec un indice ou un second essai.</p>
-      ${revoir.length ? `<p>À retravailler sur Tremplin : ${revoir.map(id => `<a href="#/cap/${id}">${capParId(id).court}</a>`).join(" · ")}</p>` : `<p class="cap-ok">Tout juste du premier coup : bravo !</p>`}
+      ${revoir.length ? `<p>À retravailler sur Tremplin : ${revoir.map(id => `<a href="#/cap/${id}">${capParId(id).court}</a>`).join(" · ")}</p>` : parfait ? `<p class="cap-ok">Tout juste du premier coup : bravo !</p>` : ""}
       <div class="actions"><button class="btn" id="encore-pb">Le même exercice, d'autres nombres</button><a class="btn secondaire" href="#/${ex.route}">Un autre exercice</a></div></section>`;
     $("#encore-pb", z).onclick = () => exercicePb(z, p);
     $("#fin-pb", z).scrollIntoView({ behavior: "smooth", block: "start" });
@@ -139,7 +153,7 @@ function sujet2(z, ex, prof, nb = ex.nb) {
     const parExo = exos.map(({ p, g }, e) => { const et = qs[e].map(q => q.corriger()); return { p, g, et, pts: et.filter(x => x === "juste").length * qVal(pointsQ(p, g)) }; });
     const total = arrondiQuart(parExo.reduce((t, x) => t + x.pts, 0));
     S.bac = Object.assign(S.bac || {}, { [ex.dernier]: { s: total, t: TOT, d: aujourdhui(), p: prof } }); sauver();
-    const revoir = [...new Set(parExo.flatMap(x => x.g.questions.filter((q, i) => x.et[i] !== "juste" && q.cap).map(q => q.cap)))].filter(id => capParId(id));
+    const revoir = fichesPour(parExo.flatMap(x => x.g.questions.filter((q, i) => x.et[i] !== "juste" && q.cap).map(q => q.cap)), prof);
     const bilan = document.createElement("section"); bilan.className = "bilan-copie";
     bilan.innerHTML = `<h2>${noteTxt(total)} / ${TOT} points</h2>
       <p>${parExo.map((x, e) => `Exercice ${e + 1} : ${noteTxt(x.pts)}/${x.p.points}`).join(" · ")}</p>

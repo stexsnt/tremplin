@@ -576,7 +576,7 @@ function epreuve(z, R) {
     const etats = qs.map(q => q.corriger()), justes = etats.filter(e => e === "juste").length, duree = Math.round((Date.now() - t0) / 1000);
     const exacte = Q(6 * justes, R.n), note = qEstDecimal(exacte) && (100 % exacte.d === 0) ? exacte : Q(Math.round(4 * qVal(exacte)), 4);
     S.bac = Object.assign(S.bac || {}, { n: ((S.bac && S.bac.n) || 0) + 1, dernier: { p: R.profil, s: justes, n: R.n, d: aujourdhui() } }); sauver();
-    const aRevoir = [...new Set(sujet.filter((q, i) => etats[i] !== "juste" && q.cap).map(q => q.cap))];
+    const aRevoir = fichesPour(sujet.filter((q, i) => etats[i] !== "juste" && q.cap).map(q => q.cap), R.profil);
     const bilan = document.createElement("section"); bilan.className = "bilan-copie";
     bilan.innerHTML = `<h2>${temps ? "Temps écoulé ! " : ""}${justes}/${R.n} réponses justes</h2>
       <p class="note-bac"><strong>${txtDec(note)}</strong> / 6 points${qEq(note, exacte) ? "" : " (arrondi au quart de point)"}</p>
