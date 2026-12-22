@@ -39,7 +39,7 @@ probleme("voiture", "La valeur d'une voiture", ["spe", "spec", "techno"], "Suite
         attendu: qcm(r, T`Elle diminue chaque année, car $0<q<1$ et $V_0>0$`, [[T`Elle augmente, car $q>0$`, "q est positif, mais inférieur à 1 : on multiplie par un nombre plus petit que 1."], ["Elle diminue de la même somme chaque année", "La baisse est un pourcentage de la valeur, qui diminue : la somme perdue diminue aussi."]]),
         indices: ["Compare la raison à 1."], correction: T`$0<${qT}<1$ et $V_0>0$ : la suite est décroissante.` },
       { consigne: "Au bout de combien d'années complètes la voiture vaudra-t-elle moins de la moitié de son prix d'achat ?", cap: "suites-geo",
-        attendu: N(String(seuil), "fini", [er(String(seuil - 1), `Au bout de ${seuil - 1} ans, ${qT}^${seuil - 1} est encore supérieur à 0,5.`)]),
+        attendu: N(String(seuil), "fini", [er(String(seuil - 1), T`Au bout de $${seuil - 1}$ ans, $${qT}^{${seuil - 1}}$ est encore supérieur à $0{,}5$.`)]),
         indices: [T`Cherche le premier $n$ tel que $${qT}^n<0{,}5$, dans l'aide au calcul.`], correction: T`$${qT}^{${seuil - 1}}=${texDec(qPow(q, seuil - 1))}>0{,}5$ et $${qT}^{${seuil}}=${texDec(qPow(q, seuil))}<0{,}5$ : au bout de $${seuil}$ ans.` }
     ]
   };
@@ -103,10 +103,10 @@ probleme("degre3", "Étude d'une fonction polynôme", ["spe", "techno"], "Dériv
 
 /* 4. Trajectoire d'un ballon : second degré */
 probleme("trajectoire", "La trajectoire d'un ballon", ["spe"], "Second degré", ["discriminant", "forme-canonique", "signe-trinome", "factorisation-trinome"], r => {
-  const k = r.choix([1, 2, 5]), T0 = r.ent(3, 6), s = r.ent(1, 2), h = t => -k * (t - T0) * (t + s);
+  const k = 5, T0 = r.ent(3, 6), s = r.ent(1, 2), h = t => -k * (t - T0) * (t + s);
   const tm = Q(T0 - s, 2), hm = Q(k * (T0 + s) ** 2, 4);
   return {
-    contexte: T`Un ballon est lancé depuis le haut d'un muret. Sa hauteur, en mètres, $t$ secondes après le lancer, est $h(t)=${texPoly({ 2: -k, 1: k * (T0 - s), 0: k * T0 * s }, "t")}$, pour $t\geqslant0$.`,
+    contexte: T`Un ballon est lancé vers le haut depuis le bord d'une falaise. Sa hauteur au-dessus du sol, en mètres, $t$ secondes après le lancer, est $h(t)=${texPoly({ 2: -k, 1: k * (T0 - s), 0: k * T0 * s }, "t")}$, pour $t\geqslant0$.`,
     aide: "",
     questions: [
       { consigne: "De quelle hauteur le ballon est-il lancé ?", cap: "discriminant",
@@ -138,9 +138,9 @@ probleme("exponentielle", "Une fonction avec l'exponentielle", ["spe"], "Exponen
     aide: "",
     questions: [
       { consigne: T`Calcule $f(0)$.`, cap: "exponentielle", attendu: N(String(b)), indices: [T`$e^0=1$.`], correction: T`$f(0)=${par(b)}\times1=${b}$` },
-      { consigne: T`Montre que $f'(x)=(${dx})e^{x}$ : écris $f'(x)$.`, cap: "derivees",
+      { consigne: T`Calcule $f'(x)$ et factorise par $e^{x}$.`, cap: "derivees",
         attendu: FN(T`(${dx})e^{x}`, [er(T`${a}e^{x}`, "C'est la dérivée d'un produit : (uv)′ = u′v + uv′."), er(T`(${fx})e^{x}`, "Tu as dérivé seulement l'exponentielle : il manque u′v.")], { prefixe: "f'(x)=" }),
-        indices: [T`$u(x)=${fx}$, $v(x)=e^x$ : $u'(x)=${a}$ et $v'(x)=e^x$.`], correction: T`$f'(x)=${a}e^x+(${fx})e^x=(${dx})e^x$` },
+        indices: [T`$u(x)=${fx}$, $v(x)=e^x$ : $u'(x)=${a}$ et $v'(x)=e^x$.`], correction: T`$f'(x)=${coefT(a)}e^x+(${fx})e^x=(${dx})e^x$` },
       { consigne: T`Résous $f'(x)=0$.`, cap: "variations-derivee",
         attendu: SOL(String(x0), [er(String(-x0), "Vérifie le signe en remplaçant x par ta solution.")]),
         indices: [T`$e^x>0$ pour tout $x$ : $f'(x)=0\iff ${dx}=0$.`], correction: T`$${dx}=0\iff x=${x0}$` },
@@ -196,10 +196,10 @@ probleme("enquete", "Une enquête de satisfaction", ["spec", "techno"], "Tableau
       { consigne: "Quelle est la proportion de clients satisfaits ? (fraction ou nombre décimal)", cap: "croises",
         attendu: N(texDec(Q(S, 200)), "fini", [er(String(S), "On demande une proportion : divise par l'effectif total.")]),
         indices: ["Effectif des satisfaits ÷ effectif total."], correction: T`$\frac{${S}}{200}=${texDec(Q(S, 200))}$` },
-      { consigne: "Parmi les clients qui voyagent pour leurs affaires, quelle est la proportion de satisfaits ?", cap: "croises",
+      { consigne: "Parmi les clients qui voyagent pour leurs affaires, quelle est la proportion de satisfaits ? (fraction ou valeur exacte)", cap: "croises",
         attendu: N(texDec(fA), "fini", [er(texDec(Q(sA, 200)), "Parmi les clients d'affaires : on divise par leur effectif, pas par 200."), er(texQ(Q(sA, S)), "Ça, c'est la part des clients d'affaires parmi les satisfaits.")].filter(e => S !== nA)),
         indices: [`On se restreint à la ligne « Affaires » : ${nA} clients.`], correction: T`$\frac{${sA}}{${nA}}=${texDec(fA)}$` },
-      { consigne: "Parmi les clients satisfaits, quelle est la proportion de ceux qui voyagent pour leurs affaires ?", cap: "proba-cond",
+      { consigne: "Parmi les clients satisfaits, quelle est la proportion de ceux qui voyagent pour leurs affaires ? (fraction ou valeur exacte)", cap: "proba-cond",
         attendu: N(texQ(Q(sA, S)), "fini", [er(texDec(fA), "Ça, c'est la part des satisfaits parmi les clients d'affaires : l'ordre compte.")].filter(e => S !== nA)),
         indices: [`On se restreint à la colonne « Satisfait » : ${S} clients.`], correction: T`$\frac{${sA}}{${S}}=${texQ(Q(sA, S))}$` },
       { consigne: T`On choisit un client au hasard. Quelle est la probabilité qu'il voyage pour ses loisirs et soit satisfait ?`, cap: "proba-cond",
@@ -215,7 +215,7 @@ probleme("enquete", "Une enquête de satisfaction", ["spec", "techno"], "Tableau
 /* 8. Deux villes : croissance linéaire ou exponentielle */
 probleme("deux-villes", "Deux villes qui grandissent", ["spec", "techno"], "Suites arithmétiques et géométriques", ["suites-modeles", "suites-arith", "suites-geo"], r => {
   let u0, ra, v0, n;
-  do { u0 = r.choix([6000, 7000, 8000, 9000, 10000]); ra = r.choix([200, 300, 400, 500]); v0 = r.choix([4000, 5000, 6000]); n = [...Array(9).keys()].find(k => v0 * 1.1 ** k > u0 + ra * k); } while (!n || n < 3 || n > 7);
+  do { u0 = r.choix([6000, 7000, 8000, 9000, 10000]); ra = r.choix([200, 300, 400, 500]); v0 = r.choix([4000, 4500, 6000]); n = [...Array(9).keys()].find(k => v0 * 1.1 ** k > u0 + ra * k); } while (!n || n < 3 || n > 7);
   const pw = k => texDec(qPow(Q(11, 10), k));
   return {
     contexte: T`En 2026, la ville A compte $${milliers(u0)}$ habitants et gagne $${ra}$ habitants par an. La ville B compte $${milliers(v0)}$ habitants et sa population augmente de $10\,\%$ par an. On note $a_n$ et $b_n$ les populations des villes A et B en $2026+n$.`,
@@ -226,16 +226,16 @@ probleme("deux-villes", "Deux villes qui grandissent", ["spec", "techno"], "Suit
         indices: ["Multiplie par 1,1."], correction: T`$a_1=${milliers(u0 + ra)}$ et $b_1=${milliers(v0)}\times1{,}1=${milliers(v0 * 11 / 10)}$` },
       { consigne: T`Exprime $a_n$ en fonction de $n$.`, cap: "suites-arith",
         attendu: FN(T`${u0}+${ra}n`, [er(T`${u0}\times${ra}^{n}`, "La population augmente de la même quantité chaque année : suite arithmétique.")], { lettre: "n", points: [0, 1, 2, 3, 4], prefixe: "a_n=" }),
-        indices: ["Suite arithmétique de raison r : a_n = a_0 + nr."], correction: T`$a_n=${milliers(u0)}+${ra}n$` },
+        indices: ["Suite arithmétique de raison $r$ : $a_n=a_0+nr$."], correction: T`$a_n=${milliers(u0)}+${ra}n$` },
       { consigne: T`Exprime $b_n$ en fonction de $n$.`, cap: "suites-geo",
         attendu: FN(T`${v0}\times1{,}1^{n}`, [er(T`${v0}+${v0 / 10}n`, "La hausse est un pourcentage de la population de l'année précédente : suite géométrique.")], { lettre: "n", points: [0, 1, 2, 3, 4], prefixe: "b_n=" }),
-        indices: ["Suite géométrique de raison q : b_n = b_0 × qⁿ."], correction: T`$b_n=${milliers(v0)}\times1{,}1^{n}$` },
+        indices: ["Suite géométrique de raison $q$ : $b_n=b_0\\times q^n$."], correction: T`$b_n=${milliers(v0)}\times1{,}1^{n}$` },
       { consigne: T`Calcule $b_4$ (à l'unité près).`, cap: "suites-geo",
         attendu: N(String(Math.round(v0 * 1.4641)), "fini", [er(texDec(Q(Math.round(v0 * 14641), 10000)), "Arrondis à l'unité : on compte des habitants.", "forme")].filter(e => !Number.isInteger(v0 * 1.4641))),
         indices: [T`$1{,}1^4=1{,}4641$`], correction: T`$b_4=${milliers(v0)}\times1{,}4641\approx${milliers(Math.round(v0 * 1.4641))}$` },
       { consigne: "En quelle année la ville B dépassera-t-elle la ville A pour la première fois ? Donne l'année.", cap: "suites-modeles",
         attendu: N(String(2026 + n), "fini", [er(String(2025 + n), `En ${2025 + n}, la ville B n'a pas encore dépassé la ville A.`), er(String(n), `n = ${n} correspond à l'année 2026 + ${n}.`)]),
-        indices: ["Compare a_n et b_n pour n = 3, 4, 5… avec l'aide au calcul."], correction: T`$a_{${n - 1}}=${milliers(u0 + ra * (n - 1))}$ et $b_{${n - 1}}\approx${milliers(Math.round(v0 * 1.1 ** (n - 1)))}$ ; $a_{${n}}=${milliers(u0 + ra * n)}$ et $b_{${n}}\approx${milliers(Math.round(v0 * 1.1 ** n))}$ : en $${2026 + n}$.` }
+        indices: ["Compare $a_n$ et $b_n$ pour $n=3$, $4$, $5$… avec l'aide au calcul."], correction: T`$a_{${n - 1}}=${milliers(u0 + ra * (n - 1))}$ et $b_{${n - 1}}\approx${milliers(Math.round(v0 * 1.1 ** (n - 1)))}$ ; $a_{${n}}=${milliers(u0 + ra * n)}$ et $b_{${n}}\approx${milliers(Math.round(v0 * 1.1 ** n))}$ : en $${2026 + n}$.` }
     ]
   };
 });
@@ -244,7 +244,7 @@ probleme("deux-villes", "Deux villes qui grandissent", ["spec", "techno"], "Suit
 probleme("prix-indices", "Le prix d'un article", ["spec", "techno"], "Évolutions successives, indices", ["evolutions", "indices", "proportions"], r => {
   let a, b, P0, cm;
   do { a = r.choix([10, 20, 25, 30, 40, 50]); b = r.choix([10, 20, 25, 30, 40]); P0 = r.choix([40, 60, 80, 120, 200]); cm = qMul(Q(100 + a, 100), Q(100 - b, 100)); } while (a === b || !qEstDecimal(qMul(Q(P0), cm)));
-  const ev = qMul(qSub(cm, Q(1)), Q(100)), I1 = 100 + a, I2 = qMul(cm, Q(100));
+  const ev = qMul(qSub(cm, Q(1)), Q(100)), I2 = qMul(cm, Q(100)), h = r.choix([10, 20]), I3 = qMul(I2, Q(100 + h, 100));
   return {
     contexte: T`Un article coûte $${P0}$ € en 2024. Son prix augmente de $${a}\,\%$ en 2025, puis baisse de $${b}\,\%$ en 2026.`,
     aide: "",
@@ -260,16 +260,16 @@ probleme("prix-indices", "Le prix d'un article", ["spec", "techno"], "Évolution
       { consigne: "En prenant 2024 comme base 100, quel est l'indice du prix en 2026 ?", cap: "indices",
         attendu: N(texDec(I2), "fini", [er(String(100 + a - b), "L'indice suit le coefficient multiplicateur global, pas la somme des pourcentages.")].filter(e => !qEq(Q(100 + a - b), I2))),
         indices: [T`Indice = $100\times$ coefficient multiplicateur global.`], correction: T`$100\times${texDec(cm)}=${texDec(I2)}$` },
-      { consigne: T`L'indice de 2025 est $${I1}$. Quelle est l'évolution, en pourcentage, entre 2025 et 2026 ?`, cap: "indices",
-        attendu: N(String(-b), "fini", [er(texDec(qSub(I2, Q(I1))), "La différence des indices n'est pas un pourcentage d'évolution : c'est le rapport qui compte."), er(String(b), "Le prix baisse : l'évolution est négative.")].filter(e => !qEq(qSub(I2, Q(I1)), Q(-b))), { suffixe: T`\,\%`, pourcent: true }),
-        indices: [T`$\frac{${texDec(I2)}}{${I1}}=${texDec(Q(100 - b, 100))}$`], correction: T`$\frac{${texDec(I2)}}{${I1}}-1=${texDec(Q(-b, 100))}$, soit $${-b}\,\%$.` }
+      { consigne: T`En 2027, l'indice du prix (base 100 en 2024) est $${texDec(I3)}$. Quelle est l'évolution du prix, en pourcentage, entre 2026 et 2027 ?`, cap: "indices",
+        attendu: N(String(h), "fini", [er(texDec(qSub(I3, I2)), "La différence des indices n'est pas un pourcentage d'évolution : divise-la par l'indice de 2026."), er(texDec(qSub(I3, Q(100))), "Ça, c'est l'évolution depuis 2024.")].filter(e => e.valeur !== String(h)), { suffixe: T`\,\%`, pourcent: true }),
+        indices: [T`Taux $=\frac{\text{indice de 2027}-\text{indice de 2026}}{\text{indice de 2026}}$`], correction: T`$\frac{${texDec(I3)}-${texDec(I2)}}{${texDec(I2)}}=\frac{${texDec(qSub(I3, I2))}}{${texDec(I2)}}=${texDec(Q(h, 100))}$, soit $+${h}\,\%$.` }
     ]
   };
 });
 
 /* 10. Ajustement affine d'un nuage de points */
 probleme("ajustement", "Le nombre d'abonnés d'un club", ["spec", "techno"], "Statistiques à deux variables, ajustement affine", ["ajustement-affine", "indicateurs"], r => {
-  const a = r.choix([Q(3, 2), Q(2), Q(5, 2), Q(3), Q(4)]), b = r.ent(4, 9) * 10, bruit = r.melange([1, -1, 2, -2, 0, 0]);
+  const a = r.choix([Q(2), Q(3), Q(4), Q(5)]), b = r.ent(4, 9) * 10, sg = r.choix([1, -1]), bruit = r.choix([[1, -1, -1, 1, 0, 0], [0, 1, -1, -1, 1, 0], [1, -2, 0, 2, -1, 0], [0, -1, 2, -1, 0, 0]]).map(x => sg * x);
   const xs = [0, 1, 2, 3, 4, 5], ys = xs.map((x, i) => qAdd(qAdd(qMul(a, Q(x)), Q(b)), Q(bruit[i])));
   const xm = Q(5, 2), ym = qAdd(qMul(a, xm), Q(b)), f = x => qAdd(qMul(a, Q(x)), Q(b));
   let K = r.ent(Math.ceil(qVal(f(7))) + 1, Math.floor(qVal(f(11)))), n = 0; while (qVal(f(n)) <= K) n++;
@@ -300,10 +300,11 @@ probleme("ajustement", "Le nombre d'abonnés d'un club", ["spec", "techno"], "St
 probleme("depistage", "Un test de dépistage", ["spe", "spec", "techno"], "Probabilités conditionnelles, arbre", ["proba-cond", "probas-totales"], r => {
   const p = r.choix([Q(2, 100), Q(5, 100), Q(1, 10)]), s = r.choix([Q(9, 10), Q(95, 100), Q(98, 100)]), f = r.choix([Q(5, 100), Q(1, 10)]);
   const MT = qMul(p, s), NT = qMul(qSub(Q(1), p), f), PT = qAdd(MT, NT), PMT = qDiv(MT, PT), arr = Math.round(qVal(PMT) * 100) / 100;
+  if (qEq(PMT, Q(1, 2))) return PROBLEMES.find(x => x.id === "depistage").gen(r);
   const d = texDec;
   return {
     contexte: T`Dans une population, $${d(qMul(p, Q(100)))}\,\%$ des personnes sont atteintes d'une maladie. Un test de dépistage est positif chez $${d(qMul(s, Q(100)))}\,\%$ des malades, et aussi, à tort, chez $${d(qMul(f, Q(100)))}\,\%$ des personnes non malades. On choisit une personne au hasard ; on note $M$ « elle est malade » et $T$ « son test est positif ».`,
-    aide: aideCalcul([[`${d(MT)}\\div${d(PT)}`, `${d(Q(Math.round(qVal(PMT) * 1000), 1000))}\\ldots`]]),
+    aide: T`$${PMT.n}\div${PMT.d}\approx${d(Q(Math.round(qVal(PMT) * 10000), 10000))}$`,
     questions: [
       { consigne: T`Calcule $P(M\cap T)$.`, cap: "proba-cond",
         attendu: N(d(MT), "fini", [er(d(s), T`$P_M(T)$ est la probabilité sachant $M$ ; pour $M\cap T$, on multiplie par $P(M)$.`)]),
@@ -316,7 +317,7 @@ probleme("depistage", "Un test de dépistage", ["spe", "spec", "techno"], "Proba
         indices: ["Formule des probabilités totales : additionne les deux chemins qui mènent à T."], correction: T`$P(T)=${d(MT)}+${d(NT)}=${d(PT)}$` },
       { consigne: T`Le test d'une personne est positif. Quelle est la probabilité qu'elle soit malade ? Arrondis au centième.`, cap: "proba-cond",
         attendu: N(d(Q(Math.round(arr * 100), 100)), "fini", [er(d(s), T`Ça, c'est $P_M(T)$. On cherche $P_T(M)$ : l'ordre compte.`), er(d(MT), T`Ça, c'est $P(M\cap T)$ : il faut diviser par $P(T)$.`)]),
-        indices: [T`$P_T(M)=\frac{P(M\cap T)}{P(T)}$`, "Utilise l'aide au calcul."], correction: T`$P_T(M)=\frac{${d(MT)}}{${d(PT)}}\approx${d(Q(Math.round(arr * 100), 100))}$` },
+        indices: [T`$P_T(M)=\frac{P(M\cap T)}{P(T)}$`, "Écris ce quotient sous la forme d'une fraction irréductible, puis utilise l'aide au calcul."], correction: T`$P_T(M)=\frac{${d(MT)}}{${d(PT)}}\approx${d(Q(Math.round(arr * 100), 100))}$` },
       { consigne: "Que peut-on en conclure ?", cap: "proba-cond",
         attendu: qcm(r, arr < .5 ? "Un test positif ne suffit pas : la personne a plus de chances de ne pas être malade" : "Un test positif rend la maladie probable, mais pas certaine", [[arr < .5 ? "Un test positif prouve que la personne est malade" : "Un test positif prouve que la personne est malade", "Une probabilité inférieure à 1 ne prouve rien avec certitude."], ["Le test ne sert à rien", "Sans test, la probabilité d'être malade n'est que P(M) : un test positif l'augmente beaucoup."]]),
         indices: [T`Compare $P_T(M)$ à $0{,}5$ et à $P(M)$.`], correction: T`$P_T(M)\approx${d(Q(Math.round(arr * 100), 100))}$, bien plus que $P(M)=${d(p)}$, mais ${arr < .5 ? "moins de 0,5" : "moins de 1"}.` }
@@ -339,7 +340,7 @@ probleme("benefice", "Le bénéfice d'un atelier", ["spec", "techno"], "Second d
         attendu: SOL(`${a};${b}`, [er(`${-a};${-b}`, T`$x-${a}=0$ donne $x=${a}$.`)]),
         indices: ["Un produit est nul si l'un de ses facteurs est nul."], correction: T`$S=\{${a}\,;${b}\}$` },
       { consigne: T`Pour quelles quantités l'atelier fait-il un bénéfice positif ? Donne l'intervalle des $x$ tels que $B(x)>0$.`, cap: "signes",
-        attendu: INT(I(a, b, true, true), [er(I(a, b, false, false), "En a et en b, le bénéfice est nul, pas positif : les crochets sont ouverts."), er(I(0, a, false, true), "Avant la première racine, le bénéfice est négatif : regarde le signe du coefficient de x².")]),
+        attendu: INT(I(a, b, true, true), [er(I(a, b, false, false), T`Pour $x=${a}$ et $x=${b}$, le bénéfice est nul, pas strictement positif : les crochets sont ouverts.`), er(I(0, a, false, true), "Avant la première racine, le bénéfice est négatif : regarde le signe du coefficient de x².")]),
         indices: [T`Le coefficient de $x^2$ est $${-k}$ : la parabole est tournée vers le bas, positive entre les racines.`], correction: T`$B(x)>0$ pour $x\in\,]${a}\,;${b}[$.` },
       { consigne: T`Calcule $B'(x)$.`, cap: "derivee-polynome",
         attendu: FN(texPoly({ 1: -2 * k, 0: k * (a + b) }), [er(texPoly({ 1: -k, 0: k * (a + b) }), T`La dérivée de $x^2$ est $2x$.`)], { prefixe: "B'(x)=" }),
@@ -384,6 +385,9 @@ probleme("qcm-hasard", "Répondre au hasard à un QCM", ["spe", "spec", "techno"
 const vraiFaux = (vrai, msg) => ({ type: "qcm", choix: ["Vrai", "Faux"], valeur: vrai ? 0 : 1, erreurs: [{ valeur: vrai ? 1 : 0, msg }] });
 const decV = v => texDec(Q(Math.round(v * 1e6), 1e6));
 
+const IND_AFF = { "suites-calcul": T`Calcule $u_1$, puis $u_2$, puis $u_3$.`, discriminant: "Calcule le discriminant et étudie son signe.", "suites-geo": T`Géométrique : le quotient $\frac{u_{n+1}}{u_n}$ doit être le même pour tout $n$.`, exponentielle: "Écris l'équation de la tangente, puis remplace x par l'abscisse du point.", "variations-derivee": T`Factorise $f'(x)$ et étudie son signe.`, "probas-totales": T`Compare $P(A\cap B)$ et $P(A)\times P(B)$.`, "produit-scalaire": "Calcule le produit scalaire.",
+  "suites-arith": "Calcule les premiers termes, ou la différence de deux termes consécutifs.", tangente: "Calcule f(1) et f′(1).", "suites-modeles": "Par quel nombre multiplie-t-on pour une baisse en pourcentage ?" };
+
 /* 14. Spécialité : trois affirmations indépendantes, vrai ou faux */
 const AFF_1RE = [
   r => { const k = r.nz(-5, 5), plus = r.oui();       // discriminant avec paramètre
@@ -418,7 +422,7 @@ probleme("vrai-faux-1re", "Trois affirmations à justifier", ["spe"], "Second de
   return {
     contexte: "Pour chacune des trois affirmations suivantes, indépendantes, indique si elle est vraie ou fausse. Sur ta copie, justifie chaque réponse.",
     aide: "",
-    questions: affs.map((a, k) => ({ consigne: `<strong>Affirmation ${k + 1}.</strong> ${a.aff}`, cap: a.cap, attendu: vraiFaux(a.vrai, a.msg), indices: [a.msg], correction: a.corr }))
+    questions: affs.map((a, k) => ({ consigne: `<strong>Affirmation ${k + 1}.</strong> ${a.aff}`, cap: a.cap, attendu: vraiFaux(a.vrai, a.msg), indices: [IND_AFF[a.cap]], correction: a.corr }))
   };
 }, 5);
 
@@ -428,9 +432,9 @@ probleme("lac", "Le niveau d'un lac", ["spe"], "Suites géométriques, algorithm
   const [t, qT, kT] = r.choix([[1, T`0{,}99`, T`0{,}01`], [2, T`0{,}98`, T`0{,}02`]]), q = 1 - t / 100, u1 = u0 * q, Ak = A * t / 100;
   return {
     contexte: T`Le niveau d'un lac (en mètres d'altitude) baisse depuis plusieurs années : il était de $${milliers(u0)}$ m en 2020. En dessous de $${milliers(S)}$ m, la centrale électrique du barrage ne peut plus fonctionner.<br><strong>Partie A.</strong> On suppose que le niveau baisse de $${t}\,\%$ par an. On note $u_n$ le niveau en $2020+n$ ; $u_0=${milliers(u0)}$.`,
-    aide: aideCalcul([[T`${milliers(u0)}\times${qT}`, texDec(Q(Math.round(u1 * 100), 100))], [T`${milliers(u0)}\times${kT}`, String(u0 * t / 100)], [T`${milliers(A)}\times${kT}`, texDec(Q(Math.round(Ak * 100), 100))]]),
+    aide: aideCalcul([[T`${milliers(u0)}\times${kT}`, String(u0 * t / 100)], [T`${milliers(A)}\times${kT}`, texDec(Q(Math.round(Ak * 100), 100))]]),
     questions: [
-      { consigne: T`Calcule $u_1$.`, cap: "suites-geo", attendu: N(texDec(Q(Math.round(u1 * 100), 100)), "fini", [er(String(u0 - t), `Baisser de ${t} %, ce n'est pas retirer ${t} m : on multiplie par ${texDec(Q(100 - t, 100))}.`)]), indices: [T`Baisser de $${t}\,\%$, c'est multiplier par $${qT}$.`], correction: T`$u_1=${milliers(u0)}\times${qT}=${texDec(Q(Math.round(u1 * 100), 100))}$ m` },
+      { consigne: T`Calcule $u_1$.`, cap: "suites-geo", attendu: N(texDec(Q(Math.round(u1 * 100), 100)), "fini", [er(String(u0 - t), `Baisser de ${t} %, ce n'est pas retirer ${t} m : on multiplie par ${txtDec(Q(100 - t, 100))}.`)]), indices: [T`Baisser de $${t}\,\%$, c'est multiplier par $${qT}$.`], correction: T`$u_1=${milliers(u0)}\times${qT}=${texDec(Q(Math.round(u1 * 100), 100))}$ m` },
       { consigne: T`Exprime $u_{n+1}$ en fonction de $u_n$ :`, cap: "suites-geo",
         attendu: qcm(r, T`$u_{n+1}=${qT}\,u_n$`, [[T`$u_{n+1}=u_n-${t}$`, `La baisse est un pourcentage du niveau de l'année précédente, pas ${t} m.`], [T`$u_{n+1}=${kT}\,u_n$`, T`$${kT}\,u_n$ est la baisse ; le nouveau niveau est $u_n-${kT}\,u_n$.`]]),
         indices: [T`$u_n-${kT}\,u_n=(1-${kT})u_n$`], correction: T`$u_{n+1}=u_n-${kT}\,u_n=${qT}\,u_n$ : la suite est géométrique de raison $${qT}$.` },
@@ -511,12 +515,12 @@ probleme("population", "Protéger une espèce", ["spe"], "Suites, suite auxiliai
   let nS = 0; while (sous && l + v0 * q ** nS >= S) nS++;
   return {
     contexte: T`En 2022, une réserve compte $${milliers(u0)}$ animaux d'une espèce protégée. Chaque année, $${t}\,\%$ des animaux disparaissent (braconnage, maladies) et on en réintroduit $${R}$. On note $u_n$ le nombre d'animaux en $2022+n$ : $u_0=${milliers(u0)}$ et $u_{n+1}=${qT}\,u_n+${R}$. On pose $v_n=u_n-${milliers(l)}$.`,
-    aide: aideCalcul([[T`${milliers(u0)}\times${qT}`, milliers(Math.round(u0 * q))], ...(sous ? [[T`${qT}^{${nS - 1}}`, decV(Math.round(q ** (nS - 1) * 1000) / 1000)], [T`${qT}^{${nS}}`, decV(Math.round(q ** nS * 1000) / 1000)]] : [])]),
+    aide: aideCalcul([[T`${milliers(u0)}\times${qT}`, milliers(Math.round(u0 * q))]]) + (sous ? [nS - 1, nS].map(k => T` ; $${qT}^{${k}}\approx${decV(Math.round(q ** k * 1000) / 1000)}$`).join("") : ""),
     questions: [
       { consigne: T`Calcule $u_1$, le nombre d'animaux en 2023.`, cap: "suites-calcul", attendu: N(String(u1), "fini", [er(String(Math.round(u0 * q)), `N'oublie pas les ${R} animaux réintroduits.`)]), indices: [T`$u_1=${qT}\times${milliers(u0)}+${R}$`], correction: T`$u_1=${milliers(Math.round(u0 * q))}+${R}=${milliers(u1)}$` },
       { consigne: T`Calcule $v_0$.`, cap: "suites-calcul", attendu: N(String(v0)), indices: [T`$v_0=u_0-${milliers(l)}$`], correction: T`$v_0=${milliers(u0)}-${milliers(l)}=${milliers(v0)}$` },
       { consigne: T`On montre que $v_{n+1}=${qT}\,v_n$. La suite $(v_n)$ est donc :`, cap: "suites-geo",
-        attendu: qcm(r, T`géométrique de raison $${qT}$`, [[T`arithmétique de raison $${R}$`, T`$v_{n+1}=${qT}\,v_n$ : on multiplie par $${qT}$ à chaque étape.`], [T`géométrique de raison $${R}$`, "La raison est le coefficient qui multiplie v_n."]]),
+        attendu: qcm(r, T`géométrique de raison $${qT}$`, [[T`arithmétique de raison $${R}$`, T`$v_{n+1}=${qT}\,v_n$ : on multiplie par $${qT}$ à chaque étape.`], [T`géométrique de raison $${R}$`, "La raison est le coefficient qui multiplie $v_n$."]]),
         indices: [T`$v_{n+1}=u_{n+1}-${milliers(l)}=${qT}\,u_n+${R}-${milliers(l)}$`], correction: T`$v_{n+1}=${qT}\,u_n-${milliers(Math.round(q * l))}=${qT}(u_n-${milliers(l)})=${qT}\,v_n$ : géométrique de raison $${qT}$.` },
       { consigne: T`Exprime $u_n$ en fonction de $n$.`, cap: "suites-geo",
         attendu: FN(T`${l}+${v0}\times${qT}^{n}`, [er(T`${v0}\times${qT}^{n}`, T`Ça, c'est $v_n$ : $u_n=v_n+${milliers(l)}$.`), er(T`${u0}\times${qT}^{n}`, "Ce n'est pas u qui est géométrique, mais v.")], { lettre: "n", points: [0, 1, 2, 3, 4], prefixe: "u_n=" }),
@@ -538,10 +542,10 @@ probleme("trinome-exp", "Un trinôme, puis une exponentielle", ["spe"], "Second 
     aide: "",
     questions: [
       { consigne: T`Résous l'équation $g(x)=0$.`, cap: "signe-trinome", attendu: SOL(`${r1};${r2}`, [er(`${-r1};${-r2}`, "Vérifie en remplaçant : attention aux signes.")]), indices: [T`Calcule le discriminant, ou factorise par $${a}$ puis cherche une racine évidente.`], correction: T`$g(x)=${a === 1 ? "" : a}${r1 ? T`(x${plusT(-r1)})` : "x"}${r2 ? T`(x${plusT(-r2)})` : "x"}$ : solutions $${r1}$ et $${r2}$.` },
-      { consigne: T`Sur quel intervalle $g(x)$ est-il négatif ?`, cap: "signe-trinome",
+      { consigne: T`Sur quel intervalle a-t-on $g(x)\leqslant0$ ?`, cap: "signe-trinome",
         attendu: { type: "intervalle", valeur: I(r1, r2, false, false), erreurs: [] },
         indices: [T`Le coefficient de $x^2$ est positif : $g$ est négatif entre ses racines.`], correction: T`$g(x)\leqslant0$ sur $[${r1}\,;${r2}]$ (entre les racines, signe contraire de $${a}$).` },
-      { consigne: T`Montre que $f'(x)=g(x)e^{x}$ : calcule $f'(x)$.`, cap: "derivees",
+      { consigne: T`Calcule $f'(x)$ et factorise par $e^{x}$. Que remarques-tu ?`, cap: "derivees",
         attendu: FN(T`(${g})e^{x}`, [er(T`${2 * a}xe^{x}`, T`Dérivée d'un produit : $(uv)'=u'v+uv'$.`)], { prefixe: "f'(x)=", points: [-2, -1, 0, 1, 2] }),
         indices: [T`$u(x)=${P}$, $v(x)=e^{x}$ : $f'(x)=${2 * a}xe^{x}+(${P})e^{x}$.`], correction: T`$f'(x)=${2 * a}xe^{x}+(${P})e^{x}=(${g})e^{x}=g(x)e^{x}$` },
       { consigne: T`La fonction $f$ est :`, cap: "variations-derivee",
@@ -571,9 +575,9 @@ probleme("sportifs", "Des sportifs de haut niveau", ["spec", "techno"], "Tableau
       { consigne: T`Calcule $P(N\cap S)$ (fraction irréductible).`, cap: "croises", attendu: N(texQ(Q(a2, N0)), "irreductible", [er(texQ(Q(a2, s2)), T`$P(N\cap S)$ : on divise par l'effectif total, $${N0}$.`)]), indices: [`Case Natation et Seconde, sur ${N0}.`], correction: T`$P(N\cap S)=\frac{${a2}}{${N0}}=${texQ(Q(a2, N0))}$` },
       { consigne: "On choisit un élève de seconde. Quelle est la probabilité qu'il soit en natation ? (fraction irréductible)", cap: "proba-cond", attendu: N(texQ(Q(a2, s2)), "irreductible", [er(texQ(Q(a2, N0)), `On se restreint aux ${s2} élèves de seconde.`), er(texQ(Q(a2, A)), "Ça, c'est la part des élèves de seconde parmi les nageurs.")]), indices: [`Colonne Seconde : ${s2} élèves.`], correction: T`$P_S(N)=\frac{${a2}}{${s2}}=${texQ(Q(a2, s2))}$` },
       { consigne: T`Calcule $P(J)$ (fraction irréductible).`, cap: "croises", attendu: N(texQ(Q(J, N0)), "irreductible"), indices: [`${J} judokas sur ${N0}.`], correction: T`$P(J)=\frac{${J}}{${N0}}=${texQ(Q(J, N0))}$` },
-      { consigne: T`Calcule $P_T(J)$ (fraction irréductible).`, cap: "proba-cond", attendu: N(texQ(Q(jT, sT)), "irreductible", [er(texQ(Q(jT, J)), "Ça, c'est P_J(T) : on se restreint aux élèves de terminale.")].filter(e => e.valeur !== texQ(Q(jT, sT)))), indices: [`Colonne Terminale : ${sT} élèves.`], correction: T`$P_T(J)=\frac{${jT}}{${sT}}=${texQ(Q(jT, sT))}$` },
-      { consigne: "Les événements J et T sont-ils indépendants ?", cap: "proba-cond", attendu: ouiNon(indep, indep ? "P_T(J) = P(J) : savoir que l'élève est en terminale ne change pas la probabilité qu'il fasse du judo." : "P_T(J) ≠ P(J)."),
-        indices: ["J et T sont indépendants si et seulement si P_T(J) = P(J)."], correction: indep ? T`$P_T(J)=${texQ(Q(jT, sT))}=P(J)$ : indépendants.` : T`$P_T(J)=${texQ(Q(jT, sT))}\neq${texQ(Q(J, N0))}=P(J)$ : pas indépendants.` }
+      { consigne: T`Calcule $P_T(J)$ (fraction irréductible).`, cap: "proba-cond", attendu: N(texQ(Q(jT, sT)), "irreductible", [er(texQ(Q(jT, J)), "Ça, c'est $P_J(T)$ : on se restreint aux élèves de terminale.")].filter(e => e.valeur !== texQ(Q(jT, sT)))), indices: [`Colonne Terminale : ${sT} élèves.`], correction: T`$P_T(J)=\frac{${jT}}{${sT}}=${texQ(Q(jT, sT))}$` },
+      { consigne: "Les événements J et T sont-ils indépendants ?", cap: "proba-cond", attendu: ouiNon(indep, indep ? "$P_T(J)=P(J)$ : savoir que l'élève est en terminale ne change pas la probabilité qu'il fasse du judo." : "$P_T(J)\\neq P(J)$."),
+        indices: ["$J$ et $T$ sont indépendants si et seulement si $P_T(J)=P(J)$."], correction: indep ? T`$P_T(J)=${texQ(Q(jT, sT))}=P(J)$ : indépendants.` : T`$P_T(J)=${texQ(Q(jT, sT))}\neq${texQ(Q(J, N0))}=P(J)$ : pas indépendants.` }
     ]
   };
 }, 6);
@@ -581,7 +585,7 @@ probleme("sportifs", "Des sportifs de haut niveau", ["spec", "techno"], "Tableau
 /* 21. Maths spécifiques et techno : deux abonnements, tableur */
 probleme("abonnements", "Deux abonnements", ["spec", "techno"], "Suites arithmétiques et géométriques, tableur", ["suites-arith", "suites-geo", "suites-modeles"], r => {
   let a0, ra, b0, n;
-  do { a0 = r.choix([240, 250, 300]); ra = r.choix([20, 25, 30]); b0 = r.choix([180, 200]); n = [...Array(20).keys()].find(k => b0 * 1.1 ** k > a0 + ra * k); } while (!n || n < 4 || n > 14);
+  do { a0 = r.choix([240, 250, 300]); ra = r.choix([20, 25, 30]); b0 = r.choix([180, 200]); n = [...Array(20).keys()].find(k => b0 * 1.1 ** k > a0 + ra * k); } while (!n || n < 4 || n > 14 || [n - 1, n].some(k => Math.round(b0 * 1.1 ** k) === a0 + ra * k));
   const lignes = Array.from({ length: n + 2 }, (_, k) => [k, a0 + ra * k, Math.round(b0 * 1.1 ** k), a0 + ra * k - Math.round(b0 * 1.1 ** k)]).slice(n - 2);
   const tab = `<table class="tab-enonce"><thead><tr><th></th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th></tr></thead><tbody><tr><th scope="row">1</th><td>n</td><td>a<sub>n</sub></td><td>b<sub>n</sub></td><td>c<sub>n</sub></td></tr>${lignes.map(([k, x, y, z]) => `<tr><th scope="row">${k + 2}</th><td>${k}</td><td>${x}</td><td>${y}</td><td>${z}</td></tr>`).join("")}</tbody></table>`;
   return {
@@ -591,7 +595,7 @@ probleme("abonnements", "Deux abonnements", ["spec", "techno"], "Suites arithmé
       { consigne: T`Calcule $a_2$.`, cap: "suites-arith", attendu: N(String(a0 + 2 * ra), "fini", [er(String(a0 + ra), T`Ça, c'est $a_1$.`)]), indices: [T`$a_2=a_0+2\times${ra}$`], correction: T`$a_2=${a0}+2\times${ra}=${a0 + 2 * ra}$ : en 2028, la formule 1 coûte $${a0 + 2 * ra}$ €.` },
       { consigne: T`La suite $(a_n)$ est :`, cap: "suites-arith", attendu: qcm(r, `arithmétique de raison ${ra}`, [[`géométrique de raison ${ra}`, `On ajoute ${ra} € chaque année : suite arithmétique.`], [`arithmétique de raison ${a0}`, `${a0} est le premier terme.`]]), indices: ["On ajoute toujours la même somme."], correction: T`$a_{n+1}=a_n+${ra}$ : arithmétique de raison $${ra}$.` },
       { consigne: T`Justifie que $b_1=${b0 * 11 / 10}$ : quel calcul ?`, cap: "suites-geo", attendu: qcm(r, T`$${b0}\times1{,}1$`, [[T`$${b0}+10$`, "Une hausse de 10 % ajoute 10 % du prix, pas 10 €."], [T`$${b0}\times0{,}1$`, T`$${b0}\times0{,}1$ est le montant de la hausse, pas le nouveau prix.`]]), indices: ["Augmenter de 10 %, c'est multiplier par 1,1."], correction: T`$b_1=${b0}\times1{,}1=${b0 * 11 / 10}$ : $(b_n)$ est géométrique de raison $1{,}1$.` },
-      { consigne: "Quelle formule a-t-on saisie dans la cellule D2, puis recopiée vers le bas ?", cap: "suites-modeles", attendu: qcm(r, "=B2-C2", [["=C2-B2", "c_n = a_n − b_n : la colonne B moins la colonne C."], ["=B2-C3", "Sur la ligne 2, on soustrait C2 (même ligne), pas C3."]]), indices: ["c_n = a_n − b_n."], correction: T`<code>=B2-C2</code>, puisque $c_n=a_n-b_n$.` },
+      { consigne: "Quelle formule a-t-on saisie dans la cellule D2, puis recopiée vers le bas ?", cap: "suites-modeles", attendu: qcm(r, "=B2-C2", [["=C2-B2", "$c_n=a_n-b_n$ : la colonne B moins la colonne C."], ["=B2-C3", "Sur la ligne 2, on soustrait C2 (même ligne), pas C3."]]), indices: ["$c_n=a_n-b_n$."], correction: T`<code>=B2-C2</code>, puisque $c_n=a_n-b_n$.` },
       { consigne: "À partir de quelle année la formule 2 devient-elle plus chère que la formule 1 ?", cap: "suites-modeles", attendu: N(String(2026 + n), "fini", [er(String(n), `n = ${n} correspond à l'année 2026 + ${n}.`), er(String(2025 + n), `En ${2025 + n}, c est encore positif : la formule 1 est plus chère.`)]),
         indices: [T`La formule 2 est plus chère quand $c_n<0$.`], correction: T`$c_{${n - 1}}>0$ et $c_{${n}}<0$ : à partir de $n=${n}$, soit en $${2026 + n}$.` }
     ]
@@ -601,7 +605,7 @@ probleme("abonnements", "Deux abonnements", ["spec", "techno"], "Suites arithmé
 /* 22. Maths spécifiques et techno : croissance d'un enfant, tangentes et nombre dérivé */
 probleme("croissance", "La croissance d'une adolescente", ["spec", "techno"], "Lecture graphique, nombre dérivé, tangentes", ["nombre-derive", "tangente"], r => {
   const H = r.choix([165, 170, 175]), plusVite12 = r.oui();
-  const nds = plusVite12 ? [[10, H - 40, 3], [12, H - 30, 8], [14, H - 15, 3], [17, H, 0], [20, H, 0]] : [[10, H - 40, 2], [12, H - 35, 3], [14, H - 25, 8], [17, H, 0], [20, H, 0]];
+  const nds = plusVite12 ? [[10, H - 40, 5], [12, H - 30, 7.5], [14, H - 15, 2.5], [17, H, 0], [20, H, 0]] : [[10, H - 40, 2.5], [12, H - 35, 2.5], [14, H - 25, 7.5], [17, H, 0], [20, H, 0]];
   const h = t => { let i = 0; while (i < nds.length - 2 && t > nds[i + 1][0]) i++; const [x0, y0, m0] = nds[i], [x1, y1, m1] = nds[i + 1], d = x1 - x0, s = (t - x0) / d, s2 = s * s, s3 = s2 * s;
     return (2 * s3 - 3 * s2 + 1) * y0 + (s3 - 2 * s2 + s) * d * m0 + (-2 * s3 + 3 * s2) * y1 + (s3 - s2) * d * m1; };
   const pente = t => nds.find(n => n[0] === t)[2], y0 = H - 45, W = 360, Ht = 300, g = 34, X = t => +(g + (t - 10) * (W - g - 10) / 10).toFixed(1), Y = y => +(Ht - 26 - (y - y0) * (Ht - 40) / 50).toFixed(1);
@@ -611,7 +615,7 @@ probleme("croissance", "La croissance d'une adolescente", ["spec", "techno"], "L
   s += `<line class="g-axe" x1="${X(10)}" y1="${Y(y0)}" x2="${X(20)}" y2="${Y(y0)}"/><line class="g-axe" x1="${X(10)}" y1="${Y(y0)}" x2="${X(10)}" y2="${Y(y0 + 50)}"/>`;
   const pts = []; for (let t = 10; t <= 20.001; t += .125) pts.push(`${X(t)},${Y(h(t))}`);
   s += `<polyline class="g-courbe" points="${pts.join(" ")}"/>`;
-  [[12, "A"], [14, "B"], [17, "C"]].forEach(([t, nom]) => { const m = pente(t), y = h(t); s += `<line class="g-tangente" x1="${X(t - 1)}" y1="${Y(y - m)}" x2="${X(t + 1)}" y2="${Y(y + m)}"/><circle class="g-point" cx="${X(t)}" cy="${Y(y)}" r="3.5"/><text class="g-nom" x="${X(t) - 8}" y="${Y(y) - 8}" text-anchor="end">${nom}</text>`; });
+  [[12, "A"], [14, "B"], [17, "C"]].forEach(([t, nom]) => { const m = pente(t), y = h(t); s += `<line class="g-tangente" x1="${X(t - 2)}" y1="${Y(y - 2 * m)}" x2="${X(t + 2)}" y2="${Y(y + 2 * m)}"/><circle class="g-point" cx="${X(t)}" cy="${Y(y)}" r="3.5"/><text class="g-nom" x="${X(t) - 8}" y="${Y(y) - 8}" text-anchor="end">${nom}</text>`; });
   s += `<text x="${X(20)}" y="${Y(y0) - 6}" text-anchor="end">âge (ans)</text><text x="${X(10) + 6}" y="${Y(y0 + 50) + 12}">taille (cm)</text>`;
   const fig = `<svg class="graphe" viewBox="0 0 ${W} ${Ht}" width="${W}" role="img" aria-label="Courbe de la taille en fonction de l'âge, avec trois tangentes">${s}</svg>`;
   return {
@@ -621,8 +625,8 @@ probleme("croissance", "La croissance d'une adolescente", ["spec", "techno"], "L
       { consigne: "Lis sur le graphique la taille de l'adolescente à 14 ans.", cap: "nombre-derive", attendu: N(String(nds[2][1]), "fini", [], { suffixe: T`\text{ cm}` }), indices: ["Lis l'ordonnée du point B."], correction: T`$f(14)=${nds[2][1]}$ cm.` },
       { consigne: "À quel âge grandit-elle le plus vite : à 12 ans ou à 14 ans ?", cap: "tangente",
         attendu: qcm(r, plusVite12 ? "à 12 ans" : "à 14 ans", [[plusVite12 ? "à 14 ans" : "à 12 ans", "Compare les pentes des tangentes en A et en B : la plus raide correspond à la plus grande vitesse."], ["à la même vitesse", "Les deux tangentes n'ont pas la même pente."]]),
-        indices: ["La vitesse de croissance est la pente de la tangente."], correction: T`$f'(12)=${pente(12)}$ et $f'(14)=${pente(14)}$ (pentes des tangentes) : elle grandit plus vite à ${plusVite12 ? "12" : "14"} ans.` },
-      { consigne: T`Quelle est la pente de la tangente en $B$ ? (lis deux points de la tangente)`, cap: "tangente", attendu: N(String(pente(14)), "fini", [er(String(pente(12)), "Ça, c'est la pente en A.")].filter(e => pente(12) !== pente(14))), indices: ["Depuis B, avance d'un an et lis de combien la tangente monte."], correction: T`$f'(14)=${pente(14)}$ : à 14 ans, elle grandit d'environ $${pente(14)}$ cm par an.` },
+        indices: ["La vitesse de croissance est la pente de la tangente."], correction: T`$f'(12)=${decFr(pente(12))}$ et $f'(14)=${decFr(pente(14))}$ (pentes des tangentes) : elle grandit plus vite à ${plusVite12 ? "12" : "14"} ans.` },
+      { consigne: T`Quelle est la pente de la tangente en $B$ ? (lis deux points de la tangente)`, cap: "tangente", attendu: N(decFr(pente(14)), "fini", [er(decFr(pente(12)), "Ça, c'est la pente en A.")].filter(e => pente(12) !== pente(14))), indices: ["Depuis B, avance de deux ans, lis de combien la tangente monte, puis divise par 2."], correction: T`$f'(14)=${decFr(pente(14))}$ : à 14 ans, elle grandit d'environ $${decFr(pente(14))}$ cm par an.` },
       { consigne: "Pourquoi peut-on dire qu'elle a fini de grandir à 17 ans ?", cap: "nombre-derive",
         attendu: qcm(r, "la tangente en C est horizontale : f′(17) = 0", [["f(17) = 0", "f(17) est sa taille, pas sa vitesse de croissance."], ["la courbe s'arrête en C", "La courbe continue après C, mais elle reste horizontale."]]), indices: ["Regarde la tangente en C."], correction: T`La tangente en $C$ est horizontale : $f'(17)=0$, la vitesse de croissance est nulle ; ensuite la courbe reste plate.` },
       { consigne: "Quelle est sa taille adulte ?", cap: "nombre-derive", attendu: N(String(H), "fini", [], { suffixe: T`\text{ cm}` }), indices: ["Lis l'ordonnée de C."], correction: T`$${H}$ cm.` }
@@ -641,17 +645,17 @@ probleme("lecture-calcul", "Lire une courbe, puis calculer", ["techno", "spec"],
     return `<polyline class="g-courbe" points="${pts.filter(p => +p.split(",")[1] >= Y(6) && +p.split(",")[1] <= Y(-6)).join(" ")}"/><line class="g-tangente" x1="${X(x1)}" y1="${Y(tg(x1))}" x2="${X(x2)}" y2="${Y(tg(x2))}"/><line class="g-tangente" x1="${X(al - 1.5)}" y1="${Y(4)}" x2="${X(al + 1.5)}" y2="${Y(4)}"/>` + ptsDonnes([["A", a, f(a)], ["B", al, 4], ["C", Cx, Cy]])(X, Y);
   }, "Courbe de f, tangente en A passant par C, tangente horizontale en B");
   return {
-    contexte: T`On a tracé la courbe d'une fonction $f$ définie sur $[${r1 - 1}\,;${r2 + 1}]$, la tangente $(d)$ à la courbe en $A$, qui passe par $C$, et la tangente en $B$, qui est horizontale.` + fig,
+    contexte: T`On a tracé une partie de la courbe d'une fonction $f$ définie sur $\mathbb{R}$, la tangente $(d)$ à la courbe en $A$, qui passe par $C$, et la tangente en $B$, qui est horizontale.` + fig,
     aide: "",
     questions: [
       { consigne: T`<strong>Partie A : lectures graphiques.</strong> Lis $f'(${a})$.`, cap: "tangente", attendu: N(String(sl), "fini", [er(String(f(a)), T`Ça, c'est $f(${a})$ : $f'(${a})$ est la pente de la tangente en $A$.`), er(String(-sl), "Vérifie le sens : la tangente monte-t-elle ou descend-elle ?")]),
-        indices: [T`Pente de $(AC)$ : $\frac{y_C-y_A}{x_C-x_A}$.`], correction: T`$f'(${a})=\frac{${Cy}-(${f(a)})}{${Cx}-(${a})}=${sl}$` },
+        indices: [T`Pente de $(AC)$ : $\frac{y_C-y_A}{x_C-x_A}$.`], correction: T`$f'(${a})=\frac{${Cy}-(${f(a)})}{${Cx}-${par(a)}}=${sl}$` },
       { consigne: T`Lis $f'(${al})$.`, cap: "tangente", attendu: N("0", "fini", [er("4", T`Ça, c'est $f(${al})$.`)]), indices: ["La tangente en B est horizontale."], correction: T`Tangente horizontale en $B$ : $f'(${al})=0$.` },
       { consigne: T`Résous graphiquement $f(x)=0$.`, cap: "degre2-factorise", attendu: SOL(`${r1};${r2}`), indices: ["Abscisses des points de la courbe sur l'axe des abscisses."], correction: T`La courbe coupe l'axe des abscisses en $${r1}$ et $${r2}$.` },
       { consigne: T`<strong>Partie B : calculs.</strong> On admet que $f(x)=${dev}$. Calcule $f'(x)$.`, cap: "derivee-polynome", attendu: FN(texPoly({ 1: -2, 0: r1 + r2 }), [er(texPoly({ 1: -1, 0: r1 + r2 }), T`La dérivée de $x^2$ est $2x$.`)], { prefixe: "f'(x)=" }), indices: [T`$(x^2)'=2x$, $(ax)'=a$, constante → 0.`], correction: T`$f'(x)=${texPoly({ 1: -2, 0: r1 + r2 })}$ ; on retrouve $f'(${a})=${sl}$ et $f'(${al})=0$.` },
       { consigne: T`On a aussi $f(x)=-${r1 ? T`(x${plusT(-r1)})` : "x"}${r2 ? T`(x${plusT(-r2)})` : "x"}$. D'après le signe de $f'(x)$, sur quel intervalle $f$ est-elle croissante ?`, cap: "derivee-polynome",
-        attendu: { type: "intervalle", valeur: I(r1 - 1, al, false, false), erreurs: [{ valeur: I(al, r2 + 1, false, false), msg: T`Sur cet intervalle, $f'(x)\leqslant0$ : $f$ y est décroissante.` }] },
-        indices: [T`$f'(x)\geqslant0\iff ${texPoly({ 1: -2, 0: r1 + r2 })}\geqslant0\iff x\leqslant${al}$`], correction: T`$f'(x)\geqslant0$ pour $x\leqslant${al}$ : $f$ est croissante sur $[${r1 - 1}\,;${al}]$ puis décroissante sur $[${al}\,;${r2 + 1}]$, maximum $f(${al})=4$.` }
+        attendu: { type: "intervalle", valeur: I(-Infinity, al, true, false), erreurs: [{ valeur: I(-Infinity, al, true, true), etat: "juste" }, { valeur: I(al, Infinity, false, true), msg: T`Sur cet intervalle, $f'(x)\leqslant0$ : $f$ y est décroissante.` }] },
+        indices: [T`$f'(x)\geqslant0\iff ${texPoly({ 1: -2, 0: r1 + r2 })}\geqslant0\iff x\leqslant${al}$`], correction: T`$f'(x)\geqslant0$ pour $x\leqslant${al}$ : $f$ est croissante sur $]-\infty\,;${al}]$ puis décroissante sur $[${al}\,;+\infty[$, maximum $f(${al})=4$.` }
     ]
   };
 }, 5);
@@ -662,14 +666,14 @@ probleme("vrai-faux-tableau", "Quatre affirmations sur une enquête", ["techno",
   const eN = eO - both, oN = oO - both, rien = N0 - eO - oN;
   if (rien <= 0) return PROBLEMES.find(p => p.id === "vrai-faux-tableau").gen(r);
   const tab = tableau(["Ordinateur personnel", "Pas d'ordinateur", "Total"], ["Adresse mail", "Pas d'adresse mail", "Total"], [[both, oN, oO], [eN, rien, N0 - oO], [eO, N0 - eO, N0]]);
-  const pc1 = r.choix([10, 20, 25, 50]), a1 = both * 100 / N0 >= pc1;
-  const a2 = (N0 - eO) * 2 >= N0, pr = r.choix([Q(1, 4), Q(1, 5), Q(rien, N0)]), a3 = qEq(pr, Q(rien, N0)), fr = r.choix([Q(1, 5), Q(1, 4), Q(1, 3)]), a4 = qVal(Q(both, oO)) >= qVal(fr);
+  const pc1 = r.choix([5, 10, 15, 20]), a1 = both * 100 / N0 >= pc1;
+  const a2 = (N0 - eO) * 10 >= 8 * N0, pr = r.choix([Q(1, 4), Q(1, 5), Q(rien, N0)]), a3 = qEq(pr, Q(rien, N0)), fr = r.choix([Q(1, 5), Q(1, 4), Q(1, 3)]), a4 = qVal(Q(both, oO)) >= qVal(fr);
   return {
     contexte: `Un collège interroge ses ${N0} élèves : ont-ils un ordinateur personnel ? une adresse mail ? Pour chaque affirmation, dis si elle est vraie ou fausse, en justifiant.${tab}`,
     aide: "",
     questions: [
       { consigne: `<strong>Affirmation 1.</strong> Au moins ${pc1} % des élèves ont à la fois une adresse mail et un ordinateur personnel.`, cap: "proportions", attendu: vraiFaux(a1, T`$\frac{${both}}{${N0}}=${texDec(Q(both * 100, N0))}\,\%$.`), indices: [`${both} élèves sur ${N0}.`], correction: T`$\frac{${both}}{${N0}}=${texDec(Q(both * 100, N0))}\,\%$ : ${a1 ? "vrai" : "faux"}.` },
-      { consigne: "<strong>Affirmation 2.</strong> Au moins la moitié des élèves n'ont pas d'adresse mail.", cap: "proportions", attendu: vraiFaux(a2, T`$${N0 - eO}$ élèves sur $${N0}$ n'ont pas d'adresse mail.`), indices: ["Colonne « Pas d'adresse mail », ligne Total."], correction: T`$${N0 - eO}$ sur $${N0}$, soit $${texDec(Q((N0 - eO) * 100, N0))}\,\%$ : ${a2 ? "vrai" : "faux"}.` },
+      { consigne: "<strong>Affirmation 2.</strong> Au moins 80 % des élèves n'ont pas d'adresse mail.", cap: "proportions", attendu: vraiFaux(a2, T`$${N0 - eO}$ élèves sur $${N0}$ n'ont pas d'adresse mail.`), indices: ["Colonne « Pas d'adresse mail », ligne Total."], correction: T`$${N0 - eO}$ sur $${N0}$, soit $${texDec(Q((N0 - eO) * 100, N0))}\,\%$ : ${a2 ? "vrai" : "faux"}.` },
       { consigne: T`<strong>Affirmation 3.</strong> La probabilité qu'un élève choisi au hasard n'ait ni ordinateur ni adresse mail est $${texQ(pr)}$.`, cap: "croises", attendu: vraiFaux(a3, T`$\frac{${rien}}{${N0}}=${texQ(Q(rien, N0))}$.`), indices: ["Case « Pas d'ordinateur » et « Pas d'adresse mail »."], correction: T`$\frac{${rien}}{${N0}}=${texQ(Q(rien, N0))}$ : ${a3 ? "vrai" : "faux"}.` },
       { consigne: T`<strong>Affirmation 4.</strong> Au moins $${texQ(fr)}$ des élèves qui ont un ordinateur personnel ont aussi une adresse mail.`, cap: "proba-cond", attendu: vraiFaux(a4, T`On se restreint aux $${oO}$ élèves qui ont un ordinateur : $\frac{${both}}{${oO}}$.`), indices: [`Ligne « Ordinateur personnel » : ${oO} élèves.`], correction: T`$\frac{${both}}{${oO}}=${texQ(Q(both, oO))}${a4 ? T`\geqslant` : "<"}${texQ(fr)}$ : ${a4 ? "vrai" : "faux"}.` }
     ]
@@ -703,7 +707,7 @@ probleme("urne-equitable", "Rendre un jeu équitable", ["spe"], "Variable aléat
       { consigne: "Pour quel nombre de boules rouges (non nul) le jeu est-il équitable ?", cap: "discriminant",
         attendu: N(String(nf), "fini", [er("0", "Avec 0 boule rouge, le jeu est équitable mais sans intérêt : on cherche n non nul.")]),
         indices: [T`Équitable : $E(X)=0\iff n(${coef}n-20)=0$.`], correction: T`$n(${coef}n-20)=0\iff n=0$ ou $n=${nf}$ : avec $${nf}$ boules rouges, le jeu est équitable.` },
-      { consigne: T`Avec plus de $${nf}$ boules rouges, le jeu est-il favorable au joueur ?`, cap: "variables-aleatoires",
+      { consigne: T`Avec davantage de boules rouges que ce nombre, le jeu est-il favorable au joueur ?`, cap: "variables-aleatoires",
         attendu: ouiNon(true, T`$n(${coef}n-20)>0$ pour $n>${nf}$.`), indices: [T`Signe de $n(${coef}n-20)$ pour $n>${nf}$.`], correction: T`Pour $n>${nf}$, $${coef}n-20>0$ donc $E(X)>0$ : le jeu est favorable au joueur.` }
     ]
   };
@@ -726,9 +730,9 @@ probleme("raccord", "Raccorder deux courbes", ["spe"], "Exponentielle, variation
         indices: [T`$u(x)=${qEq(p, Q(1)) ? "x" : T`${texQ(p)}x`}${qVal(q) ? "+" + texQ(q) : ""}$, $v(x)=e^{-x}$.`], correction: T`$f'(x)=${pT || "1"}\times e^{-x}-${qVal(q) ? fT : T`${pT}xe^{-x}`}=${dT}$` },
       { consigne: T`En quelle valeur $f$ admet-elle son maximum ?`, cap: "variations-derivee",
         attendu: N(String(x0), "fini", [er(String(-x0), "Résous f′(x) = 0 : attention au signe.")].filter(() => x0 !== 0)),
-        indices: [T`$e^{-x}>0$ : $f'(x)$ a le signe de $${texQ(d)}-${pT}x$.`], correction: T`$f'(x)>0\iff x<${x0}$ : $f$ croît puis décroît, maximum en $${x0}$, égal à $f(${x0})=${maxT}$.` },
+        indices: [T`$e^{-x}>0$ : $f'(x)$ a le signe de $${qVal(d) ? texQ(d) : ""}-${pT}x$.`], correction: T`$f'(x)>0\iff x<${x0}$ : $f$ croît puis décroît, maximum en $${x0}$, égal à $f(${x0})=${maxT}$.` },
       { consigne: T`L'affirmation « pour tout réel $x$, $f(x)\leqslant2$ » est-elle vraie ?`, cap: "variations-derivee",
-        attendu: ouiNon(sousDeux, T`Le maximum de $f$ vaut $${maxT}\approx${arr(mx, 2)}$.`), indices: ["Compare le maximum de f à 2."], correction: T`Le maximum de $f$ est $${maxT}\approx${arr(mx, 2)}$, ${sousDeux ? "inférieur" : "supérieur"} à 2 : l'affirmation est ${sousDeux ? "vraie" : "fausse"}.` },
+        attendu: ouiNon(sousDeux, T`Le maximum de $f$ vaut $${maxT}${x0 === 0 ? '' : T`\approx${arr(mx, 2)}`}$.`), indices: ["Compare le maximum de f à 2."], correction: T`Le maximum de $f$ est $${maxT}${x0 === 0 ? '' : T`\approx${arr(mx, 2)}`}$, ${sousDeux ? "inférieur" : "supérieur"} à 2 : l'affirmation est ${sousDeux ? "vraie" : "fausse"}.` },
       { consigne: T`Donne l'équation réduite de la tangente à $\mathcal{C}_f$ au point d'abscisse 0.`, cap: "nombre-derive",
         attendu: FN(lin(d, q) || "0", [er(lin(q, d) || "0", "y = f′(0)x + f(0) : ne mélange pas les deux nombres.")].filter(() => !qEq(q, d)), { prefixe: "y=" }), indices: [T`$f(0)=${texQ(q)}$ et $f'(0)=${texQ(d)}$.`], correction: T`$y=${lin(d, q) || "0"}$` },
       { consigne: T`Les courbes passent toutes les deux par $M$ : que vaut $c$ ?`, cap: "nombre-derive", attendu: N(texQ(q), "fini", [], { prefixe: "c=" }), indices: [T`$g(0)=c$ et $f(0)=${texQ(q)}$.`], correction: T`$g(0)=f(0)$ donc $c=${texQ(q)}$.` },
@@ -739,20 +743,20 @@ probleme("raccord", "Raccorder deux courbes", ["spe"], "Exponentielle, variation
 
 /* 27. Spécialité : l'altitude d'une montgolfière, (at + b)e^(−t), heure du maximum */
 probleme("montgolfiere", "Le vol d'une montgolfière", ["spe"], "Dérivée d'un quotient, variations, durées", ["derivees", "variations-derivee", "exponentielle"], r => {
-  const [a, b] = r.choix([[4, 1], [2, 1], [4, 3], [3, 1], [3, 2]]), t0 = Q(a - b, a), mn = Math.round(qVal(t0) * 60), h0 = r.choix([9, 10, 13, 14]), m0 = r.choix([10, 20, 40, 50]);
+  const [a, b] = r.choix([[4, 1], [2, 1], [3, 1], [5, 1]]), t0 = Q(a - b, a), mn = Math.round(qVal(t0) * 60), h0 = r.choix([9, 10, 13, 14]), m0 = r.choix([10, 20, 40, 50]);
   const fin = h0 * 60 + m0 + mn, hh = Math.floor(fin / 60), mm = fin % 60;
   return {
     contexte: T`L'altitude d'une montgolfière, en kilomètres, est modélisée par $f(t)=\dfrac{${a}t+${b}}{e^{t}}$ sur $[0\,;5]$, où $t$ est le temps en heures depuis le décollage.`,
     aide: "",
     questions: [
-      { consigne: "À quelle altitude se trouve la montgolfière au décollage ?", cap: "exponentielle", attendu: N(String(b), "fini", [er("0", T`$f(0)=\frac{${b}}{e^0}$ : le décollage a lieu depuis une colline.`)], { suffixe: T`\text{ km}` }), indices: [T`$e^0=1$`], correction: T`$f(0)=\frac{${b}}{e^{0}}=${b}$ km` },
+      { consigne: "À quelle altitude se trouve la montgolfière au décollage ?", cap: "exponentielle", attendu: N(String(b), "fini", [er("0", T`$f(0)=\frac{${b}}{e^0}$ : le décollage a lieu depuis un plateau, en altitude.`)], { suffixe: T`\text{ km}` }), indices: [T`$e^0=1$`], correction: T`$f(0)=\frac{${b}}{e^{0}}=${b}$ km` },
       { consigne: T`Calcule $f'(t)$.`, cap: "derivees",
         attendu: FN(T`\frac{${a - b}-${a}t}{e^{t}}`, [er(T`\frac{${a}}{e^{t}}`, "Dérivée d'un quotient : (u′v − uv′)/v²."), er(T`\frac{${a + b}+${a}t}{e^{t}}`, T`$(e^t)'=e^t$ : on soustrait $uv'$.`)], { lettre: "t", prefixe: "f'(t)=", points: [0, 1, 2, 3] }),
         indices: [T`$f'(t)=\frac{${a}e^t-(${a}t+${b})e^t}{(e^t)^2}$, puis simplifie par $e^t$.`], correction: T`$f'(t)=\frac{${a}e^t-(${a}t+${b})e^t}{e^{2t}}=\frac{${a - b}-${a}t}{e^{t}}$` },
       { consigne: T`En quelle valeur de $t$ l'altitude est-elle maximale ? (fraction)`, cap: "variations-derivee",
         attendu: N(texQ(t0), "fini", [er(texQ(Q(a, a - b)), T`$${a - b}-${a}t=0\iff t=\frac{${a - b}}{${a}}$.`)].filter(() => !qEq(t0, Q(a, a - b)))),
         indices: [T`$e^t>0$ : $f'(t)$ a le signe de $${a - b}-${a}t$.`], correction: T`$f'(t)>0$ pour $t<${texQ(t0)}$ et $f'(t)<0$ après : maximum en $t=${texQ(t0)}$ h.` },
-      { consigne: `Le décollage a eu lieu à ${h0} h ${m0}. À quelle heure la montgolfière commence-t-elle à redescendre ? (réponds en minutes après ${hh} h, par exemple 35 pour ${hh} h 35)`, cap: "variations-derivee",
+      { consigne: `Le décollage a eu lieu à ${h0} h ${m0}. À quelle heure la montgolfière commence-t-elle à redescendre ? (réponds en minutes après ${hh} h, par exemple 45 pour ${hh} h 45)`, cap: "variations-derivee",
         attendu: N(String(mm), "fini", [er(String((h0 * 60 + m0 + Math.round(qVal(t0) * 100)) % 60), T`Une heure compte 60 minutes : $${texQ(t0)}$ h $=${texQ(t0)}\times60$ min.`)].filter(e => e.valeur !== String(mm))),
         indices: [T`$${texQ(t0)}$ h $=${texQ(t0)}\times60$ min.`], correction: T`$${texQ(t0)}\times60=${mn}$ min : ${h0} h ${m0} + ${mn} min = ${hh} h ${String(mm).padStart(2, "0")}.` }
     ]
@@ -781,7 +785,7 @@ probleme("droite-cercle", "Un cercle et une droite", ["spe"], "Géométrie repé
 
 /* 29. Maths spécifiques et techno : réduire ses déchets de moitié, deux modèles, tableur */
 probleme("objectif-moitie", "Réduire ses déchets de moitié", ["spec", "techno"], "Suites arithmétiques et géométriques, tableur", ["suites-arith", "suites-geo", "suites-modeles"], r => {
-  const a0 = r.choix([200, 240, 300]), ra = r.choix([8, 10, 12]), b0 = r.choix([180, 200, 250]), [t, qT, qP] = r.choix([[8, T`0{,}92`, "0,92"], [10, T`0{,}9`, "0,9"]]), q = 1 - t / 100;
+  const a0 = r.choix([200, 240, 300]), ra = r.choix([10, 15, 20]), b0 = r.choix([180, 200, 250]), [t, qT, qP] = r.choix([[8, T`0{,}92`, "0,92"], [10, T`0{,}9`, "0,9"]]), q = 1 - t / 100;
   const nA = Math.ceil(a0 / 2 / ra), nB = [...Array(30).keys()].find(n => b0 * q ** n <= b0 / 2);
   const lignes = [...Array(11).keys()].map(n => [n, a0 - ra * n, Math.round(b0 * q ** n * 10) / 10]);
   const tab = `<table class="tab-enonce"><thead><tr><th></th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th></tr></thead><tbody><tr><th scope="row">1</th><td>n</td><td>u<sub>n</sub></td><td>v<sub>n</sub></td></tr>${lignes.filter(l => l[0] >= 4).map(([n, x, y]) => `<tr><th scope="row">${n + 2}</th><td>${n}</td><td>${x}</td><td>${String(y).replace(".", ",")}</td></tr>`).join("")}</tbody></table>`;
@@ -792,8 +796,8 @@ probleme("objectif-moitie", "Réduire ses déchets de moitié", ["spec", "techno
       { consigne: T`Calcule $u_1$.`, cap: "suites-arith", attendu: N(String(a0 - ra), "fini", [er(String(Math.round(a0 * (1 - ra / 100))), `A retire ${ra} tonnes, pas ${ra} %.`)].filter(e => e.valeur !== String(a0 - ra))), indices: [`On retire ${ra} tonnes.`], correction: T`$u_1=${a0}-${ra}=${a0 - ra}$ : en 2021, A produit $${a0 - ra}$ tonnes.` },
       { consigne: T`La suite $(u_n)$ est :`, cap: "suites-arith", attendu: qcm(r, T`arithmétique de raison $-${ra}$`, [[T`arithmétique de raison $${ra}$`, "Le tonnage diminue : la raison est négative."], [T`géométrique de raison $${texDec(Q(100 - ra, 100))}$`, `On retire toujours ${ra} tonnes : c'est une suite arithmétique.`]]), indices: ["On retire chaque année la même quantité."], correction: T`$u_{n+1}=u_n-${ra}$ : arithmétique de raison $-${ra}$.` },
       { consigne: "Quelle formule a-t-on saisie en C3, puis recopiée vers le bas, pour calculer les tonnages de B ?", cap: "suites-modeles", attendu: qcm(r, `=C2*${qP}`, [[`=C2-${t}`, `B baisse de ${t} %, pas de ${t} tonnes.`], [`=C2*${t}`, `Baisser de ${t} %, c'est multiplier par ${qP}.`]]), indices: [T`$v_{n+1}=${qT}\,v_n$`], correction: T`<code>=C2*${qP}</code>, puisque $v_{n+1}=${qT}\,v_n$ : $(v_n)$ est géométrique de raison $${qT}$.` },
-      { consigne: "Au bout de combien d'années l'entreprise A aura-t-elle divisé ses déchets par deux ?", cap: "suites-arith", attendu: N(String(nA)), indices: [T`Résous $${a0}-${ra}n\leqslant${a0 / 2}$.`], correction: T`$${a0}-${ra}n\leqslant${a0 / 2}\iff n\geqslant\frac{${a0 / 2}}{${ra}}${Number.isInteger(a0 / 2 / ra) ? "" : T`\approx${arr(a0 / 2 / ra, 1)}`}$ : au bout de $${nA}$ ans.` },
-      { consigne: "Au bout de combien d'années l'entreprise B aura-t-elle divisé ses déchets par deux ? (lis le tableau)", cap: "suites-geo", attendu: N(String(nB), "fini", [er(String(nB - 1), `Après ${nB - 1} ans, B produit encore plus que la moitié de ${b0} tonnes.`)]), indices: [`Cherche la première ligne où v_n ⩽ ${b0 / 2}.`], correction: T`$v_{${nB - 1}}\approx${String(lignes[nB - 1][2]).replace(".", "{,}")}>${b0 / 2}$ et $v_{${nB}}\approx${String(lignes[nB][2]).replace(".", "{,}")}\leqslant${b0 / 2}$ : au bout de $${nB}$ ans.` },
+      { consigne: "Au bout de combien d'années l'entreprise A aura-t-elle divisé ses déchets par deux ?", cap: "suites-arith", attendu: N(String(nA)), indices: [T`Résous $${a0}-${ra}n\leqslant${a0 / 2}$.`], correction: T`$${a0}-${ra}n\leqslant${a0 / 2}\iff n\geqslant\frac{${a0 / 2}}{${ra}}${Number.isInteger(a0 / 2 / ra) ? "" : T`${Number.isInteger(5 * a0 / ra) ? "=" : T`\approx`}${arr(a0 / 2 / ra, 1)}`}$ : au bout de $${nA}$ ans.` },
+      { consigne: "Au bout de combien d'années l'entreprise B aura-t-elle divisé ses déchets par deux ? (lis le tableau)", cap: "suites-geo", attendu: N(String(nB), "fini", [er(String(nB - 1), `Après ${nB - 1} ans, B produit encore plus que la moitié de ${b0} tonnes.`)]), indices: [T`Cherche la première ligne où $v_n\leqslant${b0 / 2}$.`], correction: T`$v_{${nB - 1}}\approx${String(lignes[nB - 1][2]).replace(".", "{,}")}>${b0 / 2}$ et $v_{${nB}}\approx${String(lignes[nB][2]).replace(".", "{,}")}\leqslant${b0 / 2}$ : au bout de $${nB}$ ans.` },
       { consigne: "Quelle entreprise atteint son objectif la première ?", cap: "suites-modeles", attendu: qcm(r, nA < nB ? "l'entreprise A" : nA > nB ? "l'entreprise B" : "les deux la même année", [nA < nB ? "l'entreprise B" : "l'entreprise A", nA === nB ? "l'entreprise B" : "les deux la même année"].map(c2 => [c2, `A : ${nA} ans ; B : ${nB} ans.`])), indices: ["Compare les deux durées."], correction: T`A : $${nA}$ ans ; B : $${nB}$ ans.` }
     ]
   };
@@ -804,11 +808,11 @@ probleme("epidemie", "Le pic d'une épidémie", ["spec", "techno"], "Dérivée d
   const k = r.choix([3, 4, 5]), c = r.choix([4, 10, 20]), D = 3 * k, f = x => -(x ** 3) + 3 * k * x * x + c, xm = 2 * k;
   return {
     contexte: T`Le nombre de malades d'une épidémie dans une ville (en centaines) au bout de $x$ semaines est modélisé par $f(x)=-x^3+${3 * k}x^2+${c}$ sur $[0\,;${D}]$.`,
-    aide: aideCalcul([[T`${xm}^2`, String(xm * xm)], [T`${xm}^3`, String(xm ** 3)]]),
+    aide: aideCalcul([xm - 2, xm, xm + 1].flatMap(v => [[T`${v}^2`, String(v * v)], [T`${v}^3`, milliers(v ** 3)]])),
     questions: [
       { consigne: T`Calcule $f(1)$.`, cap: "derivee-polynome", attendu: N(String(f(1))), indices: ["Remplace x par 1."], correction: T`$f(1)=-1+${3 * k}+${c}=${f(1)}$ : au bout d'une semaine, $${f(1) * 100}$ malades environ.` },
       { consigne: T`Calcule $f'(x)$.`, cap: "derivee-polynome", attendu: FN(texPoly({ 2: -3, 1: 6 * k }), [er(texPoly({ 2: -3, 1: 3 * k }), T`La dérivée de $${3 * k}x^2$ est $${6 * k}x$.`)], { prefixe: "f'(x)=" }), indices: [T`$(x^3)'=3x^2$ et $(x^2)'=2x$.`], correction: T`$f'(x)=-3x^2+${6 * k}x=3x(-x+${xm})$` },
-      { consigne: T`Sur quel intervalle $f$ est-elle croissante ?`, cap: "derivee-polynome", attendu: { type: "intervalle", valeur: I(0, xm, false, false), erreurs: [{ valeur: I(xm, D, false, false), msg: T`Sur cet intervalle, $f'(x)\leqslant0$ : $f$ y décroît.` }] }, indices: [T`Sur $[0\,;${D}]$, $3x\geqslant0$ : $f'(x)$ a le signe de $-x+${xm}$.`], correction: T`$f'(x)\geqslant0$ sur $[0\,;${xm}]$ : $f$ croît puis décroît sur $[${xm}\,;${D}]$.` },
+      { consigne: T`Sur quel intervalle $f$ est-elle croissante ?`, cap: "derivee-polynome", attendu: { type: "intervalle", valeur: I(0, xm, false, false), erreurs: [{ valeur: I(0, xm, true, true), etat: "juste" }, { valeur: I(xm, D, false, false), msg: T`Sur cet intervalle, $f'(x)\leqslant0$ : $f$ y décroît.` }] }, indices: [T`Sur $[0\,;${D}]$, $3x\geqslant0$ : $f'(x)$ a le signe de $-x+${xm}$.`], correction: T`$f'(x)\geqslant0$ sur $[0\,;${xm}]$ : $f$ croît puis décroît sur $[${xm}\,;${D}]$.` },
       { consigne: "Quelle semaine l'épidémie atteint-elle son pic ?", cap: "nombre-derive", attendu: N(String(xm), "fini", [er("0", "f′ s'annule aussi en 0, mais f y est croissante juste après : ce n'est pas le pic.")]), indices: ["f′ s'annule en changeant de signe."], correction: T`Le maximum est atteint en $x=${xm}$ : la ${xm}e semaine.` },
       { consigne: "Combien de malades y a-t-il au pic ? (en centaines)", cap: "derivee-polynome", attendu: N(String(f(xm))), indices: [T`Calcule $f(${xm})$ avec l'aide au calcul.`], correction: T`$f(${xm})=-${xm ** 3}+${3 * k}\times${xm * xm}+${c}=${f(xm)}$, soit $${milliers(f(xm) * 100)}$ malades.` }
     ]
@@ -823,7 +827,7 @@ probleme("tracteurs", "Le bénéfice d'une usine", ["techno"], "Signe d'un produ
     contexte: T`Une usine vend entre 0 et 18 tracteurs par mois. Son bénéfice mensuel, en centaines d'euros, est $B(x)=${Bt}$ pour $x$ tracteurs vendus, $x\in[0\,;18]$. On pose $f(x)=(6x-${6 * r1})(x-30)$.`,
     aide: aideCalcul([[T`${r1}^2`, String(r1 * r1)], [T`${r1}^3`, String(r1 ** 3)]]),
     questions: [
-      { consigne: T`Sur quel intervalle $f(x)$ est-il négatif ?`, cap: "degre2-factorise", attendu: { type: "intervalle", valeur: I(r1, 30, false, false), erreurs: [] }, indices: [T`Racines : $${r1}$ et $30$ ; coefficient de $x^2$ : $6>0$.`], correction: T`$f(x)\leqslant0$ entre les racines : sur $[${r1}\,;30]$.` },
+      { consigne: T`Sur quel intervalle a-t-on $f(x)\leqslant0$ ?`, cap: "degre2-factorise", attendu: { type: "intervalle", valeur: I(r1, 30, false, false), erreurs: [] }, indices: [T`Racines : $${r1}$ et $30$ ; coefficient de $x^2$ : $6>0$.`], correction: T`$f(x)\leqslant0$ entre les racines : sur $[${r1}\,;30]$.` },
       { consigne: T`Calcule $B(0)$.`, cap: "derivee-polynome", attendu: N(String(B0)), indices: ["Remplace x par 0."], correction: T`$B(0)=${B0}$ : sans vente, l'usine perd $${milliers(-B0 * 100)}$ € (charges fixes).` },
       { consigne: T`Calcule $B'(x)$.`, cap: "derivee-polynome", attendu: FN(texPoly({ 2: 6, 1: -6 * (r1 + 30), 0: 180 * r1 }), [er(texPoly({ 2: 6, 1: -3 * (r1 + 30), 0: 180 * r1 }), T`La dérivée de $x^2$ est $2x$.`)], { prefixe: "B'(x)=" }), indices: [T`On vérifie ensuite que $B'(x)=f(x)$ en développant $f$.`], correction: T`$B'(x)=6x^2-${6 * (r1 + 30)}x+${180 * r1}=(6x-${6 * r1})(x-30)=f(x)$` },
       { consigne: T`Sur $[0\,;18]$, la fonction $B$ est :`, cap: "signes", attendu: qcm(r, T`croissante sur $[0\,;${r1}]$, puis décroissante`, [[T`décroissante sur $[0\,;${r1}]$, puis croissante`, T`Avant $${r1}$, $f(x)>0$.`], ["croissante sur [0 ; 18]", T`$B'$ change de signe en $${r1}$.`]]), indices: ["B′ = f : utilise le signe de f."], correction: T`$B'(x)=f(x)\geqslant0$ sur $[0\,;${r1}]$, $\leqslant0$ sur $[${r1}\,;18]$.` },
@@ -836,14 +840,14 @@ probleme("tracteurs", "Le bénéfice d'une usine", ["techno"], "Signe d'un produ
 const AFF_TECHNO = [
   r => { const raison = r.choix([3, 5, 4]), u5 = r.ent(5, 20), bon = r.oui(), u7 = u5 + 2 * raison, prop = bon ? u7 : u5 * raison * raison;
     return { cap: "suites-arith", aff: T`$(u_n)$ est arithmétique de raison $${raison}$ et $u_5=${u5}$. Alors $u_7=${prop}$.`, vrai: prop === u7, msg: T`$u_7=u_5+2\times${raison}=${u7}$.` }; },
-  r => { const a = r.choix([2, 3]), bon = r.oui();
-    return { cap: "suites-geo", aff: bon ? T`La suite $u_n=${a}^n$ est géométrique.` : T`La suite $u_n=${a}n^2+1$ est géométrique.`, vrai: bon, msg: bon ? T`$u_{n+1}=${a}\times u_n$ : géométrique de raison $${a}$.` : T`$u_0=1$, $u_1=${a + 1}$, $u_2=${4 * a + 1}$ : $\frac{u_1}{u_0}=${a + 1}\neq\frac{u_2}{u_1}$.` }; },
+  r => { const bon = r.oui(), a = r.choix(bon ? [2, 3] : [3, 4]);
+    return { cap: "suites-geo", aff: bon ? T`La suite $u_n=${a}^n$ est géométrique.` : T`La suite $u_n=${a}n^2+1$ est géométrique.`, vrai: bon, msg: bon ? T`$u_{n+1}=${a}\times u_n$ : géométrique de raison $${a}$.` : T`$u_0=1$, $u_1=${a + 1}$, $u_2=${4 * a + 1}$ : $\frac{u_1}{u_0}=${a + 1}$ et $\frac{u_2}{u_1}=\frac{${4 * a + 1}}{${a + 1}}\neq${a + 1}$.` }; },
   r => { const a = r.choix([2, 3, 5]), b = r.hors(-4, 4, [0, -2 * a]), c = r.ent(1, 5), d = 2 * a + b, e = a + b + c - d, bon = r.oui(), ee = bon ? e : e + r.choix([1, -1]);
-    return { cap: "tangente", aff: T`La tangente à la courbe de $f(x)=${texPoly({ 2: a, 1: b, 0: c })}$ au point d'abscisse 1 a pour équation $y=${texPoly({ 1: d, 0: ee })}$.`, vrai: bon, msg: T`$f(1)=${a + b + c}$, $f'(1)=${d}$ : $y=${d}(x-1)${plusT(a + b + c)}=${texPoly({ 1: d, 0: e })}$.` }; },
+    return { cap: "tangente", aff: T`La tangente à la courbe de $f(x)=${texPoly({ 2: a, 1: b, 0: c })}$ au point d'abscisse 1 a pour équation $y=${texPoly({ 1: d, 0: ee })}$.`, vrai: bon, msg: T`$f(1)=${a + b + c}$, $f'(1)=${d}$ : $y=${coefT(d)}(x-1)${plusT(a + b + c)}=${texPoly({ 1: d, 0: e })}$.` }; },
   r => { const t = r.choix([15, 10, 20]), R = r.choix([100, 50, 200]), bon = r.oui(), c = bon ? texDec(Q(100 - t, 100)) : texDec(Q(t, 100));
     return { cap: "suites-modeles", aff: T`Une population de truites baisse de $${t}\,\%$ par an, et on ajoute $${R}$ truites chaque année : $u_{n+1}=${c}\,u_n+${R}$.`, vrai: bon, msg: T`Baisser de $${t}\,\%$, c'est multiplier par $${texDec(Q(100 - t, 100))}$, pas par $${texDec(Q(t, 100))}$.` }; },
   r => { const u0 = r.choix([2, 3, 5]), bon = r.oui(), u3 = 8 * u0 + 7, prop = bon ? u3 : u3 + r.choix([2, -2]);
-    return { cap: "suites-arith", aff: T`La suite définie par $u_0=${u0}$ et $u_{n+1}=2u_n+1$ vérifie $u_3=${prop}$.`, vrai: bon, msg: T`$u_1=${2 * u0 + 1}$, $u_2=${4 * u0 + 3}$, $u_3=${u3}$.` }; },
+    return { cap: "suites-calcul", aff: T`La suite définie par $u_0=${u0}$ et $u_{n+1}=2u_n+1$ vérifie $u_3=${prop}$.`, vrai: bon, msg: T`$u_1=${2 * u0 + 1}$, $u_2=${4 * u0 + 3}$, $u_3=${u3}$.` }; },
   r => { const c = r.choix([2, 4, 5]), d = r.choix([3, 2]), bon = r.oui(), w0 = texQ(Q(c, d));
     return { cap: "suites-arith", aff: T`La suite $w_n=\dfrac{n+${c}}{${d}}$ est arithmétique de premier terme $${bon ? w0 : c}$ et de raison $\frac{1}{${d}}$.`, vrai: bon, msg: T`$w_{n+1}-w_n=\frac{1}{${d}}$ et $w_0=${w0}$.` }; }
 ];
@@ -852,7 +856,7 @@ probleme("vrai-faux-suites", "Quatre affirmations : suites et fonctions", ["tech
   return {
     contexte: "Pour chaque affirmation, indique si elle est vraie ou fausse. Sur ta copie, justifie chaque réponse.",
     aide: "",
-    questions: affs.map((a, k) => ({ consigne: `<strong>Affirmation ${k + 1}.</strong> ${a.aff}`, cap: a.cap, attendu: vraiFaux(a.vrai, a.msg), indices: [a.msg], correction: `${a.vrai ? "Vrai" : "Faux"}. ${a.msg}` }))
+    questions: affs.map((a, k) => ({ consigne: `<strong>Affirmation ${k + 1}.</strong> ${a.aff}`, cap: a.cap, attendu: vraiFaux(a.vrai, a.msg), indices: [IND_AFF[a.cap]], correction: `${a.vrai ? "Vrai" : "Faux"}. ${a.msg}` }))
   };
 }, 4);
 
@@ -863,11 +867,11 @@ Object.entries({ "urne-equitable": "probas", raccord: "fonctions", montgolfiere:
 
 /* 33. Maths spécifiques et techno : reconnaissance des visages, arbre, Bayes, fiabilité */
 probleme("reconnaissance", "Un système de reconnaissance", ["spec", "techno"], "Arbre pondéré, probabilités conditionnelles", ["proba-cond", "probas-totales"], r => {
-  const [pE, pRE, pRnE] = r.choix([[Q(95, 100), Q(98, 100), Q(5, 100)], [Q(9, 10), Q(97, 100), Q(4, 100)], [Q(96, 100), Q(99, 100), Q(10, 100)]]), d = texDec;
-  const nE = qSub(Q(1), pE), ER = qMul(pE, pRE), nER = qMul(nE, pRnE), PR = qAdd(ER, nER), bien = qAdd(ER, qMul(nE, qSub(Q(1), pRnE))), fiable = qVal(bien) > .99;
+  const [pE, pRE, pRnE] = r.choix([[Q(95, 100), Q(98, 100), Q(5, 100)], [Q(9, 10), Q(995, 1000), Q(2, 100)], [Q(96, 100), Q(99, 100), Q(10, 100)]]), d = texDec;
+  const nE = qSub(Q(1), pE), ER = qMul(pE, pRE), nER = qMul(nE, pRnE), PR = qAdd(ER, nER), bien = qAdd(ER, qMul(nE, qSub(Q(1), pRnE))), fiable = qVal(bien) > .99, dm = x => milliers(Math.round(qVal(x) * 10000));
   return {
     contexte: T`Une entreprise filtre l'entrée de son bâtiment par reconnaissance des visages. $${d(qMul(pE, Q(100)))}\,\%$ des personnes qui se présentent sont des employés ; un employé est reconnu dans $${d(qMul(pRE, Q(100)))}\,\%$ des cas ; une personne extérieure est reconnue à tort comme employée dans $${d(qMul(pRnE, Q(100)))}\,\%$ des cas. On note $E$ : « la personne est un employé » et $R$ : « la personne est reconnue comme employée ».`,
-    aide: "",
+    aide: T`$${dm(ER)}\div${dm(PR)}\approx${arr(qVal(ER) / qVal(PR), 4)}$`,
     questions: [
       { consigne: T`Donne $P_{\overline{E}}(R)$.`, cap: "proba-cond", attendu: N(d(pRnE), "fini", [er(d(qSub(Q(1), pRnE)), "Ça, c'est la probabilité qu'une personne extérieure soit bien bloquée.")]), indices: ["Lis l'énoncé : personne extérieure reconnue à tort."], correction: T`$P_{\overline{E}}(R)=${d(pRnE)}$` },
       { consigne: T`Calcule $P(E\cap R)$.`, cap: "probas-totales", attendu: N(d(ER), "fini", [er(d(pRE), T`$P(E\cap R)=P(E)\times P_E(R)$.`)]), indices: ["Produit des probabilités le long de la branche."], correction: T`$P(E\cap R)=${d(pE)}\times${d(pRE)}=${d(ER)}$ : c'est la probabilité qu'un employé se présente et soit reconnu.` },
@@ -885,15 +889,15 @@ probleme("ruche", "Une ruche qui grandit", ["spec", "techno"], "Suites arithmét
   const jS = Math.ceil((S - a0) / ra) + ((S - a0) % ra === 0 ? 1 : 0);
   return {
     contexte: T`À son installation, une ruche compte $${a0}$ alvéoles et les abeilles en construisent $${ra}$ par jour. La colonie compte $${v0}$ abeilles au départ, et ce nombre double chaque semaine. On note $a_n$ le nombre d'alvéoles au bout de $n$ jours et $v_n$ le nombre d'abeilles au bout de $n$ semaines.`,
-    aide: aideCalcul([[T`2^{${Nt}}`, String(2 ** Nt)], [T`2^{10}`, "1\\,024"]]),
+    aide: aideCalcul([[T`2^{${Nt}}`, String(2 ** Nt)], [T`2^{6}`, "64"]]),
     questions: [
       { consigne: "Combien la ruche compte-t-elle d'alvéoles trois semaines après l'installation ?", cap: "suites-arith", attendu: N(String(a0 + 21 * ra), "fini", [er(String(a0 + 3 * ra), "Trois semaines, c'est 21 jours.")]), indices: [T`$a_n=${a0}+${ra}n$, avec $n=21$ jours.`], correction: T`$a_{21}=${a0}+21\times${ra}=${milliers(a0 + 21 * ra)}$` },
       { consigne: T`Au bout de combien de jours la ruche dépasse-t-elle $${milliers(S)}$ alvéoles ?`, cap: "suites-arith", attendu: N(String(jS)), indices: [T`Résous $${a0}+${ra}n>${milliers(S)}$.`], correction: T`$${a0}+${ra}n>${milliers(S)}\iff n>${texQ(Q(S - a0, ra))}$ : au bout de $${jS}$ jours.` },
-      { consigne: "Quelle relation est vraie pour tout entier n ?", cap: "suites-geo", attendu: qcm(r, T`$v_{n+1}=2v_n$`, [[T`$v_n=2v_{n+1}$`, "C'est v_{n+1} qui est le double de v_n, pas l'inverse."], [T`$v_{n+1}=${v0}v_n$`, `${v0} est le premier terme, pas la raison.`]]), indices: ["Le nombre d'abeilles double d'une semaine à la suivante."], correction: T`$v_{n+1}=2v_n$ : $(v_n)$ est géométrique de raison 2 et de premier terme $${v0}$, donc $v_n=${v0}\times2^n$.` },
+      { consigne: "Quelle relation est vraie pour tout entier n ?", cap: "suites-geo", attendu: qcm(r, T`$v_{n+1}=2v_n$`, [[T`$v_n=2v_{n+1}$`, "C'est $v_{n+1}$ qui est le double de $v_n$, pas l'inverse."], [T`$v_{n+1}=${v0}v_n$`, `${v0} est le premier terme, pas la raison.`]]), indices: ["Le nombre d'abeilles double d'une semaine à la suivante."], correction: T`$v_{n+1}=2v_n$ : $(v_n)$ est géométrique de raison 2 et de premier terme $${v0}$, donc $v_n=${v0}\times2^n$.` },
       { consigne: "On considère la fonction Python suivante." + codePy(["def mystere(n):", `    a = ${v0}`, "    for k in range(n):", "        a = 2 * a", "    return a"]) + T`Quelle valeur renvoie l'appel <code>mystere(${Nt})</code> ?`, cap: "suites-geo",
         attendu: N(String(v0 * 2 ** Nt), "fini", [er(String(v0 * 2 * Nt), "La boucle double a à chaque tour : c'est une puissance de 2, pas une multiplication par 2n."), er(String(v0 * 2 ** (Nt - 1)), `La boucle fait ${Nt} tours.`)]),
         indices: [`À chaque tour, a est multiplié par 2.`], correction: T`$${v0}\times2^{${Nt}}=${milliers(v0 * 2 ** Nt)}$ : c'est le nombre d'abeilles au bout de $${Nt}$ semaines, $v_{${Nt}}$.` },
-      { consigne: T`Selon ce modèle, combien y aura-t-il d'abeilles au bout de 10 semaines ?`, cap: "suites-geo", attendu: N(String(v0 * 1024), "fini", [er(String(v0 * 20), "Le nombre double chaque semaine : on multiplie par 2¹⁰.")]), indices: [T`$v_{10}=${v0}\times2^{10}$`], correction: T`$v_{10}=${v0}\times1\,024=${milliers(v0 * 1024)}$` }
+      { consigne: T`Selon ce modèle, combien y aura-t-il d'abeilles au bout de 6 semaines ?`, cap: "suites-geo", attendu: N(String(v0 * 64), "fini", [er(String(v0 * 12), "Le nombre double chaque semaine : on multiplie par 2⁶.")]), indices: [T`$v_{6}=${v0}\times2^{6}$`], correction: T`$v_{6}=${v0}\times64=${milliers(v0 * 64)}$` }
     ]
   };
 }, 7);
@@ -904,7 +908,7 @@ probleme("bacteries", "Une culture de bactéries", ["spec"], "Fonctions x ↦ a�
   const v = a * q ** t1[0];
   return {
     contexte: T`Le nombre de bactéries d'une culture, en milliers, est modélisé par $f(t)=${a}\times${qT}^{t}$, où $t\geqslant0$ est le temps en heures depuis le début de l'expérience.`,
-    aide: aideCalcul([[T`${a}\times${qT}^{${t1[1]}}`, T`\approx${arr(v, 3)}`]]),
+    aide: T`$${a}\times${qT}^{${t1[1]}}\approx${arr(v, 3)}$`,
     questions: [
       { consigne: "Combien y a-t-il de bactéries au début de l'expérience ? (en milliers)", cap: "fonction-exp-ax", attendu: N(String(a), "fini", [er("0", T`$${qT}^0=1$.`)]), indices: [T`$${qT}^0=1$`], correction: T`$f(0)=${a}\times1=${a}$ milliers.` },
       { consigne: "Et au bout d'une heure ?", cap: "fonction-exp-ax", attendu: N(texDec(Q(Math.round(a * q * 100), 100)), "fini", [er(texDec(Q(Math.round((a + q) * 100), 100)), "On multiplie par le coefficient, on n'ajoute pas.")]), indices: [T`$f(1)=${a}\times${qT}$`], correction: T`$f(1)=${a}\times${qT}=${texDec(Q(Math.round(a * q * 100), 100))}$ milliers : $+${Math.round((q - 1) * 100)}\,\%$ en une heure.` },

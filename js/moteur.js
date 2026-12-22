@@ -100,6 +100,7 @@ function normaliser(s) {
     .replace(/\\(lt)(?![a-zA-Z])/g, "<").replace(/\\(gt)(?![a-zA-Z])/g, ">")
     .replace(/\\(varnothing|emptyset)(?![a-zA-Z])|∅/g, "∅")
     .replace(/\\text\{[^}]*\}/g, " ").replace(/\\[,;:! ]|\\q?quad|~/g, " ")
+    .replace(/(^|[^\d.])(\d{1,3}(?:[ \u00a0\u202f]+\d{3})+)(?![\d])/g, (t, av, n) => av + n.replace(/\D/g, ""))     // « 19 200 » : espaces des milliers
     .replace(/²/g, "^2").replace(/³/g, "^3").replace(/(^|[^\\a-zA-Z])pi(?![a-zA-Z])/g, "$1π");
   return accolades(s);
 }
