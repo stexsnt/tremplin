@@ -94,7 +94,7 @@ CAPACITES.push(
         enonce: T`Dans un repère orthonormé, $${vecC("u", a, b)}$ et $${vecC("v", c, "m")}$. Pour quelle valeur de $m$ les vecteurs sont-ils orthogonaux ?`,
         attendu: N(texQ(m), "irreductible", [er(texQ(qNeg(m)), "Vérifie le signe en remplaçant dans xx' + yy'."), er(texQ(Q(-b * c, a)), T`Le produit scalaire est $${a}\times${par(c)}+${par(b)}\times m$.`)], { prefixe: "m=" }),
         indices: [T`$\vec u\perp\vec v\iff xx'+yy'=0$`, T`$${a * c}${b < 0 ? "-" : "+"}${Math.abs(b) === 1 ? "" : Math.abs(b)}m=0$`],
-        correction: T`$${a}\times${par(c)}+${par(b)}m=0\iff ${b}m=${-a * c}\iff m=${texQ(m)}$`
+        correction: T`$${a}\times${par(c)}+${par(b)}\times m=0\iff ${b === 1 ? "" : coefT(b) + T`m=${-a * c}\iff `}m=${texQ(m)}$`
       };
     },
     function projete(r) {
@@ -154,6 +154,7 @@ CAPACITES.push(
   exos: [
     function lireNormal(r) {
       const a = r.nz(-6, 6), b = r.nz(-6, 6), c = r.ent(-9, 9);
+      if (Math.abs(a) === Math.abs(b) || c === a || c === b) return lireNormal(r);   // sinon un « mauvais » choix serait juste, ou en double
       const eq = T`${texPoly({ 1: a })}${b < 0 ? "-" : "+"}${Math.abs(b) === 1 ? "" : Math.abs(b)}y${plusT(c)}=0`;
       return {
         enonce: T`Quel vecteur est normal à la droite $d : ${eq}$ ?`,
@@ -348,7 +349,7 @@ CAPACITES.push(
     essentiel: [
       T`La <strong>loi</strong> de $X$ donne les valeurs $x_i$ et les probabilités $p_i=P(X=x_i)$ ; leur somme vaut 1.`,
       T`<strong>Espérance</strong> : $E(X)=\sum p_i\,x_i$, la valeur moyenne de $X$ sur un grand nombre de répétitions.`,
-      T`<strong>Variance</strong> : $V(X)=\sum p_i\,(x_i-E(X))^2=E(X^2)-E(X)^2$ ; <strong>écart type</strong> $\sigma(X)=\sqrt{V(X)}$.`,
+      T`<strong>Variance</strong> : $V(X)=\sum p_i\,(x_i-E(X))^2$, ou encore $V(X)=E(X^2)-E(X)^2$ ; <strong>écart type</strong> $\sigma(X)=\sqrt{V(X)}$.`,
       "Un jeu est équitable quand l'espérance du gain vaut 0."
     ],
     methode: [

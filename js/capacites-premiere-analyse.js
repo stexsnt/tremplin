@@ -3,6 +3,8 @@
    Les dérivées avec exponentielle, racine ou quotient sont vérifiées par le type « fonction » (comparaison en plusieurs points),
    les valeurs exactes avec π ou √ par le type « reel ». */
 
+/* (ax + b)e^x, sans parenthèses ni coefficient 1 superflus. */
+const facE = (a, b) => b === 0 ? T`${coefT(a)}xe^{x}` : T`(${affine(a, b)})e^{x}`;
 /* Angle k·π/d en LaTeX : \frac{2\pi}{3}, -\frac{\pi}{4}, \pi, 0. */
 function angT(k, d) {
   const q = Q(k, d); if (q.n === 0) return "0";
@@ -156,9 +158,9 @@ CAPACITES.push(
     function usuelles(r) {
       const k = r.nz(-6, 6), c = r.ent(2, 5), cas = r.ent(0, 2);
       if (cas === 0) return {
-        enonce: T`Calcule la dérivée de $f(x)=${k === 1 ? "" : k === -1 ? "-" : k}\frac{1}{x}$ sur $]0\,;+\infty[$.`,
-        attendu: FN(T`${-k}\frac{1}{x^2}`.replace(/^1\\frac/, "\\frac").replace(/^-1\\frac/, "-\\frac"), [er(T`${k}\frac{1}{x^2}`, T`$\left(\frac{1}{x}\right)'=-\frac{1}{x^2}$ : attention au signe moins.`), er(T`${k}x`, T`$\frac{1}{x}$ n'est pas $x$ : sa dérivée est $-\frac{1}{x^2}$.`)], { prefixe: "f'(x)=" }),
-        indices: [T`$\left(\frac{1}{x}\right)'=-\frac{1}{x^2}$`], correction: T`$f'(x)=${k === 1 ? "" : k === -1 ? "-" : k}\times\left(-\frac{1}{x^2}\right)=${-k < 0 ? "-" : ""}\frac{${Math.abs(k)}}{x^2}$`
+        enonce: T`Calcule la dérivée de $f(x)=${k < 0 ? "-" : ""}\frac{${Math.abs(k)}}{x}$ sur $]0\,;+\infty[$.`,
+        attendu: FN(T`${k > 0 ? "-" : ""}\frac{${Math.abs(k)}}{x^2}`, [er(T`${k < 0 ? "-" : ""}\frac{${Math.abs(k)}}{x^2}`, T`$\left(\frac{1}{x}\right)'=-\frac{1}{x^2}$ : attention au signe moins.`), er(T`${k}x`, T`$\frac{1}{x}$ n'est pas $x$ : sa dérivée est $-\frac{1}{x^2}$.`)], { prefixe: "f'(x)=" }),
+        indices: [T`$\left(\frac{1}{x}\right)'=-\frac{1}{x^2}$`], correction: T`$f'(x)=${k}\times\left(-\frac{1}{x^2}\right)=${-k < 0 ? "-" : ""}\frac{${Math.abs(k)}}{x^2}$`
       };
       if (cas === 1) return {
         enonce: T`Calcule la dérivée de $f(x)=${k === 1 ? "" : k === -1 ? "-" : k}\sqrt{x}${plusT(c)}x$ sur $]0\,;+\infty[$.`,
@@ -181,9 +183,9 @@ CAPACITES.push(
       };
       return {
         enonce: T`Calcule la dérivée de $f(x)=(${affine(a, b)})e^{x}$.`,
-        attendu: FN(T`(${affine(a, a + b)})e^{x}`, [er(T`${a}e^{x}`, T`$(uv)'=u'v+uv'$, et non $u'v'$.`), er(T`(${affine(a, b)})e^{x}`, "Il manque la dérivée du premier facteur.")], { prefixe: "f'(x)=" }),
-        indices: [T`$u=${affine(a, b)}$, $u'=${a}$ ; $v=e^x$, $v'=e^x$.`, T`$f'(x)=${a}e^x+(${affine(a, b)})e^x$`],
-        correction: T`$f'(x)=${a}e^x+(${affine(a, b)})e^x=(${affine(a, a + b)})e^x$`
+        attendu: FN(facE(a, a + b), [er(T`${coefT(a)}e^{x}`, T`$(uv)'=u'v+uv'$, et non $u'v'$.`), er(T`(${affine(a, b)})e^{x}`, "Il manque la dérivée du premier facteur.")], { prefixe: "f'(x)=" }),
+        indices: [T`$u=${affine(a, b)}$, $u'=${a}$ ; $v=e^x$, $v'=e^x$.`, T`$f'(x)=${coefT(a)}e^x+(${affine(a, b)})e^x$`],
+        correction: T`$f'(x)=${coefT(a)}e^x+(${affine(a, b)})e^x=${facE(a, a + b)}$`
       };
     },
     function quotient(r) {
@@ -200,7 +202,7 @@ CAPACITES.push(
       const k = r.choix([2, 3, -1, -2, 4, 5]), m = r.ent(-4, 4);
       return {
         enonce: T`Calcule la dérivée de $f(x)=e^{${affine(k, m)}}$.`,
-        attendu: FN(T`${coefT(k)}e^{${affine(k, m)}}`, [er(T`e^{${affine(k, m)}}`, T`$\big(e^{ax+b}\big)'=a\,e^{ax+b}$ : il manque le facteur $${k}$.`), er(T`(${affine(k, m)})e^{${affine(k - 1, m)}}`, "L'exponentielle n'est pas une puissance de x.")], { prefixe: "f'(x)=" }),
+        attendu: FN(T`${coefT(k)}e^{${affine(k, m)}}`, [er(T`e^{${affine(k, m)}}`, T`$\big(e^{ax+b}\big)'=a\,e^{ax+b}$ : il manque le facteur $${k}$.`), er(T`(${affine(k, m)})e^{${affine(k, m - 1)}}`, "L'exponentielle n'est pas une puissance de x.")], { prefixe: "f'(x)=" }),
         indices: [T`$\big(e^{ax+b}\big)'=a\,e^{ax+b}$`], correction: T`$f'(x)=${coefT(k)}e^{${affine(k, m)}}$`
       };
     }
@@ -274,10 +276,10 @@ CAPACITES.push(
       const k = r.ent(-3, 4), decr = r.oui();
       const V = decr ? I(-Infinity, k - 1, true, false) : I(k - 1, Infinity, false, true);
       return {
-        enonce: T`Sur quel intervalle $f(x)=(${affine(1, -k)})e^{x}$ est-elle ${decr ? "décroissante" : "croissante"} ?`,
-        attendu: INT(V, [{ valeur: decr ? I(-Infinity, k, true, false) : I(k, Infinity, false, true), msg: T`Dérive d'abord : $f'(x)=(${affine(1, 1 - k)})e^x$.` }]),
-        indices: [T`$f'(x)=e^x+(${affine(1, -k)})e^x=(${affine(1, 1 - k)})e^x$`, T`$e^x>0$ : $f'(x)$ a le signe de $${affine(1, 1 - k)}$.`],
-        correction: T`$f'(x)=(${affine(1, 1 - k)})e^x$ est du signe de $${affine(1, 1 - k)}$ : $f$ est ${decr ? "décroissante" : "croissante"} sur $${texIntervalle(V)}$.`
+        enonce: T`Sur quel intervalle $f(x)=${facE(1, -k)}$ est-elle ${decr ? "décroissante" : "croissante"} ?`,
+        attendu: INT(V, [{ valeur: decr ? I(-Infinity, k, true, false) : I(k, Infinity, false, true), msg: T`Dérive d'abord : $f'(x)=${facE(1, 1 - k)}$.` }]),
+        indices: [T`$f'(x)=e^x+${facE(1, -k)}=${facE(1, 1 - k)}$`, T`$e^x>0$ : $f'(x)$ a le signe de $${affine(1, 1 - k)}$.`],
+        correction: T`$f'(x)=${facE(1, 1 - k)}$ est du signe de $${affine(1, 1 - k)}$ : $f$ est ${decr ? "décroissante" : "croissante"} sur $${texIntervalle(V)}$.`
       };
     }
   ],
@@ -352,7 +354,7 @@ CAPACITES.push(
         enonce: T`Résous $e^{${affine(a, b)}}=e^{${affine(c, d)}}$.`,
         attendu: SOL(texQ(s), [er(texQ(Q(d + b, a - c)), "Vérifie le passage des constantes d'un membre à l'autre.")]),
         indices: [T`$e^A=e^B\iff A=B$`, T`$${affine(a, b)}=${affine(c, d)}$`],
-        correction: T`$${affine(a, b)}=${affine(c, d)}\iff ${affine(a - c, 0)}=${d - b}\iff x=${texQ(s)}$`
+        correction: T`$${affine(a, b)}=${affine(c, d)}\iff ${a - c === 1 ? "" : T`${affine(a - c, 0)}=${d - b}\iff `}x=${texQ(s)}$`
       };
     },
     function inequation(r) {
@@ -386,7 +388,7 @@ CAPACITES.push(
     essentiel: [
       T`$\pi$ radians $=180°$ : pour convertir des degrés en radians, on multiplie par $\frac{\pi}{180}$.`,
       T`Le point $M$ du cercle trigonométrique associé au réel $x$ a pour coordonnées $(\cos x\,;\sin x)$. Ainsi $\cos^2x+\sin^2x=1$.`,
-      T`Valeurs remarquables : $\cos\frac{\pi}{6}=\frac{\sqrt3}{2}$, $\cos\frac{\pi}{4}=\frac{\sqrt2}{2}$, $\cos\frac{\pi}{3}=\frac12$, et l'inverse pour les sinus.`,
+      T`Valeurs remarquables : $\cos\frac{\pi}{6}=\frac{\sqrt3}{2}$, $\cos\frac{\pi}{4}=\frac{\sqrt2}{2}$, $\cos\frac{\pi}{3}=\frac12$. Pour les sinus, les valeurs sont échangées : $\sin\frac{\pi}{6}=\frac12$, $\sin\frac{\pi}{4}=\frac{\sqrt2}{2}$, $\sin\frac{\pi}{3}=\frac{\sqrt3}{2}$.`,
       T`$\cos(-x)=\cos x$, $\sin(-x)=-\sin x$, $\cos(\pi-x)=-\cos x$, $\sin(\pi-x)=\sin x$ ; $x$ et $x+2k\pi$ ont le même point.`
     ],
     methode: [
@@ -435,11 +437,11 @@ CAPACITES.push(
       };
     },
     function principale(r) {
-      const d = r.choix([3, 4, 6, 2]), k0 = r.hors(-d + 1, d, [0]), t = r.choix([1, 2, -1, -2, 3]), k = k0 + 2 * d * t;
+      const d = r.choix([3, 4, 6, 2]), k0 = r.hors(-d + 1, d, [0]), t = r.choix([1, 2, -1, -2, 3]), k = k0 + 2 * d * t, dr = Q(k, d).d;
       return {
         enonce: T`Donne la mesure principale de $${angT(k, d)}$, c'est-à-dire la mesure qui est dans $]-\pi\,;\pi]$.`,
         attendu: RE(angT(k0, d), [er(angT(k0 + 2 * d * (t > 0 ? 1 : -1), d), "Il faut encore enlever (ou ajouter) un tour 2π."), er(angT(k - d * t, d), T`Un tour complet vaut $2\pi$, pas $\pi$.`)]),
-        indices: [T`$2\pi=\frac{${2 * d}\pi}{${d}}$ : enlève ou ajoute des tours.`],
+        indices: [dr === 1 ? T`Enlève ou ajoute des tours de $2\pi$.` : T`$2\pi=\frac{${2 * dr}\pi}{${dr}}$ : enlève ou ajoute des tours.`],
         correction: T`$${angT(k, d)}=${angT(k0, d)}${t > 0 ? "+" : "-"}${Math.abs(t) === 1 ? "" : Math.abs(t) + T`\times`}2\pi$ : la mesure principale est $${angT(k0, d)}$.`
       };
     },

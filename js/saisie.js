@@ -7,6 +7,7 @@ const ML = typeof MathLive !== "undefined" ? MathLive : null;
 
 /* ---------- Formules ---------- */
 function formule(latex) {
+  latex = latex.replace(/\\dots(?![a-zA-Z])/g, "\\ldots");     // MathLive ne connaît pas \dots
   if (!ML) return `<code>${esc(latex)}</code>`;
   try {
     let lu = ""; try { lu = ML.convertLatexToSpeakableText(latex); } catch (e) { /* lecture vocale indisponible */ }

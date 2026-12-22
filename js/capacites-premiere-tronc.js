@@ -194,7 +194,17 @@ CAPACITES.push(
     etapes: [T`$f'(x)=3x^2-12=3(x-2)(x+2)$.`, T`$f'$ est positive avant $-2$, négative entre $-2$ et $2$, positive après.`, T`Maximum local $f(-2)=16$, minimum local $f(2)=-16$.`]
   },
   guide(r) { return capParId("variations-derivee").guide(r); },
-  exos: [reprise("derivees", "polynome"), reprise("variations-derivee", "croissanceTrinome"), reprise("variations-derivee", "extremum"), reprise("variations-derivee", "annulation")],
+  exos: [reprise("derivees", "polynome"), reprise("variations-derivee", "croissanceTrinome"), reprise("variations-derivee", "extremum"),
+    /* Le discriminant n'est pas au programme ici : la forme factorisée de f' est donnée. */
+    function annulationFactorisee(r) {
+      const r1 = r.ent(-4, 2), r2 = r1 + 2 * r.ent(1, 3), s = r1 + r2, d = r.ent(-5, 5), fac = T`3${facX(r1)}${facX(r2)}`, dev = texPoly({ 2: 3, 1: -3 * s, 0: 3 * r1 * r2 });
+      return {
+        enonce: T`On donne $f(x)=${texPoly({ 3: 1, 2: -3 * s / 2, 1: 3 * r1 * r2, 0: d })}$. On admet que $f'(x)=${dev}=${fac}$. Pour quelles valeurs de $x$ a-t-on $f'(x)=0$ ?`,
+        attendu: SOL(`${r1};${r2}`, [er(`${-r1};${-r2}`, "Vérifie le signe des racines en les remplaçant dans f'(x).")]),
+        indices: ["Utilise la forme factorisée : un produit est nul si, et seulement si, l'un de ses facteurs est nul.", r1 === 0 || r2 === 0 ? T`$x=0$ ou $${affine(1, -(r1 || r2))}=0$` : T`$${affine(1, -r1)}=0$ ou $${affine(1, -r2)}=0$`],
+        correction: T`$f'(x)=${fac}$ : $f'$ s'annule en $${r1}$ et $${r2}$.`
+      };
+    }],
   flash(r) { return this.exos[r.ent(0, 3)](r); }
 },
 /* ===================================================================== 55. Tangente (maths spécifiques) */
@@ -259,7 +269,7 @@ CAPACITES.push(
     function modele(r) {
       const cas = r.ent(0, 2), u0 = r.ent(2, 9) * (cas === 1 ? 1 : 5);
       let t;
-      if (cas === 0) { const rr = r.nz(-6, 9); t = [0, 1, 2, 3, 4].map(k => u0 + k * rr); }
+      if (cas === 0) { const rr = r.ent(1, 9); t = [0, 1, 2, 3, 4].map(k => u0 + k * rr); }
       else if (cas === 1) { const q = r.choix([2, 3]); t = [0, 1, 2, 3, 4].map(k => u0 * q ** k); }
       else { t = [0, 1, 2, 3, 4].map(k => u0 + k * k + k); }
       const lib = ["Arithmétique : croissance linéaire", "Géométrique : croissance exponentielle", "Ni arithmétique ni géométrique"];
@@ -270,7 +280,17 @@ CAPACITES.push(
         correction: cas === 0 ? `Les différences valent toutes ${t[1] - t[0]} : suite arithmétique.` : cas === 1 ? `Les quotients valent tous ${t[1] / t[0]} : suite géométrique.` : `Différences : ${t.slice(1).map((v, i) => v - t[i]).join(" ; ")}, pas constantes ; quotients non constants non plus.`
       };
     },
-    reprise("suites-calcul", "recurrence"),
+    /* Au programme ici : seulement les suites arithmétiques, et géométriques à termes strictement positifs. */
+    function recurrenceModele(r) {
+      const geo = r.oui(), u0 = r.ent(1, 9), k = geo ? r.choix([2, 3]) : r.nz(-6, 9), t = [u0];
+      for (let i = 0; i < 3; i++) t.push(geo ? k * t[i] : t[i] + k);
+      return {
+        enonce: T`On donne $u_0=${u0}$ et, pour tout entier $n$, $u_{n+1}=${geo ? T`${k}\times u_n` : T`u_n${plusT(k)}`}$. Calcule $u_3$.`,
+        attendu: N(String(t[3]), "fini", [er(String(t[2]), T`Ça, c'est $u_2$ : compte bien les étapes depuis $u_0$.`), er(String(geo ? k * 3 : 3 + k), "La relation s'applique au terme précédent, pas au rang n.")]),
+        indices: [T`Calcule $u_1$, puis $u_2$, puis $u_3$, chacun à partir du précédent.`, T`$u_1=${t[1]}$ et $u_2=${t[2]}$.`],
+        correction: T`$u_1=${t[1]}$, $u_2=${t[2]}$, $u_3=${t[3]}$.`
+      };
+    },
     function raisonModele(r) {
       const geo = r.oui(), a = r.ent(2, 9) * 10;
       if (geo) {
@@ -297,7 +317,7 @@ CAPACITES.push(
         const termes = [Q(u0)]; while (qVal(termes[termes.length - 1]) <= S) termes.push(qMul(termes[termes.length - 1], q));
         return {
           enonce: T`Une quantité vaut $${u0}$ au départ et augmente de $${t}\,\%$ par an. Après combien d'années dépasse-t-elle $${S}$ ?`,
-          attendu: N(String(termes.length - 1), "fini", [er(String(termes.length - 2), `Après ${termes.length - 2} ans, elle vaut ${txtDec(termes[termes.length - 2])} : pas encore plus de ${S}.`)], { suffixe: T`\text{ ans}` }),
+          attendu: N(String(termes.length - 1), "fini", [er(String(termes.length - 2), `Après ${termes.length - 2} an${termes.length > 3 ? "s" : ""}, elle vaut ${txtDec(termes[termes.length - 2])} : pas encore plus de ${S}.`)], { suffixe: T`\text{ ans}` }),
           indices: [T`Chaque année on multiplie par $${texDec(q)}$.`, `Valeurs : ${termes.map(txtDec).join(" ; ")}`],
           correction: T`Valeurs successives : ${termes.map(v => `$${texDec(v)}$`).join(", ")}. Elle dépasse $${S}$ au bout de ${termes.length - 1} ans.`
         };
@@ -354,7 +374,7 @@ CAPACITES.push(
         enonce: quot ? T`Écris $\frac{${a}^{${affine(p, 0)}}}{${a}^{${affine(q, 0)}}}$ sous la forme d'une seule puissance de ${a}.` : T`Écris $${a}^{${affine(p, 0)}}\times${a}^{${affine(q, 0)}}$ sous la forme d'une seule puissance de ${a}.`,
         attendu: FN(T`${a}^{${affine(v, 0)}}`, [er(T`${a}^{${texPoly({ 2: p * q })}}`, quot ? "On soustrait les exposants." : "On additionne les exposants, on ne les multiplie pas."), er(T`${a}^{${affine(quot ? p + q : p - q, 0)}}`, quot ? "Pour un quotient, on soustrait les exposants." : "Pour un produit, on additionne les exposants.")], { forme: "une-puissance", base: a }),
         indices: [quot ? T`$\frac{a^x}{a^y}=a^{x-y}$` : T`$a^x\times a^y=a^{x+y}$`],
-        correction: T`$${a}^{${affine(v, 0)}}$`
+        correction: T`$${a}^{${affine(p, 0)}${quot ? "-" : "+"}${q < 0 ? "(" + affine(q, 0) + ")" : affine(q, 0)}}=${a}^{${affine(v, 0)}}$`
       };
     },
     function sens(r) {
@@ -381,7 +401,7 @@ CAPACITES.push(
       return {
         enonce: T`Calcule $f(${x})$ pour $f(x)=${a}^x$ (valeur exacte).`,
         attendu: N(texQ(v), "irreductible", [er(String(a * x), T`$${a}^{${x}}$ n'est pas $${a}\times${par(x)}$.`), ...(x < 0 ? [er(texQ(qNeg(qPow(Q(a), -x))), T`Un exposant négatif donne un inverse, pas un nombre négatif.`)] : [])]),
-        indices: [T`$a^0=1$ et $a^{-n}=\frac{1}{a^n}$.`],
+        indices: [x === 0 ? T`$a^0=1$` : x < 0 ? T`$a^{-n}=\frac{1}{a^n}$` : T`$${a}^{${x}}$ est le produit de ${x} facteur${x > 1 ? "s" : ""}${x > 1 ? " égaux" : " égal"} à $${a}$.`],
         correction: T`$${a}^{${x}}=${texQ(v)}$`
       };
     }

@@ -414,6 +414,7 @@ const FAMILLES = [
    volumes, diagrammes circulaires, courbes, comparaison de boîtes, probabilités. */
 /* QCM : la bonne réponse et les mauvaises, chacune avec son explication ; l'ordre des propositions est tiré au hasard. */
 function qcm(r, bonne, fausses) {
+  fausses = fausses.filter(([c], i) => c !== bonne && fausses.findIndex(f => f[0] === c) === i);     // jamais deux fois la même proposition
   const choix = r.melange([bonne, ...fausses.map(f => f[0])]);
   return { type: "qcm", choix, valeur: choix.indexOf(bonne), erreurs: fausses.map(([c, msg]) => ({ valeur: choix.indexOf(c), msg })) };
 }

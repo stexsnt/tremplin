@@ -63,6 +63,16 @@ function controle(item, ou, stats) {
   propre(item.enonce, ou + " énoncé"); propre(item.correction, ou + " correction"); propre(item.consigne, ou + " consigne");
   (item.indices || []).forEach((t, i) => propre(t, ou + " indice " + (i + 1))); propre(item.indice, ou + " indice");
   const bonne = att.type === "intervalle" ? { a: borne(att.valeur.a), b: borne(att.valeur.b), ao: att.valeur.ao, bo: att.valeur.bo } : att.valeur;
+  if (att.type === "qcm") {
+    if (new Set(att.choix).size < att.choix.length) echec(ou, "proposition de QCM en double :", att.choix.join(" | "));
+    // Deux vecteurs colinéaires parmi les propositions d'un vecteur normal : deux bonnes réponses.
+    if (/Quel vecteur est normal/.test(item.enonce || "")) {
+      const v = att.choix.map(c => (c.match(/-?\d+/g) || []).map(Number)), b = v[att.valeur];
+      if (v.some((w, i) => i !== att.valeur && w[0] * b[1] === w[1] * b[0])) echec(ou, "autre vecteur normal parmi les propositions");
+    }
+    // Union d'intervalles : crochets ouverts en -infini..a et b..+infini si et seulement si l'inégalité est stricte.
+    if (/\\cup/.test(att.choix[att.valeur]) && /ensemble des solutions/.test(item.enonce || "") && /[<>]0\$/.test(item.enonce) !== /\[\\cup\]/.test(att.choix[att.valeur])) echec(ou, "crochets :", item.enonce, att.choix[att.valeur]);
+  }
   const r = verifier(att, bonne);
   if (r.etat !== "juste") echec(ou, "la bonne réponse n'est pas acceptée :", JSON.stringify(bonne), r.etat, r.msg, "|", item.enonce || item.consigne);
   for (const e of att.erreurs || []) {

@@ -177,7 +177,7 @@ CAPACITES.push(
       const u0 = r.ent(1, 12), rr = r.ent(2, 6), n = r.ent(9, 20), un = u0 + n * rr, s = (n + 1) * (u0 + un) / 2;
       return {
         enonce: T`$(u_n)$ est arithmétique, $u_0=${u0}$ et de raison $${rr}$. Calcule $S=u_0+u_1+\dots+u_{${n}}$.`,
-        attendu: N(String(s), "fini", [er(String(n * (u0 + un) / 2), `De u₀ à u${n} il y a ${n + 1} termes, pas ${n}.`)]),
+        attendu: N(String(s), "fini", [er(String(n * (u0 + un) / 2), T`De $u_0$ à $u_{${n}}$ il y a ${n + 1} termes, pas ${n}.`)]),
         indices: [T`$u_{${n}}=${un}$.`, T`$S=(\text{nombre de termes})\times\frac{u_0+u_{${n}}}{2}$, avec ${n + 1} termes.`],
         correction: T`$u_{${n}}=${u0}+${n}\times${rr}=${un}$ et $S=${n + 1}\times\frac{${u0}+${un}}{2}=${s}$.`
       };
@@ -241,21 +241,21 @@ CAPACITES.push(
       };
     },
     function evolution(r) {
-      const hausse = r.oui(), t = r.choix([2, 3, 4, 5, 8, 10, 12, 15, 20, 25]), q = Q(100 + (hausse ? t : -t), 100);
-      const [quoi, ok] = r.choix([["Une population", "augmente"], ["Le prix d'un abonnement", "augmente"], ["La valeur d'une voiture", "baisse"], ["Le nombre d'abonnés d'un journal", "baisse"]]);
-      const verbe = hausse ? "augmente" : "baisse";
+      const t = r.choix([2, 3, 4, 5, 8, 10, 12, 15, 20, 25]);
+      const [quoi, verbe] = r.choix([["Une population", "augmente"], ["Le prix d'un abonnement", "augmente"], ["La valeur d'une voiture", "baisse"], ["Le nombre d'abonnés d'un journal", "baisse"]]);
+      const hausse = verbe === "augmente", q = Q(100 + (hausse ? t : -t), 100);
       return {
         enonce: `${quoi} ${verbe} de ${t} % chaque année. On note u<sub>n</sub> la valeur après n années : (u<sub>n</sub>) est géométrique. Quelle est sa raison ?`,
-        attendu: N(texDec(q), "fini", [er(texDec(Q(t, 100)), `Ajouter ${t} %, c'est multiplier par 1 + ${t}/100 : la raison est proche de 1.`), er(texDec(Q(100 + (hausse ? -t : t), 100)), hausse ? "Une hausse multiplie par un nombre plus grand que 1." : "Une baisse multiplie par un nombre plus petit que 1.")], { prefixe: "q=" }),
+        attendu: N(texDec(q), "fini", [er(texDec(Q(t, 100)), `${hausse ? "Ajouter" : "Retirer"} ${t} %, c'est multiplier par 1 ${hausse ? "+" : "−"} ${t}/100 : la raison est proche de 1.`), er(texDec(Q(100 + (hausse ? -t : t), 100)), hausse ? "Une hausse multiplie par un nombre plus grand que 1." : "Une baisse multiplie par un nombre plus petit que 1.")], { prefixe: "q=" }),
         indices: [hausse ? T`Une hausse de $t\,\%$ multiplie par $1+\frac{t}{100}$.` : T`Une baisse de $t\,\%$ multiplie par $1-\frac{t}{100}$.`],
-        correction: T`$q=1${hausse ? "+" : "-"}\frac{${t}}{100}=${texDec(q)}$` + (ok ? "" : "")
+        correction: T`$q=1${hausse ? "+" : "-"}\frac{${t}}{100}=${texDec(q)}$`
       };
     },
     function somme(r) {
       const q = r.choix([2, 3, 2]), n = q === 2 ? r.ent(5, 10) : r.ent(4, 6), s = (q ** (n + 1) - 1) / (q - 1);
       return {
         enonce: T`Calcule $S=1+${q}+${q}^2+\dots+${q}^{${n}}$.`,
-        attendu: N(String(s), "fini", [er(String((q ** n - 1) / (q - 1)), `De q⁰ à q${n} il y a ${n + 1} termes : l'exposant en haut est ${n + 1}.`)]),
+        attendu: N(String(s), "fini", [er(String((q ** n - 1) / (q - 1)), T`De $${q}^0$ à $${q}^{${n}}$ il y a ${n + 1} termes : l'exposant en haut est ${n + 1}.`)]),
         indices: [T`$1+q+\dots+q^n=\frac{1-q^{n+1}}{1-q}$`, T`$S=\frac{1-${q}^{${n + 1}}}{1-${q}}$`],
         correction: T`$S=\frac{1-${q}^{${n + 1}}}{1-${q}}=\frac{${1 - q ** (n + 1)}}{${1 - q}}=${s}$`
       };
@@ -332,12 +332,12 @@ CAPACITES.push(
     function recurrenceSigne(r) {
       const plus = r.oui(), k = r.ent(1, 9);
       const terme = plus ? r.choix([T`n^2+${k}`, T`${k}`, T`\frac{${k}}{n+1}`]) : r.choix([T`n^2+${k}`, T`${k}`, T`\frac{${k}}{n+1}`]);
-      const bonne = plus ? "Croissante" : "Décroissante";
+      const bonne = plus ? "Croissante" : "Décroissante", tp = terme.startsWith("n^2") ? T`\left(${terme}\right)` : terme;
       return {
-        enonce: T`On donne $u_0=${r.ent(-5, 5)}$ et $u_{n+1}=u_n${plus ? "+" : "-"}\left(${terme}\right)$. Quel est le sens de variation de $(u_n)$ ?`,
-        attendu: qcm(r, bonne, [[plus ? "Décroissante" : "Croissante", T`$u_{n+1}-u_n=${plus ? "" : "-"}\left(${terme}\right)$ : quel est son signe ?`], ["On ne peut pas savoir sans u₁, u₂, u₃", "Le signe de u(n+1) − u(n) suffit, sans calculer de terme."]]),
+        enonce: T`On donne $u_0=${r.ent(-5, 5)}$ et $u_{n+1}=u_n${plus ? "+" : "-"}${tp}$. Quel est le sens de variation de $(u_n)$ ?`,
+        attendu: qcm(r, bonne, [[plus ? "Décroissante" : "Croissante", T`$u_{n+1}-u_n=${plus ? terme : "-" + tp}$ : quel est son signe ?`], ["On ne peut pas savoir sans u₁, u₂, u₃", "Le signe de u(n+1) − u(n) suffit, sans calculer de terme."]]),
         indices: [T`Calcule $u_{n+1}-u_n$.`],
-        correction: T`$u_{n+1}-u_n=${plus ? "" : "-"}\left(${terme}\right)$, qui est ${plus ? "positif" : "négatif"} pour tout $n$ : la suite est ${bonne.toLowerCase()}.`
+        correction: T`$u_{n+1}-u_n=${plus ? terme : "-" + tp}$, qui est strictement ${plus ? "positif" : "négatif"} pour tout $n$ : la suite est ${bonne.toLowerCase()}.`
       };
     }
   ],
@@ -488,6 +488,7 @@ CAPACITES.push(
     },
     function extremum(r) {
       const a = r.choix([2, 3, -1, -2, 1, -3, 5]), al = r.nz(-6, 6), be = r.nz(-9, 9);
+      if (al === be) return extremum(r);                    // α et β échangés donneraient deux fois la bonne réponse
       const f = T`${coefT(a)}${facX(al)}^2${be < 0 ? "-" : "+"}${Math.abs(be)}`, nat = a > 0 ? "minimum" : "maximum", aut = a > 0 ? "maximum" : "minimum";
       return {
         enonce: T`On donne $f(x)=${f}$. Que peut-on dire de $f$ ?`,
@@ -617,9 +618,10 @@ CAPACITES.push(
     },
     function exterieur(r) {
       const a = r.choix([1, 2, -1, -3]), x1 = r.ent(-7, 4), x2 = r.ent(x1 + 1, 7), b = -a * (x1 + x2), c = a * x1 * x2, op = a > 0 ? r.choix([">", ">="]) : r.choix(["<", "<="]);
-      const o = op.length === 1, g = o ? "[" : "]", d = o ? "]" : "[";
+      // Inégalité stricte : les racines sont exclues, crochets tournés vers l'extérieur.
+      const o = op.length === 1, g = o ? "]" : "[", d = o ? "[" : "]";
       const ext = T`$]-\infty\,;${x1}${d}\cup${g}${x2}\,;+\infty[$`, int = T`$${o ? "]" : "["}${x1}\,;${x2}${o ? "[" : "]"}$`;
-      const ext2 = T`$]-\infty\,;${x1}${o ? "[" : "]"}\cup${o ? "]" : "["}${x2}\,;+\infty[$`;
+      const ext2 = T`$]-\infty\,;${x1}${g}\cup${d}${x2}\,;+\infty[$`;
       return {
         enonce: T`Quel est l'ensemble des solutions de $${trinome(a, b, c)}${opTex[op]}0$ ?`,
         attendu: qcm(r, ext, [[int, T`$a=${a}$ : entre les racines, le trinôme est du signe ${a > 0 ? "négatif" : "positif"}.`], [ext2, o ? "Avec une inégalité stricte, les racines ne sont pas solutions : crochets ouverts." : "Avec une inégalité large, les racines sont solutions : crochets fermés."], [T`$\varnothing$`, "Le trinôme a deux racines : il change de signe."]]),
