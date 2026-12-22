@@ -407,7 +407,7 @@ CAPACITES.push(
       if (Math.abs(a) === Math.abs(b)) return vecteurDirecteur(r);
       const eq = T`${affine(a, 0)}${b > 0 ? "+" : ""}${texPoly({ 1: Q(b) }, "y")}${c ? (c > 0 ? "+" : "") + c : ""}=0`;
       const v = (x, y) => T`$(${x}\,;${y})$`, bon = v(-b * k, a * k);
-      const pieges = [[a, b, "C'est un vecteur normal (perpendiculaire à la droite). Un vecteur directeur est (−b ; a)."], [b, a, "Attention au signe : c'est (−b ; a)."], [-a, b, "Le vecteur directeur est (−b ; a) : on échange les coefficients et on change le signe du premier."], [a, -b, "Le vecteur directeur est (−b ; a)."]]
+      const pieges = [[a, b, "On ne lit pas directement (a ; b) dans l'équation : un vecteur directeur est (−b ; a)."], [b, a, "Attention au signe : c'est (−b ; a)."], [-a, b, "Le vecteur directeur est (−b ; a) : on échange les coefficients et on change le signe du premier."], [a, -b, "Le vecteur directeur est (−b ; a)."]]
         .filter(([x, y]) => x * a + y * b !== 0);       // on écarte les vecteurs colinéaires au bon
       const vus = new Set([bon]), faux = [];
       for (const [x, y, m] of pieges) { const t = v(x, y); if (!vus.has(t)) { vus.add(t); faux.push([t, m]); } }

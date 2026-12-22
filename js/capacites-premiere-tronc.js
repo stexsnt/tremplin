@@ -80,7 +80,7 @@ CAPACITES.push(
       return {
         enonce: T`Résous l'inéquation $${facteurs(a, [x1, x2])}${opTex[op]}0$.`,
         attendu: INT(V, [{ valeur: I(-x2, -x1, !ferme, !ferme), msg: "Vérifie les racines : chaque facteur s'annule pour la valeur de signe contraire." }]),
-        indices: [T`Les racines sont $${x1}$ et $${x2}$.`, T`$a=${a}$ : entre les racines, $f(x)$ est du signe ${a > 0 ? "négatif" : "positif"}.`],
+        indices: [T`Les racines sont $${x1}$ et $${x2}$.`, T`$a=${a}$ : entre les racines, $f(x)$ est ${a > 0 ? "négatif" : "positif"}.`],
         correction: T`$a${a > 0 ? ">" : "<"}0$ : l'expression est ${a > 0 ? "négative" : "positive"} entre les racines, $S=${texIntervalle(V)}$.`
       };
     },
@@ -124,7 +124,7 @@ CAPACITES.push(
     return {
       enonce: T`On résout $${texPoly({ 3: a, 0: b })}=0$.`,
       etapes: [
-        { consigne: T`Isole $x^3$ : que vaut $x^3$ ?`, attendu: N(String(k ** 3), "fini", [er(String(-(k ** 3)), "Fais passer la constante de l'autre côté : elle change de signe.")], { prefixe: "x^3=" }), indice: T`$${texPoly({ 3: a })}=${-b}$, puis divise par $${a}$.` },
+        { consigne: T`Isole $x^3$ : que vaut $x^3$ ?`, attendu: N(String(k ** 3), "fini", [er(String(-(k ** 3)), "Fais passer la constante de l'autre côté : elle change de signe.")], { prefixe: "x^3=" }), indice: T`$${texPoly({ 3: a })}=${-b}$${a === 1 ? "" : T`, puis divise par $${a}$`}.` },
         { consigne: "Donne la ou les solutions.", attendu: SOL(String(k), [er(`${k};${-k}`, T`$x^3=c$ n'a qu'une solution : le cube d'un nombre négatif est négatif.`)]), indice: `Quel nombre au cube donne ${k ** 3} ?` }
       ]
     };
@@ -431,7 +431,7 @@ CAPACITES.push(
     etapes: [T`$y=2{,}5\times12+40$.`, T`$y=70$.`, "Si les données vont de x = 1 à x = 8, c'est une extrapolation : à prendre avec prudence."]
   },
   guide(r) {
-    const xs = [1, 2, 3, 4], ys = xs.map(() => r.ent(10, 40)), mx = Q(10, 4), my = Q(ys.reduce((s, y) => s + y, 0), 4);
+    const xs = [1, 2, 3, 4], p = r.ent(3, 6), ys = xs.map(x => 10 + p * x + r.ent(-2, 2)), mx = Q(10, 4), my = Q(ys.reduce((s, y) => s + y, 0), 4);
     return {
       enonce: "On cherche le point moyen du nuage." + tab2("$x_i$", xs, "$y_i$", ys),
       etapes: [
@@ -443,7 +443,7 @@ CAPACITES.push(
   },
   exos: [
     function pointMoyen(r) {
-      const n = r.choix([4, 5]), x0 = r.ent(0, 3), pas = r.choix([1, 2]), xs = Array.from({ length: n }, (_, i) => x0 + i * pas), ys = xs.map(() => r.ent(5, 60));
+      const n = r.choix([4, 5]), x0 = r.ent(0, 3), pas = r.choix([1, 2]), xs = Array.from({ length: n }, (_, i) => x0 + i * pas), p = r.ent(2, 6), ys = xs.map(x => 12 + p * x + r.ent(-2, 2));
       const mx = Q(xs.reduce((s, v) => s + v, 0), n), my = Q(ys.reduce((s, v) => s + v, 0), n);
       if (!qEstDecimal(mx) || !qEstDecimal(my)) return pointMoyen(r);
       return {
@@ -522,7 +522,7 @@ CAPACITES.push(
       const p = Q(r.ent(1, 9), 10), n = r.ent(2, 4), aucun = r.oui(), base = aucun ? qSub(Q(1), p) : p, v = qPow(base, n);
       return {
         enonce: T`On répète ${n} fois, de façon indépendante, une épreuve dont la probabilité de succès est $${texDec(p)}$. Quelle est la probabilité ${aucun ? "de n'avoir aucun succès" : "d'avoir uniquement des succès"} ?`,
-        attendu: N(texDec(v), "fini", [er(texDec(qMul(base, Q(n))), `On multiplie ${n} fois la probabilité, on ne la multiplie pas par ${n}.`), ...(aucun ? [er(texDec(qPow(p, n)), "Aucun succès, c'est un échec à chaque fois : probabilité 1 − p.")] : [])]),
+        attendu: N(texDec(v), "fini", [er(texDec(qMul(base, Q(n))), T`On calcule $${texDec(base)}^{${n}}$ (un produit de ${n} facteurs égaux), pas $${n}\times${texDec(base)}$.`), ...(aucun ? [er(texDec(qPow(p, n)), "Aucun succès, c'est un échec à chaque fois : probabilité 1 − p.")] : [])]),
         indices: [aucun ? T`Un échec a pour probabilité $${texDec(base)}$.` : "Un seul chemin : succès à chaque épreuve.", T`$${texDec(base)}^{${n}}$`],
         correction: T`$${texDec(base)}^{${n}}=${texDec(v)}$`
       };

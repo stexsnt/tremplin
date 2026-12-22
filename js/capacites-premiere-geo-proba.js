@@ -394,7 +394,7 @@ CAPACITES.push(
       return {
         enonce: "Calcule l'espérance de la variable aléatoire X dont voici la loi." + loiT(xs, ps),
         attendu: N(texDec(e), "fini", [er(texDec(Q(xs[0] + xs[1] + xs[2], 3)), "Ça, c'est la moyenne des valeurs sans tenir compte des probabilités.")], { prefixe: "E(X)=" }),
-        indices: [T`$E(X)=\sum p_i\,x_i$`],
+        indices: [T`$E(X)=p_1\times x_1+p_2\times x_2+\dots$ : multiplie chaque valeur par sa probabilité, puis additionne.`],
         correction: T`$E(X)=${ps.map((p, i) => T`${texDec(p)}\times${par(xs[i])}`).join("+")}=${texDec(e)}$`
       };
     },
