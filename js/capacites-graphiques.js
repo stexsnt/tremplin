@@ -84,7 +84,7 @@ capParId("affines").exos.push(function representer(r) {
   return {
     enonce: T`Trace la représentation graphique de la fonction affine $f$ définie par $f(x)=${texDroite(m, p).slice(2)}$.`,
     attendu: DR(pts.flat().join(";"), erreursDroite(m, p), { noms: ["P", "Q"] }),
-    indices: [T`$f(0)=${p}$ : la droite passe par $(0\,;${p})$.`, T`Calcule une autre image, par exemple $f(${pts[1][0]})$.`],
+    indices: [T`$f(0)=${p}$ : la droite passe par $(0\,;${p})$.`, T`Calcule une autre image, par exemple $f(${pts[1][0] || pts[0][0]})$.`],
     correction: T`$f(${pts[0][0]})=${pts[0][1]}$ et $f(${pts[1][0]})=${pts[1][1]}$ : la droite passe par $(${pts[0][0]}\,;${pts[0][1]})$ et $(${pts[1][0]}\,;${pts[1][1]})$.`
   };
 });

@@ -174,6 +174,7 @@ CAPACITES.push(
     function parallelogramme(r) {
       const A = [r.ent(-5, 2), r.ent(-5, 2)], B = [A[0] + r.ent(2, 5), A[1] + r.ent(-2, 3)], Cc = [B[0] + r.ent(-2, 2), B[1] + r.ent(2, 5)];
       const D = [A[0] + Cc[0] - B[0], A[1] + Cc[1] - B[1]];
+      if ((B[0] - A[0]) * (Cc[1] - A[1]) === (B[1] - A[1]) * (Cc[0] - A[0])) return parallelogramme(r);     // points alignés
       return {
         enonce: T`On donne $${ptT("A", ...A)}$, $${ptT("B", ...B)}$ et $${ptT("C", ...Cc)}$. Calcule les coordonnées du point $D$ tel que $ABCD$ soit un parallélogramme.`,
         attendu: C(cpl(...D), [er(cpl(B[0] + Cc[0] - A[0], B[1] + Cc[1] - A[1]), "Avec ce point, c'est ABDC qui est un parallélogramme : l'ordre des sommets compte (AB = DC)."), er(cpl(A[0] + B[0] - Cc[0], A[1] + B[1] - Cc[1]), "Avec ce point, c'est ADBC : écris plutôt AB = DC.")], { prefixe: "D" }),
@@ -186,7 +187,7 @@ CAPACITES.push(
       if (xa === xi && ya === yi) return symetrique(r);
       return {
         enonce: T`Calcule les coordonnées du point $A'$, symétrique de $${ptT("A", xa, ya)}$ par rapport à $${ptT("I", xi, yi)}$.`,
-        attendu: C(cpl(2 * xi - xa, 2 * yi - ya), [er(cpl(Q(xa + xi, 2), Q(ya + yi, 2)), "Ça, c'est le milieu de [AI]. Ici, I est le milieu de [AA'] : x_I = (x_A + x_A')/2."), er(cpl(xi - xa, yi - ya), T`C'est $\overrightarrow{AI}$ : il faut l'ajouter à $I$.`)], { prefixe: "A'" }),
+        attendu: C(cpl(2 * xi - xa, 2 * yi - ya), [er(cpl(Q(xa + xi, 2), Q(ya + yi, 2)), T`Ça, c'est le milieu de $[AI]$. Ici, $I$ est le milieu de $[AA']$ : $x_I=\frac{x_A+x_{A'}}{2}$.`), er(cpl(xi - xa, yi - ya), T`C'est $\overrightarrow{AI}$ : il faut l'ajouter à $I$.`)], { prefixe: "A'" }),
         indices: [T`$I$ est le milieu de $[AA']$ : $\frac{${xa}+x_{A'}}{2}=${xi}$.`, T`Ou : $\overrightarrow{IA'}=\overrightarrow{AI}$.`],
         correction: T`$x_{A'}=2x_I-x_A=${2 * xi - xa}$ et $y_{A'}=2y_I-y_A=${2 * yi - ya}$ : $A'${coupleT(2 * xi - xa, 2 * yi - ya)}$.`
       };
@@ -292,7 +293,7 @@ CAPACITES.push(
       T`Une droite non parallèle à l'axe des ordonnées a une équation réduite $y=mx+p$ : $m$ est la <strong>pente</strong> (coefficient directeur), $p$ l'ordonnée à l'origine.`,
       T`Par deux points : $m=\frac{y_B-y_A}{x_B-x_A}$, puis $p=y_A-m\,x_A$.`,
       T`Une droite parallèle à l'axe des ordonnées a une équation $x=c$.`,
-      "Deux droites sont parallèles si et seulement si elles ont la même pente."
+      "Deux droites non parallèles à l'axe des ordonnées sont parallèles si et seulement si elles ont la même pente."
     ],
     methode: [
       "Calcule la pente avec les deux points (même ordre en haut et en bas).",
@@ -355,7 +356,7 @@ CAPACITES.push(
       if (p === p0) return parallele(r);
       return {
         enonce: T`Détermine l'équation réduite de la droite parallèle à $d : y=${affine(m, p0)}$ passant par $${ptT("A", xa, ya)}$.`,
-        attendu: E(affine(m, p), "developpee", [er(affine(m, p0), "C'est la droite d elle-même : elle ne passe pas par A."), er(texPoly({ 1: Q(-1, m), 0: qAdd(Q(ya), Q(xa, m)) }), "Des droites parallèles ont la même pente (pas des pentes « inverses »).")], { prefixe: "y=" }),
+        attendu: E(affine(m, p), "developpee", [er(affine(m, p0), T`C'est la droite $d$ elle-même : elle ne passe pas par $A$.`), er(texPoly({ 1: Q(-1, m), 0: qAdd(Q(ya), Q(xa, m)) }), "Des droites parallèles ont la même pente (pas des pentes « inverses »).")], { prefixe: "y=" }),
         indices: [T`Même pente que $d$ : $m=${m}$.`, T`$p=y_A-m\,x_A$.`],
         correction: T`Pente $${m}$, et $p=${ya}-${par(m)}\times${par(xa)}=${p}$ : $y=${affine(m, p)}$.`
       };
@@ -396,7 +397,7 @@ CAPACITES.push(
       enonce: T`On cherche une équation de la droite passant par $${ptT("A", xa, ya)}$ et de vecteur directeur $\vec u(${-b}\,;${a})$, sous la forme $${affine(a, 0)}${b > 0 ? "+" : ""}${texPoly({ 1: Q(b) }, "y")}+c=0$.`,
       etapes: [
         { consigne: T`On remplace $x$ et $y$ par les coordonnées de $A$. Que vaut $${a}\times${par(xa)}+${par(b)}\times${par(ya)}$ ?`, attendu: N(String(a * xa + b * ya)), indice: "Calcule chaque produit, puis additionne." },
-        { consigne: "Déduis-en c.", attendu: N(String(c), "fini", c !== 0 ? [er(String(-c), "On veut que le total fasse 0 : c est l'opposé du nombre trouvé.")] : [], { prefixe: "c=" }), indice: "Le total doit faire 0." }
+        { consigne: "Déduis-en c.", attendu: N(String(c), "fini", c !== 0 ? [er(String(-c), T`On veut que le total fasse 0 : $c$ est l'opposé du nombre trouvé.`)] : [], { prefixe: "c=" }), indice: "Le total doit faire 0." }
       ]
     };
   },
@@ -424,8 +425,8 @@ CAPACITES.push(
       return {
         enonce: T`Écris l'équation réduite de la droite d'équation cartésienne $${eq}$.`,
         attendu: E(V, "developpee", [er(texPoly({ 1: Q(a, b), 0: Q(c, b) }), "En isolant y, les autres termes changent de signe."), er(texPoly({ 1: Q(-a), 0: Q(-c) }), T`Il faut encore diviser par $${b}$.`)], { prefixe: "y=" }),
-        indices: [T`Isole $${texPoly({ 1: Q(b) }, "y")}$ : $${texPoly({ 1: Q(b) }, "y")}=${texPoly({ 1: Q(-a), 0: Q(-c) })}$.`, T`Divise par $${b}$.`],
-        correction: T`$${texPoly({ 1: Q(b) }, "y")}=${texPoly({ 1: Q(-a), 0: Q(-c) })}$, donc $y=${V}$.`
+        indices: [T`Isole $${texPoly({ 1: Q(b) }, "y")}$ : $${texPoly({ 1: Q(b) }, "y")}=${texPoly({ 1: Q(-a), 0: Q(-c) })}$.`, ...(b === 1 ? [] : [T`Divise par $${b}$.`])],
+        correction: T`$${texPoly({ 1: Q(b) }, "y")}=${texPoly({ 1: Q(-a), 0: Q(-c) })}$${b === 1 ? "" : T`, donc $y=${V}$`}.`
       };
     },
     function appartient(r) {
@@ -442,7 +443,7 @@ CAPACITES.push(
       const a = r.nz(-5, 5), b = r.nz(-5, 5), xa = r.ent(-5, 5), ya = r.ent(-5, 5), c = -(a * xa + b * ya);
       return {
         enonce: T`La droite d'équation $${affine(a, 0)}${b > 0 ? "+" : ""}${texPoly({ 1: Q(b) }, "y")}+c=0$ passe par $${ptT("A", xa, ya)}$. Calcule $c$.`,
-        attendu: N(String(c), "fini", c !== 0 ? [er(String(-c), "Le total doit faire 0 : c est l'opposé de ax_A + by_A.")] : [], { prefixe: "c=" }),
+        attendu: N(String(c), "fini", c !== 0 ? [er(String(-c), T`Le total doit faire 0 : $c$ est l'opposé de $ax_A+by_A$.`)] : [], { prefixe: "c=" }),
         indices: [T`$${a}\times${par(xa)}+${par(b)}\times${par(ya)}+c=0$.`],
         correction: T`$${a * xa}+${par(b * ya)}+c=0$, donc $c=${c}$.`
       };
@@ -517,7 +518,7 @@ CAPACITES.push(
         enonce: T`Résous le système $\begin{cases}${l(a, b, a * x + b * y)}\\ ${l(c, d, c * x + d * y)}\end{cases}$`,
         attendu: C(cpl(x, y), [er(cpl(y, x), "Le couple s'écrit (x ; y) : x d'abord.")], { prefixe: T`(x\,;y)=` }),
         indices: ["Par combinaison : multiplie une équation pour faire disparaître x ou y.", "Vérifie ton couple dans les deux équations."],
-        correction: T`La solution est $${coupleT(x, y)}$ : $${a}\times${par(x)}+${par(b)}\times${par(y)}=${a * x + b * y}$ et $${c}\times${par(x)}+${par(d)}\times${par(y)}=${c * x + d * y}$.`
+        correction: T`On élimine $y$ : $${d}$ fois la première équation, moins $${b}$ fois la seconde. On obtient ${a * d - b * c === 1 ? "" : T`$${affine(a * d - b * c, 0)}=${(a * d - b * c) * x}$, donc `}$x=${x}$, et la première équation donne $y=${y}$. La solution est $${coupleT(x, y)}$ : $${a}\times${par(x)}+${par(b)}\times${par(y)}=${a * x + b * y}$ et $${c}\times${par(x)}+${par(d)}\times${par(y)}=${c * x + d * y}$.`
       };
     },
     function probleme(r) {
@@ -529,7 +530,7 @@ CAPACITES.push(
         enonce: `${nb(a, s1, p1n)} et ${nb(b, s2, p2n)} coûtent ${f(a * p1 + b * p2)} € ; ${nb(c, s1, p1n)} et ${nb(d, s2, p2n)} coûtent ${f(c * p1 + d * p2)} €. Donne le prix ${d1} (x) et celui ${d2} (y), en euros.`,
         attendu: C(`${fm(p1)};${fm(p2)}`, [er(`${fm(p2)};${fm(p1)}`, `Dans l'ordre : d'abord le prix ${d1}, puis celui ${d2}.`)], { prefixe: T`(x\,;y)=` }),
         indices: [T`$${texPoly({ 1: Q(a) })}+${texPoly({ 1: Q(b) }, "y")}=${fm(a * p1 + b * p2)}$.`, "Écris la seconde équation, puis résous le système."],
-        correction: T`$\begin{cases}${texPoly({ 1: Q(a) })}+${texPoly({ 1: Q(b) }, "y")}=${fm(a * p1 + b * p2)}\\ ${texPoly({ 1: Q(c) })}+${texPoly({ 1: Q(d) }, "y")}=${fm(c * p1 + d * p2)}\end{cases}$ a pour solution $x=${fm(p1)}$ et $y=${fm(p2)}$.`
+        correction: T`$\begin{cases}${texPoly({ 1: Q(a) })}+${texPoly({ 1: Q(b) }, "y")}=${fm(a * p1 + b * p2)}\\ ${texPoly({ 1: Q(c) })}+${texPoly({ 1: Q(d) }, "y")}=${fm(c * p1 + d * p2)}\end{cases}$ On élimine $y$ : ${d} fois la première équation, moins ${b} fois la seconde. On obtient ${a * d - b * c === 1 ? "" : T`$${affine(a * d - b * c, 0)}=${fm((a * d - b * c) * p1)}$, donc `}$x=${fm(p1)}$, et la première équation donne $y=${fm(p2)}$.`
       };
     }
   ],

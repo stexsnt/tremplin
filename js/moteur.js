@@ -626,7 +626,7 @@ function verifier(att, saisie) {
       if ((I.a === -Infinity && !I.ao) || (I.b === Infinity && !I.bo)) return { etat: "faux", msg: "Du côté de l'infini, le crochet est toujours ouvert." };
       const memes = (X, Y) => egalB(X.a, Y.a) && egalB(X.b, Y.b);
       if (memes(I, J) && I.ao === J.ao && I.bo === J.bo) return { etat: "juste" };
-      for (const e of att.erreurs || []) if (memes(I, e.valeur) && I.ao === e.valeur.ao && I.bo === e.valeur.bo) return { etat: "faux", msg: e.msg };
+      for (const e of att.erreurs || []) if (memes(I, e.valeur) && I.ao === e.valeur.ao && I.bo === e.valeur.bo) return e.etat === "juste" ? { etat: "juste" } : { etat: e.etat || "faux", msg: e.msg };
       if (memes(I, J)) return { etat: "faux", msg: "Les bornes sont justes, mais regarde les crochets : avec < ou >, la borne n'est pas comprise (crochet ouvert) ; avec ≤ ou ≥, elle l'est (crochet fermé)." };
       return { etat: "faux", msg: "Ce n'est pas le bon intervalle." };
     }

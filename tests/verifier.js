@@ -49,7 +49,7 @@ for (const c of CAPACITES) {
 }
 for (const d of DOMAINES) for (const id of d.capacites) if (!CAPACITES.some(c => c.id === id)) echec("domaine", d.id, "capacité inconnue", id);
 
-const MAUVAIS = [[/\+\s*-/, "+-"], [/-\s*-(?!\\infty)/, "--"], [/(^|[^0-9}.,])1x/, "1x"], [/(^|[^0-9.,])0x/, "0x"], [/x\^\{?1\}?(?![0-9])/, "x^1"], [/undefined|NaN|\[object|Infinity/, "valeur manquante"], [/\+\s*\$?$/, "+ final"], [/\(\+/, "(+"], [/=\s*\+/, "=+"], [/\\frac\{[^}]*\}\{1\}/, "/1"], [/\\frac\{0\}/, "0/…"], [/\{-?0\}x/, "0x"], [/\$\{/, "${ non évalué"]];
+const MAUVAIS = [[/[\t\f\v\x08]/, "commande LaTeX abîmée (\\t, \\f…)"], [/\+\s*-/, "+-"], [/-\s*-(?!\\infty)/, "--"], [/(^|[^0-9}.,])1x/, "1x"], [/(^|[^0-9.,])0x/, "0x"], [/x\^\{?1\}?(?![0-9])/, "x^1"], [/undefined|NaN|\[object|Infinity/, "valeur manquante"], [/\+\s*\$?$/, "+ final"], [/\(\+/, "(+"], [/=\s*\+/, "=+"], [/\\frac\{[^}]*\}\{1\}/, "/1"], [/\\frac\{0\}/, "0/…"], [/\{-?0\}x/, "0x"], [/\$\{/, "${ non évalué"]];
 function propre(txt, ou) {
   if (typeof txt !== "string") return;
   for (const [re, nom] of MAUVAIS) if (re.test(txt)) { echec(ou, `écriture « ${nom} » :`, txt.slice(0, 160)); return; }
@@ -76,6 +76,7 @@ function controle(item, ou, stats) {
   const r = verifier(att, bonne);
   if (r.etat !== "juste") echec(ou, "la bonne réponse n'est pas acceptée :", JSON.stringify(bonne), r.etat, r.msg, "|", item.enonce || item.consigne);
   for (const e of att.erreurs || []) {
+    if (e.etat === "juste") { const v = att.type === "intervalle" ? { a: borne(e.valeur.a), b: borne(e.valeur.b), ao: e.valeur.ao, bo: e.valeur.bo } : e.valeur; if (verifier(att, v).etat !== "juste") echec(ou, "variante juste refusée :", JSON.stringify(v)); continue; }
     const v = att.type === "intervalle" ? { a: borne(e.valeur.a), b: borne(e.valeur.b), ao: e.valeur.ao, bo: e.valeur.bo } : e.valeur;
     const re = verifier(att, v);
     if (re.etat === "juste") { stats.degeneres++; if (stats.degeneres <= 2) console.log("  (sans effet)", ou, JSON.stringify(v), "|", (item.enonce || item.consigne).slice(0, 120)); }
@@ -135,5 +136,6 @@ for (const p of SEUL ? PROBLEMES.filter(p => SEUL.includes("pb:" + p.id)) : PROB
   }
   console.log(`${("pb." + p.id).padEnd(18)} ${stats.total} questions vérifiées${stats.degeneres ? `, ${stats.degeneres} erreur(s) prévue(s) sans effet` : ""}`);
 }
+echecs += require("./gabarits.js");
 console.log(echecs ? `\n${echecs} échec(s).` : "\nTout est bon.");
 process.exitCode = echecs ? 1 : 0;

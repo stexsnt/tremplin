@@ -56,7 +56,7 @@ CAPACITES.push(
     ]
   },
   guide(r) {
-    const a = r.ent(1, 3), b = r.nz(-5, 5), c = r.nz(-6, 6), k = r.ent(-4, -1);
+    const a = r.ent(2, 3), b = r.nz(-5, 5), c = r.nz(-6, 6), k = r.ent(-4, -1);
     return {
       enonce: T`Soit $f(x)=${fx(a, b, c)}$. On veut calculer $f(${k})$.`,
       etapes: [
@@ -72,9 +72,9 @@ CAPACITES.push(
       const a = r.nz(-3, 3), b = r.ent(-6, 6), c = r.nz(-9, 9), k = r.nz(-5, 4), v = a * k * k + b * k + c;
       return {
         enonce: T`Soit $f(x)=${fx(a, b, c)}$. Calcule l'image de $${k}$ par $f$.`,
-        attendu: N(String(v), "fini", [er(String(-a * k * k + b * k + c), T`$(${k})^2=${k * k}$ : un carré n'est jamais négatif.`), er(String(a * 2 * k + b * k + c), T`$x^2$ signifie $x\times x$, pas $2x$.`)], { prefixe: `f(${k})=` }),
-        indices: [T`Remplace chaque $x$ par $${xx(k)}$.`, T`$f(${k})=${a}\times${xx(k)}^2${b ? (b > 0 ? "+" : "") + b + T`\times` + xx(k) : ""}${c > 0 ? "+" : ""}${c}$.`, T`$${xx(k)}^2=${k * k}$.`],
-        correction: T`$f(${k})=${a}\times${k * k}${b ? (b * k < 0 ? "" : "+") + b * k : ""}${c > 0 ? "+" : ""}${c}=${v}$`
+        attendu: N(String(v), "fini", [er(String(-a * k * k + b * k + c), k < 0 ? T`$(${k})^2=${k * k}$ : un carré n'est jamais négatif.` : T`Vérifie le signe du terme en $x^2$ : $${k}^2=${k * k}$, puis on multiplie par $${a}$.`), er(String(a * 2 * k + b * k + c), T`$x^2$ signifie $x\times x$, pas $2x$.`)], { prefixe: `f(${k})=` }),
+        indices: [T`Remplace chaque $x$ par $${xx(k)}$.`, T`$f(${k})=${a === 1 ? "" : a === -1 ? "-" : a + T`\times`}${xx(k)}^2${b ? (b > 0 ? "+" : "") + b + T`\times` + xx(k) : ""}${c > 0 ? "+" : ""}${c}$.`, T`$${xx(k)}^2=${k * k}$.`],
+        correction: T`$f(${k})=${a === 1 ? "" : a === -1 ? "-" : a + T`\times`}${k * k}${b ? (b * k < 0 ? "" : "+") + b * k : ""}${c > 0 ? "+" : ""}${c}=${v}$`
       };
     },
     function imageGraphique(r) {
@@ -96,7 +96,7 @@ CAPACITES.push(
           enonce: `On a tracé la courbe d'une fonction $f$ définie sur $[-4\\,;5]$. Donne le ou les antécédents de $${k}$ par $f$.` + repere({ xmin: -4, xmax: 5, ymin: -4, ymax: 5 }, (X, Y) => courbe(pts, X, Y, "𝒞f"), "Courbe de la fonction f"),
           attendu: { type: "solutions", valeur: ant.join(";"), erreurs: [] },
           indices: [T`Trace (ou imagine) la droite horizontale d'équation $y=${k}$.`, "Repère tous les points où elle coupe la courbe, puis lis leurs abscisses."],
-          correction: T`La droite $y=${k}$ coupe la courbe aux points d'abscisses $${ant.join(" ; ")}$.`
+          correction: T`La droite $y=${k}$ coupe la courbe ${ant.length > 1 ? "aux points d'abscisses" : "au point d'abscisse"} $${ant.join(" ; ")}$.`
         };
       }
     },
@@ -116,7 +116,7 @@ CAPACITES.push(
         enonce: T`Soit $f(x)=${fx(a, 0, c)}$. Le point $A(${k}\,;${y})$ appartient-il à la courbe de $f$ ?`,
         attendu: { type: "qcm", choix: ["Oui", "Non"], valeur: oui ? 0 : 1, erreurs: [{ valeur: oui ? 1 : 0, msg: T`Calcule $f(${k})$ et compare-le à l'ordonnée de A.` }] },
         indices: [T`Calcule $f(${k})$.`],
-        correction: T`$f(${k})=${a}\times${k * k}${c > 0 ? "+" : ""}${c}=${v}$ ${oui ? `: c'est l'ordonnée de A, donc A est sur la courbe.` : `$\\neq${y}$ : A n'est pas sur la courbe.`}`
+        correction: T`$f(${k})=${a === 1 ? "" : a === -1 ? "-" : a + T`\times`}${k * k}${c > 0 ? "+" : ""}${c}=${v}$ ${oui ? `: c'est l'ordonnée de A, donc A est sur la courbe.` : `$\\neq${y}$ : A n'est pas sur la courbe.`}`
       };
     }
   ],
@@ -451,6 +451,7 @@ CAPACITES.push(
     },
     function interdite(r) {
       const a = r.nz(-4, 4), b = r.nz(-9, 9), c = r.ent(1, 4), d = r.nz(-8, 8), v = Q(-d, c);
+      if (a * d === b * c) return interdite(r);              // quotient simplifiable : même racine en haut et en bas
       return {
         enonce: T`Quelle est la valeur interdite du quotient $\frac{${affine(a, b)}}{${affine(c, d)}}$ ?`,
         attendu: N(texQ(v), "fini", [er(texQ(Q(-b, a)), "C'est la valeur qui annule le numérateur. La valeur interdite annule le dénominateur."), er(texQ(Q(d, c)), "Attention au signe.")], { prefixe: "x=" }),

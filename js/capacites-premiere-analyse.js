@@ -141,7 +141,7 @@ CAPACITES.push(
       etapes: [
         { consigne: T`Avec $u(x)=${affine(a, b)}$, donne $u'(x)$.`, attendu: N(String(a), "fini", [], { prefixe: "u'(x)=" }), indice: T`La dérivée de $ax+b$ est $a$.` },
         { consigne: T`Avec $v(x)=e^x$, donne $v'(x)$.`, attendu: FN("e^{x}", [er("xe^{x-1}", T`L'exponentielle n'est pas une puissance de $x$ : $(e^x)'=e^x$.`)], { prefixe: "v'(x)=" }), indice: "L'exponentielle est sa propre dérivée." },
-        { consigne: T`Donne $f'(x)=u'v+uv'$, factorisée par $e^x$ si tu peux.`, attendu: FN(T`(${affine(a, a + b)})e^{x}`, [er(T`${a}e^{x}`, T`$(uv)'=u'v+uv'$, pas $u'v'$.`)], { prefixe: "f'(x)=" }), indice: T`$f'(x)=${a}e^x+(${affine(a, b)})e^x$` }
+        { consigne: T`Donne $f'(x)=u'v+uv'$, factorisée par $e^x$ si tu peux.`, attendu: FN(facE(a, a + b), [er(T`${coefT(a)}e^{x}`, T`$(uv)'=u'v+uv'$, pas $u'v'$.`)], { prefixe: "f'(x)=" }), indice: T`$f'(x)=${coefT(a)}e^x+(${affine(a, b)})e^x$` }
       ]
     };
   },

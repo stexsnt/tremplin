@@ -140,7 +140,7 @@ CAPACITES.push(
       etapes: [
         { consigne: T`Combien de fois ajoute-t-on la raison pour passer de $u_{${p}}$ à $u_{${p + d}}$ ?`, attendu: N(String(d)), indice: `${p + d} − ${p}` },
         { consigne: T`Calcule la raison $r$.`, attendu: N(String(rr), "fini", [er(String(uq - up), `Ça fait ${d} fois la raison : divise par ${d}.`)]), indice: T`$${d}r=${uq}-${par(up)}$` },
-        { consigne: T`Calcule $u_0$.`, attendu: N(String(u0)), indice: T`$u_{${p}}=u_0+${p}r$` },
+        { consigne: T`Calcule $u_0$.`, attendu: N(String(u0)), indice: T`$u_{${p}}=u_0+${p === 1 ? "" : p}r$` },
         { consigne: T`Donne $u_n$ en fonction de $n$.`, attendu: EN(polyN({ 1: rr, 0: u0 }), "developpee", [er(polyN({ 1: u0, 0: rr }), "La raison multiplie n ; u₀ est le terme constant.")]), indice: T`$u_n=u_0+nr$` }
       ]
     };
@@ -150,7 +150,7 @@ CAPACITES.push(
       const u0 = r.ent(-20, 20), rr = r.nz(-9, 9), n = r.ent(10, 60);
       return {
         enonce: T`$(u_n)$ est arithmétique de premier terme $u_0=${u0}$ et de raison $${rr}$. Calcule $u_{${n}}$.`,
-        attendu: N(String(u0 + n * rr), "fini", [er(String(u0 + (n - 1) * rr), T`La suite commence à $u_0$ : $u_{${n}}=u_0+${n}r$.`), er(String(u0 * n + rr), "C'est la raison qu'on multiplie par n, pas u₀.")]),
+        attendu: N(String(u0 + n * rr), "fini", [er(String(u0 + (n - 1) * rr), T`La suite commence à $u_0$ : $u_{${n}}=u_0+${n === 1 ? "" : n}r$.`), er(String(u0 * n + rr), "C'est la raison qu'on multiplie par n, pas u₀.")]),
         indices: [T`$u_n=u_0+nr$`],
         correction: T`$u_{${n}}=${u0}${rr < 0 ? "-" : "+"}${n}\times${Math.abs(rr)}=${u0 + n * rr}$`
       };
@@ -160,7 +160,7 @@ CAPACITES.push(
       return {
         enonce: T`$(u_n)$ est arithmétique, avec $u_{${p}}=${up}$ et $u_{${p + d}}=${uq}$. Quelle est sa raison ?`,
         attendu: N(String(rr), "fini", [er(String(uq - up), `Entre ces deux termes, on ajoute ${d} fois la raison.`), er(String(-rr), "Calcule le terme d'arrivée moins le terme de départ.")], { prefixe: "r=" }),
-        indices: [T`$u_{${p + d}}=u_{${p}}+${d}r$`],
+        indices: [T`$u_{${p + d}}=u_{${p}}+${d === 1 ? "" : d}r$`],
         correction: T`$${d}r=${uq}-${par(up)}=${uq - up}$ donc $r=${rr}$.`
       };
     },

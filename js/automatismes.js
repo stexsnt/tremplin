@@ -101,7 +101,7 @@ const FAMILLES = [
     { cap: "fractions", f: capFlash("fractions") },
     { cap: "fractions", f(r) {
       const n = r.ent(2, 9), k = r.choix(["double", "triple", "moitié"]), v = k === "double" ? Q(1, 2 * n) : k === "triple" ? Q(1, 3 * n) : Q(2, n);
-      return { enonce: `Quel est l'inverse ${k === "moitié" ? "de la moitié" : "du " + k} de ${n} ?`, attendu: N(texQ(v), "fini", [er(String(k === "double" ? 2 * n : k === "triple" ? 3 * n : n / 2), "C'est le nombre lui-même : l'inverse de a est 1/a.")]), correction: T`${k === "moitié" ? `La moitié de ${n} est $\frac{${n}}{2}$` : `Le ${k} de ${n} est ${k === "double" ? 2 * n : 3 * n}`}, son inverse est $${texQ(v)}$.` };
+      return { enonce: `Quel est l'inverse ${k === "moitié" ? "de la moitié" : "du " + k} de ${n} ?`, attendu: N(texQ(v), "fini", [er(String(k === "double" ? 2 * n : k === "triple" ? 3 * n : n / 2), "C'est le nombre lui-même : l'inverse de a est 1/a.")]), correction: T`${k === "moitié" ? `La moitié de ${n} est $\\frac{${n}}{2}$` : `Le ${k} de ${n} est ${k === "double" ? 2 * n : 3 * n}`}, son inverse est $${texQ(v)}$.` };
     } },
     { cap: "fractions", f(r) {
       const A = Q(1, r.ent(2, 5)), B = Q(r.ent(1, 5), r.ent(2, 6)); if (qEq(A, B) || B.d === 1) return this.f(r);
@@ -292,12 +292,12 @@ const FAMILLES = [
     { f(r) {
       const n = r.ent(4, 6); let v; do v = Array.from({ length: n }, () => r.ent(4, 18)); while (v.reduce((a, b) => a + b) % n);
       const m = v.reduce((a, b) => a + b) / n;
-      return { enonce: `Voici les notes d'un élève : ${v.join(" ; ")}. Quelle est sa moyenne ?`, attendu: N(String(m), "fini", [er(String([...v].sort((a, b) => a - b)[Math.floor(n / 2)]), "Ça, c'est une médiane approximative. La moyenne est la somme divisée par le nombre de notes.")]), correction: `Somme : ${v.reduce((a, b) => a + b)} ; moyenne : ${v.reduce((a, b) => a + b)} / ${n} = ${m}.` };
+      return { enonce: `Voici les notes d'un élève : ${v.join(" ; ")}. Quelle est sa moyenne ?`, attendu: N(String(m), "fini", [er(String([...v].sort((a, b) => a - b)[Math.floor(n / 2)]), "Ça, c'est une valeur du milieu de la série. La moyenne est la somme divisée par le nombre de notes.")]), correction: `Somme : ${v.reduce((a, b) => a + b)} ; moyenne : ${v.reduce((a, b) => a + b)} / ${n} = ${m}.` };
     } },
     { f(r) {
       const vals = r.choix([[8, 12, 16], [10, 12, 15], [5, 10, 20], [9, 11, 14], [6, 12, 18]]), eff = vals.map(() => r.ent(1, 5)), N0 = eff.reduce((a, b) => a + b), s = vals.reduce((a, v, i) => a + v * eff[i], 0), m = Q(s, N0);
       if (!qEstDecimal(m)) return this.f(r);
-      return { enonce: `Une série statistique est donnée par le tableau ci-dessous. Calcule sa moyenne.` + tableau(["Effectif"], vals.map(String), [eff]).replace("<th></th>", "<th>Valeur</th>"), attendu: N(texDec(m), "fini", [er(texDec(Q(vals.reduce((a, b) => a + b), 3)), "Il faut pondérer chaque valeur par son effectif.")]), correction: T`$\bar x=\frac{${vals.map((v, i) => `${v}\times${eff[i]}`).join("+")}}{${N0}}=\frac{${s}}{${N0}}=${texDec(m)}$` };
+      return { enonce: `Une série statistique est donnée par le tableau ci-dessous. Calcule sa moyenne.` + tableau(["Effectif"], vals.map(String), [eff]).replace("<th></th>", "<th>Valeur</th>"), attendu: N(texDec(m), "fini", [er(texDec(Q(vals.reduce((a, b) => a + b), 3)), "Il faut pondérer chaque valeur par son effectif.")]), correction: T`$\bar x=\frac{${vals.map((v, i) => `${v}\\times${eff[i]}`).join("+")}}{${N0}}=\frac{${s}}{${N0}}=${texDec(m)}$` };
     } },
     { f(r) {
       const n = r.choix([7, 8, 9]), v = r.melange(Array.from({ length: n }, () => r.ent(2, 20))), t = [...v].sort((a, b) => a - b);

@@ -221,7 +221,7 @@ CAPACITES.push(
     return {
       enonce: T`On veut résoudre $|${exp}|${strict ? "<" : T`\leqslant`}${rr}$.`,
       etapes: [
-        { consigne: T`$|${exp}|$ est la distance entre $x$ et un nombre $a$. Quel est ce nombre $a$ ?`, attendu: N(String(a), "fini", [er(String(-a), T`$${exp}=x-(${a})$ : le centre est $${a}$.`)]), indice: T`Écris $${exp}$ sous la forme $x-a$.` },
+        { consigne: T`$|${exp}|$ est la distance entre $x$ et un nombre $a$. Quel est ce nombre $a$ ?`, attendu: N(String(a), "fini", [er(String(-a), a > 0 ? T`Dans $x-${a}$, on lit directement le centre : $${a}$.` : T`$${exp}=x-(${a})$ : le centre est $${a}$.`)]), indice: T`Écris $${exp}$ sous la forme $x-a$.` },
         { consigne: "Quelle est la borne de gauche de l'intervalle solution ?", attendu: N(String(a - rr)), indice: T`Centre moins rayon : $${a}-${rr}$.` },
         { consigne: "Écris l'ensemble des solutions.", attendu: { type: "intervalle", valeur: I(a - rr, a + rr, strict, strict), erreurs: [{ valeur: I(a - rr, a + rr, !strict, !strict), msg: strict ? "Inégalité stricte : les bornes sont exclues." : "Avec ⩽, les bornes sont comprises." }, { valeur: I(-a - rr, -a + rr, strict, strict), msg: "Attention au signe du centre." }] }, indice: T`De $${a - rr}$ à $${a + rr}$.` }
       ]
@@ -232,7 +232,7 @@ CAPACITES.push(
       const a = r.nz(-7, 7), rr = r.ent(1, 6), strict = r.oui(), exp = affine(1, -a), V = I(a - rr, a + rr, strict, strict);
       return {
         enonce: T`Résous $|${exp}|${strict ? "<" : T`\leqslant`}${rr}$. Donne l'ensemble des solutions sous forme d'intervalle.`,
-        attendu: { type: "intervalle", valeur: V, erreurs: [{ valeur: I(-a - rr, -a + rr, strict, strict), msg: T`Le centre est $${a}$ : $${exp}=x-(${a})$.` }, { valeur: I(a - rr, a + rr, !strict, !strict), msg: strict ? "Inégalité stricte : bornes exclues, crochets ouverts." : "Avec ⩽, les bornes sont comprises, crochets fermés." }] },
+        attendu: { type: "intervalle", valeur: V, erreurs: [{ valeur: I(-a - rr, -a + rr, strict, strict), msg: a > 0 ? T`Dans $x-${a}$, on lit directement le centre : $${a}$.` : T`Le centre est $${a}$ : $${exp}=x-(${a})$.` }, { valeur: I(a - rr, a + rr, !strict, !strict), msg: strict ? "Inégalité stricte : bornes exclues, crochets ouverts." : "Avec ⩽, les bornes sont comprises, crochets fermés." }] },
         indices: [T`Centre : $${a}$ ; rayon : $${rr}$.`, T`Bornes : $${a}-${rr}$ et $${a}+${rr}$.`],
         correction: T`Centre $${a}$, rayon $${rr}$ : $S=${texIntervalle(V)}$.`
       };
@@ -261,7 +261,7 @@ CAPACITES.push(
       const a = r.ent(1, 9), b = r.ent(a + 1, 15), c = r.nz(-9, -1);
       return {
         enonce: T`Calcule $|${a}-${b}|+|${c}|$.`,
-        attendu: N(String(b - a - c), "fini", [er(String(a - b + c), "Une valeur absolue est toujours positive : |−5| = 5."), er(String(a - b - c), T`$|${a}-${b}|=|${a - b}|=${b - a}$.`)]),
+        attendu: N(String(b - a - c), "fini", [er(String(a - b + c), T`Une valeur absolue n'est jamais négative : $|${c}|=${-c}$.`), er(String(a - b - c), T`$|${a}-${b}|=|${a - b}|=${b - a}$.`)]),
         indices: [T`$${a}-${b}=${a - b}$, donc $|${a}-${b}|=${b - a}$.`, T`$|${c}|=${-c}$.`],
         correction: T`$|${a - b}|+|${c}|=${b - a}+${-c}=${b - a - c}$`
       };
@@ -398,7 +398,8 @@ CAPACITES.push(
   },
   exos: [
     function arrondi(r) {
-      const n = r.ent(1, 3), v = r.ent(10000, 99999) / 1000 / (r.oui() ? 1 : 10), p = 10 ** n, arr = Math.round(v * p) / p, tr = Math.floor(v * p) / p;
+      // Calcul en entiers : m/10^k a toujours plus de décimales que demandé, et l'arrondi est exact.
+      const n = r.ent(1, 3), k = n === 3 || r.oui() ? 4 : 3, m = r.ent(1000, 9999) * 10 + r.ent(1, 9), v = m / 10 ** k, p = 10 ** n, u = 10 ** (k - n), arr = Math.floor((m + u / 2) / u) / p, tr = Math.floor(m / u) / p;
       const f = x => x.toFixed(n).replace(".", "{,}"), nom = ["au dixième", "au centième", "au millième"][n - 1];
       const vt = String(v).replace(".", "{,}");
       return {
@@ -428,7 +429,7 @@ CAPACITES.push(
       };
     },
     function amplitude(r) {
-      const n = r.ent(1, 3), a = r.ent(100, 999) / 100, f = x => x.toFixed(n).replace(".", "{,}"), b = a + 10 ** -n;
+      const n = r.ent(1, 3), a = r.ent(10 ** n, 10 ** (n + 1) - 1) / 10 ** n, f = x => x.toFixed(n).replace(".", "{,}"), b = a + 10 ** -n;
       return {
         enonce: T`Quelle est l'amplitude de l'encadrement $${f(a)}<x<${f(b)}$ ?`,
         attendu: N(f(10 ** -n), "fini", [er(String(n), "L'amplitude est la différence entre les deux bornes.")]),

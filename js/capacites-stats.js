@@ -114,10 +114,10 @@ CAPACITES.push(
     };
   },
   exos: [
-    function moyenne(r) { return (g => g.f.call(g, r))(FAMILLES.find(f => f.id === "statistiques").gens[0]); },
-    function ponderee(r) { const g = FAMILLES.find(f => f.id === "statistiques").gens[1]; return g.f.call(g, r); },
-    function mediane(r) { return (g => g.f.call(g, r))(FAMILLES.find(f => f.id === "statistiques").gens[2]); },
-    function quartile(r) { return (g => g.f.call(g, r))(FAMILLES.find(f => f.id === "statistiques").gens[3]); },
+    function moyenne(r) { const g = FAMILLES.find(f => f.id === "statistiques").gens[0]; return { ...g.f.call(g, r), indices: ["Additionne toutes les notes.", "Divise la somme par le nombre de notes."] }; },
+    function ponderee(r) { const g = FAMILLES.find(f => f.id === "statistiques").gens[1]; return { ...g.f.call(g, r), indices: ["Multiplie chaque valeur par son effectif, puis additionne.", "Divise par l'effectif total (la somme des effectifs)."] }; },
+    function mediane(r) { const g = FAMILLES.find(f => f.id === "statistiques").gens[2]; return { ...g.f.call(g, r), indices: ["Range d'abord les valeurs dans l'ordre croissant.", "Compte les valeurs : si leur nombre est impair, la médiane est celle du milieu ; s'il est pair, c'est la moyenne des deux valeurs du milieu."] }; },
+    function quartile(r) { const g = FAMILLES.find(f => f.id === "statistiques").gens[3]; return { ...g.f.call(g, r), indices: ["Compte les valeurs, puis calcule le quart (Q₁) ou les trois quarts (Q₃) de ce nombre.", "Si le résultat n'est pas entier, prends le rang entier juste au-dessus."] }; },
     function linearite(r) {
       const m = r.ent(8, 14), k = r.ent(0, 1), b = r.nz(-3, 4), a = r.choix([2, 3, Q(1, 2)]), A = typeof a === "number" ? Q(a) : a;
       if (k === 0) return { enonce: `La moyenne d'une classe à un contrôle est ${m}. Le professeur ${b > 0 ? "ajoute" : "retire"} ${Math.abs(b)} point${Math.abs(b) > 1 ? "s" : ""} à chaque élève. Quelle est la nouvelle moyenne ?`, attendu: N(String(m + b), "fini", [er(String(m), "Si chaque valeur change, la moyenne change aussi.")]), indices: ["Linéarité de la moyenne : ajouter b à toutes les valeurs ajoute b à la moyenne."], correction: `La moyenne ${b > 0 ? "augmente" : "diminue"} de ${Math.abs(b)} : ${m + b}.` };
@@ -305,8 +305,8 @@ CAPACITES.push(
       const pA = Q(r.ent(1, 9), 10), pBA = Q(r.ent(1, 9), 10), pBnA = Q(r.ent(1, 9), 10), k = r.oui();
       return { enonce: (k ? T`D'après l'arbre, que vaut $P_A(\overline{B})$ ?` : T`D'après l'arbre, que vaut $P_{\overline{A}}(B)$ ?`) + arbre(pA, pBA, pBnA), attendu: N(texDec(k ? qSub(Q(1), pBA) : pBnA), "fini", [er(texDec(k ? pBA : qSub(Q(1), pBnA)), "Regarde bien la branche demandée : B ou son contraire."), er(texDec(k ? qMul(pA, qSub(Q(1), pBA)) : qMul(qSub(Q(1), pA), pBnA)), "On demande une probabilité conditionnelle : elle se lit directement sur une branche, sans multiplier.")]), indices: ["Une probabilité conditionnelle se lit sur une branche du deuxième niveau.", k ? T`Pars de A, puis suis la branche vers $\overline{B}$.` : T`Pars de $\overline{A}$, puis suis la branche vers B.`], correction: k ? T`$P_A(\overline{B})=1-${texDec(pBA)}=${texDec(qSub(Q(1), pBA))}$` : T`$P_{\overline{A}}(B)=${texDec(pBnA)}$` };
     },
-    function tableauCond(r) { const g = FAMILLES.find(f => f.id === "probabilites").gens[3]; return g.f.call(g, r); },
-    function equiprobable(r) { const g = FAMILLES.find(f => f.id === "probabilites").gens[r.ent(0, 2)]; return g.f.call(g, r); },
+    function tableauCond(r) { const g = FAMILLES.find(f => f.id === "probabilites").gens[3]; return { ...g.f.call(g, r), indices: ["Quelle est la population de référence : tous les élèves, ou seulement une partie ?", "Divise l'effectif qui convient par l'effectif de cette population."] }; },
+    function equiprobable(r) { const k = r.ent(0, 2), g = FAMILLES.find(f => f.id === "probabilites").gens[k]; return { ...g.f.call(g, r), indices: k === 0 ? [T`$P(A)+P(\overline{A})=1$`] : ["Compte les issues favorables, puis toutes les issues possibles.", "Probabilité = nombre d'issues favorables ÷ nombre total d'issues."] }; },
     function traduire(r) {
       const p = Q(r.ent(1, 19) * 5, 100), q = Q(r.ent(1, 19) * 5, 100);
       return { enonce: `Dans une population, ${pct(p).replace("{,}", ",")} % des personnes sont vaccinées. Parmi les personnes vaccinées, ${pct(q).replace("{,}", ",")} % ont été malades cet hiver. On choisit une personne au hasard ; V : « elle est vaccinée », M : « elle a été malade ». Quelle est la valeur de $P_V(M)$ (en écriture décimale) ?`, attendu: N(texDec(q), "fini", [er(texDec(qMul(p, q)), T`Ça, c'est $P(V\cap M)$. « Parmi les vaccinés » donne directement $P_V(M)$.`), er(texDec(p), T`Ça, c'est $P(V)$.`)]), indices: ["« Parmi les personnes vaccinées » : c'est une probabilité sachant V.", "Convertis le pourcentage en écriture décimale."], correction: T`« Parmi les vaccinés » : $P_V(M)=${texDec(q)}$.` };
@@ -398,7 +398,7 @@ CAPACITES.push({
       const vals = [...Array(n).fill(m - d), ...Array(n).fill(m + d)];
       return {
         enonce: `Voici une série : ${r.melange(vals).join(" ; ")}. Sa moyenne est ${m}. Quel est son écart type ?`,
-        attendu: N(String(d), "fini", [er(String(d * d), "C'est la variance (moyenne des carrés des écarts) : l'écart type en est la racine carrée."), er(String(2 * d), "Ça, c'est l'étendue. L'écart type mesure l'écart moyen à la moyenne.")]),
+        attendu: N(String(d), "fini", [er(String(d * d), "C'est la variance (moyenne des carrés des écarts) : l'écart type en est la racine carrée."), er(String(2 * d), "Ça, c'est l'étendue (la plus grande valeur moins la plus petite). L'écart type se calcule avec les écarts à la moyenne.")]),
         indices: [`Chaque valeur est à la même distance ${d} de la moyenne.`, "L'écart type est la racine carrée de la moyenne des carrés des écarts."],
         correction: T`Tous les écarts à la moyenne valent $\pm${d}$ : la variance est $${d * d}$ et l'écart type $\sqrt{${d * d}}=${d}$.`
       };

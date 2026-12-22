@@ -176,7 +176,7 @@ const CAPACITES = [
   prerequis: ["fractions"],
   fiche: {
     essentiel: [
-      T`$a^n=a\times a\times\dots\times a$ ($n$ facteurs) ; $a^0=1$ ; $a^{-n}=\frac{1}{a^n}$.`,
+      T`$a^n=a\times a\times\dots\times a$ ($n$ facteurs) ; pour $a\neq0$, $a^0=1$ et $a^{-n}=\frac{1}{a^n}$.`,
       T`Produit : $a^m\times a^p=a^{m+p}$ (on <strong>additionne</strong> les exposants).`,
       T`Quotient : $\frac{a^m}{a^p}=a^{m-p}$ (on <strong>soustrait</strong> : haut moins bas).`,
       T`Puissance de puissance : $\left(a^m\right)^p=a^{m\times p}$ (on <strong>multiplie</strong> les exposants).`
@@ -253,8 +253,8 @@ const CAPACITES = [
       const v = qPow(Q(b), n);
       return {
         enonce: T`Calcule $${b}^{${n}}$ et donne le résultat sous forme d'un entier ou d'une fraction.`,
-        attendu: N(texQ(v), "irreductible", [er(String(b * n), T`$${b}^{${n}}$ n'est pas $${b}\times ${par(n)}$ : c'est ${b} multiplié par lui-même.`), er(texQ(qNeg(qPow(Q(b), -n))), T`L'exposant négatif ne rend pas le nombre négatif : $a^{-n}=\frac{1}{a^n}$.`)]),
-        indices: n < 0 ? [T`$a^{-n}=\frac{1}{a^n}$.`, T`$${b}^{${n}}=\frac{1}{${b}^{${-n}}}$.`] : [T`$${b}^{${n}}$ signifie ${b} multiplié ${n} fois par lui-même.`],
+        attendu: N(texQ(v), "irreductible", [er(String(b * n), n < 0 ? T`$${b}^{${n}}$ n'est pas $${b}\times ${par(n)}$ : c'est l'inverse de $${b}^{${-n}}$.` : T`$${b}^{${n}}$ n'est pas $${b}\times ${n}$ : c'est un produit de ${n} facteurs égaux à ${b}.`), ...(n < 0 ? [er(texQ(qNeg(qPow(Q(b), -n))), T`L'exposant négatif ne rend pas le nombre négatif : $a^{-n}=\frac{1}{a^n}$.`)] : [])]),
+        indices: n < 0 ? [T`$a^{-n}=\frac{1}{a^n}$.`, T`$${b}^{${n}}=\frac{1}{${b}^{${-n}}}$.`] : [T`$${b}^{${n}}$ est le produit de ${n} facteurs égaux à ${b}.`],
         correction: n < 0 ? T`$${b}^{${n}}=\frac{1}{${b}^{${-n}}}=${texQ(v)}$` : T`$${b}^{${n}}=${Array(n).fill(b).join(T`\times`)}=${v.n}$`
       };
     }
@@ -421,7 +421,7 @@ const CAPACITES = [
       enonce: T`On veut développer et réduire $A=${facteurTex(a, b)}${facteurTex(c, d)}$.`,
       etapes: [
         { consigne: T`Premier produit : $${ax}\times ${cx}=$`, attendu: E(mono(a * c, 2), "developpee", [er(mono(a * c, 1), T`$x\times x=x^2$.`)]), indice: T`Multiplie les nombres entre eux, puis $x\times x=x^2$.` },
-        { consigne: T`Deuxième produit : $${ax}\times ${par(d)}=$`, attendu: E(mono(a * d, 1), "developpee", [er(mono(-a * d, 1), "Attention au signe.")]), indice: "Règle des signes : un nombre négatif rend le produit négatif." },
+        { consigne: T`Deuxième produit : $${ax}\times ${par(d)}=$`, attendu: E(mono(a * d, 1), "developpee", [er(mono(-a * d, 1), "Attention au signe.")]), indice: "Règle des signes : même signe donne +, signes contraires donnent −." },
         { consigne: T`Troisième produit : $${par(b)}\times ${cx}=$`, attendu: E(mono(b * c, 1), "developpee", [er(mono(-b * c, 1), "Attention au signe.")]), indice: T`Multiplie ${b} par ${c}, et garde le $x$.` },
         { consigne: T`Quatrième produit : $${par(b)}\times ${par(d)}=$`, attendu: E(String(b * d), "developpee", [er(String(-b * d), "Règle des signes : moins par moins donne plus, moins par plus donne moins.")]), indice: "C'est un produit de deux nombres : attention à la règle des signes." },
         { consigne: T`Additionne les quatre produits et réduis : $A=$`, attendu: E(texPoly({ 2: a * c, 1: a * d + b * c, 0: b * d }), "developpee", [er(texPoly({ 2: a * c, 0: b * d }), "Il faut ajouter les quatre produits, y compris les deux termes en x.")]), indice: T`Regroupe les deux termes en $x$ : $${mono(a * d, 1)}${b * c > 0 ? "+" : ""}${mono(b * c, 1)}$.`, prefixe: "A=" }
@@ -437,7 +437,7 @@ const CAPACITES = [
         attendu: E(res, "developpee", [
           er(texPoly({ 1: k * a, 0: b }), T`Le nombre devant la parenthèse multiplie <strong>tous</strong> les termes, y compris le second : $${k}\times ${par(b)}$.`),
           er(texPoly({ 1: k * a, 0: -k * b }), T`Attention aux signes : $${k}\times ${par(b)}=${k * b}$.`),
-          er(texPoly({ 1: a, 0: k * b }), T`Le nombre multiplie aussi le terme en $x$ : $${k}\times ${mono(a, 1)}$.`)
+          er(texPoly({ 1: a, 0: k * b }), T`Le nombre multiplie aussi le terme en $x$ : $${k}\times ${a < 0 ? "(" + mono(a, 1) + ")" : mono(a, 1)}$.`)
         ], { prefixe: "A=" }),
         indices: [T`Distributivité : $k(a+b)=ka+kb$.`, T`Calcule $${k}\times ${mono(a, 1).startsWith("-") ? "(" + mono(a, 1) + ")" : mono(a, 1)}$ et $${k}\times ${par(b)}$.`],
         correction: T`$A=${k}\times ${mono(a, 1).startsWith("-") ? "(" + mono(a, 1) + ")" : mono(a, 1)}+${par(k)}\times ${par(b)}=${res}$`
@@ -686,7 +686,7 @@ const CAPACITES = [
 /* ===================================================================== 6. Factoriser avec une identité */
 {
   id: "factoriser-ir", num: 6, titre: "Factoriser avec une identité remarquable", court: "Factoriser (identités)",
-  bo: "Factoriser en reconnaissant une différence de deux carrés $a^2-b^2$ ou un carré $a^2\pm2ab+b^2$.",
+  bo: "Factoriser en reconnaissant une différence de deux carrés $a^2-b^2$ ou un carré $a^2\\pm2ab+b^2$.",
   prerequis: ["identites", "factoriser"],
   fiche: {
     essentiel: [
@@ -718,7 +718,7 @@ const CAPACITES = [
       etapes: [
         { consigne: T`$${a * a}x^2$ est le carré de quelle expression ?`, attendu: E(`${a}x`, "", [er(`${a * a}x`, T`On cherche ce qui, multiplié par lui-même, donne $${a * a}x^2$.`)]), indice: T`$${a * a}=${a}\times ${a}$ et $x^2=x\times x$.`, prefixe: "a=" },
         { consigne: T`$${b * b}$ est le carré de quel nombre positif ?`, attendu: N(String(b), "fini", [er(String(b * b / 2), "On cherche un nombre qui, multiplié par lui-même, donne " + b * b + ".")]), indice: "Récite les carrés : 1, 4, 9, 16, 25, 36…", prefixe: "b=" },
-        { consigne: T`Écris la forme factorisée avec $a^2-b^2=(a-b)(a+b)$.`, attendu: E(T`\left(${a}x-${b}\right)\left(${a}x+${b}\right)`, "factorisee", [er(T`\left(${a}x-${b}\right)^2`, T`$(a-b)^2$ donnerait un terme en $x$ : ici c'est $(a-b)(a+b)$.`)]), indice: T`$(${a}x-${b})(${a}x+${b})$…`, prefixe: "A=" }
+        { consigne: T`Écris la forme factorisée avec $a^2-b^2=(a-b)(a+b)$.`, attendu: E(T`\left(${a}x-${b}\right)\left(${a}x+${b}\right)`, "factorisee", [er(T`\left(${a}x-${b}\right)^2`, T`$(a-b)^2$ donnerait un terme en $x$ : ici c'est $(a-b)(a+b)$.`)]), indice: T`Remplace $a$ par $${a}x$ et $b$ par $${b}$ dans $(a-b)(a+b)$.`, prefixe: "A=" }
       ]
     };
   },
@@ -848,7 +848,7 @@ const CAPACITES = [
           er(texQ(Q(d + b, a - c)), "Attention au signe en faisant passer le nombre de l'autre côté.")
         ], { prefixe: "x=" }),
         indices: [T`Regroupe les $x$ à gauche : soustrais $${mono(c, 1)}$ des deux côtés.`, T`Tu obtiens $${affine(a - c, b)}=${d}$.`, T`Puis $${mono(a - c, 1)}=${d - b}$.`],
-        correction: T`$${mono(a - c, 1)}=${d}-${par(b)}$, donc $${mono(a - c, 1)}=${d - b}$ et $x=${s}$.`
+        correction: T`$${mono(a - c, 1)}=${d}-${par(b)}$, donc $${mono(a - c, 1)}=${d - b}$${a - c === 1 ? "" : T` et $x=${s}$`}.`
       };
     },
     function parenthese(r) {
@@ -948,7 +948,7 @@ const CAPACITES = [
       return {
         enonce: T`Résous l'équation : $${g === 1 ? "" : g}x${facteurTex(a, b)}=0$`,
         attendu: { type: "solutions", valeur: `0;${texQ(s)}`, erreurs: [er(texQ(s), T`Le facteur $${g === 1 ? "" : g}x$ peut aussi être nul : $x=0$ est une solution.`), er(`0;${texQ(qNeg(s))}`, "Attention au signe de la seconde solution.")] },
-        indices: [T`Les facteurs sont $${g === 1 ? "" : g}x$ et $${affine(a, b)}$.`, T`$${g === 1 ? "" : g}x=0$ donne $x=0$.`],
+        indices: [T`Les facteurs sont $${g === 1 ? "" : g}x$ et $${affine(a, b)}$.`, g === 1 ? T`Le facteur $x$ s'annule pour $x=0$.` : T`$${g}x=0$ donne $x=0$.`],
         correction: T`$x=0$ ou $${affine(a, b)}=0$ : $S=${texEnsemble([Q(0), s])}$.`
       };
     },
