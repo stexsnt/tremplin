@@ -153,21 +153,22 @@ CAPACITES.push(
 },
 /* ===================================================================== 64. Limites de fonctions */
 {
-  id: "limites-fonctions", num: 64, titre: "Limites de fonctions, asymptotes", court: "Limites",
-  bo: "Limite d'une fonction en un réel et à l'infini ; asymptotes horizontales et verticales. Opérations, limites d'un polynôme et d'un quotient. Croissances comparées de exp, ln et des puissances.",
+  id: "limites-fonctions", num: 64, papier: 5, titre: "Limites de fonctions, asymptotes", court: "Limites",
+  bo: "Limite d'une fonction en un réel et à l'infini ; asymptotes horizontales et verticales. Opérations, limites d'un polynôme et d'un quotient. En spécialité : croissances comparées de exp, ln et des puissances.",
   prerequis: ["limites-suites", "exponentielle"],
   fiche: {
     essentiel: [
       T`En $\pm\infty$, un polynôme a la limite de son terme de plus haut degré ; un quotient de polynômes, celle du quotient des termes de plus haut degré.`,
-      T`<strong>Croissances comparées</strong> : $\frac{e^x}{x^n}\to+\infty$ et $x^ne^{-x}\to0$ en $+\infty$ ; $\frac{\ln x}{x}\to0$ en $+\infty$ ; $x\ln x\to0$ en $0$. L'exponentielle l'emporte sur les puissances, qui l'emportent sur ln.`,
+      T`<strong>Limites à connaître</strong> : $e^x\to+\infty$ en $+\infty$ et $e^x\to0$ en $-\infty$ ; $\ln x\to+\infty$ en $+\infty$ et $\ln x\to-\infty$ en $0$ ; $\frac{1}{x}\to0$ en $\pm\infty$.`,
+      T`En spécialité, <strong>croissances comparées</strong> : $\frac{e^x}{x^n}\to+\infty$ et $x^ne^{-x}\to0$ en $+\infty$ ; $\frac{\ln x}{x}\to0$ en $+\infty$ ; $x\ln x\to0$ en $0$. L'exponentielle l'emporte sur les puissances, qui l'emportent sur ln.`,
       T`Si $f(x)\to\ell$ en $\pm\infty$, la droite $y=\ell$ est <strong>asymptote horizontale</strong> ; si $f(x)\to\pm\infty$ quand $x\to a$, la droite $x=a$ est <strong>asymptote verticale</strong>.`
     ],
     methode: ["Remplace d'abord : si ce n'est pas une forme indéterminée, c'est fini.", "Forme indéterminée : factorise par le terme dominant, ou utilise les croissances comparées.", T`En $a$ où le dénominateur s'annule, étudie son signe à gauche et à droite.`],
     piege: T`$\frac{1}{x}$ tend vers $+\infty$ quand $x\to0$ par valeurs positives, mais vers $-\infty$ par valeurs négatives : le côté compte.`
   },
   exemple: {
-    enonce: T`Limite en $+\infty$ de $f(x)=\frac{e^x}{x^2}+3$.`,
-    etapes: [T`Croissances comparées : $\frac{e^x}{x^2}\to+\infty$.`, T`Donc $f(x)\to+\infty$.`, "Pas d'asymptote horizontale en +∞."]
+    enonce: T`Limites de $f(x)=\frac{2x+1}{x-3}$ en $+\infty$, puis en $3$ par valeurs supérieures.`,
+    etapes: [T`En $+\infty$ : termes dominants, $\frac{2x}{x}=2$, donc $f(x)\to2$. La droite $y=2$ est asymptote horizontale.`, T`Quand $x\to3$ avec $x>3$ : $2x+1\to7$ et $x-3\to0$ en restant positif.`, T`Donc $f(x)\to+\infty$ : la droite $x=3$ est asymptote verticale.`]
   },
   guide(r) {
     const a = r.nz(-4, 5), b = r.ent(1, 5), c = r.ent(-6, 6);
@@ -221,6 +222,21 @@ CAPACITES.push(
         attendu: LIM(infT(v), [er(infT(-v), T`Pour $x${droite ? ">" : "<"}${a}$, $${affine(1, -a)}$ est ${droite ? "positif" : "négatif"} : étudie le signe du quotient.`), er("0", "Le dénominateur tend vers 0 : le quotient devient très grand en valeur absolue.")]),
         indices: [T`Le dénominateur tend vers $0^{${droite ? "+" : "-"}}$.`],
         correction: T`$${affine(1, -a)}\to0^{${droite ? "+" : "-"}}$ et le numérateur vaut $${k}$ : $f(x)\to${infT(v)}$. La droite $x=${a}$ est asymptote verticale.`
+      };
+    },
+    function reference(r) {
+      const a = r.nz(-5, 5), k = r.ent(2, 6), pa = `${a < 0 ? "-" : "+"}${Math.abs(a)}`;
+      const [f, ou, v, faux, msg, cor] = r.choix([
+        [T`${k}e^{x}${pa}`, T`-\infty`, String(a), T`-\infty`, T`$e^x$ tend vers $0$ en $-\infty$, pas vers $-\infty$.`, T`$e^x\to0$ en $-\infty$, donc ${"$"}${k}e^x${pa}\to${a}$.`],
+        [T`${k}e^{-x}${pa}`, T`+\infty`, String(a), T`+\infty`, T`$e^{-x}=\frac{1}{e^x}$ tend vers $0$ en $+\infty$.`, T`$e^{-x}=\frac{1}{e^x}\to0$ en $+\infty$, donc ${"$"}${k}e^{-x}${pa}\to${a}$.`],
+        [T`${k}\ln(x)${pa}`, "0", T`-\infty`, String(a), T`$\ln x$ n'est pas défini en $0$ : quand $x\to0$, $\ln x\to-\infty$.`, T`$\ln x\to-\infty$ quand $x\to0$, donc ${"$"}${k}\ln(x)${pa}\to-\infty$.`],
+        [T`${k}\ln(x)${pa}`, T`+\infty`, T`+\infty`, "0", T`$\ln x$ croît lentement, mais sans limite : $\ln x\to+\infty$.`, T`$\ln x\to+\infty$ en $+\infty$, donc ${"$"}${k}\ln(x)${pa}\to+\infty$.`],
+        [T`\frac{${k}}{x}${pa}`, T`-\infty`, String(a), T`-\infty`, T`$\frac{1}{x}$ tend vers $0$ en $-\infty$.`, T`$\frac{${k}}{x}\to0$ en $-\infty$, donc $f(x)\to${a}$.`],
+        [T`${k}\sqrt{x}${pa}`, T`+\infty`, T`+\infty`, String(a), T`$\sqrt{x}\to+\infty$ quand $x\to+\infty$.`, T`$\sqrt{x}\to+\infty$ en $+\infty$, donc $f(x)\to+\infty$.`]]);
+      return {
+        enonce: T`Quelle est la limite de $f(x)=${f}$ ${ou === "0" ? T`quand $x$ tend vers $0$ (avec $x>0$)` : T`en $${ou}$`} ?`,
+        attendu: LIM(v, [er(faux, msg)]),
+        indices: ["Pense à la courbe de la fonction de référence.", "Cherche la limite de la fonction de référence, puis multiplie et ajoute."], correction: cor
       };
     }
   ],

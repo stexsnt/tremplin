@@ -28,7 +28,7 @@ logarithme, fonctions trigonométriques (qui arrivent en terminale), primitives,
 intégrales, géométrie dans l'espace, dénombrement, loi binomiale, sommes de variables aléatoires et concentration
 (`js/capacites-terminale-analyse.js`, `js/capacites-terminale-2.js`). **Maths expertes** (programme du BO spécial
 n° 8 du 25 juillet 2019, toujours en vigueur), 9 capacités : nombres complexes, arithmétique, graphes et matrices. **Maths complémentaires**,
-12 capacités : reprend des capacités de la spécialité et ajoute les lois à densité et l'ajustement exponentiel.
+15 capacités : reprend des capacités de la spécialité et ajoute les lois discrètes (uniforme, géométrique), les lois à densité et l'ajustement exponentiel.
 Le moteur accepte les limites (±∞), les nombres complexes (formes algébrique et exponentielle), les n-uplets
 et les matrices (saisie en grille), les couples de Bézout, les décompositions en facteurs premiers, n! et (n k).
 

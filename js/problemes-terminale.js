@@ -53,7 +53,7 @@ pbT("t-ln", "Étude d'une fonction avec le logarithme", ["tspe", "tcomp"], "Loga
       { consigne: T`Quelle est la limite de $f$ en $0$ ?`, cap: "limites-fonctions",
         attendu: LIM(T`+\infty`, [er(T`-\infty`, T`$\ln(x)\to-\infty$ en $0$, donc $-${k}\ln(x)\to+\infty$.`), er("0", T`$\ln(x)$ n'a pas une limite finie en $0$.`)]),
         indices: [T`$\lim\limits_{x\to0}\ln(x)=-\infty$.`], correction: T`$x\to0$ et $-${k}\ln(x)\to+\infty$ : $f(x)\to+\infty$ quand $x\to0$.` },
-      { consigne: T`En écrivant $f(x)=x\left(1-${k}\frac{\ln(x)}{x}\right)$, donne la limite de $f$ en $+\infty$.`, cap: "limites-fonctions",
+      { consigne: T`On rappelle que $\frac{\ln(x)}{x}$ tend vers $0$ en $+\infty$. En écrivant $f(x)=x\left(1-${k}\frac{\ln(x)}{x}\right)$, donne la limite de $f$ en $+\infty$.`, cap: "limites-fonctions",
         attendu: LIM(T`+\infty`, [er("1", T`La parenthèse tend vers 1, mais elle est multipliée par $x$.`)]),
         indices: [T`Croissances comparées : $\lim\limits_{x\to+\infty}\frac{\ln(x)}{x}=0$.`], correction: T`La parenthèse tend vers $1$ et $x\to+\infty$ : $f(x)\to+\infty$ quand $x\to+\infty$.` },
       { consigne: T`Calcule $f'(x)$.`, cap: "logarithme",
@@ -85,7 +85,7 @@ pbT("t-integrale", "Une fonction exponentielle et une aire", ["tspe", "tcomp"], 
       { consigne: T`En quelle valeur $f$ atteint-elle son maximum ?`, cap: "derivee-composee",
         attendu: N(String(vmax), "fini", [er(String(-vmax), "Vérifie le signe : f′(x) a le signe de son premier facteur.")].filter(e => vmax !== 0)),
         indices: [T`$e^{-x}>0$ : $f'(x)$ a le signe de $${texPoly({ 1: -1, 0: 1 - a })}$.`], correction: T`$f'$ est positive puis négative : maximum en $x=${vmax}$.` },
-      { consigne: T`Quelle est la limite de $f$ en $+\infty$ ?`, cap: "limites-fonctions",
+      { consigne: T`On rappelle que $\frac{e^x}{x}$ tend vers $+\infty$ en $+\infty$. Quelle est la limite de $f$ en $+\infty$ ?`, cap: "limites-fonctions",
         attendu: LIM("0", [er(T`+\infty`, T`Croissances comparées : $\frac{x}{e^x}\to0$.`)]),
         indices: [T`$f(x)=\frac{x}{e^x}${a ? T`+\frac{${a}}{e^x}` : ""}$`], correction: T`Par croissances comparées, $\lim\limits_{x\to+\infty}f(x)=0$.` },
       { consigne: T`On admet que $f''(x)=(${texPoly({ 1: 1, 0: a - 2 })})e^{-x}$. Donne l'abscisse du point d'inflexion de $\mathcal{C}$.`, cap: "convexite",
@@ -391,7 +391,7 @@ pbT("t-ln-quotient", "Une fonction quotient avec le logarithme", ["tspe", "tcomp
     contexte: T`Soit $f$ la fonction définie sur $]0\,;+\infty[$ par $f(x)=${expr}$, et $\mathcal{C}$ sa courbe.`,
     aide: "",
     questions: [
-      { consigne: T`Quelle est la limite de $f$ en $+\infty$ ?`, cap: "limites-fonctions", attendu: LIM(String(c), [er(T`+\infty`, T`Croissances comparées : $\frac{\ln x}{x}\to0$.`)]), indices: [T`$\lim\limits_{x\to+\infty}\frac{\ln x}{x}=0$`], correction: T`$\lim f=${c}$ : la droite $y=${c}$ est asymptote à $\mathcal{C}$.` },
+      { consigne: T`On rappelle que $\frac{\ln x}{x}$ tend vers $0$ en $+\infty$. Quelle est la limite de $f$ en $+\infty$ ?`, cap: "limites-fonctions", attendu: LIM(String(c), [er(T`+\infty`, T`Croissances comparées : $\frac{\ln x}{x}\to0$.`)]), indices: [T`$\lim\limits_{x\to+\infty}\frac{\ln x}{x}=0$`], correction: T`$\lim f=${c}$ : la droite $y=${c}$ est asymptote à $\mathcal{C}$.` },
       { consigne: T`Quelle est la limite de $f$ en $0$ ?`, cap: "limites-fonctions", attendu: LIM(T`-\infty`, [er(T`+\infty`, T`$\ln x\to-\infty$ et $\frac{1}{x}\to+\infty$ : le produit tend vers $-\infty$.`)]), indices: [T`$\frac{\ln x}{x}=\ln x\times\frac{1}{x}$`], correction: T`$\ln x\to-\infty$ et $\frac{1}{x}\to+\infty$ : $f(x)\to-\infty$ quand $x\to0$.` },
       { consigne: T`Calcule $f'(x)$.`, cap: "logarithme",
         attendu: FN(T`\frac{${k}(1-\ln(x))}{x^2}`, [er(T`\frac{${k}}{x^2}`, T`Dérivée d'un quotient : $\frac{\frac{1}{x}\times x-\ln x}{x^2}$.`)], { prefixe: "f'(x)=", points: [.5, 1, 2, 3, 5] }),
@@ -1407,7 +1407,7 @@ pbT("c-demande", "La demande d'un produit", ["tcomp"], "Exponentielle, dérivée
 });
 
 /* 57. Complémentaires : attendre le bus (loi uniforme, binomiale, géométrique) */
-pbT("c-attente", "Attendre le bus", ["tcomp"], "Loi uniforme, loi binomiale, loi géométrique", ["lois-densite", "loi-binomiale"], r => {
+pbT("c-attente", "Attendre le bus", ["tcomp"], "Loi uniforme, loi binomiale, loi géométrique", ["lois-densite", "loi-binomiale", "lois-discretes"], r => {
   const [Tm, p] = r.choix([[20, Q(1, 4)], [20, Q(1, 5)], [20, Q(2, 5)], [15, Q(1, 3)], [15, Q(1, 5)], [12, Q(1, 4)], [12, Q(1, 3)]]);
   const m = Math.round(Tm * (1 - qN(p))), n = qN(p) > .3 ? 10 : r.choix([10, 20]), d = texDec,   // P(Y ≥ 1) ne s'arrondit jamais à 1
     pq = qSub(Q(1), p);
@@ -1419,8 +1419,8 @@ pbT("c-attente", "Attendre le bus", ["tcomp"], "Loi uniforme, loi binomiale, loi
       { consigne: T`Calcule $P(X\leqslant${m})$.`, cap: "lois-densite", attendu: N(texQ(Q(m, Tm)), "fini", [er(texQ(p), T`Ça, c'est $P(X>${m})$.`)]), indices: [T`Loi uniforme : $P(X\leqslant t)=\frac{t}{${Tm}}$.`], correction: T`$P(X\leqslant${m})=\frac{${m}}{${Tm}}=${texQ(Q(m, Tm))}$` },
       { consigne: T`Quel est le temps d'attente moyen ?`, cap: "lois-densite", attendu: N(d(Q(Tm, 2))), indices: [T`$E(X)=\frac{a+b}{2}$`], correction: T`$E(X)=\frac{0+${Tm}}{2}=${d(Q(Tm, 2))}$ minutes.` },
       { consigne: T`Sur ${n} jours, on note $Y$ le nombre de jours où Léa attend plus de ${m} minutes. Calcule $P(Y\geqslant1)$, arrondi au millième.`, cap: "loi-binomiale", attendu: N(arr(au1, 3), "fini", [er(arr(1 - au1, 3), T`Ça, c'est $P(Y=0)$.`)]), indices: [T`$Y$ suit la loi binomiale $\mathcal{B}(${n}\,;${texQ(p)})$ ; $P(Y\geqslant1)=1-P(Y=0)$.`], correction: T`Chaque jour, $P(X>${m})=${texQ(p)}$, et les ${n} jours sont indépendants : $Y$ suit la loi binomiale $\mathcal{B}\left(${n}\,;${texQ(p)}\right)$. $P(Y\geqslant1)=1-P(Y=0)=1-\left(${texQ(pq)}\right)^{${n}}\approx${arr(au1, 3)}$` },
-      { consigne: T`On note $Z$ le rang du premier jour où Léa attend plus de ${m} minutes. Calcule $P(Z=3)$, valeur exacte.`, cap: "loi-binomiale", attendu: N(texQ(p3), "fini", [er(texQ(qMul(qMul(p, p), pq)), "Il faut deux échecs puis un succès : (1 − p)² × p.")]), indices: [T`$Z$ suit la loi géométrique de paramètre $${texQ(p)}$ : $P(Z=k)=(1-p)^{k-1}p$.`], correction: T`Il faut deux jours d'attente d'au plus ${m} minutes, puis un jour d'attente de plus de ${m} minutes : $P(Z=3)=\left(${texQ(pq)}\right)^2\times${texQ(p)}=${texQ(p3)}$` },
-      { consigne: T`En moyenne, au bout de combien de jours Léa attend-elle plus de ${m} minutes pour la première fois ?`, cap: "loi-binomiale", attendu: N(texQ(qDiv(Q(1), p))), indices: [T`Loi géométrique : $E(Z)=\frac{1}{p}$.`], correction: T`$E(Z)=\frac{1}{${texQ(p)}}=${texQ(qDiv(Q(1), p))}$ jours.` }
+      { consigne: T`On note $Z$ le rang du premier jour où Léa attend plus de ${m} minutes. Calcule $P(Z=3)$, valeur exacte.`, cap: "lois-discretes", attendu: N(texQ(p3), "fini", [er(texQ(qMul(qMul(p, p), pq)), "Il faut deux échecs puis un succès : (1 − p)² × p.")]), indices: [T`$Z$ suit la loi géométrique de paramètre $${texQ(p)}$ : $P(Z=k)=(1-p)^{k-1}p$.`], correction: T`Il faut deux jours d'attente d'au plus ${m} minutes, puis un jour d'attente de plus de ${m} minutes : $P(Z=3)=\left(${texQ(pq)}\right)^2\times${texQ(p)}=${texQ(p3)}$` },
+      { consigne: T`En moyenne, au bout de combien de jours Léa attend-elle plus de ${m} minutes pour la première fois ?`, cap: "lois-discretes", attendu: N(texQ(qDiv(Q(1), p))), indices: [T`Loi géométrique : $E(Z)=\frac{1}{p}$.`], correction: T`$E(Z)=\frac{1}{${texQ(p)}}=${texQ(qDiv(Q(1), p))}$ jours.` }
     ]
   };
 });
@@ -1750,7 +1750,7 @@ pbT("x-transmission", "Un signal qui traverse des relais", ["texp"], "Matrices, 
 });
 
 /* 75. Complémentaires : la loi de Benford */
-pbT("c-benford", "La loi du premier chiffre", ["tcomp"], "Logarithme, loi de probabilité discrète", ["logarithme", "loi-binomiale"], r => {
+pbT("c-benford", "La loi du premier chiffre", ["tcomp"], "Logarithme, loi de probabilité discrète", ["logarithme", "lois-discretes"], r => {
   const k = r.choix([2, 3, 4]), c9 = Math.log(10 / 9) / Math.LN10;
   return {
     contexte: T`Dans beaucoup de tableaux de données (populations des communes, montants de factures…), le premier chiffre $X$ d'un nombre suit la loi de Benford : pour $c$ de 1 à 9, $P(X=c)=\dfrac{\ln\left(1+\frac{1}{c}\right)}{\ln 10}$.`,

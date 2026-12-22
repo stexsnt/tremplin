@@ -30,7 +30,7 @@ function morceauxTex(t, signe) {
 }
 /* Espaces que LaTeX met autour d'un signe et qui se perdent quand il commence un morceau. */
 const espacer = m => /^[+-]/.test(m) ? `\\:${m[0]}\\:${m.slice(1)}` : `\\;${m}`;
-const couperTex = t => largeurTex(t) < 14 ? [t] : morceauxTex(t, false).flatMap(m => largeurTex(m) < 20 ? [m] : morceauxTex(m, true));
+const couperTex = t => largeurTex(t) < 14 ? [t] : morceauxTex(t, false).flatMap(m => largeurTex(m) < 16 ? [m] : morceauxTex(m, true));
 /* Étapes d'une chaîne d'équivalences : chacune reste entière sur sa ligne quand elle y tient. */
 const etapesTex = l => l.reduce((g, m) => { if (!g.length || /^\\(?:iff|Longleftrightarrow|Rightarrow)(?![a-zA-Z])/.test(m)) g.push([m]); else g[g.length - 1].push(m); return g; }, []);
 function formule(latex, suite = "") {

@@ -22,14 +22,22 @@ function planEtProjete(r) {
   const d = -n.reduce((x, k, i) => x + k * H[i], 0), m = (k, l) => `${k < 0 ? "-" : "+"}${Math.abs(k) === 1 ? "" : Math.abs(k)}${l}`;
   return { n, nn, t, H, A, eq: (m(n[0], "x") + m(n[1], "y") + m(n[2], "z")).slice(1) + (d ? (d < 0 ? d : "+" + d) : ""), M: A.map((x, i) => x + m(n[i], "t")).join("\\,;") };
 }
+/* Situations de loi géométrique : un texte et la probabilité de succès. */
+const tirageGeo = r => r.choix([
+  ["On lance un dé équilibré à six faces ; obtenir un six est un succès.", Q(1, 6)],
+  ["Dans une loterie, un ticket sur cinq est gagnant ; on achète des tickets un par un, et un ticket gagnant est un succès.", Q(1, 5)],
+  ["Une joueuse réussit un tir avec la probabilité $0{,}4$, les tirs étant indépendants ; un tir réussi est un succès.", Q(2, 5)],
+  ["On tire une boule dans une urne qui contient 1 boule rouge et 3 boules noires, puis on la remet ; tirer la rouge est un succès.", Q(1, 4)],
+  ["Un standard téléphonique répond à un appel avec la probabilité $0{,}2$, les appels étant indépendants ; une réponse est un succès.", Q(1, 5)],
+  ["On lance deux pièces équilibrées ; obtenir deux « pile » est un succès.", Q(1, 4)]]);
 const iTh = th => th[0] === "-" ? "-i" + th.slice(1) : "i" + th;
 /* Divisions successives de l'algorithme d'Euclide, en toutes lettres. */
 const euclide = (x, y) => { const l = []; while (y) { l.push(T`$${x}=${y}\times${Math.floor(x / y)}+${x % y}$`); [x, y] = [y, x % y]; } return l.join(", "); };
 const modP = (a, m) => ((a % m) + m) % m;
 
 /* Exercices de capacités partagées qui sortent du programme de maths complémentaires (annexe du BO n° 14 du 2 avril 2026) :
-   ni intégration par parties, ni convergence monotone. Lu par app.js (exosPour) et tools/livrets.js. */
-const HORS_COMPLEMENTAIRES = { "integrales": ["parParties"], "limites-suites": ["convergenceMonotone"] };
+   ni intégration par parties, ni convergence monotone, ni croissances comparées. Lu par app.js (exosPour) et tools/livrets.js. */
+const HORS_COMPLEMENTAIRES = { "integrales": ["parParties"], "limites-suites": ["convergenceMonotone"], "limites-fonctions": ["croissances"] };
 DOMAINES.push(
   { id: "t-espace", niveau: "Terminale", titre: "Géométrie dans l'espace", resume: "Vecteurs, droites et plans de l'espace, représentation paramétrique, produit scalaire, équation cartésienne d'un plan.", capacites: ["vecteurs-espace", "plans-espace"] },
   { id: "t-probas", niveau: "Terminale", titre: "Dénombrement et probabilités", resume: "Dénombrer listes et combinaisons, loi binomiale, somme de variables aléatoires, inégalité de Bienaymé-Tchebychev.", capacites: ["denombrement", "loi-binomiale", "somme-va"] },
@@ -37,9 +45,9 @@ DOMAINES.push(
   { id: "x-arithmetique", niveau: "Maths expertes", titre: "Arithmétique", resume: "Division euclidienne et congruences, PGCD et Bézout, nombres premiers, petit théorème de Fermat.", capacites: ["congruences", "pgcd-bezout", "premiers"] },
   { id: "x-graphes", niveau: "Maths expertes", titre: "Graphes et matrices", resume: "Calcul matriciel, matrice d'adjacence et nombre de chemins, chaînes de Markov et état stable.", capacites: ["matrices", "graphes", "markov"] },
   { id: "c-suites", niveau: "Maths complémentaires", titre: "Suites et modèles", resume: "Croissance linéaire et exponentielle, limites de suites.", capacites: ["suites-modeles", "limites-suites"] },
-  { id: "c-fonctions", niveau: "Maths complémentaires", titre: "Fonctions exponentielle et logarithme", resume: "Logarithme, dérivée d'une composée, convexité.", capacites: ["logarithme", "derivee-composee", "convexite"] },
+  { id: "c-fonctions", niveau: "Maths complémentaires", titre: "Fonctions : limites, logarithme, convexité", resume: "Limites et asymptotes, valeurs intermédiaires, logarithme, dérivée d'une composée, convexité.", capacites: ["limites-fonctions", "continuite-tvi", "logarithme", "derivee-composee", "convexite"] },
   { id: "c-integrales", niveau: "Maths complémentaires", titre: "Intégration et équations différentielles", resume: "Primitives, équations y′ = ay + b, intégrales et valeur moyenne.", capacites: ["primitives", "equations-diff", "integrales"] },
-  { id: "c-probas", niveau: "Maths complémentaires", titre: "Lois de probabilité", resume: "Loi binomiale, lois à densité : uniforme et exponentielle.", capacites: ["loi-binomiale", "lois-densite"] },
+  { id: "c-probas", niveau: "Maths complémentaires", titre: "Lois de probabilité", resume: "Loi binomiale, loi uniforme discrète, loi géométrique, lois à densité : uniforme et exponentielle.", capacites: ["loi-binomiale", "lois-discretes", "lois-densite"] },
   { id: "c-stats", niveau: "Maths complémentaires", titre: "Statistique à deux variables", resume: "Ajustement affine, ajustement exponentiel par changement de variable.", capacites: ["ajustement-affine", "ajustement-exponentiel"] }
 );
 
@@ -988,6 +996,95 @@ CAPACITES.push(
     }
   ],
   flash(r) { return this.exos[r.ent(0, 2)](r); }
+},
+/* ===================================================================== 89. Lois discrètes : uniforme et géométrique */
+{
+  id: "lois-discretes", num: 89, papier: 6, titre: "Lois discrètes : uniforme et géométrique", court: "Lois discrètes",
+  bo: "Loi uniforme sur les entiers de 1 à n : espérance. Loi géométrique : définition, expression, espérance, représentation graphique, absence de mémoire. Reconnaître les situations qui relèvent de ces lois.",
+  prerequis: ["bernoulli-repetition"],
+  fiche: {
+    essentiel: [
+      T`<strong>Loi uniforme</strong> sur $\{1\,;2\,;\dots\,;n\}$ : les $n$ valeurs ont la même probabilité $\frac{1}{n}$, et $E(X)=\frac{n+1}{2}$.`,
+      T`<strong>Loi géométrique</strong> de paramètre $p$ : on répète une épreuve de Bernoulli, de façon indépendante, et $X$ est le rang du <strong>premier succès</strong>. $P(X=k)=(1-p)^{k-1}p$ pour $k\geqslant1$, et $E(X)=\frac{1}{p}$.`,
+      T`$P(X>k)=(1-p)^k$ : les $k$ premiers essais sont des échecs.`,
+      T`La loi géométrique est <strong>sans mémoire</strong> : $P_{X>s}(X>s+t)=P(X>t)$. Les échecs passés ne changent rien à la suite.`
+    ],
+    methode: ["« Rang du premier succès », « nombre d'essais jusqu'à… » : loi géométrique.", "« Nombre de succès en n essais » : loi binomiale.", T`Pour $P(X=k)$ : $k-1$ échecs, puis un succès.`],
+    piege: T`Dans $P(X=k)$, l'exposant est $k-1$, pas $k$ : le dernier essai est le succès.`
+  },
+  exemple: {
+    enonce: T`On lance un dé équilibré jusqu'à obtenir un six. Quelle est la probabilité que le premier six arrive au troisième lancer ?`,
+    etapes: [T`Le rang $X$ du premier six suit la loi géométrique de paramètre $p=\frac{1}{6}$.`, T`Il faut deux échecs, puis un succès : $P(X=3)=\left(\frac{5}{6}\right)^2\times\frac{1}{6}$.`, T`$P(X=3)=\frac{25}{216}\approx0{,}116$. En moyenne, il faut $E(X)=6$ lancers.`]
+  },
+  guide(r) {
+    const [ctx, p] = tirageGeo(r), q = qSub(Q(1), p), k = r.ent(2, 3), v = qMul(k === 2 ? q : qMul(q, q), p);
+    return {
+      enonce: T`${ctx} On note $X$ le rang du premier succès.`,
+      etapes: [
+        { consigne: "Quelle est la probabilité d'un échec à un essai ?", attendu: N(texQ(q), "fini", [er(texQ(p), "Ça, c'est la probabilité d'un succès.")].filter(e => e.valeur !== texQ(q))), indice: T`$1-p=1-${texQ(p)}$` },
+        { consigne: T`Combien d'échecs faut-il avant un premier succès au rang ${k} ?`, attendu: N(String(k - 1), "fini", [er(String(k), "Le dernier essai est le succès.")]), indice: T`Les essais ${k === 2 ? "avant le deuxième" : "avant le troisième"}.` },
+        { consigne: T`Calcule $P(X=${k})$ (fraction ou décimal).`, attendu: N(texQ(v), "fini"), indice: T`$(1-p)^{${k - 1}}\times p$` }
+      ]
+    };
+  },
+  exos: [
+    function geometrique(r) {
+      const [ctx, p] = tirageGeo(r), q = qSub(Q(1), p), k = r.ent(2, 3), qk = k === 2 ? q : qMul(q, q), v = qMul(qk, p), exp = k === 2 ? "" : "^2";
+      return {
+        enonce: T`${ctx} On note $X$ le rang du premier succès. Calcule $P(X=${k})$ (fraction ou décimal).`,
+        attendu: N(texQ(v), "fini", [er(texQ(qMul(qMul(qk, q), p)), T`L'exposant est $k-1$ : il y a ${k - 1} échec${k > 2 ? "s" : ""} avant le succès.`), er(texQ(qMul(Q(k), v)), T`Un seul chemin convient : le succès est au rang ${k}, pas ailleurs.`)]),
+        indices: [T`Il faut ${k - 1} échec${k > 2 ? "s" : ""}, puis un succès.`], correction: T`$X$ suit la loi géométrique de paramètre $${texQ(p)}$. ${k - 1} échec${k > 2 ? "s" : ""}, puis un succès : $P(X=${k})=${k === 2 ? texQ(q) : T`\left(${texQ(q)}\right)`}${exp}\times${texQ(p)}=${texQ(v)}$.`
+      };
+    },
+    function esperanceGeo(r) {
+      const [ctx, p] = tirageGeo(r);
+      return {
+        enonce: T`${ctx} En moyenne, combien d'essais faut-il pour obtenir le premier succès ?`,
+        attendu: N(texQ(qDiv(Q(1), p)), "fini", [er(texQ(p), T`Ça, c'est $p$ : l'espérance de la loi géométrique est $\frac{1}{p}$.`)]),
+        indices: [T`Loi géométrique : $E(X)=\frac{1}{p}$.`], correction: T`Le rang du premier succès suit la loi géométrique de paramètre $p=${texQ(p)}$ : $E(X)=\frac{1}{p}=${texQ(qDiv(Q(1), p))}$ essais en moyenne.`
+      };
+    },
+    function auDela(r) {
+      const [ctx, p] = tirageGeo(r), q = qSub(Q(1), p), v = qMul(q, q);
+      return {
+        enonce: T`${ctx} On note $X$ le rang du premier succès. Calcule $P(X>2)$ (fraction ou décimal).`,
+        attendu: N(texQ(v), "fini", [er(texQ(qSub(Q(1), v)), T`Ça, c'est $P(X\leqslant2)$, l'événement contraire.`), er(texQ(qMul(q, p)), T`Ça, c'est $P(X=2)$.`)].filter((e, i, l) => e.valeur !== texQ(v) && l.findIndex(x => x.valeur === e.valeur) === i)),
+        indices: [T`$X>2$ signifie que les deux premiers essais sont des échecs.`], correction: T`Les deux premiers essais sont des échecs : $P(X>2)=(1-p)^2=\left(${texQ(q)}\right)^2=${texQ(v)}$.`
+      };
+    },
+    function uniformeDiscrete(r) {
+      const n = r.choix([6, 8, 10, 12, 20]), k = r.ent(2, n - 2), esp = r.oui();
+      return {
+        enonce: T`On fait tourner une roue partagée en ${n} secteurs égaux, numérotés de 1 à ${n}. On note $X$ le numéro obtenu. ${esp ? T`Calcule l'espérance $E(X)$.` : T`Calcule $P(X\leqslant${k})$ (fraction ou décimal).`}`,
+        attendu: esp ? N(texDec(Q(n + 1, 2)), "fini", [er(texDec(Q(n, 2)), T`$E(X)=\frac{n+1}{2}$ : la moyenne de $1$ et de $${n}$.`)]) : N(texQ(Q(k, n)), "fini", [er(texQ(Q(k - 1, n)), T`$X\leqslant${k}$ : le numéro ${k} compte aussi.`)]),
+        indices: [esp ? T`Loi uniforme sur $\{1\,;\dots\,;n\}$ : $E(X)=\frac{n+1}{2}$.` : T`Chaque numéro a la probabilité $\frac{1}{${n}}$.`],
+        correction: esp ? T`$X$ suit la loi uniforme sur $\{1\,;\dots\,;${n}\}$ : $E(X)=\frac{${n}+1}{2}=${texDec(Q(n + 1, 2))}$.` : T`Les ${k} numéros de 1 à ${k} conviennent : $P(X\leqslant${k})=${k}\times\frac{1}{${n}}=${texQ(Q(k, n))}$.`
+      };
+    },
+    function memoireGeo(r) {
+      const [ctx, p] = tirageGeo(r), q = qSub(Q(1), p), s = r.ent(3, 8), v = qMul(q, q);
+      return {
+        enonce: T`${ctx} Les ${s} premiers essais ont été des échecs. Quelle est la probabilité que les deux suivants le soient aussi ? (fraction ou décimal)`,
+        attendu: N(texQ(v), "fini", [er(texQ(q), "Ça, c'est la probabilité d'un seul échec de plus."), er(texQ(qSub(Q(1), v)), "Ça, c'est la probabilité d'avoir au moins un succès aux deux essais suivants.")].filter((e, i, l) => e.valeur !== texQ(v) && l.findIndex(x => x.valeur === e.valeur) === i)),
+        indices: ["La loi géométrique est sans mémoire : les échecs passés ne changent rien."], correction: T`La loi géométrique est sans mémoire : $P_{X>${s}}(X>${s + 2})=P(X>2)=\left(${texQ(q)}\right)^2=${texQ(v)}$.`
+      };
+    },
+    function reconnaitreLoi(r) {
+      const n = r.choix([10, 20, 30]), lois = { g: "la loi géométrique", b: "la loi binomiale", u: "la loi uniforme" };
+      const [txt, bon, msg] = r.choix([
+        ["On appelle au hasard des numéros de téléphone jusqu'à ce que quelqu'un décroche. X est le nombre d'appels passés.", "g", { b: "Le nombre d'essais n'est pas fixé d'avance : on s'arrête au premier succès.", u: "Les valeurs de X n'ont pas toutes la même probabilité." }],
+        [`On interroge ${n} clients, de façon indépendante ; chacun est satisfait avec la même probabilité. X est le nombre de clients satisfaits.`, "b", { g: `On ne cherche pas le premier client satisfait : on compte les succès parmi ${n} essais.`, u: "Les valeurs de X n'ont pas toutes la même probabilité." }],
+        [`On tire au hasard un jeton parmi ${n} jetons numérotés de 1 à ${n}. X est le numéro du jeton.`, "u", { g: "Il n'y a qu'un tirage : on ne répète pas une épreuve.", b: "On ne compte pas des succès : X est un numéro." }],
+        ["On lance une pièce équilibrée. X est le rang du premier « pile ».", "g", { b: "X est un rang, pas un nombre de succès.", u: T`$P(X=1)=\frac12$ et $P(X=2)=\frac14$ : les probabilités sont différentes.` }],
+        [`Un tireur réussit chaque tir avec la même probabilité, de façon indépendante. X est le nombre de cibles touchées en ${n} tirs.`, "b", { g: T`Le nombre de tirs est fixé à $${n}$ : on compte les succès.`, u: "Les valeurs de X n'ont pas toutes la même probabilité." }]]);
+      return {
+        enonce: `${txt.replace(/\bX\b/g, "$X$")} Quelle loi suit $X$ ?`,
+        attendu: qcm(r, lois[bon], Object.entries(msg).map(([k, m]) => [lois[k], m.replace(/(^|[^$\w(])X\b/g, "$1$$X$$")])),
+        indices: ["Rang du premier succès, nombre de succès, ou valeurs toutes aussi probables ?"], correction: { g: T`$X$ est le rang du premier succès dans une répétition d'épreuves indépendantes : loi géométrique.`, b: T`$X$ compte les succès dans un nombre fixé d'épreuves identiques et indépendantes : loi binomiale.`, u: T`Toutes les valeurs de $X$ ont la même probabilité : loi uniforme.` }[bon]
+      };
+    }
+  ],
+  flash(r) { return this.exos[r.ent(0, 3)](r); }
 },
 /* ===================================================================== 88. Ajustement exponentiel */
 {

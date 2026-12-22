@@ -615,7 +615,7 @@ function livretEleve(niveau) {
     "Première techno": ["Livret · Première STMG, techno", "Évolutions et indices, suites, polynômes, dérivation, statistiques et probabilités : le programme de première technologique, capacité par capacité, et l'épreuve anticipée."],
     "Terminale": ["Livret · Terminale spécialité", "Récurrence, limites, continuité, convexité, logarithme, fonctions trigonométriques, intégrales, espace, dénombrement et probabilités : le programme de terminale, capacité par capacité."],
     "Maths expertes": ["Livret · Maths expertes", "Nombres complexes, arithmétique, graphes et matrices : l'option maths expertes, capacité par capacité."],
-    "Maths complémentaires": ["Livret · Maths complémentaires", "Suites, logarithme, convexité, intégrales, équations différentielles, lois de probabilité et ajustements : l'option maths complémentaires, capacité par capacité."]
+    "Maths complémentaires": ["Livret · Maths complémentaires", "Suites, limites, logarithme, convexité, intégrales, équations différentielles, lois de probabilité et ajustements : l'option maths complémentaires, capacité par capacité."]
   }[niveau];
   let t = preambule("Livret de l'élève") + couverture({ type: INFO[0], capture: "capacite.png",
     chapo: INFO[1],

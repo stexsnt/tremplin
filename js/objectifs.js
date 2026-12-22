@@ -87,6 +87,7 @@ const OBJECTIFS = {
   matrices: "multiplier des matrices et inverser une matrice 2 × 2",
   graphes: "écrire une matrice d'adjacence et compter des chemins",
   markov: "calculer une distribution et l'état stable d'une chaîne de Markov",
+  "lois-discretes": "reconnaître et utiliser une loi uniforme discrète ou une loi géométrique",
   "lois-densite": "calculer des probabilités avec une loi uniforme ou exponentielle",
   "ajustement-exponentiel": "ajuster par une exponentielle grâce au changement de variable z = ln y"
 };
