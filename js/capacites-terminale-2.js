@@ -591,11 +591,11 @@ CAPACITES.push(
   prerequis: ["congruences"],
   fiche: {
     essentiel: [
-      T`<strong>Algorithme d'Euclide</strong> : $\mathrm{PGCD}(a,b)=\mathrm{PGCD}(b,r)$ où $r$ est le reste de $a$ par $b$ ; le dernier reste non nul est le PGCD.`,
+      T`<strong>Algorithme d'Euclide</strong> : $\mathrm{PGCD}(a\,;b)=\mathrm{PGCD}(b\,;r)$ où $r$ est le reste de $a$ par $b$ ; le dernier reste non nul est le PGCD.`,
       T`<strong>Bézout</strong> : $a$ et $b$ sont premiers entre eux si et seulement s'il existe des entiers $u$, $v$ tels que $au+bv=1$.`,
       T`<strong>Gauss</strong> : si $a$ divise $bc$ et que $a$ est premier avec $b$, alors $a$ divise $c$.`
     ],
-    methode: ["Euclide : divise, remplace (a, b) par (b, r), recommence jusqu'au reste nul.", "Pour u et v : remonte l'algorithme d'Euclide, ou cherche à la main pour de petits nombres.", T`$ax+by=c$ a des solutions entières si et seulement si $\mathrm{PGCD}(a,b)$ divise $c$.`],
+    methode: ["Euclide : divise, remplace (a ; b) par (b ; r), recommence jusqu'au reste nul.", "Pour u et v : remonte l'algorithme d'Euclide, ou cherche à la main pour de petits nombres.", T`$ax+by=c$ a des solutions entières si et seulement si $\mathrm{PGCD}(a\,;b)$ divise $c$.`],
     piege: "Le couple (u ; v) de Bézout n'est pas unique : tout couple qui vérifie l'égalité est juste."
   },
   exemple: { enonce: T`PGCD de $84$ et $30$.`, etapes: [T`$84=30\times2+24$, $30=24\times1+6$.`, T`$24=6\times4+0$.`, "Le PGCD est 6."] },

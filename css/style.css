@@ -273,6 +273,8 @@ label.btn { margin: 0; }
 
 /* Formules : la police MathLive suit la couleur du texte */
 .f { white-space: nowrap; }
+.f.longue, .etape-f { display: inline-flex; flex-wrap: wrap; align-items: baseline; max-width: 100%; }
+.etape-f > span { padding-block: .18em; white-space: nowrap; }
 .ML__latex { color: inherit; }
 @media print { .entete, .pied, .actions { display: none; } body { background: #fff; } }
 
@@ -840,7 +842,7 @@ label.eteint { opacity: .4; }
 .contexte-pb .tab-enonce { margin: .8rem 0 .2rem; }
 .aide-calcul { background: var(--bleu-pale); border-radius: 10px; padding: .6rem .9rem; font-size: .95rem; }
 .aide-calcul strong { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--bleu); }
-.questions-pb { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.questions-pb { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .bloc-sujet2 { background: var(--carte); border: 2px solid var(--trait); border-radius: var(--rayon); padding: 1rem 1.2rem; margin: 1.4rem 0; }
 .bloc-sujet2 h2 { margin-top: 0; }
 .liste-pb { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .8rem; margin: .8rem 0 2rem; }

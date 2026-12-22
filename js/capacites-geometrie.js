@@ -88,7 +88,7 @@ CAPACITES.push(
         enonce: T`On donne $\vec u(${a}\,;${b})$ et $\vec v(${c}\,;${d})$. Calcule les coordonnées de $\vec w=${ex}$.`,
         attendu: C(cpl(k * a + l * c, k * b + l * d), [er(cpl(k * a + c, k * b + d), T`Le coefficient de $\vec v$ multiplie ses deux coordonnées.`), er(cpl(a + l * c, b + l * d), T`Le coefficient de $\vec u$ multiplie ses deux coordonnées.`)], { prefixe: T`\vec w` }),
         indices: [T`Calcule d'abord $${k === -1 ? "-" : k}\vec u$ et $${l === -1 ? "-" : l}\vec v$.`, "Puis ajoute coordonnée par coordonnée."],
-        correction: T`$\vec w\,(${k}\times${par(a)}+${par(l)}\times${par(c)}\,;${k}\times${par(b)}+${par(l)}\times${par(d)})=${coupleT(k * a + l * c, k * b + l * d)}$`
+        correction: T`Abscisse : $${k}\times${par(a)}+${par(l)}\times${par(c)}=${k * a + l * c}$. Ordonnée : $${k}\times${par(b)}+${par(l)}\times${par(d)}=${k * b + l * d}$. Donc $\vec w\,${coupleT(k * a + l * c, k * b + l * d)}$.`
       };
     },
     function norme(r) {

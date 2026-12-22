@@ -6,17 +6,49 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const ML = typeof MathLive !== "undefined" ? MathLive : null;
 
 /* ---------- Formules ---------- */
-function formule(latex) {
+/* Une formule longue est découpée devant ses relations (=, ⟺, ≤…), puis devant ses + et − si un morceau reste long :
+   le navigateur peut alors aller à la ligne sur téléphone. On ne coupe jamais dans un groupe, une parenthèse ou une matrice. */
+const RELATIONS = /^(?:=|<|>|\\(?:iff|approx|equiv|neq|leqslant|geqslant|Rightarrow|Longleftrightarrow)(?![a-zA-Z]))/;
+const largeurTex = t => t.replace(/\\(?:left|right|mathrm|mathcal|displaystyle|dfrac|frac|sqrt|overrightarrow|vec|text)(?![a-zA-Z])|[{}\s^_]|\\[,;!:]/g, "").replace(/\\[a-zA-Z]+/g, "xx").length;
+function morceauxTex(t, signe) {
+  const l = []; let prof = 0, debut = 0, i = 0, avant = "";
+  while (i < t.length) {
+    const reste = t.slice(i), cmd = (reste.match(/^\\(?:[a-zA-Z]+|.)/) || [""])[0];
+    if (!prof && i > debut) {
+      const m = avant === "\\not" ? false : signe ? (/^[+-]/.test(reste) && !/^(?:[=<>+(;,-]|\\(?:iff|approx|equiv|neq|leqslant|geqslant|Rightarrow|times|cdot|in|to|mapsto|pm|;|,))$/.test(avant)) : RELATIONS.test(reste);
+      if (m && t.slice(debut, i).trim() && t.slice(debut, i).trim() !== "{}") { l.push(t.slice(debut, i)); debut = i; }
+    }
+    if (cmd === "\\left" || cmd === "\\begin" || cmd === "\\{") prof++;
+    else if (cmd === "\\right" || cmd === "\\end" || cmd === "\\}") prof--;
+    const long = cmd ? cmd.length + (cmd === "\\left" || cmd === "\\right" ? (t.slice(i + cmd.length).match(/^\s*(?:\\(?:[a-zA-Z]+|.)|.)/) || [""])[0].length : 0) : 1;
+    if (!cmd) { if (t[i] === "{" || t[i] === "(") prof++; else if (t[i] === "}" || t[i] === ")") prof--; }
+    if (!/^\s/.test(reste)) avant = cmd || t[i];
+    i += long;
+  }
+  l.push(t.slice(debut));
+  return prof ? [t] : l;
+}
+/* Espaces que LaTeX met autour d'un signe et qui se perdent quand il commence un morceau. */
+const espacer = m => /^[+-]/.test(m) ? `\\:${m[0]}\\:${m.slice(1)}` : `\\;${m}`;
+const couperTex = t => largeurTex(t) < 14 ? [t] : morceauxTex(t, false).flatMap(m => largeurTex(m) < 20 ? [m] : morceauxTex(m, true));
+/* Étapes d'une chaîne d'équivalences : chacune reste entière sur sa ligne quand elle y tient. */
+const etapesTex = l => l.reduce((g, m) => { if (!g.length || /^\\(?:iff|Longleftrightarrow|Rightarrow)(?![a-zA-Z])/.test(m)) g.push([m]); else g[g.length - 1].push(m); return g; }, []);
+function formule(latex, suite = "") {
   latex = latex.replace(/\\dots(?![a-zA-Z])/g, "\\ldots");     // MathLive ne connaît pas \dots
   if (!ML) return `<code>${esc(latex)}</code>`;
   try {
     let lu = ""; try { lu = ML.convertLatexToSpeakableText(latex); } catch (e) { /* lecture vocale indisponible */ }
-    return `<span class="f" ${lu ? `role="math" aria-label="${esc(lu)}"` : ""}>${ML.convertLatexToMarkup(latex)}</span>`;
+    const voix = lu ? ` role="math" aria-label="${esc(lu)}"` : "", l = couperTex(latex);
+    if (l.length < 2) return `<span class="f"${voix}>${ML.convertLatexToMarkup(latex)}</span>${suite}`;
+    let n = 0;
+    const html = etapesTex(l).map(g => `<span class="etape-f">${g.map(m => { const fin = ++n === l.length ? suite : ""; return `<span>${ML.convertLatexToMarkup(n > 1 ? espacer(m) : m)}${fin}</span>`; }).join("")}</span>`).join("");
+    return `<span class="f longue"${voix}>${html}</span>`;
   } catch (e) { return `<code>${esc(latex)}</code>`; }
 }
-/* Texte du contenu (HTML de confiance) avec des formules entre $…$. */
+/* Texte du contenu (HTML de confiance) avec des formules entre $…$. La ponctuation qui suit une formule reste collée à elle. */
 function rendre(t) {
-  return String(t == null ? "" : t).split(/(?<!\\)\$/).map((morceau, i) => i % 2 ? formule(morceau) : morceau).join("");
+  const l = String(t == null ? "" : t).split(/(?<!\\)\$/), ponct = l.map((m, i) => i && i % 2 === 0 ? (m.match(/^(?:\s?[:;!?](?=\s|$)|[.,)»]+(?=\s|$))/) || [""])[0] : "");
+  return l.map((morceau, i) => i % 2 ? formule(morceau, (ponct[i + 1] || "").replace(/^\s/, "&nbsp;")) : morceau.slice(ponct[i].length)).join("");
 }
 
 /* ---------- Clavier mathématique ---------- */
