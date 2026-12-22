@@ -13,8 +13,15 @@ const cT = (a, b) => { if (!b) return String(a); const im = b === 1 ? "i" : b ==
 const matT = (m, c = 2) => texMatrice(m.join(";"), c);
 const mulM = (A, B) => [A[0] * B[0] + A[1] * B[2], A[0] * B[1] + A[1] * B[3], A[2] * B[0] + A[3] * B[2], A[2] * B[1] + A[3] * B[3]];
 const pgcdT = (a, b) => b ? pgcdT(b, a % b) : Math.abs(a);
+/* i·θ dans un exposant, θ en LaTeX : « i\frac{\pi}{4} », « -i\frac{\pi}{4} » (et non « i-\frac{\pi}{4} »). */
+const iTh = th => th[0] === "-" ? "-i" + th.slice(1) : "i" + th;
+/* Divisions successives de l'algorithme d'Euclide, en toutes lettres. */
+const euclide = (x, y) => { const l = []; while (y) { l.push(T`$${x}=${y}\times${Math.floor(x / y)}+${x % y}$`); [x, y] = [y, x % y]; } return l.join(", "); };
 const modP = (a, m) => ((a % m) + m) % m;
 
+/* Exercices de capacités partagées qui sortent du programme de maths complémentaires (annexe du BO n° 14 du 2 avril 2026) :
+   ni intégration par parties, ni convergence monotone. Lu par app.js (exosPour) et tools/livrets.js. */
+const HORS_COMPLEMENTAIRES = { "integrales": ["parParties"], "limites-suites": ["convergenceMonotone"] };
 DOMAINES.push(
   { id: "t-espace", niveau: "Terminale", titre: "Géométrie dans l'espace", resume: "Vecteurs, droites et plans de l'espace, représentation paramétrique, produit scalaire, équation cartésienne d'un plan.", capacites: ["vecteurs-espace", "plans-espace"] },
   { id: "t-probas", niveau: "Terminale", titre: "Dénombrement et probabilités", resume: "Dénombrer listes et combinaisons, loi binomiale, somme de variables aléatoires, inégalité de Bienaymé-Tchebychev.", capacites: ["denombrement", "loi-binomiale", "somme-va"] },
@@ -37,7 +44,7 @@ CAPACITES.push(
   fiche: {
     essentiel: [
       T`Dans un repère de l'espace, $\overrightarrow{AB}\begin{pmatrix}x_B-x_A\\y_B-y_A\\z_B-z_A\end{pmatrix}$ et le milieu de $[AB]$ a pour coordonnées les moyennes de celles de $A$ et $B$.`,
-      T`$\vec u$ et $\vec v$ sont colinéaires s'il existe $k$ tel que $\vec v=k\vec u$ : leurs coordonnées sont proportionnelles.`,
+      T`Deux vecteurs non nuls $\vec u$ et $\vec v$ sont colinéaires s'il existe un réel $k$ tel que $\vec v=k\vec u$ : leurs coordonnées sont proportionnelles.`,
       T`La droite passant par $A$ et dirigée par $\vec u$ a pour <strong>représentation paramétrique</strong> $x=x_A+ta$, $y=y_A+tb$, $z=z_A+tc$, $t\in\mathbb{R}$.`
     ],
     methode: ["Toujours « arrivée moins départ » pour les coordonnées d'un vecteur.", "Colinéarité : calcule le rapport sur une coordonnée non nulle, puis vérifie les deux autres.", "Point d'une droite paramétrée : remplace t par sa valeur ; appartenance : cherche t avec une équation, vérifie les deux autres."],
@@ -50,7 +57,7 @@ CAPACITES.push(
       enonce: T`On donne $${pt3("A", ...A)}$ et $${pt3("B", ...B)}$.`,
       etapes: [
         { consigne: T`Coordonnées de $\overrightarrow{AB}$ ?`, attendu: NU(trip(...u), [er(trip(...u.map(x => -x)), "C'est B moins A : arrivée moins départ.")]), indice: T`$x_B-x_A$, $y_B-y_A$, $z_B-z_A$` },
-        { consigne: T`Avec la représentation $x=${A[0]}+${par(u[0])}t$, $y=${A[1]}+${par(u[1])}t$, $z=${A[2]}+${par(u[2])}t$, quel point obtient-on pour $t=${t}$ ?`, attendu: NU(trip(...A.map((a, i) => a + t * u[i]))), indice: T`Remplace $t$ par $${t}$.` }
+        { consigne: T`Avec la représentation $x=${affine(u[0], A[0], "t")}$, $y=${affine(u[1], A[1], "t")}$, $z=${affine(u[2], A[2], "t")}$, quel point obtient-on pour $t=${t}$ ?`, attendu: NU(trip(...A.map((a, i) => a + t * u[i]))), indice: T`Remplace $t$ par $${t}$.` }
       ]
     };
   },
@@ -82,7 +89,7 @@ CAPACITES.push(
     },
     function parametrique(r) {
       const A = [r.ent(-4, 4), r.ent(-4, 4), r.ent(-4, 4)], u = [r.nz(-3, 3), r.nz(-3, 3), r.ent(-3, 3)], t = r.nz(-3, 3);
-      const ligne = (a, b, l) => T`${l}=${a}${b < 0 ? "-" : "+"}${Math.abs(b) === 1 ? "" : Math.abs(b)}t`;
+      const ligne = (a, b, l) => T`${l}=${a || ""}${b < 0 ? "-" : a ? "+" : ""}${Math.abs(b) === 1 ? "" : Math.abs(b)}t`;
       return {
         enonce: T`La droite $d$ a pour représentation paramétrique $${ligne(A[0], u[0], "x")}$, $${u[1] ? ligne(A[1], u[1], "y") : T`y=${A[1]}`}$, $${u[2] ? ligne(A[2], u[2], "z") : T`z=${A[2]}`}$. Donne le point de $d$ obtenu pour $t=${t}$.`,
         attendu: NU(trip(...A.map((a, i) => a + t * u[i]))),
@@ -158,7 +165,7 @@ CAPACITES.push(
 /* ===================================================================== 75. Dénombrement */
 {
   id: "denombrement", num: 75, titre: "Dénombrer : listes, arrangements, combinaisons", court: "Dénombrement",
-  bo: "Principe additif et multiplicatif. k-uplets (n^k), k-uplets d'éléments distincts, permutations (n!). Combinaisons, nombre binomial (n parmi k), triangle de Pascal. Nombre de parties d'un ensemble.",
+  bo: "Principe additif et multiplicatif. k-uplets (n^k), k-uplets d'éléments distincts, permutations (n!). Combinaisons, coefficient binomial (k parmi n), triangle de Pascal. Nombre de parties d'un ensemble.",
   prerequis: ["puissances"],
   fiche: {
     essentiel: [
@@ -192,7 +199,7 @@ CAPACITES.push(
       const [txt, n, k] = r.choix([["Une course compte 8 coureurs. Combien de podiums (or, argent, bronze) sont possibles ?", 8, 3], ["De combien de façons peut-on asseoir 5 personnes sur 5 chaises en ligne ?", 5, 5], ["On élit un président et un trésorier parmi 12 membres (deux personnes différentes). Combien de possibilités ?", 12, 2], ["Combien de codes à 4 chiffres tous différents peut-on former avec les chiffres de 1 à 9 ?", 9, 4]]);
       const v = fact(n) / fact(n - k);
       return {
-        enonce: txt, attendu: N(String(v), "fini", [er(String(n ** k), "Une même personne ne peut pas occuper deux places : pas de répétition."), ...(k < n ? [er(String(binom(n, k)), "L'ordre compte ici : ce ne sont pas des combinaisons.")] : [])]),
+        enonce: txt, attendu: N(String(v), "fini", [er(String(n ** k), "Les éléments choisis sont tous différents : pas de répétition."), ...(k < n ? [er(String(binom(n, k)), "L'ordre compte ici : ce ne sont pas des combinaisons.")] : [])]),
         indices: [T`Ordre important, sans répétition : $n(n-1)\cdots$, avec ${k} facteurs.`], correction: T`$${Array.from({ length: k }, (_, i) => n - i).join("\\times")}=${v}$`
       };
     },
@@ -247,7 +254,7 @@ CAPACITES.push(
       return {
         enonce: T`$X$ suit la loi binomiale $\mathcal{B}(${n}\,;0{,}5)$. Calcule $P(X=${k})$ (fraction ou décimal).`,
         attendu: N(texQ(v), "fini", binom(n, k) > 1 ? [er(texQ(Q(1, 2 ** n)), T`Il manque le coefficient $\binom{${n}}{${k}}=${binom(n, k)}$.`)] : []),
-        indices: [T`$P(X=k)=\binom nk p^k(1-p)^{n-k}$`], correction: T`$\binom{${n}}{${k}}\times0{,}5^{${n}}=\frac{${binom(n, k)}}{${2 ** n}}=${texQ(v)}$`
+        indices: [T`$P(X=k)=\binom nk p^k(1-p)^{n-k}$`], correction: T`$\binom{${n}}{${k}}\times0{,}5^{${n}}=\frac{${binom(n, k)}}{${2 ** n}}${binom(n, k) % 2 ? "" : "=" + texQ(v)}$`
       };
     },
     function esperanceVariance(r) {
@@ -277,7 +284,7 @@ CAPACITES.push(
   fiche: {
     essentiel: [
       T`$E(X+Y)=E(X)+E(Y)$ et $E(aX+b)=aE(X)+b$ ; $V(aX+b)=a^2V(X)$ ; si $X$ et $Y$ sont indépendantes, $V(X+Y)=V(X)+V(Y)$.`,
-      T`Pour un échantillon de taille $n$ de même loi (espérance $\mu$, variance $\sigma^2$), la moyenne $M_n$ vérifie $E(M_n)=\mu$ et $V(M_n)=\frac{\sigma^2}{n}$.`,
+      T`Pour un échantillon de taille $n$ ($n$ variables <strong>indépendantes</strong> et de même loi, d'espérance $\mu$ et de variance $\sigma^2$), la moyenne $M_n$ vérifie $E(M_n)=\mu$ et $V(M_n)=\frac{\sigma^2}{n}$.`,
       T`<strong>Bienaymé-Tchebychev</strong> : $P(|X-E(X)|\geqslant\delta)\leqslant\frac{V(X)}{\delta^2}$.`
     ],
     methode: ["Espérance : toujours linéaire. Variance : le coefficient passe au carré, la constante disparaît.", T`Concentration : $P(|M_n-\mu|\geqslant\delta)\leqslant\frac{\sigma^2}{n\delta^2}$.`, "Loi des grands nombres : la moyenne d'un grand échantillon se rapproche de l'espérance."],
@@ -285,7 +292,8 @@ CAPACITES.push(
   },
   exemple: { enonce: T`$E(X)=3$, $V(X)=2$. Calculer $E(5X-1)$ et $V(5X-1)$.`, etapes: [T`$E(5X-1)=5\times3-1=14$.`, T`$V(5X-1)=5^2\times2$.`, T`$=50$.`] },
   guide(r) {
-    const v = r.choix([4, 9, 16, 25]), d = r.choix([2, 4, 5, 10]);
+    const v = r.choix([4, 9, 16, 25]), d = r.choix([4, 5, 10]);
+    if (v >= d * d) return this.guide(r);
     return {
       enonce: T`$X$ a une espérance de $50$ et une variance de $${v}$. On majore $P(|X-50|\geqslant${d})$.`,
       etapes: [
@@ -317,15 +325,16 @@ CAPACITES.push(
       return {
         enonce: T`On prélève un échantillon de taille $${n}$ d'une loi de variance $${s2}$. Quelle est la variance de la moyenne $M_{${n}}$ ?`,
         attendu: N(texQ(Q(s2, n)), "fini", [er(String(s2), "La moyenne d'un échantillon varie moins : on divise par n."), er(texQ(Q(s2, n * n)), "On divise par n, pas par n².")]),
-        indices: [T`$V(M_n)=\frac{\sigma^2}{n}$`], correction: T`$V(M_{${n}})=\frac{${s2}}{${n}}=${texQ(Q(s2, n))}$`
+        indices: [T`$V(M_n)=\frac{\sigma^2}{n}$`], correction: T`$V(M_{${n}})=\frac{${s2}}{${n}}${pgcdT(s2, n) > 1 ? "=" + texQ(Q(s2, n)) : ""}$`
       };
     },
     function bienayme(r) {
       const v = r.choix([2, 3, 4, 5, 6, 8]), d = r.choix([2, 4, 5, 10]);
+      if (v >= d * d) return bienayme(r);                   // un majorant supérieur à 1 n'apprend rien
       return {
         enonce: T`$V(X)=${v}$. Donne le majorant de $P\big(|X-E(X)|\geqslant ${d}\big)$ fourni par l'inégalité de Bienaymé-Tchebychev.`,
         attendu: N(texQ(Q(v, d * d)), "fini", [er(texQ(Q(v, d)), T`Le dénominateur est $\delta^2$.`), er(texQ(Q(d * d, v)), T`C'est $\frac{V(X)}{\delta^2}$, pas l'inverse.`)].filter(e => e.valeur !== texQ(Q(v, d * d)))),
-        indices: [T`$P(|X-E(X)|\geqslant\delta)\leqslant\frac{V(X)}{\delta^2}$`], correction: T`$\frac{${v}}{${d * d}}=${texQ(Q(v, d * d))}$`
+        indices: [T`$P(|X-E(X)|\geqslant\delta)\leqslant\frac{V(X)}{\delta^2}$`], correction: T`$\frac{${v}}{${d * d}}${pgcdT(v, d * d) > 1 ? "=" + texQ(Q(v, d * d)) : ""}$`
       };
     }
   ],
@@ -362,7 +371,7 @@ CAPACITES.push(
       return {
         enonce: T`Écris $(${cT(a, b)})(${cT(c, d)})$ sous forme algébrique.`,
         attendu: CX(cT(a * c - b * d, a * d + b * c), [er(cT(a * c + b * d, a * d + b * c), T`$i^2=-1$ : attention au signe de la partie réelle.`)].filter(e => e.valeur !== cT(a * c - b * d, a * d + b * c)), { forme: "algebrique" }),
-        indices: ["Développe, puis remplace i² par −1."], correction: T`$${cT(a * c - b * d, a * d + b * c)}$`
+        indices: ["Développe, puis remplace i² par −1."], correction: T`$${cT(a * c, a * d + b * c)}${b * d > 0 ? "+" : ""}${coefT(b * d)}i^2=${cT(a * c - b * d, a * d + b * c)}$`
       };
     },
     function quotient(r) {
@@ -370,7 +379,7 @@ CAPACITES.push(
       return {
         enonce: T`Écris $\frac{${cT(...z)}}{${cT(c, d)}}$ sous forme algébrique.`,
         attendu: CX(cT(p, q), [], { forme: "algebrique" }),
-        indices: [T`Multiplie en haut et en bas par $${cT(c, -d)}$.`, T`$(${cT(c, d)})(${cT(c, -d)})=${c * c + d * d}$`], correction: T`$${cT(p, q)}$`
+        indices: [T`Multiplie en haut et en bas par $${cT(c, -d)}$.`, T`$(${cT(c, d)})(${cT(c, -d)})=${c * c + d * d}$`], correction: T`$\frac{(${cT(...z)})(${cT(c, -d)})}{${c * c + d * d}}=\frac{${cT(p * (c * c + d * d), q * (c * c + d * d))}}{${c * c + d * d}}=${cT(p, q)}$`
       };
     },
     function conjugue(r) {
@@ -418,7 +427,7 @@ CAPACITES.push(
       etapes: [
         { consigne: "Module de z ?", attendu: RE(m), indice: T`$\sqrt{a^2+b^2}$` },
         { consigne: T`Argument de $z$ dans $]-\pi\,;\pi]$ ?`, attendu: RE(th), indice: "Place le point dans le plan." },
-        { consigne: "Forme exponentielle ?", attendu: CX(T`${m}e^{i${th}}`, [], { forme: "exponentielle" }), indice: T`$z=|z|e^{i\theta}$` }
+        { consigne: "Forme exponentielle ?", attendu: CX(T`${m}e^{${iTh(th)}}`, [], { forme: "exponentielle" }), indice: T`$z=|z|e^{i\theta}$` }
       ]
     };
   },
@@ -445,7 +454,7 @@ CAPACITES.push(
         ["2", T`\frac{\pi}{3}`, T`1+i\sqrt{3}`], ["4", T`\frac{\pi}{3}`, T`2+2i\sqrt{3}`], ["2", T`\frac{\pi}{6}`, T`\sqrt{3}+i`],
         ["2", T`\frac{\pi}{4}`, T`\sqrt{2}+i\sqrt{2}`], ["2", T`-\frac{\pi}{3}`, T`1-i\sqrt{3}`], ["2", T`\frac{2\pi}{3}`, T`-1+i\sqrt{3}`]]);
       return {
-        enonce: T`Écris $z=${z}e^{i${th}}$ sous forme algébrique.`,
+        enonce: T`Écris $z=${z}e^{${iTh(th)}}$ sous forme algébrique.`,
         attendu: CX(alg, [], { forme: "algebrique", msgFaux: T`Utilise $e^{i\theta}=\cos\theta+i\sin\theta$.` }),
         indices: [T`$e^{i\theta}=\cos\theta+i\sin\theta$`], correction: T`$z=${z}\left(\cos\left(${th}\right)+i\sin\left(${th}\right)\right)=${alg}$`
       };
@@ -454,9 +463,9 @@ CAPACITES.push(
       const r1 = r.ent(1, 4), r2 = r.ent(1, 4), [k1, k2, d] = r.choix([[1, 1, 6], [1, 1, 4], [1, 2, 6], [1, 1, 3], [2, 1, 3]]);
       const s = Q(k1 * (12 / d) + k2 * (12 / d), 12), th = angT(s.n, s.d);
       return {
-        enonce: T`Écris sous forme exponentielle $${r1 === 1 ? "" : r1}e^{i${angT(k1, d)}}\times${r2 === 1 ? "" : r2}e^{i${angT(k2, d)}}$.`,
-        attendu: CX(T`${r1 * r2}e^{i${th}}`, [er(T`${r1 + r2}e^{i${th}}`, "Les modules se multiplient.")].filter(e => r1 * r2 !== r1 + r2), { forme: "exponentielle" }),
-        indices: [T`$e^{ia}e^{ib}=e^{i(a+b)}$`], correction: T`$${r1 * r2}e^{i${th}}$`
+        enonce: T`Écris sous forme exponentielle $${r1 === 1 ? "" : r1}e^{i${angT(k1, d)}}\times ${r2 === 1 ? "" : r2}e^{i${angT(k2, d)}}$.`,
+        attendu: CX(T`${coefT(r1 * r2)}e^{i${th}}`, [er(T`${r1 + r2}e^{i${th}}`, "Les modules se multiplient.")].filter(e => r1 * r2 !== r1 + r2), { forme: "exponentielle" }),
+        indices: [T`$e^{ia}e^{ib}=e^{i(a+b)}$`], correction: T`$${coefT(r1 * r2)}e^{i${th}}$`
       };
     }
   ],
@@ -473,7 +482,7 @@ CAPACITES.push(
       T`Si $P(a)=0$, le polynôme $P$ se factorise par $(z-a)$.`,
       T`Les <strong>racines n-ièmes de l'unité</strong> sont les $e^{\frac{2ik\pi}{n}}$, pour $k=0,\dots,n-1$.`
     ],
-    methode: ["Calcule Δ ; s'il est négatif, √(−Δ) remplace √Δ avec un i.", "Vérifie que les deux solutions sont conjuguées.", "Sépare les solutions par un point-virgule."],
+    methode: [T`Calcule $\Delta$ ; s'il est négatif, remplace $\sqrt{\Delta}$ par $i\sqrt{-\Delta}$.`, "Vérifie que les deux solutions sont conjuguées.", "Sépare les solutions par un point-virgule."],
     piege: T`Avec $\Delta=-16$, on écrit $i\sqrt{16}=4i$, et non $\sqrt{-16}$ qui n'a pas de sens.`
   },
   exemple: { enonce: T`Résoudre $z^2-2z+5=0$.`, etapes: [T`$\Delta=4-20=-16$.`, T`$z=\frac{2\pm4i}{2}$.`, T`$S=\{1+2i\,;1-2i\}$.`] },
@@ -555,10 +564,13 @@ CAPACITES.push(
     function puissance(r) {
       const m = r.choix([3, 4, 5, 7, 9, 10]), a = r.ent(2, 9), n = r.ent(20, 300);
       let v = 1; for (let k = 0; k < n; k++) v = (v * a) % m;
+      // Restes successifs de a¹, a²… jusqu'à la première répétition ; j : petit exposant de même reste que n.
+      const R = [a % m]; let i; while ((i = R.indexOf(R[R.length - 1] * a % m)) < 0) R.push(R[R.length - 1] * a % m);
+      const per = R.length - i, j = i + 1 + ((n - i - 1) % per);
       return {
         enonce: T`Quel est le reste de $${a}^{${n}}$ dans la division par $${m}$ ?`,
         attendu: N(String(v)),
-        indices: [`Calcule les restes des premières puissances de ${a} modulo ${m} : ils se répètent.`], correction: T`Les restes des puissances de $${a}$ modulo $${m}$ sont périodiques ; on trouve $${a}^{${n}}\equiv${v}\ [${m}]$.`
+        indices: [`Calcule les restes des premières puissances de ${a} modulo ${m} : ils se répètent.`], correction: T`Les restes de $${a}^1$, $${a}^2$… modulo $${m}$ sont ${R.join(" ; ")}, puis ils ${per === 1 ? "ne changent plus" : `se répètent tous les ${per} rangs`}. Donc $${a}^{${n}}\equiv${a}^{${j}}\equiv${v}\ [${m}]$.`
       };
     },
     function somme(r) {
@@ -604,7 +616,7 @@ CAPACITES.push(
       return {
         enonce: T`Calcule $\mathrm{PGCD}(${d * x}\,;${d * y})$.`,
         attendu: N(String(d)),
-        indices: ["Algorithme d'Euclide : divisions successives."], correction: T`$\mathrm{PGCD}(${d * x}\,;${d * y})=${d}$`
+        indices: ["Algorithme d'Euclide : divisions successives."], correction: T`${euclide(Math.max(d * x, d * y), Math.min(d * x, d * y))} : le dernier reste non nul est $${d}$.`
       };
     },
     function bezout(r) {
@@ -622,7 +634,7 @@ CAPACITES.push(
       const a = r.choix([4, 6, 9, 10, 12, 15]), b = r.choix([6, 8, 14, 21, 25]), c = r.ent(5, 40), d = pgcdT(a, b), oui = c % d === 0;
       return {
         enonce: T`L'équation $${a}x+${b}y=${c}$ a-t-elle des solutions entières ?`,
-        attendu: ouiNon(oui, T`$\mathrm{PGCD}(${a},${b})=${d}$, qui ${oui ? "" : "ne "}divise ${oui ? "" : "pas "}$${c}$.`),
+        attendu: ouiNon(oui, T`$\mathrm{PGCD}(${a}\,;${b})=${d}$, qui ${oui ? "" : "ne "}divise ${oui ? "" : "pas "}$${c}$.`),
         indices: ["Il y a des solutions si et seulement si le PGCD de a et b divise c."], correction: T`$\mathrm{PGCD}=${d}$ ${oui ? "divise" : "ne divise pas"} $${c}$.`
       };
     }
@@ -646,6 +658,7 @@ CAPACITES.push(
   exemple: { enonce: T`Reste de $3^{100}$ par $7$.`, etapes: [T`$7$ est premier et ne divise pas $3$ : $3^6\equiv1\ [7]$.`, T`$100=6\times16+4$, donc $3^{100}\equiv3^4=81\ [7]$.`, "81 = 7 × 11 + 4 : le reste est 4."] },
   guide(r) {
     const e = [r.ent(1, 3), r.ent(0, 2), r.ent(0, 1)], p = r.choix([1, 7, 11]), n = 2 ** e[0] * 3 ** e[1] * 5 ** e[2] * p;
+    if (n < 12) return this.guide(r);
     const tex = [[2, e[0]], [3, e[1]], [5, e[2]], [p, p > 1 ? 1 : 0]].filter(f => f[1]).map(([b, k]) => k === 1 ? `${b}` : `${b}^{${k}}`).join(T`\times`);
     return {
       enonce: T`On décompose $${n}$ en facteurs premiers.`,
@@ -672,11 +685,11 @@ CAPACITES.push(
       return {
         enonce: T`$${n}$ est-il un nombre premier ?`,
         attendu: ouiNon(oui, oui ? T`Aucun nombre premier jusqu'à $\sqrt{${n}}$ ne le divise.` : T`$${n}=${d}\times${n / d}$.`),
-        indices: [T`Teste les nombres premiers jusqu'à $\sqrt{${n}}\approx${Math.floor(Math.sqrt(n))}$ : 2, 3, 5, 7, 11, 13…`], correction: oui ? `${n} est premier.` : T`$${n}=${d}\times${n / d}$ : il n'est pas premier.`
+        indices: [T`Teste les nombres premiers jusqu'à $\sqrt{${n}}\approx${texDec(Q(Math.round(Math.sqrt(n) * 100), 100))}$ : ${[2, 3, 5, 7, 11, 13].filter(p => p * p <= n).join(", ")}.`], correction: oui ? `${n} est premier.` : T`$${n}=${d}\times${n / d}$ : il n'est pas premier.`
       };
     },
     function fermat(r) {
-      const p = r.choix([5, 7, 11, 13]), a = r.hors(2, 12, [p]), n = (p - 1) * r.ent(5, 30) + r.ent(0, p - 2);
+      const p = r.choix([5, 7, 11, 13]), a = r.hors(2, 12, [p, 2 * p]), n = (p - 1) * r.ent(5, 30) + r.ent(0, p - 2);
       let v = 1; for (let k = 0; k < n % (p - 1); k++) v = (v * a) % p;
       return {
         enonce: T`À l'aide du petit théorème de Fermat, donne le reste de $${a}^{${n}}$ dans la division par $${p}$.`,
@@ -722,7 +735,9 @@ CAPACITES.push(
       };
     },
     function determinant(r) {
-      const A = [r.ent(-5, 5), r.ent(-5, 5), r.ent(-5, 5), r.ent(-5, 5)], det = A[0] * A[3] - A[1] * A[2];
+      const A = [r.nz(-3, 3), r.nz(-3, 3), r.ent(-5, 5), r.ent(-5, 5)];
+      if (r.oui(.4)) { const k = r.choix([-2, -1, 2]); A[2] = k * A[0]; A[3] = k * A[1]; }      // lignes proportionnelles : non inversible
+      const det = A[0] * A[3] - A[1] * A[2];
       return {
         enonce: T`La matrice $A=${matT(A)}$ est-elle inversible ?`,
         attendu: ouiNon(det !== 0, T`$ad-bc=${det}$.`),
@@ -778,7 +793,10 @@ CAPACITES.push(
       };
     },
     function degres(r) {
-      const deg = Array.from({ length: r.ent(4, 6) }, () => r.ent(1, 4)); if (deg.reduce((s, d) => s + d, 0) % 2) deg[0]++;
+      // On tire un vrai graphe simple : les degrés annoncés sont donc réalisables.
+      const nS = r.ent(4, 6), deg = Array(nS).fill(0);
+      for (let i = 0; i < nS; i++) for (let j = i + 1; j < nS; j++) if (r.oui(.5)) { deg[i]++; deg[j]++; }
+      if (deg.includes(0)) return degres(r);
       const s = deg.reduce((t, d) => t + d, 0);
       return {
         enonce: `Un graphe non orienté a ${deg.length} sommets de degrés ${deg.join(", ")}. Combien a-t-il d'arêtes ?`,
@@ -859,7 +877,7 @@ CAPACITES.push(
     essentiel: [
       T`Pour une loi à densité $f$, $P(c\leqslant X\leqslant d)=\int_c^d f(x)\,dx$ ; $P(X=c)=0$.`,
       T`<strong>Loi uniforme</strong> sur $[a\,;b]$ : $P(c\leqslant X\leqslant d)=\frac{d-c}{b-a}$ et $E(X)=\frac{a+b}{2}$.`,
-      T`<strong>Loi exponentielle</strong> de paramètre $\lambda$ : $P(X\leqslant t)=1-e^{-\lambda t}$, $P(X>t)=e^{-\lambda t}$ et $E(X)=\frac{1}{\lambda}$.`
+      T`<strong>Loi exponentielle</strong> de paramètre $\lambda>0$, de densité $\lambda e^{-\lambda x}$ sur $[0\,;+\infty[$ : pour $t\geqslant0$, $P(X\leqslant t)=1-e^{-\lambda t}$, $P(X>t)=e^{-\lambda t}$ et $E(X)=\frac{1}{\lambda}$.`
     ],
     methode: ["Uniforme : proportion de longueur.", T`Exponentielle : passe par $P(X>t)=e^{-\lambda t}$ ; pour $P(s\leqslant X\leqslant t)=e^{-\lambda s}-e^{-\lambda t}$.`, "Durée de vie sans vieillissement : modèle exponentiel."],
     piege: T`Pour une loi à densité, $P(X\leqslant t)=P(X<t)$ : l'inégalité large ou stricte ne change rien.`
@@ -898,7 +916,7 @@ CAPACITES.push(
       return {
         enonce: T`La durée de vie (en années) d'un composant suit la loi exponentielle de paramètre $${lt}$. Quelle est sa durée de vie moyenne ?`,
         attendu: N(e, "fini", [er(lt, T`L'espérance est $\frac{1}{\lambda}$, pas $\lambda$.`)]),
-        indices: [T`$E(X)=\frac{1}{\lambda}$`], correction: T`$E(X)=\frac{1}{${lt}}=${e}$ ans.`
+        indices: [T`$E(X)=\frac{1}{\lambda}$`], correction: T`$E(X)=\frac{1}{${lt}}=${e}$ ${e === T`0{,}5` ? "an" : "ans"}.`
       };
     }
   ],

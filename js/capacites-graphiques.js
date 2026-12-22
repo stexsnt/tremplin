@@ -138,16 +138,16 @@ capParId("complexes-algebrique").exos.push(function placerAffixe(r) {
 
 capParId("complexes-module").exos.push(function placerTransforme(r) {
   const a = r.nz(-4, 4), b = r.nz(-4, 4), [nom, P, txt, aide] = r.choix([
-    [T`\bar z`, [a, -b], "le conjugué", "Le conjugué est le symétrique par rapport à l'axe réel."],
-    [T`-z`, [-a, -b], "l'opposé", "L'opposé est le symétrique par rapport à l'origine."],
-    [T`iz`, [-b, a], "iz", T`$i(a+ib)=-b+ia$ : multiplier par $i$, c'est tourner d'un quart de tour dans le sens direct.`]]);
-  const autres = [[a, -b], [-a, -b], [-b, a], [b, -a]].filter(([x, y]) => x !== P[0] || y !== P[1]);
+    [T`\bar z`, [a, -b], "le conjugué de $z$", "Le conjugué est le symétrique par rapport à l'axe réel."],
+    [T`-z`, [-a, -b], "l'opposé de $z$", "L'opposé est le symétrique par rapport à l'origine."],
+    [T`iz`, [-b, a], "l'image de $A$ par la rotation de centre $O$ et d'angle $\\frac{\\pi}{2}$", T`$i(a+ib)=-b+ia$ : multiplier par $i$, c'est tourner d'un quart de tour dans le sens direct.`]]);
+  const autres = (nom === "iz" ? [[b, -a], [-a, -b]] : [[a, -b], [-a, -b]]).filter(([x, y]) => x !== P[0] || y !== P[1]);
   return {
     enonce: T`Le point $A$ a pour affixe $z=${cT(a, b)}$. Place le point $B$ d'affixe $${nom}$.`,
     attendu: PT(P.join(";"), [
       ...autres.slice(0, 2).map(Q2 => er(Q2.join(";"), Q2[0] === a && Q2[1] === -b ? "Ce point est le conjugué de z : symétrique par rapport à l'axe réel." : Q2[0] === -a && Q2[1] === -b ? "Ce point est l'opposé de z : symétrique par rapport à l'origine." : "Ce point correspond à une rotation d'un quart de tour, mais dans l'autre sens."))],
       { nom: "B", figure: ptsDonnes([["A", a, b]]) }),
-    indices: [aide], correction: T`$${nom}=${cT(...P)}$, donc $B(${P[0]}\,;${P[1]})$ : c'est ${txt} de $z$.`
+    indices: [aide], correction: T`$${nom}=${cT(...P)}$, donc $B(${P[0]}\,;${P[1]})$ : c'est ${txt}.`
   };
 });
 
@@ -196,7 +196,7 @@ capParId("convexite").exos.push(function tangenteInflexion(r) {
   return {
     enonce: T`La courbe ci-dessous est celle de la <strong>dérivée</strong> $f'$ d'une fonction $f$ définie sur $\mathbb{R}$. Sur quel intervalle $f$ est-elle convexe ?` +
       repere({ xmin: -5, xmax: 5, ymin: -5, ymax: 5 }, (X, Y) => courbeCadre(fp, X, Y) + `<text class="g-vec-txt" x="${X(-4.8)}" y="${Y(4.3)}">courbe de f′</text>`, "Courbe de la dérivée f′"),
-    attendu: { type: "intervalle", valeur: I0, erreurs: [{ valeur: I1, msg: T`$f$ est convexe quand $f'$ est <strong>croissante</strong> : regarde le sens de variation de la courbe, pas son signe.` }, ...(!haut ? [{ valeur: I(h - 2, h + 2, false, false), msg: T`Sur cet intervalle, $f'$ est positive : $f$ est croissante. Pour la convexité, il faut que $f'$ soit croissante.` }] : [])] },
+    attendu: { type: "intervalle", valeur: I0, erreurs: [{ valeur: { ...I0, ao: true, bo: true }, etat: "juste", msg: "" }, { valeur: I1, msg: T`$f$ est convexe quand $f'$ est <strong>croissante</strong> : regarde le sens de variation de la courbe, pas son signe.` }, ...(!haut ? [{ valeur: I(h - 2, h + 2, false, false), msg: T`Sur cet intervalle, $f'$ est positive : $f$ est croissante. Pour la convexité, il faut que $f'$ soit croissante.` }] : [])] },
     indices: [T`$f$ est convexe sur un intervalle où $f'$ est croissante.`, T`La courbe de $f'$ change de sens de variation en $x=${h}$.`],
     correction: T`$f'$ est croissante sur $${texIntervalle(I0)}$ : $f$ y est convexe.`
   };

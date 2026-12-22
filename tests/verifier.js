@@ -50,8 +50,11 @@ for (const c of CAPACITES) {
 for (const d of DOMAINES) for (const id of d.capacites) if (!CAPACITES.some(c => c.id === id)) echec("domaine", d.id, "capacité inconnue", id);
 
 const MAUVAIS = [[/[\t\f\v\x08]/, "commande LaTeX abîmée (\\t, \\f…)"], [/\+\s*-/, "+-"], [/-\s*-(?!\\infty)/, "--"], [/(^|[^0-9}.,])1x/, "1x"], [/(^|[^0-9.,])0x/, "0x"], [/x\^\{?1\}?(?![0-9])/, "x^1"], [/undefined|NaN|\[object|Infinity/, "valeur manquante"], [/\+\s*\$?$/, "+ final"], [/\(\+/, "(+"], [/=\s*\+/, "=+"], [/\\frac\{[^}]*\}\{1\}/, "/1"], [/\\frac\{0\}/, "0/…"], [/\{-?0\}x/, "0x"], [/\$\{/, "${ non évalué"]];
+/* Commandes LaTeX utilisées sur le site : une commande inconnue est presque toujours collée à une lettre (« \\timese », « \\iffx »). */
+const COMMANDES = new Set("Delta Omega alpha approx arg bar begin beta big Big binom cap cdot cdots cos cup delta det dfrac displaystyle div dots ell end equiv exp frac geqslant iff imath in infty int jmath lambda ldots left leqslant lim limits ln mapsto mathbb mathcal mathrm mu neq not notin omega overline overrightarrow perp pi pm quad qquad rho right sigma sim sin sqrt square sum tan text theta times to varnothing varphi vec widehat".split(" "));
 function propre(txt, ou) {
   if (typeof txt !== "string") return;
+  for (const m of txt.replace(/\\\\/g, " ").matchAll(/\\([a-zA-Z]+)/g)) if (!COMMANDES.has(m[1])) { echec(ou, "commande LaTeX inconnue \\" + m[1] + " :", txt.slice(0, 160)); return; }
   for (const [re, nom] of MAUVAIS) if (re.test(txt)) { echec(ou, `écriture « ${nom} » :`, txt.slice(0, 160)); return; }
   if ((txt.match(/(?<!\\)\$/g) || []).length % 2) echec(ou, "nombre impair de $ :", txt.slice(0, 160));
   let p = 0; for (const ch of txt.replace(/\\[{}]/g, "")) { if (ch === "{") p++; if (ch === "}") p--; if (p < 0) break; }
@@ -60,6 +63,7 @@ function propre(txt, ou) {
 function controle(item, ou, stats) {
   const att = item.attendu;
   if (!att) return echec(ou, "pas de réponse attendue");
+  propre(att.valeur, ou + " réponse"); (att.choix || []).forEach(c => propre(c, ou + " choix"));
   propre(item.enonce, ou + " énoncé"); propre(item.correction, ou + " correction"); propre(item.consigne, ou + " consigne");
   (item.indices || []).forEach((t, i) => propre(t, ou + " indice " + (i + 1))); propre(item.indice, ou + " indice");
   const bonne = att.type === "intervalle" ? { a: borne(att.valeur.a), b: borne(att.valeur.b), ao: att.valeur.ao, bo: att.valeur.bo } : att.valeur;

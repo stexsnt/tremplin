@@ -84,14 +84,14 @@ CAPACITES.push(
 /* ===================================================================== 63. Limites de suites */
 {
   id: "limites-suites", num: 63, titre: "Limites de suites", court: "Limites de suites",
-  bo: "Limite finie ou infinie d'une suite. Limites des suites géométriques. Opérations sur les limites, comparaison, théorème des gendarmes. Toute suite croissante majorée converge.",
+  bo: "Limite finie ou infinie d'une suite. Limites des suites géométriques. Opérations sur les limites, comparaison, théorème des gendarmes. En spécialité : toute suite croissante majorée converge.",
   prerequis: ["suites-geo", "suites-sens"],
   fiche: {
     essentiel: [
       T`Si $q>1$, $q^n\to+\infty$ ; si $-1<q<1$, $q^n\to0$ ; si $q=1$, $q^n=1$.`,
       T`Pour un quotient de polynômes en $n$, on factorise par le terme de plus haut degré : $\frac{3n^2+1}{2n^2-n}\to\frac32$.`,
       T`<strong>Comparaison</strong> : si $u_n\geqslant v_n$ et $v_n\to+\infty$, alors $u_n\to+\infty$. <strong>Gendarmes</strong> : si $v_n\leqslant u_n\leqslant w_n$ et $v_n$, $w_n$ ont la même limite $\ell$, alors $u_n\to\ell$.`,
-      "Une suite croissante et majorée converge ; une suite décroissante et minorée converge."
+      "En spécialité : une suite croissante et majorée converge ; une suite décroissante et minorée converge."
     ],
     methode: ["Repère la forme : géométrique, quotient, somme.", "Forme indéterminée (∞ − ∞, ∞/∞, 0 × ∞) : factorise par le terme dominant.", T`Avec $(-1)^n$ ou $\cos n$, pense aux gendarmes.`],
     piege: T`$(-2)^n$ n'a pas de limite : elle change de signe et sa valeur absolue grandit. Il faut $-1<q<1$ pour que $q^n\to0$.`
@@ -114,12 +114,12 @@ CAPACITES.push(
   exos: [
     function geometrique(r) {
       const [qt, qv] = r.choix([["2", 2], ["3", 3], [T`\frac12`, .5], [T`0{,}9`, .9], [T`1{,}05`, 1.05], [T`\frac23`, 2 / 3], [T`-\frac13`, -1 / 3], [T`0{,}2`, .2]]), k = r.choix([1, 3, 5, -2]);
-      const v = qv > 1 ? (k > 0 ? Infinity : -Infinity) : 0;
+      const v = qv > 1 ? (k > 0 ? Infinity : -Infinity) : 0, p = qv > 1 && Number.isInteger(qv) ? qt : T`\left(${qt}\right)`;      // pas de parenthèses autour d'un entier
       return {
-        enonce: T`Quelle est la limite de la suite $u_n=${k === 1 ? "" : k === -1 ? "-" : k}\left(${qt}\right)^n$ ?`,
+        enonce: T`Quelle est la limite de la suite $u_n=${k === 1 ? "" : p === qt ? k + T`\times ` : k}${p}^n$ ?`,
         attendu: LIM(isFinite(v) ? "0" : infT(v), [er(isFinite(v) ? T`+\infty` : "0", qv > 1 ? T`$${qt}>1$ : la puissance grandit sans limite.` : T`$-1<${qt}<1$ : la puissance tend vers 0.`)]),
         indices: [T`Compare $${qt}$ à $1$ (et à $-1$).`],
-        correction: qv > 1 ? T`$${qt}>1$ donc $\left(${qt}\right)^n\to+\infty$, et $u_n\to${infT(v)}$.` : T`$-1<${qt}<1$ donc $\left(${qt}\right)^n\to0$, et $u_n\to0$.`
+        correction: qv > 1 ? T`$${qt}>1$ donc $${p}^n\to+\infty$, et $u_n\to${infT(v)}$.` : T`$-1<${qt}<1$ donc $${p}^n\to0$, et $u_n\to0$.`
       };
     },
     function quotient(r) {
@@ -132,12 +132,12 @@ CAPACITES.push(
         correction: da === db ? T`Même degré : $u_n\to${texQ(v)}$, quotient des coefficients dominants.` : da < db ? T`Le dénominateur l'emporte : $u_n\to0$.` : T`Le numérateur l'emporte : $u_n\to${infT(s)}$.`
       };
     },
-    function comparaison(r) {
-      const cas = r.ent(0, 2);
+    function comparaison(r, choix) {
+      const cas = choix === undefined ? r.ent(0, 1) : choix;
       const [txt, bonne, msg] = [
         [T`Pour tout $n$, $u_n\geqslant n^2$.`, T`$u_n\to+\infty$`, T`$u_n$ est plus grande qu'une suite qui tend vers $+\infty$.`],
         [T`Pour tout $n\geqslant1$, $-\frac{1}{n}\leqslant u_n\leqslant\frac{1}{n}$.`, T`$u_n\to0$`, T`Théorème des gendarmes : les deux encadrants tendent vers $0$.`],
-        [T`$(u_n)$ est croissante et majorée par $5$.`, T`$(u_n)$ converge vers une limite $\ell\leqslant5$`, "Une suite croissante et majorée converge, et sa limite est inférieure au majorant."]][cas];
+        [T`$(u_n)$ est croissante et majorée par $5$.`, T`$(u_n)$ converge vers une limite $\ell\leqslant5$`, "Une suite croissante et majorée converge, et sa limite est inférieure ou égale au majorant."]][cas];
       const toutes = [T`$u_n\to+\infty$`, T`$u_n\to0$`, T`$(u_n)$ converge vers une limite $\ell\leqslant5$`, T`On ne peut rien conclure`];
       return {
         enonce: `${txt} Que peut-on en déduire ?`,
@@ -145,7 +145,9 @@ CAPACITES.push(
         indices: ["Comparaison, gendarmes ou convergence monotone ?"],
         correction: msg
       };
-    }
+    },
+    /* Au programme de spécialité seulement (voir exosPour dans app.js). */
+    function convergenceMonotone(r) { return capParId("limites-suites").exos.find(g => g.name === "comparaison")(r, 2); }
   ],
   flash(r) { return this.exos[r.ent(0, 2)](r); }
 },
@@ -244,6 +246,7 @@ CAPACITES.push(
   },
   guide(r) {
     const k = r.ent(2, 9), a = r.ent(1, 3), vals = [0, 1, 2, 3, 4].map(x => x ** 3 + a * x);
+    if (vals.includes(k * 3)) return this.guide(r);         // solution entière : rien à encadrer
     const i = vals.findIndex(v => v > k * 3), lo = i - 1;
     return {
       enonce: T`On cherche à encadrer la solution de $${texPoly({ 3: 1, 1: a })}=${k * 3}$, avec $f(x)=${texPoly({ 3: 1, 1: a })}$ continue et strictement croissante.` + tab2("$x$", [0, 1, 2, 3, 4], "$f(x)$", vals),
@@ -295,7 +298,7 @@ CAPACITES.push(
   fiche: {
     essentiel: [
       T`$\big(g(u(x))\big)'=u'(x)\times g'(u(x))$.`,
-      T`$(u^n)'=n\,u'\,u^{n-1}$ ; $(\sqrt u)'=\frac{u'}{2\sqrt u}$ ; $(e^u)'=u'e^u$ ; $(\ln u)'=\frac{u'}{u}$.`
+      T`$(u^n)'=n\,u'\,u^{n-1}$ ; $(e^u)'=u'e^u$ ; et, si $u>0$ : $(\sqrt u)'=\frac{u'}{2\sqrt u}$, $(\ln u)'=\frac{u'}{u}$.`
     ],
     methode: ["Repère la fonction « intérieure » u et la fonction « extérieure » g.", "Calcule u', puis applique la formule ; n'oublie pas le facteur u'.", "Simplifie à la fin, sans développer inutilement."],
     piege: T`$\big(e^{x^2}\big)'=2xe^{x^2}$, pas $e^{x^2}$ ni $x^2e^{x^2-1}$ : on multiplie par la dérivée de l'exposant.`
@@ -358,7 +361,7 @@ CAPACITES.push(
   prerequis: ["derivee-polynome", "derivee-composee"],
   fiche: {
     essentiel: [
-      T`$f$ est <strong>convexe</strong> sur un intervalle si sa courbe est au-dessus de ses tangentes (et en dessous de ses cordes) ; <strong>concave</strong> dans le cas contraire.`,
+      T`$f$ est <strong>convexe</strong> sur un intervalle si sa courbe y est au-dessus de toutes ses tangentes (et en dessous de ses cordes), <strong>concave</strong> si elle est en dessous de ses tangentes (et au-dessus de ses cordes). Une fonction peut n'être ni l'une ni l'autre.`,
       T`Si $f''(x)\geqslant0$ sur $I$, $f$ est convexe sur $I$ ; si $f''(x)\leqslant0$, concave. Autrement dit, $f$ est convexe quand $f'$ est croissante.`,
       T`Un <strong>point d'inflexion</strong> est un point où la courbe traverse sa tangente : $f''$ s'y annule en changeant de signe.`
     ],
@@ -392,7 +395,7 @@ CAPACITES.push(
       const V = (a > 0) === convexe ? I(x0, Infinity, false, true) : I(-Infinity, x0, true, false), F = (a > 0) === convexe ? I(-Infinity, x0, true, false) : I(x0, Infinity, false, true);
       return {
         enonce: T`Sur quel intervalle $f(x)=${texPoly({ 3: a, 2: b, 0: r.ent(-5, 5) })}$ est-elle ${convexe ? "convexe" : "concave"} ?`,
-        attendu: INT(V, [{ valeur: F, msg: T`$f''(x)=${texPoly({ 1: 6 * a, 0: 2 * b })}$ : ${convexe ? "convexe" : "concave"} là où il est ${convexe ? "positif" : "négatif"}.` }]),
+        attendu: INT(V, [{ valeur: { ...V, ao: true, bo: true }, etat: "juste", msg: "" }, { valeur: F, msg: T`$f''(x)=${texPoly({ 1: 6 * a, 0: 2 * b })}$ : ${convexe ? "convexe" : "concave"} là où il est ${convexe ? "positif" : "négatif"}.` }]),
         indices: [T`$f''(x)=${texPoly({ 1: 6 * a, 0: 2 * b })}$`],
         correction: T`$f''(x)=${texPoly({ 1: 6 * a, 0: 2 * b })}$ s'annule en $${x0}$ : $f$ est ${convexe ? "convexe" : "concave"} sur $${texIntervalle(V)}$.`
       };
@@ -471,8 +474,8 @@ CAPACITES.push(
         const k = r.choix([1, 2, 3, -1]);
         return {
           enonce: T`Résous $\ln x=${k}$ sur $]0\,;+\infty[$.`,
-          attendu: SOL(T`e^{${k}}`, [er(lnT(k > 0 ? k : 2), T`$\ln x=k\iff x=e^k$.`)]),
-          indices: [T`$\ln x=k\iff x=e^k$`], correction: T`$x=e^{${k}}$`
+          attendu: SOL(k === 1 ? "e" : T`e^{${k}}`, [er(lnT(k > 0 ? k : 2), T`$\ln x=k\iff x=e^k$.`)]),
+          indices: [T`$\ln x=k\iff x=e^k$`], correction: T`$x=${k === 1 ? "e" : T`e^{${k}}`}$`
         };
       }
       const s = Q(1 - b, a);
@@ -486,7 +489,7 @@ CAPACITES.push(
     function deriveeLn(r) {
       const a = r.nz(-4, 4), b = r.choix([1, 2, 3]);
       return {
-        enonce: T`Calcule la dérivée de $f(x)=${texPoly({ 1: a })}+${b}\ln x$ sur $]0\,;+\infty[$.`,
+        enonce: T`Calcule la dérivée de $f(x)=${texPoly({ 1: a })}+${coefT(b)}\ln x$ sur $]0\,;+\infty[$.`,
         attendu: FN(T`${a}+\frac{${b}}{x}`, [er(T`${a}+${b}x`, T`$(\ln x)'=\frac{1}{x}$.`)], { prefixe: "f'(x)=" }),
         indices: [T`$(\ln x)'=\frac{1}{x}$`], correction: T`$f'(x)=${a}+\frac{${b}}{x}$`
       };
@@ -510,9 +513,9 @@ CAPACITES.push(
   },
   exemple: { enonce: T`Résoudre $\sin x=\frac{\sqrt2}{2}$ sur $[0\,;2\pi[$.`, etapes: [T`$\sin\frac\pi4=\frac{\sqrt2}2$.`, T`L'autre solution est $\pi-\frac\pi4=\frac{3\pi}4$.`, T`$S=\left\{\frac\pi4\,;\frac{3\pi}4\right\}$.`] },
   guide(r) {
-    const a = r.choix([2, 3, 4]), b = r.choix([1, 2, 3]);
+    const a = r.choix([2, 3, 4]), b = r.choix([2, 3, 5]);
     return {
-      enonce: T`On dérive $f(x)=${b}\cos(${a}x)$.`,
+      enonce: T`On dérive $f(x)=${coefT(b)}\cos(${a}x)$.`,
       etapes: [
         { consigne: T`Quelle est la dérivée de $\cos(${a}x)$ ?`, attendu: FN(T`-${a}\sin(${a}x)`, [er(T`-\sin(${a}x)`, T`Il manque le facteur $${a}$, dérivée de $${a}x$.`), er(T`${a}\sin(${a}x)`, T`$(\cos)'=-\sin$ : attention au signe.`)]), indice: T`$\big(\cos(ax)\big)'=-a\sin(ax)$` },
         { consigne: "Donne f'(x).", attendu: FN(T`-${a * b}\sin(${a}x)`, [], { prefixe: "f'(x)=" }), indice: T`Multiplie par $${b}$.` }
@@ -532,8 +535,8 @@ CAPACITES.push(
     },
     function equation(r) {
       const [f, aT, sols, fausse] = r.choix([
-        ["cos", T`\frac12`, [[1, 3], [5, 3]], [[1, 6], [5, 6]]], ["cos", T`\frac{\sqrt2}{2}`, [[1, 4], [7, 4]], [[1, 4], [3, 4]]], ["cos", T`-\frac12`, [[2, 3], [4, 3]], [[1, 3], [5, 3]]],
-        ["sin", T`\frac12`, [[1, 6], [5, 6]], [[1, 3], [2, 3]]], ["sin", T`\frac{\sqrt3}{2}`, [[1, 3], [2, 3]], [[1, 6], [5, 6]]], ["sin", T`\frac{\sqrt2}{2}`, [[1, 4], [3, 4]], [[1, 4], [7, 4]]], ["cos", "0", [[1, 2], [3, 2]], [[0, 1], [1, 1]]]]);
+        ["cos", T`\frac12`, [[1, 3], [5, 3]], [[1, 6], [5, 6]]], ["cos", T`\frac{\sqrt2}{2}`, [[1, 4], [7, 4]], [[1, 4], [3, 4]]], ["cos", T`-\frac12`, [[2, 3], [4, 3]], [[7, 6], [11, 6]]],
+        ["sin", T`\frac12`, [[1, 6], [5, 6]], [[1, 3], [5, 3]]], ["sin", T`\frac{\sqrt3}{2}`, [[1, 3], [2, 3]], [[1, 6], [11, 6]]], ["sin", T`\frac{\sqrt2}{2}`, [[1, 4], [3, 4]], [[1, 4], [7, 4]]], ["cos", "0", [[1, 2], [3, 2]], [[0, 1], [1, 1]]]]);
       const ens = l => l.map(([k, d]) => angT(k, d)).join(";");
       return {
         enonce: T`Résous $${f === "cos" ? "\\cos" : "\\sin"} x=${aT}$ sur $[0\,;2\pi[$.`,
@@ -564,8 +567,8 @@ CAPACITES.push(
   fiche: {
     essentiel: [
       T`$F$ est une <strong>primitive</strong> de $f$ si $F'=f$. Les primitives de $f$ sont les $F+C$, avec $C$ réel.`,
-      T`Primitives : $x^n\to\frac{x^{n+1}}{n+1}$ ; $\frac{1}{x}\to\ln x$ (sur $]0\,;+\infty[$) ; $e^{ax}\to\frac{1}{a}e^{ax}$ ; $\cos x\to\sin x$ ; $\sin x\to-\cos x$.`,
-      T`$u'e^u\to e^u$ ; $u'u^n\to\frac{u^{n+1}}{n+1}$ ; $\frac{u'}{u}\to\ln u$ (si $u>0$).`
+      T`Primitives : $x^n\to\frac{x^{n+1}}{n+1}$ (si $n\neq-1$) ; $\frac{1}{x}\to\ln x$ (sur $]0\,;+\infty[$) ; $e^{ax}\to\frac{1}{a}e^{ax}$ ; $\cos x\to\sin x$ ; $\sin x\to-\cos x$.`,
+      T`$u'e^u\to e^u$ ; $u'u^n\to\frac{u^{n+1}}{n+1}$ (si $n\neq-1$) ; $\frac{u'}{u}\to\ln u$ (si $u>0$).`
     ],
     methode: ["Repère une forme usuelle, au besoin en ajustant un coefficient.", "Vérifie toujours en dérivant ta primitive.", "Avec une condition F(a) = b : écris F(x) + C, puis trouve C."],
     piege: T`Une primitive de $x^2$ est $\frac{x^3}{3}$, pas $2x$ : on « remonte » la dérivation, on ne dérive pas.`
@@ -593,7 +596,7 @@ CAPACITES.push(
     function usuelles(r) {
       const cas = r.ent(0, 3), k = r.choix([2, 3, -2, 4]);
       const [f, F, mauvais, msg] = [
-        [T`e^{${k}x}`, T`\frac{1}{${k}}e^{${k}x}`, T`${k}e^{${k}x}`, T`$e^{ax}\to\frac{1}{a}e^{ax}$ : on divise par $a$.`],
+        [T`e^{${k}x}`, T`${texQ(Q(1, k))}e^{${k}x}`, T`${k}e^{${k}x}`, T`$e^{ax}\to\frac{1}{a}e^{ax}$ : on divise par $a$.`],
         [T`\frac{${k}}{x}`, T`${k}\ln(x)`, T`-\frac{${k}}{x^2}`, T`Une primitive de $\frac{1}{x}$ est $\ln x$.`],
         [T`\cos(x)`, T`\sin(x)`, T`-\sin(x)`, T`Une primitive de $\cos$ est $\sin$ (on dérive $\sin$ pour vérifier).`],
         [T`2xe^{x^2}`, T`e^{x^2}`, T`x^2e^{x^2}`, T`Forme $u'e^u$ avec $u=x^2$ : primitive $e^u$.`]][cas];
@@ -633,7 +636,7 @@ CAPACITES.push(
   guide(r) {
     const a = r.choix([2, -1, 3, -2]), k = r.nz(-4, 4), b = -a * k, y0 = k + r.nz(-4, 4);
     return {
-      enonce: T`On résout $y'=${a}y${plusT(b)}$ avec $y(0)=${y0}$.`,
+      enonce: T`On résout $y'=${coefT(a)}y${plusT(b)}$ avec $y(0)=${y0}$.`,
       etapes: [
         { consigne: T`Quelle est la solution constante $-\frac ba$ ?`, attendu: N(String(k), "fini", [er(String(-k), T`$-\frac ba=-\frac{${b}}{${a}}$ : attention aux deux signes.`)]), indice: T`$-\frac{${b}}{${a}}$` },
         { consigne: T`Avec $y(x)=Ce^{${affine(a, 0)}}${plusT(k)}$, que vaut $C$ ?`, attendu: N(String(y0 - k)), indice: T`$y(0)=C${plusT(k)}=${y0}$` },
@@ -645,7 +648,7 @@ CAPACITES.push(
     function homogene(r) {
       const a = r.choix([2, 3, -1, -4, 5]), y0 = r.nz(-5, 5);
       return {
-        enonce: T`Donne la solution de $y'=${a}y$ telle que $y(0)=${y0}$.`,
+        enonce: T`Donne la solution de $y'=${coefT(a)}y$ telle que $y(0)=${y0}$.`,
         attendu: FN(T`${coefT(y0)}e^{${affine(a, 0)}}`, [er(T`${coefT(y0)}e^{${affine(-a, 0)}}`, T`Les solutions de $y'=ay$ sont $Ce^{ax}$, avec le même signe que $a$.`), er(T`${coefT(a)}e^{${affine(y0, 0)}}`, "C est la valeur en 0 ; le coefficient a va dans l'exponentielle.")], { prefixe: "y(x)=" }),
         indices: [T`$y(x)=Ce^{${affine(a, 0)}}$ et $y(0)=C$.`], correction: T`$y(x)=${coefT(y0)}e^{${affine(a, 0)}}$`
       };
@@ -653,7 +656,7 @@ CAPACITES.push(
     function affineB(r) {
       const a = r.choix([2, -1, 3, -2, -3]), k = r.nz(-4, 4), b = -a * k, y0 = k + r.nz(-5, 5);
       return {
-        enonce: T`Donne la solution de $y'=${a}y${plusT(b)}$ telle que $y(0)=${y0}$.`,
+        enonce: T`Donne la solution de $y'=${coefT(a)}y${plusT(b)}$ telle que $y(0)=${y0}$.`,
         attendu: FN(T`${coefT(y0 - k)}e^{${affine(a, 0)}}${plusT(k)}`, [er(T`${coefT(y0 + k)}e^{${affine(a, 0)}}${plusT(-k)}`, T`La solution constante est $-\frac ba=${k}$.`), er(T`${coefT(y0)}e^{${affine(a, 0)}}${plusT(k)}`, T`$y(0)=C${plusT(k)}$ : $C$ n'est pas $${y0}$.`)], { prefixe: "y(x)=" }),
         indices: [T`$y(x)=Ce^{${affine(a, 0)}}-\frac{${b}}{${a}}=Ce^{${affine(a, 0)}}${plusT(k)}$`, T`$y(0)=C${plusT(k)}=${y0}$`],
         correction: T`$y(x)=${coefT(y0 - k)}e^{${affine(a, 0)}}${plusT(k)}$`
@@ -662,9 +665,9 @@ CAPACITES.push(
     function constante(r) {
       const a = r.nz(-5, 5), k = r.nz(-6, 6), b = -a * k;
       return {
-        enonce: T`Quelle est la solution constante de l'équation $y'=${a}y${plusT(b)}$ ?`,
-        attendu: N(String(k), "fini", [er(String(-k), T`Une constante a une dérivée nulle : $0=${a}y${plusT(b)}$.`)], { prefixe: "y=" }),
-        indices: ["Si y est constante, y' = 0."], correction: T`$0=${a}y${plusT(b)}\iff y=${k}$`
+        enonce: T`Quelle est la solution constante de l'équation $y'=${coefT(a)}y${plusT(b)}$ ?`,
+        attendu: N(String(k), "fini", [er(String(-k), T`Une constante a une dérivée nulle : $0=${coefT(a)}y${plusT(b)}$.`)], { prefixe: "y=" }),
+        indices: ["Si y est constante, y' = 0."], correction: T`$0=${coefT(a)}y${plusT(b)}\iff y=${k}$`
       };
     }
   ],
@@ -673,15 +676,16 @@ CAPACITES.push(
 /* ===================================================================== 72. Intégrales */
 {
   id: "integrales", num: 72, titre: "Calculer une intégrale", court: "Intégrales",
-  bo: "Intégrale d'une fonction continue positive (aire sous la courbe), puis de signe quelconque. ∫ₐᵇ f = F(b) − F(a). Linéarité, relation de Chasles, positivité. Valeur moyenne. Intégration par parties.",
+  bo: "Intégrale d'une fonction continue positive (aire sous la courbe), puis de signe quelconque. ∫ₐᵇ f = F(b) − F(a). Linéarité, relation de Chasles, positivité. Valeur moyenne. En spécialité : intégration par parties.",
   prerequis: ["primitives"],
   fiche: {
     essentiel: [
       T`Si $F$ est une primitive de $f$ : $\displaystyle\int_a^b f(x)\,dx=F(b)-F(a)$.`,
       T`Pour $f$ continue et positive sur $[a\,;b]$, c'est l'aire, en unités d'aire, entre la courbe, l'axe des abscisses et les droites $x=a$, $x=b$.`,
-      T`<strong>Valeur moyenne</strong> : $\frac{1}{b-a}\int_a^b f(x)\,dx$. <strong>Par parties</strong> : $\int_a^b u v'=[uv]_a^b-\int_a^b u'v$.`
+      T`<strong>Valeur moyenne</strong> : $\frac{1}{b-a}\int_a^b f(x)\,dx$.`,
+      T`<strong>Intégration par parties</strong> (spécialité seulement), si $u$ et $v$ sont dérivables à dérivées continues sur $[a\,;b]$ : $\int_a^b u v'=[uv]_a^b-\int_a^b u'v$.`
     ],
-    methode: ["Trouve une primitive, puis calcule F(b) − F(a) avec des parenthèses.", "Pour une aire entre deux courbes, intègre la différence (haute moins basse).", T`Par parties pour $\int xe^x$ : $u=x$, $v'=e^x$.`],
+    methode: ["Trouve une primitive, puis calcule F(b) − F(a) avec des parenthèses.", "Pour une aire entre deux courbes, intègre la différence (haute moins basse).", T`Par parties (spécialité), pour $\int xe^x$ : $u=x$, $v'=e^x$.`],
     piege: T`C'est $F(b)-F(a)$, dans cet ordre : $\int_0^2 x\,dx=2-0=2$, et non $-2$.`
   },
   exemple: { enonce: T`Calculer $\int_1^3 (2x+1)\,dx$.`, etapes: [T`Primitive : $F(x)=x^2+x$.`, T`$F(3)-F(1)=12-2$.`, T`L'intégrale vaut $10$.`] },
@@ -689,7 +693,7 @@ CAPACITES.push(
     const a = r.ent(0, 2), b = a + r.ent(1, 3), c = r.nz(-3, 3) * 3;
     const F = x => c / 3 * x ** 3;
     return {
-      enonce: T`On calcule $\int_{${a}}^{${b}} ${texPoly({ 2: c })}\,dx$.`,
+      enonce: T`On calcule $\int_{${a}}^{${b}} ${c < 0 ? T`\left(${texPoly({ 2: c })}\right)dx` : T`${texPoly({ 2: c })}\,dx`}$.`,
       etapes: [
         { consigne: "Donne une primitive F de la fonction.", attendu: FN(texPoly({ 3: c / 3 }), [], { constante: true }), indice: T`$x^2\to\frac{x^3}{3}$` },
         { consigne: T`Calcule $F(${b})-F(${a})$.`, attendu: N(String(F(b) - F(a)), "fini", [er(String(F(a) - F(b)), "C'est F(b) − F(a), dans cet ordre.")]), indice: T`$F(${b})=${F(b)}$` }

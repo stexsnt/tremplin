@@ -9,8 +9,8 @@
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
 const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("capacites-graphiques.js") + src("automatismes.js") + src("problemes.js") + src("problemes-terminale.js") +
-  "; return { CAPACITES, DOMAINES, FAMILLES, PROFILS, NIVEAUX_GENS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes, PROBLEMES };")();
-const { CAPACITES, DOMAINES, FAMILLES, PROFILS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes, PROBLEMES } = M;
+  "; return { HORS_COMPLEMENTAIRES, CAPACITES, DOMAINES, FAMILLES, PROFILS, NIVEAUX_GENS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes, PROBLEMES };")();
+const { HORS_COMPLEMENTAIRES, CAPACITES, DOMAINES, FAMILLES, PROFILS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes, PROBLEMES } = M;
 /* Page Grand oral : mêmes exemples, travers, questions du jury et grille que sur le site. */
 const GO = new Function("const V = { terminale() {} };" + src("grandoral.js") + "; return { GO_EXEMPLES, GO_TRANSVERSALES, GO_TRAVERS, GO_JURY, GO_GRILLE, GO_NIVEAUX, GO_CRITERES };")();
 const OUT = path.resolve(process.argv[2] || "livrets"), FIG = path.join(OUT, "figures");
@@ -288,7 +288,8 @@ function fiche(c) {
 \\needspace{5\\baselineskip}\\begin{piege}\n${convertir(c.fiche.piege)}\n\\end{piege}
 \\needspace{7\\baselineskip}\\begin{exemple}\n${convertir(c.exemple.enonce)}\n${listeTex(c.exemple.etapes, "enumerate")}\n\\end{exemple}\n`;
 }
-const exercicesDe = (c, n, graine) => { const r = Alea(graine); return Array.from({ length: n }, (_, k) => c.exos[k % c.exos.length](r)); };
+let sansSpecialite = false;      // livret de maths complémentaires : sans les exercices réservés à la spécialité
+const exercicesDe = (c, n, graine) => { const r = Alea(graine), h = sansSpecialite && HORS_COMPLEMENTAIRES[c.id] || [], ex = c.exos.filter(g => !h.includes(g.name)); return Array.from({ length: n }, (_, k) => ex[k % ex.length](r)); };
 const listeQuestions = (items, corrige) => `\\begin{enumerate}[label={\\numex{\\arabic*}},leftmargin=2.3em,labelsep=.6em,itemsep=9pt]
 ${items.map(it => `\\item ${convertir(it.enonce + (it.attendu.type === "point" || it.attendu.type === "droite" ? repere(Object.assign({ xmin: -5, xmax: 5, ymin: -5, ymax: 5 }, it.attendu.repere), it.attendu.figure || (() => ""), "Repère") : ""))}\\par\\smallskip ${corrige ? `\\pastille{Réponse}\\ \\ ${reponse(it.attendu)}\\par ${it.correction ? `{\\small\\color{encre2}${convertir(it.correction)}\\par}` : ""}` : `\\vspace{4pt}${ligneRep(it.attendu)}`}`).join("\n")}
 \\end{enumerate}`;
@@ -605,6 +606,7 @@ Les exemples portent tous sur le même exposé, celui qui sert de modèle sur la
 
 /* ---------- Écriture des trois documents ---------- */
 function livretEleve(niveau) {
+  sansSpecialite = niveau === "Maths complémentaires";
   const doms = DOMAINES.filter(d => d.niveau === niveau), seconde = niveau === "Seconde";
   const INFO = {
     "Seconde": ["Livret de l'élève · Seconde", "Faire le point, comprendre ses erreurs, puis ancrer les bons réflexes. Une capacité à la fois, à ton rythme : sur le site, et sur papier avec ce livret."],
@@ -637,6 +639,7 @@ const sujetsCorriges = () => `\\chapitre[Trois sujets au format par défaut, un 
   `\\chapitre[Les deux exercices longs de chaque livret de terminale, avec leurs réponses et leurs corrections.]{Terminale \\textperiodcentered{} vers l'épreuve écrite}{Exercices longs corrigés}\n` +
   sujet2("tspe", 4027, true, true) + "\\clearpage\n" + sujet2("tcomp", 4027, true, true) + "\\clearpage\n" + sujet2("texp", 4027, true, true);
 function guideEnseignant() {
+  sansSpecialite = false;
   const dejaVus = new Set();   // une capacité partagée entre niveaux n'a qu'une fiche dans le guide
   let t = preambule("Guide de l'enseignant") + couverture({ type: "Guide de l'enseignant", capture: "prof.png",
     chapo: "Tout le contenu du site : fiches, exemples, erreurs repérées automatiquement, exercices papier corrigés et sujets blancs d'automatismes corrigés.",

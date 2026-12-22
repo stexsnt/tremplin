@@ -69,6 +69,8 @@ const logoSaut = `<svg class="saut" viewBox="0 -8 120 78" aria-hidden="true"><pa
 
 /* Niveaux scolaires (Seconde, Première…) et niveau choisi par l'élève. */
 const NIVEAUX_SCOL = () => [...new Set(DOMAINES.map(d => d.niveau))];
+/* Exercices d'une capacité partagée, sans ceux qui sortent du programme du niveau choisi (maths complémentaires). */
+const exosPour = c => { const h = niveauCourant() === "Maths complémentaires" && HORS_COMPLEMENTAIRES[c.id]; return h ? c.exos.filter(g => !h.includes(g.name)) : c.exos; };
 const niveauCourant = () => NIVEAUX_SCOL().includes(S.niveau) ? S.niveau : NIVEAUX_SCOL()[0];
 const domainesDu = niv => DOMAINES.filter(d => d.niveau === niv);
 const NOM_NIVEAU = { "Seconde": "Seconde", "Première": "Première spécialité", "Première spécifique": "Maths spécifiques", "Première techno": "Première STMG, techno", "Terminale": "Terminale spécialité", "Maths expertes": "Maths expertes", "Maths complémentaires": "Maths complémentaires" };
@@ -167,7 +169,7 @@ function demoRemediation(z) {
   const ids = [...new Set(domainesDu(niveauCourant()).flatMap(d => d.capacites))].filter(id => { const c = capParId(id); return c && c.exos && c.exos.length; });
   if (!ids.length) { boite.hidden = true; return; }
   let c = capParId(ids[Math.floor(Math.random() * ids.length)]), n = 0;
-  const tirer = () => { for (let k = 0; k < 12; k++) { const it = c.exos[Math.floor(Math.random() * c.exos.length)](Alea(graine())); if (ok(it)) return it; } return null; };
+  const tirer = () => { for (let k = 0; k < 12; k++) { const ex = exosPour(c), it = ex[Math.floor(Math.random() * ex.length)](Alea(graine())); if (ok(it)) return it; } return null; };
   const dessiner = () => {
     let item = tirer(), k = 0;
     while (!item && ++k < 8) { c = capParId(ids[Math.floor(Math.random() * ids.length)]); item = tirer(); }
@@ -370,9 +372,9 @@ function entrainer(z, c) {
   let dernier = -1, serie = [];
   z.innerHTML = `<div class="entrainement"><div class="bandeau-serie" id="serie" aria-label="Derniers résultats"></div><div id="exo"></div></div>`;
   const nouveau = () => {
-    let k; do k = Math.floor(r.reel() * c.exos.length); while (k === dernier && c.exos.length > 1);
+    const ex = exosPour(c); let k; do k = Math.floor(r.reel() * ex.length); while (k === dernier && ex.length > 1);
     dernier = k;
-    const item = c.exos[k](r), hote = $("#exo", z); hote.innerHTML = "";
+    const item = ex[k](r), hote = $("#exo", z); hote.innerHTML = "";
     Question(hote, item, {
       mode: "entrainement",
       fin: ({ qualite }) => {
@@ -417,7 +419,7 @@ V.seance = z => {
           <div class="actions fin"><a class="btn" href="#/carte">Voir ma carte</a><a class="btn secondaire" href="#/flash">Série flash</a></div></div>`;
         return;
       }
-      const id = plan[k], c = capParId(id), item = c.exos[Math.floor(r.reel() * c.exos.length)](r);
+      const id = plan[k], c = capParId(id), ex = exosPour(c), item = ex[Math.floor(r.reel() * ex.length)](r);
       z.innerHTML = `<div class="etroit"><div class="progression"><i style="width:${100 * k / plan.length}%"></i></div>
         <p class="sur-titre">Exercice ${k + 1} sur ${plan.length} · ${c.court} ${aReviser(id) ? `<span class="puce st-rev">Révision</span>` : ""}</p><div id="q"></div></div>`;
       Question($("#q"), item, {

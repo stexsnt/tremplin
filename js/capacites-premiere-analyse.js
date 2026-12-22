@@ -346,7 +346,7 @@ CAPACITES.push(
         return {
           enonce: T`Résous $e^{${affine(a, b)}}=1$.`,
           attendu: SOL(texQ(s), [er(texQ(Q(1 - b, a)), T`$1=e^0$, pas $e^1$ : on résout $${affine(a, b)}=0$.`), er("", "Il y a bien une solution : 1 = e⁰.")]),
-          indices: [T`$1=e^0$`], correction: T`$e^{${affine(a, b)}}=e^0\iff${affine(a, b)}=0\iff x=${texQ(s)}$`
+          indices: [T`$1=e^0$`], correction: T`$e^{${affine(a, b)}}=e^0\iff ${affine(a, b)}=0\iff x=${texQ(s)}$`
         };
       }
       const a = r.nz(-5, 5), b = r.ent(-8, 8), c = r.hors(-5, 5, [a]), d = r.ent(-8, 8), s = Q(d - b, a - c);
