@@ -36,7 +36,7 @@ const cas = [
   [{ type: "intervalle", valeur: { a: -Infinity, b: Q(3), ao: true, bo: false } }, { a: "-\\infty", b: "3", ao: true, bo: false }, "juste"],
   [{ type: "intervalle", valeur: { a: -Infinity, b: Q(3), ao: true, bo: false } }, { a: "-\\infty", b: "3", ao: false, bo: false }, "faux"],
   [{ type: "intervalle", valeur: { a: Q(1, 2), b: Infinity, ao: true, bo: true } }, { a: "\\frac12", b: "+\\infty", ao: true, bo: true }, "juste"],
-  [{ type: "nombre", valeur: "4" }, "x", "illisible"], [E("3x-12", "developpee"), "3y-12", "illisible"], [E("3x-12", "developpee"), "\\frac{3x}{\\placeholder{}}", "illisible"]
+  [{ type: "nombre", valeur: "4" }, "x", "illisible"], [E("3x-12", "developpee"), "3y-12", "illisible"], [E("3x-12", "developpee"), "\\frac{3x}{\\placeholder{}}", "illisible"],
   [{ type: "nombre", valeur: "19200", forme: "fini", erreurs: [] }, "19 200", "juste"],          // espaces des milliers
   [{ type: "nombre", valeur: "19200", forme: "fini", erreurs: [] }, "19 20", "illisible"],
 ];
