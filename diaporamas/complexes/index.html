@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Des nombres impossibles aux nombres complexes</title>
 <meta name="description" content="Diaporama interactif : l'émergence des nombres complexes, de Cardan et Bombelli à Euler, Argand, Gauss et Hamilton.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="../commun/polices.css" rel="stylesheet">
 <style>
 /* Registre éditorial calme, comme les autres diaporamas du portail : serif fin pour les titres,
    texte discret, fond papier, filets fins. Deux couleurs portent le sens partout :
@@ -106,19 +105,24 @@ a{color:inherit}
 #notes b{font-family:var(--display);font-style:italic;font-weight:400;font-size:1.2em;color:var(--ink)}
 nav{display:flex;align-items:center;gap:.9em;padding:.6em clamp(18px,6vw,112px);border-top:1px solid var(--line);font-size:14px}
 nav button{background:transparent;color:var(--ink);border-color:var(--line);padding:.25em .9em}
+.mt{white-space:nowrap}
+nav button{white-space:nowrap}
 nav .count{font-variant-numeric:tabular-nums;color:var(--muted);min-width:4.5em;text-align:center}
 nav progress{flex:1;height:3px;accent-color:var(--ink);min-width:40px}
+nav .accueil{display:inline-flex;align-items:center;gap:.45em;color:var(--muted);text-decoration:none;font-weight:500}
+nav .accueil:hover{color:var(--ink)}
+nav .accueil svg{width:18px;height:18px}
 @media (max-width:760px){
   .two,.grid3{grid-template-columns:1fr}
   .frise{grid-template-columns:repeat(2,minmax(0,1fr))}
   h1{font-size:2.7em} h2{font-size:2em}
-  nav .hint{display:none}
+  nav .hint,nav .accueil span{display:none}
 }
 </style>
 <script>
 window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+<script src="../commun/mathjax-tex-svg.js" async></script>
 </head>
 <body>
 <main class="deck" id="deck">
@@ -136,12 +140,12 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg
   <h2>Une équation <em>sans solution</em></h2>
   <div class="two">
     <div class="col">
-      <p>L'équation \(x^2+c=0\) a deux solutions réelles si \(c&lt;0\), une seule si \(c=0\)…</p>
+      <p>L'équation \(x^2+c=0\) a deux solutions réelles si <span style="white-space:nowrap">\(c&lt;0\),</span> une seule si \(c=0\)…</p>
       <ul>
-        <li>… et aucune si \(c&gt;0\) : un carré n'est jamais négatif.</li>
+        <li>… et aucune si <span class="mt">\(c&gt;0\) :</span> un carré n'est jamais négatif.</li>
         <li>Faites varier \(c\) et regardez la parabole quitter l'axe.</li>
       </ul>
-      <p class="box">Pendant des siècles, la réponse est la même : l'équation est <b>impossible</b>, on s'arrête là.</p>
+      <p class="box">Pendant des siècles, la réponse est la même : l'équation est <b>impossible</b>, on s'arrête là.</p>
     </div>
     <div class="fig" id="parab"></div>
   </div>
@@ -152,10 +156,10 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg
   <h2>Partager 10 en deux parts de <em>produit 40</em></h2>
   <div class="two">
     <div class="col">
-      <p>On cherche \(x\) et \(10-x\) avec \(x(10-x)=40\), soit \(x^2-10x+40=0\), et \(\Delta=-60\).</p>
-      <p>Cardan écrit quand même \(5+\sqrt{-15}\) et \(5-\sqrt{-15}\) : leur somme vaut 10, et</p>
+      <p>On cherche \(x\) et \(10-x\) avec <span class="mt">\(x(10-x)=40\),</span> soit <span class="mt">\(x^2-10x+40=0\),</span> et \(\Delta=-60\).</p>
+      <p>Cardan écrit quand même \(5+\sqrt{-15}\) et <span class="mt">\(5-\sqrt{-15}\) :</span> leur somme vaut 10, et</p>
       <p class="math">\[\begin{aligned}\left(5+\sqrt{-15}\right)\left(5-\sqrt{-15}\right)&=25-(-15)\\&=40.\end{aligned}\]</p>
-      <p class="quote">« Aussi subtil qu'inutile. »<small>Cardan, à propos de ce calcul</small></p>
+      <p class="quote">« Aussi subtil qu'inutile. »<small>Cardan, à propos de ce calcul</small></p>
     </div>
     <div class="fig" id="rect"></div>
   </div>
@@ -165,13 +169,13 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg
   <p class="eyebrow">Le troisième degré</p>
   <h2>Une formule gardée <em>secrète</em></h2>
   <div class="grid3">
-    <div class="card re"><h3>Vers 1515</h3><p>Scipione del Ferro, à Bologne, résout les équations \(x^3+px=q\), avec \(p\) et \(q\) positifs… et ne publie rien.</p></div>
+    <div class="card re"><h3>Vers 1515</h3><p>Scipione del Ferro, à Bologne, résout les équations <span class="mt">\(x^3+px=q\),</span> avec \(p\) et \(q\) positifs… et ne publie rien.</p></div>
     <div class="card re"><h3>1535</h3><p>Tartaglia retrouve la méthode et l'emporte dans un défi public de résolution d'équations.</p></div>
     <div class="card im"><h3>1545</h3><p>Cardan la publie dans l'<i>Ars Magna</i>, alors qu'il avait promis le secret à Tartaglia, selon ce dernier.</p></div>
   </div>
-  <p>Cardan l'étend aux autres équations du troisième degré. Pour \(x^3=px+q\), elle donne</p>
+  <p>Cardan l'étend aux autres équations du troisième degré. Pour <span class="mt">\(x^3=px+q\),</span> elle donne</p>
   <p class="math">\[x=\sqrt[3]{\frac q2+\sqrt{\frac{q^2}{4}-\frac{p^3}{27}}}+\sqrt[3]{\frac q2-\sqrt{\frac{q^2}{4}-\frac{p^3}{27}}}.\]</p>
-  <p class="box">Que se passe-t-il quand le nombre sous la racine carrée, \(\frac{q^2}{4}-\frac{p^3}{27}\), est négatif ?</p>
+  <p class="box">Que se passe-t-il quand le nombre sous la racine carrée, <span class="mt">\(\frac{q^2}{4}-\frac{p^3}{27}\),</span> est négatif ?</p>
 </section>
 
 <section class="slide" data-note="Le paradoxe de Bombelli. L'équation x³ = 15x + 4 a une solution évidente, 4 (vérifier : 64 = 60 + 4), et même trois solutions réelles (cocher la case). Pourtant la formule de Cardan, appliquée avec p = 15 et q = 4, fait apparaître √−121. Impossible de dire ici que l'équation n'a pas de solution : le passage par l'impossible est obligatoire.">
@@ -179,10 +183,10 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg
   <h2>Une solution réelle… qui passe par <em>\(\sqrt{-121}\)</em></h2>
   <div class="two">
     <div class="col">
-      <p>Pour \(x^3=15x+4\), on a \(p=15\), \(q=4\) et \(\frac{q^2}{4}-\frac{p^3}{27}=4-125=-121\). La formule donne</p>
+      <p>Pour <span class="mt">\(x^3=15x+4\),</span> on a <span class="mt">\(p=15\),</span> \(q=4\) et \(\frac{q^2}{4}-\frac{p^3}{27}=4-125=-121\). La formule donne</p>
       <p class="math">\[x=\sqrt[3]{2+\sqrt{-121}}+\sqrt[3]{2-\sqrt{-121}}.\]</p>
-      <p>Or \(4\) est solution : \(4^3=64=15\times4+4\).</p>
-      <p class="box">Cette fois, impossible de conclure « pas de solution » : il faut savoir calculer avec \(\sqrt{-1}\).</p>
+      <p>Or \(4\) est solution : \(4^3=64=15\times4+4\).</p>
+      <p class="box">Cette fois, impossible de conclure « pas de solution » : il faut savoir calculer avec \(\sqrt{-1}\).</p>
     </div>
     <div class="fig" id="cubique"></div>
   </div>
@@ -193,29 +197,29 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg
   <h2>Calculer avec \(\sqrt{-1}\) <em>comme avec un nombre</em></h2>
   <div class="two">
     <div class="col">
-      <p>Bombelli fixe une règle : \(\sqrt{-1}\times\sqrt{-1}=-1\). Puis il calcule \(\left(2+\sqrt{-1}\right)^3\).</p>
+      <p>Bombelli fixe une règle : \(\sqrt{-1}\times\sqrt{-1}=-1\). Puis il calcule \(\left(2+\sqrt{-1}\right)^3\).</p>
       <ol class="etapes" id="bomb">
         <li>\(\left(2+\sqrt{-1}\right)^2=4+4\sqrt{-1}+(-1)=3+4\sqrt{-1}\)</li>
         <li>\(\left(2+\sqrt{-1}\right)^3=\left(3+4\sqrt{-1}\right)\left(2+\sqrt{-1}\right)=6+3\sqrt{-1}+8\sqrt{-1}-4\)</li>
         <li>\(\left(2+\sqrt{-1}\right)^3=2+11\sqrt{-1}=2+\sqrt{-121}\)</li>
-        <li>De même \(\left(2-\sqrt{-1}\right)^3=2-\sqrt{-121}\), donc \(x=\left(2+\sqrt{-1}\right)+\left(2-\sqrt{-1}\right)=4\).</li>
+        <li>De même <span class="mt">\(\left(2-\sqrt{-1}\right)^3=2-\sqrt{-121}\),</span> donc \(x=\left(2+\sqrt{-1}\right)+\left(2-\sqrt{-1}\right)=4\).</li>
       </ol>
       <div class="ctl" style="justify-content:flex-start"><button type="button" id="bomb-suite">Étape suivante</button><button type="button" class="ghost" id="bomb-raz">Recommencer</button></div>
     </div>
     <div class="col">
-      <p class="box">Les parties « impossibles » \(+\sqrt{-1}\) et \(-\sqrt{-1}\) s'annulent : il reste le nombre réel 4.</p>
-      <p class="quote">« Plus sophistiqué que réel »<small>Ce que beaucoup en penseront, prévient Bombelli</small></p>
+      <p class="box">Les parties « impossibles » \(+\sqrt{-1}\) et \(-\sqrt{-1}\) s'annulent : il reste le nombre réel 4.</p>
+      <p class="quote">« Plus sophistiqué que réel »<small>Ce que beaucoup en penseront, prévient Bombelli</small></p>
     </div>
   </div>
 </section>
 
 <section class="slide" data-note="Les nombres « impossibles » servent, mais on ne sait pas ce qu'ils sont. Descartes les baptise imaginaires dans La Géométrie (1637), un nom un peu méprisant qui est resté. Leibniz les décrit en 1702 comme une sorte d'amphibie entre l'être et le non-être. Euler les manipule avec une virtuosité totale et introduit la lettre i en 1777.">
-  <p class="eyebrow">xvii<sup>e</sup>–xviii<sup>e</sup> siècles</p>
+  <p class="eyebrow"><span>xvii<sup>e</sup>–xviii<sup>e</sup> siècles</span></p>
   <h2>Des nombres utiles, mais <em>imaginaires</em></h2>
   <div class="grid3">
-    <div class="card"><h3>1637 · Descartes</h3><p>Dans <i>La Géométrie</i>, il distingue les racines « réelles » et les racines « imaginaires ». Le mot restera.</p></div>
-    <div class="card"><h3>1702 · Leibniz</h3><p class="quote" style="font-size:1.1em">« Un amphibie entre l'être et le non-être. »<small><i>inter Ens et non Ens Amphibio</i></small></p></div>
-    <div class="card im"><h3>1777 · Euler</h3><p>Il note \(i\) le nombre tel que \(i^2=-1\). Les calculs deviennent lisibles : \(5+\sqrt{-15}\) s'écrit \(5+i\sqrt{15}\).</p></div>
+    <div class="card"><h3>1637 · Descartes</h3><p>Dans <i>La Géométrie</i>, il distingue les racines « réelles » et les racines « imaginaires ». Le mot restera.</p></div>
+    <div class="card"><h3>1702 · Leibniz</h3><p class="quote" style="font-size:1.1em">« Un amphibie entre l'être et le non-être. »<small><i>inter Ens et non Ens Amphibio</i></small></p></div>
+    <div class="card im"><h3>1777 · Euler</h3><p>Il note \(i\) le nombre tel que \(i^2=-1\). Les calculs deviennent lisibles : \(5+\sqrt{-15}\) s'écrit \(5+i\sqrt{15}\).</p></div>
   </div>
   <p class="box">On calcule, on obtient des résultats justes… sans savoir ce qu'est \(i\). Il manque une image.</p>
 </section>
@@ -227,8 +231,8 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg
     <div class="col">
       <p>Euler relie l'exponentielle et la trigonométrie par les nombres imaginaires.</p>
       <ul>
-        <li>Faites tourner \(\theta\) : le point \(e^{i\theta}\) parcourt le cercle de rayon 1.</li>
-        <li>Pour \(\theta=\pi\), on arrive en \(-1\).</li>
+        <li>Faites tourner <span class="mt">\(\theta\) :</span> le point \(e^{i\theta}\) parcourt le cercle de rayon 1.</li>
+        <li>Pour <span class="mt">\(\theta=\pi\),</span> on arrive en \(-1\).</li>
       </ul>
       <p class="box big" style="text-align:left">\(e^{i\pi}+1=0\)</p>
     </div>
@@ -238,15 +242,15 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg
 
 <section class="slide" data-note="Le tournant géométrique. Caspar Wessel, arpenteur danois, présente en 1797 (publication 1799) une représentation des nombres par des segments orientés du plan ; il passe inaperçu. Jean-Robert Argand, Suisse installé à Paris, comptable et mathématicien amateur, publie en 1806 son Essai sur une manière de représenter les quantités imaginaires. Idée clé : multiplier par i, c'est tourner d'un quart de tour. Faire cliquer quatre fois sur « × i » : on revient au point de départ, car i⁴ = 1.">
   <p class="eyebrow">1799 · Wessel — 1806 · Argand</p>
-  <h2>Multiplier par \(i\), c'est <em>tourner</em></h2>
+  <h2>Multiplier par <span class="mt">\(i\),</span> c'est <em>tourner</em></h2>
   <div class="two">
     <div class="col">
-      <p>On place \(a+ib\) au point de coordonnées \((a\,;b)\) : la partie <span class="r">réelle</span> en abscisse, la partie <span class="i">imaginaire</span> en ordonnée.</p>
+      <p>On place \(a+ib\) au point de coordonnées <span class="mt">\((a\,;b)\) :</span> la partie <span class="r">réelle</span> en abscisse, la partie <span class="i">imaginaire</span> en ordonnée.</p>
       <ul>
-        <li>\(i\times(a+ib)=-b+ia\) : le point tourne d'un quart de tour autour de l'origine.</li>
-        <li>Deux quarts de tour : \(i^2=-1\), le demi-tour.</li>
+        <li><span class="mt">\(i\times(a+ib)=-b+ia\) :</span> le point tourne d'un quart de tour autour de l'origine.</li>
+        <li>Deux quarts de tour : <span class="mt">\(i^2=-1\),</span> le demi-tour.</li>
       </ul>
-      <p class="box">\(i\) n'est plus « impossible » : c'est une <b>rotation</b>.</p>
+      <p class="box">\(i\) n'est plus « impossible » : c'est une <b>rotation</b>.</p>
     </div>
     <div class="fig carre" id="rot"></div>
   </div>
@@ -257,13 +261,13 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg
   <h2>Les longueurs se multiplient, <em>les angles s'ajoutent</em></h2>
   <div class="two">
     <div class="col">
-      <p>Avec \(z=r\,e^{i\alpha}\) et \(w=s\,e^{i\beta}\) :</p>
+      <p>Avec \(z=r\,e^{i\alpha}\) et <span class="mt">\(w=s\,e^{i\beta}\) :</span></p>
       <p class="math">\[zw=rs\,e^{i(\alpha+\beta)}.\]</p>
       <ul>
         <li>\(|zw|=|z|\times|w|\)</li>
         <li>\(\arg(zw)=\arg z+\arg w\) (à \(2\pi\) près)</li>
       </ul>
-      <p class="box">Les calculs « imaginaires » de Cardan et Bombelli deviennent des constructions géométriques.</p>
+      <p class="box">Les calculs « imaginaires » de Cardan et Bombelli deviennent des constructions géométriques.</p>
     </div>
     <div class="fig carre" id="prod"></div>
   </div>
@@ -274,9 +278,9 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg
   <h2>Toute équation a <em>ses solutions</em></h2>
   <div class="two">
     <div class="col">
-      <p><b>Théorème fondamental de l'algèbre</b> (thèse de Gauss, 1799) : une équation polynomiale de degré \(n\) a exactement \(n\) solutions complexes, comptées avec leur multiplicité.</p>
-      <p>Exemple : \(z^n=1\) a \(n\) solutions, les sommets d'un polygone régulier inscrit dans le cercle unité.</p>
-      <p class="box">Avec les complexes, plus aucune équation n'est « impossible ». Gauss les appelle <b>nombres complexes</b> (1831).</p>
+      <p><b>Théorème fondamental de l'algèbre</b> (thèse de Gauss, 1799) : une équation polynomiale de degré \(n\) a exactement \(n\) solutions complexes, comptées avec leur multiplicité.</p>
+      <p>Exemple : \(z^n=1\) a \(n\) solutions, les sommets d'un polygone régulier inscrit dans le cercle unité.</p>
+      <p class="box">Avec les complexes, plus aucune équation n'est « impossible ». Gauss les appelle <b>nombres complexes</b> (1831).</p>
     </div>
     <div class="fig carre" id="racines"></div>
   </div>
@@ -289,25 +293,25 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg
     <div class="col">
       <p>Hamilton définit les complexes comme des couples \((a\,;b)\) de réels, avec</p>
       <p class="math">\[\begin{aligned}(a\,;b)+(c\,;d)&=(a+c\,;b+d)\\(a\,;b)\times(c\,;d)&=(ac-bd\,;ad+bc)\end{aligned}\]</p>
-      <p>Alors \(i=(0\,;1)\) et \((0\,;1)\times(0\,;1)=(-1\,;0)\), c'est-à-dire \(i^2=-1\).</p>
+      <p>Alors \(i=(0\,;1)\) et <span class="mt">\((0\,;1)\times(0\,;1)=(-1\,;0)\),</span> c'est-à-dire \(i^2=-1\).</p>
     </div>
     <div class="col">
-      <p class="box">Le mystère disparaît : \(\mathbb{C}\), c'est le plan muni d'une multiplication.</p>
-      <div class="card"><h3>1843 · les quaternions</h3><p>Hamilton cherche à aller plus loin et invente des nombres à quatre composantes, \(i^2=j^2=k^2=ijk=-1\), qu'il grave sur un pont de Dublin.</p></div>
+      <p class="box">Le mystère disparaît : <span class="mt">\(\mathbb{C}\),</span> c'est le plan muni d'une multiplication.</p>
+      <div class="card"><h3>1843 · les quaternions</h3><p>Hamilton cherche à aller plus loin et invente des nombres à quatre composantes, <span class="mt">\(i^2=j^2=k^2=ijk=-1\),</span> qu'il grave sur un pont de Dublin.</p></div>
     </div>
   </div>
 </section>
 
 <section class="slide" data-note="Aujourd'hui, les complexes sont partout : en électricité (les électriciens notent j pour ne pas confondre avec l'intensité i), en traitement du signal (transformée de Fourier, son, image, téléphonie), en mécanique quantique (i figure dans l'équation de Schrödinger). Et ils produisent des images fascinantes : l'ensemble de Mandelbrot, qu'on obtient en itérant z ↦ z² + c. Cliquer pour zoomer.">
-  <p class="eyebrow">Et aujourd'hui ?</p>
+  <p class="eyebrow">Et aujourd'hui ?</p>
   <h2>Des nombres <em>indispensables</em></h2>
   <div class="two">
     <div class="col">
       <ul>
-        <li><b>Électricité</b> : courants alternatifs et impédances (les électriciens notent \(j\)).</li>
-        <li><b>Signal</b> : son, image, téléphonie, avec les transformées de Fourier.</li>
-        <li><b>Physique quantique</b> : \(i\) figure dans l'équation de Schrödinger.</li>
-        <li><b>Fractales</b> : l'ensemble de Mandelbrot, les \(c\) pour lesquels la suite \(z_{n+1}=z_n^2+c\), \(z_0=0\), reste bornée.</li>
+        <li><b>Électricité</b> : courants alternatifs et impédances (les électriciens notent \(j\)).</li>
+        <li><b>Signal</b> : son, image, téléphonie, avec les transformées de Fourier.</li>
+        <li><b>Physique quantique</b> : \(i\) figure dans l'équation de Schrödinger.</li>
+        <li><b>Fractales</b> : l'ensemble de Mandelbrot, les \(c\) pour lesquels la suite <span class="mt">\(z_{n+1}=z_n^2+c\),</span> <span class="mt">\(z_0=0\),</span> reste bornée.</li>
       </ul>
     </div>
     <div class="fig" id="mandel"></div>
@@ -318,16 +322,16 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg
   <p class="eyebrow">En résumé</p>
   <h2>Calculer, nommer, représenter, <em>définir</em></h2>
   <ol class="frise">
-    <li><b>1545</b><span>Cardan : \(5\pm\sqrt{-15}\), « subtil et inutile »</span></li>
-    <li><b>1572</b><span>Bombelli : règles de calcul, \(x^3=15x+4\)</span></li>
-    <li><b>1637</b><span>Descartes : le mot « imaginaire »</span></li>
-    <li><b>1748</b><span>Euler : \(e^{i\theta}=\cos\theta+i\sin\theta\)</span></li>
-    <li><b>1777</b><span>Euler : la notation \(i\)</span></li>
-    <li><b>1799</b><span>Wessel : le plan ; Gauss : le théorème fondamental</span></li>
-    <li><b>1806</b><span>Argand : multiplier par \(i\), c'est tourner</span></li>
-    <li><b>1831</b><span>Gauss : le nom « nombres complexes »</span></li>
-    <li><b>1833</b><span>Hamilton : des couples de réels</span></li>
-    <li><b>1843</b><span>Hamilton : les quaternions</span></li>
+    <li><b>1545</b><span>Cardan : <span class="mt">\(5\pm\sqrt{-15}\),</span> « subtil et inutile »</span></li>
+    <li><b>1572</b><span>Bombelli : règles de calcul, \(x^3=15x+4\)</span></li>
+    <li><b>1637</b><span>Descartes : le mot « imaginaire »</span></li>
+    <li><b>1748</b><span>Euler : \(e^{i\theta}=\cos\theta+i\sin\theta\)</span></li>
+    <li><b>1777</b><span>Euler : la notation \(i\)</span></li>
+    <li><b>1799</b><span>Wessel : le plan ; Gauss : le théorème fondamental</span></li>
+    <li><b>1806</b><span>Argand : multiplier par <span class="mt">\(i\),</span> c'est tourner</span></li>
+    <li><b>1831</b><span>Gauss : le nom « nombres complexes »</span></li>
+    <li><b>1833</b><span>Hamilton : des couples de réels</span></li>
+    <li><b>1843</b><span>Hamilton : les quaternions</span></li>
   </ol>
 </section>
 
@@ -336,21 +340,22 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg
   <h2>Refaire les calculs <em>des pionniers</em></h2>
   <div class="grid3">
     <div class="card"><h3>1. Cardan</h3><p>Vérifier que \(5+i\sqrt{15}\) et \(5-i\sqrt{15}\) ont pour somme 10 et pour produit 40.</p>
-      <p class="answer" id="q1">Somme : \(10\). Produit : \(25-i^2\times15=25+15=40\).</p>
+      <p class="answer" id="q1">Somme : \(10\). Produit : \(25-i^2\times15=25+15=40\).</p>
       <button type="button" class="ghost reveal" data-target="q1">Voir</button></div>
-    <div class="card"><h3>2. Bombelli</h3><p>Factoriser \(x^3-15x-4\) par \(x-4\), puis trouver les deux autres solutions.</p>
-      <p class="answer" id="q2">\(x^3-15x-4=(x-4)(x^2+4x+1)\), donc \(x=-2\pm\sqrt3\).</p>
+    <div class="card"><h3>2. Bombelli</h3><p>Factoriser \(x^3-15x-4\) par <span class="mt">\(x-4\),</span> puis trouver les deux autres solutions.</p>
+      <p class="answer" id="q2"><span class="mt">\(x^3-15x-4=(x-4)(x^2+4x+1)\),</span> donc \(x=-2\pm\sqrt3\).</p>
       <button type="button" class="ghost reveal" data-target="q2">Voir</button></div>
     <div class="card im"><h3>3. Argand</h3><p>Calculer \(i^{2026}\). Interpréter avec les quarts de tour.</p>
-      <p class="answer" id="q3">\(2026=4\times506+2\), donc \(i^{2026}=i^2=-1\) : 2026 quarts de tour reviennent à un demi-tour.</p>
+      <p class="answer" id="q3"><span class="mt">\(2026=4\times506+2\),</span> donc <span class="mt">\(i^{2026}=i^2=-1\) :</span> 2026 quarts de tour reviennent à un demi-tour.</p>
       <button type="button" class="ghost reveal" data-target="q3">Voir</button></div>
   </div>
-  <p class="src">Pour s'entraîner : <a href="../../index.html#/cap/complexes-algebrique">calculer avec les nombres complexes</a> · <a href="../../index.html#/cap/complexes-module">module, argument, forme exponentielle</a> · <a href="../../index.html#/cap/complexes-equations">équations du second degré dans ℂ</a>, sur Tremplin. Pour refaire le calcul de Bombelli de vos mains : <a href="https://stexsnt.github.io/periple/#/c/bombelli/0" target="_blank" rel="noopener">l'escale Bombelli de Périple</a>.</p>
+  <p class="src">Pour s'entraîner : <a href="../../index.html#/cap/complexes-algebrique">calculer avec les nombres complexes</a> · <a href="../../index.html#/cap/complexes-module">module, argument, forme exponentielle</a> · <a href="../../index.html#/cap/complexes-equations">équations du second degré dans ℂ</a>, sur Tremplin. Pour refaire le calcul de Bombelli de vos mains : <a href="https://stexsnt.github.io/periple/#/c/bombelli/0" target="_blank" rel="noopener">l'escale Bombelli de Périple</a>.</p>
 </section>
 
 </main>
 <aside id="notes" hidden aria-live="polite"></aside>
 <nav aria-label="Navigation du diaporama">
+  <a class="accueil" href="https://stexsnt.github.io/#diaporamas" title="Retour à l'accueil"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#12805C" d="M17.4 14.6C17.4 6.6 12.2 1.4 3.6 1.4C3.6 8.4 8.2 14.6 17.4 14.6Z"/><path fill="#4338CA" d="M17.4 14.6C17.4 6.6 12.2 1.4 3.6 1.4C3.6 8.4 8.2 14.6 17.4 14.6Z" transform="rotate(90 16 16)"/><path fill="currentColor" d="M17.4 14.6C17.4 6.6 12.2 1.4 3.6 1.4C3.6 8.4 8.2 14.6 17.4 14.6Z" transform="rotate(180 16 16)"/><path fill="#D9A441" d="M17.4 14.6C17.4 6.6 12.2 1.4 3.6 1.4C3.6 8.4 8.2 14.6 17.4 14.6Z" transform="rotate(270 16 16)"/></svg><span>Accueil</span></a>
   <button type="button" id="prev" aria-label="Diapositive précédente">←</button>
   <span class="count" id="count"></span>
   <button type="button" id="next" aria-label="Diapositive suivante">→</button>

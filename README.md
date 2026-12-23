@@ -65,7 +65,7 @@ En fin de série, chaque question manquée est rappelée avec sa réponse et, s'
 
 ## Diaporama : des nombres impossibles aux nombres complexes
 
-`diaporamas/complexes/index.html`, sur le modèle des diaporamas du portail (un seul fichier, navigation au clavier,
+`diaporamas/complexes/index.html`, sur le modèle des diaporamas du portail (un fichier, polices et MathJax dans `diaporamas/commun/`, navigation au clavier,
 notes de présentation avec la touche N, figures interactives sur canevas, MathJax) : Cardan (1545), Bombelli (1572),
 Descartes, Leibniz, Euler (formule de 1748, notation i), Wessel et Argand (multiplier par i, c'est tourner), Gauss
 (théorème fondamental, le nom « nombres complexes »), Hamilton (couples de réels, quaternions), usages actuels
