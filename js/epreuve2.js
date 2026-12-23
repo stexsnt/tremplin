@@ -16,16 +16,20 @@ const EXAMENS = {
   },
   terminale: {
     route: "terminale", cle: "profilT", dernier: "dernierT", nb: 2, total: 10, calc: true,
-    profils: { tspe: { court: "Spécialité", detail: "Épreuve écrite de terminale" }, tcomp: { court: "Maths complémentaires", detail: "Option de terminale" }, texp: { court: "Maths expertes", detail: "Option de terminale" } },
+    profils: { tspe: { court: "Spécialité", detail: "Épreuve écrite de terminale" }, tcomp: { court: "Maths complémentaires", detail: "Option de terminale", option: true }, texp: { court: "Maths expertes", detail: "Option de terminale", option: true } },
     defaut: () => (S.bac && S.bac.profilT) || { "Maths expertes": "texp", "Maths complémentaires": "tcomp" }[niveauCourant()] || "tspe",
     surTitre: "Terminale · vers l'épreuve écrite", titre: "Exercices de terminale", nomSujet: "Sujets blancs", feuille: "Mathématiques · Terminale · Exercices",
-    intro: "L'épreuve écrite de spécialité dure <strong>4 heures</strong> : quatre exercices indépendants, de 4 à 8 points chacun, dont les questions s'enchaînent. Le sujet précise si la <strong>calculatrice est autorisée</strong> ; ici, elle l'est. Les options maths expertes et maths complémentaires sont évaluées en classe, sur des exercices du même type. Sur ta copie, chaque réponse doit être justifiée ; la qualité de la rédaction (langue, raisonnement, vocabulaire) compte pour 2 points sur 20 à l'écrit de spécialité. Ici, Tremplin vérifie tes résultats, question par question.",
+    intro: "L'épreuve écrite de spécialité dure <strong>4 heures</strong> : quatre exercices indépendants, de 4 à 8 points chacun, dont les questions s'enchaînent. Le sujet précise si la <strong>calculatrice est autorisée</strong> ; ici, elle l'est. Sur ta copie, chaque réponse doit être justifiée ; la qualité de la rédaction (langue, raisonnement, vocabulaire) compte pour 2 points sur 20 à l'écrit de spécialité. Ici, Tremplin vérifie tes résultats, question par question.",
+    introOption: "Cette option est évaluée <strong>en classe</strong> : elle n'a pas d'épreuve finale au bac. Ces exercices de 5 points, dont les questions s'enchaînent, servent à t'entraîner aux contrôles et à la rédaction. La <strong>calculatrice est autorisée</strong>. Sur ta copie, chaque réponse doit être justifiée. Ici, Tremplin vérifie tes résultats, question par question.",
+    sujetOption: "Deux exercices tirés au hasard, 5 points chacun, à faire en 2 heures environ. Tu réponds à tout, puis tu rends ta copie : correction et note sur 10.",
     sujet: "Demi-sujet : deux exercices tirés au hasard, 5 points chacun, à faire en 2 heures environ. Tu réponds à tout, puis tu rends ta copie : correction et note sur 10.",
     complet: { nb: 4, profils: ["tspe"], bouton: "Sujet complet : 4 exercices, 4 heures", texte: "Le sujet complet compte quatre exercices de 5 points, un par grand thème (probabilités, géométrie dans l'espace, étude de fonction, suites ou équations différentielles), noté sur 20. À l'épreuve, le nombre de points varie d'un exercice à l'autre." },
     consigne: "Calculatrice autorisée. Les exercices sont indépendants ; dans un exercice, tu peux utiliser le résultat d'une question précédente, même si tu ne l'as pas trouvé. Sur une vraie copie, chaque réponse serait justifiée. Donne les valeurs arrondies quand l'énoncé le demande."
   }
 };
 const examenDe = p => p.profils.some(k => k in EXAMENS.terminale.profils) ? EXAMENS.terminale : EXAMENS.premiere;
+/* Maths expertes et complémentaires n'ont pas d'épreuve finale : on y parle d'exercices « de type bac ». */
+const nomExosBac = id => /expertes|complémentaires/.test(domaineDe(id).niveau) ? "Exercices de type bac" : "Exercices de bac";
 /* Exercices longs (bac) qui travaillent une capacité : ceux du profil de l'élève d'abord. */
 let CAPS_PB = null;                       // capacités travaillées par chaque exercice (liste + questions d'un tirage)
 function exercicesBac(id) {
@@ -66,19 +70,19 @@ const noteTxt = v => txtDec(Q(Math.round(arrondiQuart(v) * 4), 4));
 
 function pageExamen(z, ex, id) {
   if (id) return exercicePb(z, PROBLEMES.find(p => p.id === id && examenDe(p) === ex) || PROBLEMES.find(p => examenDe(p) === ex));
-  const prof = ex.defaut() in ex.profils ? ex.defaut() : Object.keys(ex.profils)[0], liste = PROBLEMES.filter(p => p.profils.includes(prof)), dernier = S.bac && S.bac[ex.dernier];
+  const prof = ex.defaut() in ex.profils ? ex.defaut() : Object.keys(ex.profils)[0], liste = PROBLEMES.filter(p => p.profils.includes(prof)), dernier = S.bac && S.bac[ex.dernier], opt = !!ex.profils[prof].option;   // option : évaluée en classe, sans épreuve finale
   z.innerHTML = `<div class="etroit">
     ${navEx(ex)}
-    <p class="sur-titre">${ex.surTitre}</p>
-    <h1>${ex.titre}</h1>
-    <p class="intro">${ex.intro}</p>
+    <p class="sur-titre">${opt ? `Terminale · option ${ex.profils[prof].court.toLowerCase()}` : ex.surTitre}</p>
+    <h1>${opt ? "Exercices de type bac" : ex.titre}</h1>
+    <p class="intro">${opt ? ex.introOption : ex.intro}</p>
     <fieldset class="reglages"><legend>Ton enseignement de mathématiques</legend>
       <div class="profils">${Object.entries(ex.profils).map(([k, p]) => `<label class="profil-choix"><input type="radio" name="profil-ex" value="${k}" ${prof === k ? "checked" : ""}><span><strong>${p.court}</strong><small>${p.detail}</small><small>${PROBLEMES.filter(x => x.profils.includes(k)).length} exercices</small></span></label>`).join("")}</div>
     </fieldset>
     <section class="bloc-sujet2">
-      <h2>${ex.nomSujet}</h2>
-      <p>${ex.sujet}</p>
-      <div class="actions"><button class="btn grand" id="sujet2">Commencer un sujet blanc</button>${ex.complet && ex.complet.profils.includes(prof) ? `<button class="btn secondaire grand" id="sujet4">${ex.complet.bouton}</button>` : ""}</div>
+      <h2>${opt ? "Deux exercices à la suite" : ex.nomSujet}</h2>
+      <p>${opt ? ex.sujetOption : ex.sujet}</p>
+      <div class="actions"><button class="btn grand" id="sujet2">${opt ? "Commencer" : "Commencer un sujet blanc"}</button>${ex.complet && ex.complet.profils.includes(prof) ? `<button class="btn secondaire grand" id="sujet4">${ex.complet.bouton}</button>` : ""}</div>
       ${ex.complet && ex.complet.profils.includes(prof) ? `<p class="muet">${ex.complet.texte}</p>` : ""}
       <details class="papier-reglage"><summary>Version papier, pour la classe</summary>
         <p class="muet">Tremplin tire un ou plusieurs sujets différents (A, B, C…) de deux ou trois exercices, avec de la place pour rédiger, et leurs corrigés.</p>
@@ -86,7 +90,7 @@ function pageExamen(z, ex, id) {
         <label class="case"><input type="checkbox" id="avec-corrige2" checked> <span>avec le corrigé</span></label>
         <button class="btn secondaire" type="button" id="papier2">Préparer la version papier</button></div>
       </details>
-      ${dernier ? `<p class="muet">Dernier sujet blanc : ${noteTxt(dernier.s)}/${dernier.t || ex.total}, le ${dateFr(dernier.d)}.</p>` : ""}
+      ${dernier ? `<p class="muet">${opt ? "Dernier entraînement" : "Dernier sujet blanc"} : ${noteTxt(dernier.s)}/${dernier.t || ex.total}, le ${dateFr(dernier.d)}.</p>` : ""}
     </section>
     <h2>S'entraîner exercice par exercice</h2>
     <p class="muet">Les nombres changent à chaque fois. Indices et correction à chaque question.</p>
@@ -205,7 +209,7 @@ V.bacpapier = (z, id, reglage) => {
   const exo = ({ p, g }, e, corr) => { const ex = examenDe(p); return `<section class="exo-papier"><h2>Exercice ${e + 1} <small>(${p.points} points · ${ex === EXAMENS.terminale ? "terminale" : "1<sup>re</sup>"} · calculatrice ${ex.calc ? "autorisée" : "interdite"})</small></h2>${corr ? `<p class="titre-exo">${p.titre}</p>` : `<div class="contexte-papier">${rendre(g.contexte)}</div>${g.aide ? `<p class="aide-calcul"><strong>Aide au calcul</strong> ${rendre(g.aide)}</p>` : ""}`}
     <ol class="questions-papier">${g.questions.map(q => corr ? `<li><p class="rep-attendue">${marque(q)}<strong>Réponse :</strong> ${texReponse(q.attendu)}</p><div class="detail">${rendre(q.correction || "")}</div></li>`
       : `<li><div class="enonce">${marque(q)}${rendre(q.consigne)}</div>${q.attendu.type === "qcm" ? `<p class="choix-papier">${q.attendu.choix.map(ch => `<span>☐ ${rendre(ch)}</span>`).join("")}</p>` : ""}<div class="lignes-redac" aria-hidden="true"><span></span><span></span>${q.attendu.type === "qcm" ? "" : "<span></span>"}</div></li>`).join("")}</ol></section>`; };
-  const tete = corr => `<header class="tete-feuille"><p class="titre-feuille">Tremplin · Exercices de bac${corr ? " · Corrigé" : ""}</p>
+  const tete = corr => `<header class="tete-feuille"><p class="titre-feuille">Tremplin · ${nomExosBac(id)}${corr ? " · Corrigé" : ""}</p>
     <p><strong>Capacité : ${c.titre}</strong> · ${pluriel(tirs.length, "exercice")} · ${TOT} points</p>
     ${corr ? "" : `<p class="identite">Nom : <span></span> Prénom : <span></span> Classe : <span class="court"></span></p>`}</header>`;
   const opt = (v, t, n) => n ? `<option value="${v}" ${R.classe === v ? "selected" : ""}>${t} (${n})</option>` : "";
@@ -215,7 +219,7 @@ V.bacpapier = (z, id, reglage) => {
       <label class="case"><input type="checkbox" id="bp-corr" ${R.corrige ? "checked" : ""}> avec le corrigé</label>
       <button class="btn" id="imprimer">Imprimer</button><button class="btn secondaire" id="retirer">Nouveaux tirages</button><a class="btn lien" href="#/cap/${id}">Retour à la capacité</a>
       <p class="muet">Chaque tirage choisit d'autres exercices (d'abord ceux centrés sur la capacité) et d'autres nombres. ◆ repère les questions qui travaillent « ${c.court || c.titre} ».</p></div>
-    <section class="feuille"><h1 class="sr-only">Exercices de bac : ${c.titre}</h1>${tete(false)}<p class="consigne-papier">Les exercices sont indépendants. Toute réponse doit être justifiée.</p>${tirs.map((x, e) => exo(x, e, false)).join("")}</section>
+    <section class="feuille"><h1 class="sr-only">${nomExosBac(id)} : ${c.titre}</h1>${tete(false)}<p class="consigne-papier">Les exercices sont indépendants. Toute réponse doit être justifiée.</p>${tirs.map((x, e) => exo(x, e, false)).join("")}</section>
     ${R.corrige ? `<section class="feuille corrige">${tete(true)}${tirs.map((x, e) => exo(x, e, true)).join("")}</section>` : ""}`;
   const relire = () => V.bacpapier(z, id, { classe: $("#bp-classe", z).value, nb: +$("#bp-nb", z).value, corrige: $("#bp-corr", z).checked });
   ["#bp-classe", "#bp-nb", "#bp-corr"].forEach(s => $(s, z).onchange = relire);

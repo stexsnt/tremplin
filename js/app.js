@@ -112,20 +112,20 @@ function voiesBac() {
 /* La terminale à l'accueil : les trois parcours, chacun avec sa carte de capacités et ses exercices de bac. */
 const PARCOURS_T = [
   ["Terminale", "tspe", "Spécialité", "Récurrence et limites, logarithme, primitives et intégrales, géométrie dans l'espace, probabilités : les contenus communs au programme en vigueur et à celui de la rentrée 2027. Épreuve écrite de 4 heures."],
-  ["Maths expertes", "texp", "Maths expertes", "L'option des futurs scientifiques : nombres complexes, arithmétique, graphes, matrices et chaînes de Markov."],
-  ["Maths complémentaires", "tcomp", "Maths complémentaires", "Les mathématiques utiles en économie, en santé, en sciences : suites et modèles, exponentielle et logarithme, intégrales, lois de probabilité, statistique."]];
+  ["Maths expertes", "texp", "Maths expertes", "L'option des futurs scientifiques : nombres complexes, arithmétique, graphes, matrices et chaînes de Markov. Évaluée en classe, sans épreuve finale."],
+  ["Maths complémentaires", "tcomp", "Maths complémentaires", "Les mathématiques utiles en économie, en santé, en sciences : suites et modèles, exponentielle et logarithme, intégrales, lois de probabilité, statistique. Évaluées en classe, sans épreuve finale."]];
 function sectionTerminale() {
   if (typeof domainesDu !== "function") return "";
   const cartes = PARCOURS_T.filter(([nv]) => NIVEAUX_SCOL().includes(nv)).map(([nv, prof, nom, txt]) => {
     const doms = domainesDu(nv), nc = doms.reduce((n, d) => n + d.capacites.length, 0), np = nbPb(p => p.profils.includes(prof)), moi = niveauCourant() === nv;
     return `<article class="parc-t${moi ? " parc-moi" : ""}">
       <p class="parc-sur">${moi ? "Ton parcours" : "Terminale"}</p><h3>${nom}</h3><p class="parc-txt">${txt}</p>${prof === "texp" ? `<a class="parc-diapo" href="diaporamas/complexes/" target="_blank" rel="noopener">Diaporama : des nombres impossibles aux nombres complexes →</a>` : ""}
-      <p class="parc-chiffres"><span><strong>${nc}</strong> capacités</span><span><strong>${doms.length}</strong> domaines</span><span><strong>${np}</strong> exercices de bac</span></p>
-      <div class="parc-actions"><button type="button" class="btn petit" data-parcours="${nv}">${moi ? "Ma carte" : "Choisir ce parcours"}</button><button type="button" class="btn secondaire petit" data-bac-t="${prof}">Exercices de bac</button></div>
+      <p class="parc-chiffres"><span><strong>${nc}</strong> capacités</span><span><strong>${doms.length}</strong> domaines</span><span><strong>${np}</strong> ${prof === "tspe" ? "exercices de bac" : "exercices de type bac"}</span></p>
+      <div class="parc-actions"><button type="button" class="btn petit" data-parcours="${nv}">${moi ? "Ma carte" : "Choisir ce parcours"}</button><button type="button" class="btn secondaire petit" data-bac-t="${prof}">${prof === "tspe" ? "Exercices de bac" : "Exercices de type bac"}</button></div>
     </article>`;
   }).join("");
   return cartes ? `<section class="terminale-accueil" id="voie-t" aria-labelledby="titre-t">
-    <div class="t-tete"><p class="voie-sur">Terminale</p><h2 id="titre-t">Trois parcours, une préparation au bac</h2><p>Les capacités de la spécialité et des deux options, évaluées et retravaillées comme en seconde et en première, et des exercices de 5 points écrits d'après les sujets de bac, de 2019 à 2026.</p></div>
+    <div class="t-tete"><p class="voie-sur">Terminale</p><h2 id="titre-t">La spécialité et les deux options</h2><p>Les capacités de la spécialité et des deux options, évaluées et retravaillées comme en seconde et en première, et des exercices de 5 points écrits d'après les sujets de bac, de 2019 à 2026.</p></div>
     <div class="parc-grille">${cartes}</div></section>` : "";
 }
 function brancherTerminale(z) {

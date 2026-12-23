@@ -627,7 +627,8 @@ function livretEleve(niveau) {
   if (seconde) t += automatismesSeconde(false);
   else if (niveau.startsWith("Première")) t += `\\chapitre[Un sujet au format de la première partie de l'épreuve anticipée de mathématiques. Pour en avoir d'autres, corrigés automatiquement, va dans l'onglet \\textbf{Bac} du site.]{Première \\textperiodcentered{} épreuve anticipée}{Un sujet blanc d'automatismes}\n` + sujet({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau], 2027, false);
   const PROF_T = { "Terminale": "tspe", "Maths expertes": "texp", "Maths complémentaires": "tcomp" }[niveau];
-  if (PROF_T) t += `\\chapitre[Deux exercices à questions enchaînées, comme à l'épreuve écrite de terminale (calculatrice autorisée). Sur ta copie, justifie chaque réponse. Sur le site, onglet \\textbf{Bac}, puis \\textbf{Terminale} : d'autres exercices, corrigés question par question.]{Terminale \\textperiodcentered{} vers l'épreuve écrite}{Deux exercices longs}\n` + sujet2(PROF_T, 4027, false, true);
+  const opt = PROF_T && PROF_T !== "tspe";   // options : pas d'épreuve finale
+  if (PROF_T) t += `\\chapitre[Deux exercices à questions enchaînées, ${opt ? "comme dans un sujet de bac (calculatrice autorisée). Cette option est évaluée en classe : elle n'a pas d'épreuve finale" : "comme à l'épreuve écrite de terminale (calculatrice autorisée)"}. Sur ta copie, justifie chaque réponse. Sur le site, onglet \\textbf{Bac}, puis \\textbf{Terminale} : d'autres exercices, corrigés question par question.]{${opt ? `Terminale \\textperiodcentered{} option ${niveau.toLowerCase()}` : "Terminale \\textperiodcentered{} vers l'épreuve écrite"}}{${opt ? "Deux exercices de type bac" : "Deux exercices longs"}}\n` + sujet2(PROF_T, 4027, false, true);
   if (niveau === "Terminale") t += grandOral();
   if (niveau.startsWith("Première")) t += `\\chapitre[Les exercices au format de la deuxième partie de l'épreuve (14 points). Sur ta copie, justifie chaque réponse. Sur le site, onglet \\textbf{Bac}, puis \\textbf{Exercices} : d'autres sujets, corrigés question par question.]{Première \\textperiodcentered{} épreuve anticipée}{Deuxième partie : exercices}\n` + ((pr) => sujet2(pr, GRAINE_1RE[pr], false))({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau]);
   return t + "\\end{document}\n";
@@ -636,7 +637,7 @@ const sujetsCorriges = () => `\\chapitre[Trois sujets au format par défaut, un 
   sujet("spe", 2027, true) + "\\clearpage\n" + sujet("spec", 2028, true) + "\\clearpage\n" + sujet("techno", 2029, true) +
   `\\chapitre[Le sujet de deuxième partie de chaque livret de première, avec ses réponses et ses corrections.]{Première \\textperiodcentered{} épreuve anticipée}{Deuxième partie corrigée}\n` +
   sujet2("spe", GRAINE_1RE.spe, true) + "\\clearpage\n" + sujet2("spec", GRAINE_1RE.spec, true) + "\\clearpage\n" + sujet2("techno", GRAINE_1RE.techno, true) +
-  `\\chapitre[Les deux exercices longs de chaque livret de terminale, avec leurs réponses et leurs corrections.]{Terminale \\textperiodcentered{} vers l'épreuve écrite}{Exercices longs corrigés}\n` +
+  `\\chapitre[Les deux exercices longs de chaque livret de terminale, avec leurs réponses et leurs corrections.]{Terminale \\textperiodcentered{} spécialité et options}{Exercices longs corrigés}\n` +
   sujet2("tspe", 4027, true, true) + "\\clearpage\n" + sujet2("tcomp", 4027, true, true) + "\\clearpage\n" + sujet2("texp", 4027, true, true);
 function guideEnseignant() {
   sansSpecialite = false;

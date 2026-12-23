@@ -23,11 +23,11 @@ const ILLUS = {
   nombres: `<path class="il-axe" d="M6 52h108"/><path class="il-trait" d="M16 46v12M104 46v12"/><rect class="il-accent" x="36" y="49" width="48" height="6" rx="3"/><path class="il-crochet" d="M42 38h-6v28h6M78 38h6v28h-6"/>
     <circle class="il-encre" cx="55.9" cy="52" r="5.5"/><path class="il-radical" d="M43 21.5l3-1.8 4.6 11.3 5-20h14.4"/><text class="il-txt" x="62.8" y="30" text-anchor="middle">2</text><text class="il-txt il-petit" x="36" y="86" text-anchor="middle">1,4</text><text class="il-txt il-petit" x="84" y="86" text-anchor="middle">1,5</text>`,
   geometrie: `${grille([6, 18, 30, 42, 54, 66, 78, 90, 102, 114], [12, 24, 36, 48, 60, 72, 84], 6, 114, 6, 84)}
-    <path class="il-pointille" d="M42 24H90M66 72L90 24"/>${fleche(18, 72, 42, 24, "")}${fleche(18, 72, 66, 72, "il-bleu")}${fleche(18, 72, 90, 24, "il-acc")}<circle class="il-encre" cx="18" cy="72" r="4.5"/>${nomVec(20, 40, "u")}${nomVec(44, 88, "v", "il-bleu")}`,
+    <path class="il-pointille" d="M42 12H90M66 60L90 12"/>${fleche(18, 60, 42, 12, "")}${fleche(18, 60, 66, 60, "il-bleu")}${fleche(18, 60, 90, 12, "il-acc")}<circle class="il-encre" cx="18" cy="60" r="4.5"/>${nomVec(20, 32, "u")}${nomVec(42, 87, "v", "il-bleu")}`,
   suites: `<path class="il-axe" d="M10 82h102M14 86V6"/><path class="il-pointille" d="M${PTS_SUITE.map(p => p.join(" ")).join("L")}"/>${PTS_SUITE.map(([x, y], k) => `<circle class="${k === 5 ? "il-accent" : "il-encre"}" cx="${x}" cy="${y}" r="${k === 5 ? 6.5 : 4.5}"/>`).join("")}`,
   "second-degre": `<path class="il-axe" d="M8 56h104M20 86V6"/><path class="il-pointille" d="M60 10V78"/><path class="il-courbe" d="M18 28.5Q60 127.5 102 28.5"/><circle class="il-encre" cx="32" cy="56" r="5"/><circle class="il-encre" cx="88" cy="56" r="5"/><circle class="il-accent" cx="60" cy="78" r="6"/><text class="il-txt" x="96" y="84" text-anchor="middle">Δ</text>`,
   analyse: `<path class="il-axe" d="M10 80h102M18 86V6"/><path class="il-courbe" d="M22 76C52 74 74 54 108 12"/><path class="il-tangente" d="M40 79L100 28.3"/><circle class="il-encre" cx="67.6" cy="55.7" r="5"/>`,
-  "geometrie-1": `<path class="il-pointille" d="M70 18V70"/><path class="il-trait" d="M62 70v-8h8"/><path class="il-trait" d="M34 70A16 16 0 0 0 29.3 58.7"/>${fleche(18, 70, 100, 70, "")}${fleche(18, 70, 70, 18, "il-acc")}<circle class="il-encre" cx="18" cy="70" r="4.5"/><circle class="il-encre" cx="70" cy="70" r="3"/>${nomVec(88, 88, "u")}${nomVec(32, 36, "v", "il-acc")}`,
+  "geometrie-1": `<path class="il-pointille" d="M70 8V60"/><path class="il-trait" d="M62 60v-8h8"/><path class="il-trait" d="M34 60A16 16 0 0 0 29.3 48.7"/>${fleche(18, 60, 100, 60, "")}${fleche(18, 60, 70, 8, "il-acc")}<circle class="il-encre" cx="18" cy="60" r="4.5"/><circle class="il-encre" cx="70" cy="60" r="3"/>${nomVec(86, 87, "u")}${nomVec(32, 27, "v", "il-acc")}`,
   probas: `<path class="il-trait" d="M14 46L55 20M14 46L55 72M55 20L100 8M55 20L100 32M55 72L100 60M55 72L100 84"/><circle class="il-encre" cx="14" cy="46" r="5"/><circle class="il-accent" cx="55" cy="20" r="6"/><circle class="il-pale" cx="55" cy="72" r="6"/>
     <circle class="il-accent" cx="100" cy="8" r="4"/><circle class="il-pale" cx="100" cy="32" r="4"/><circle class="il-pale" cx="100" cy="60" r="4"/><circle class="il-encre" cx="100" cy="84" r="4"/>`,
   evolutions: `<path class="il-axe" d="M10 80h100"/><rect class="il-pale" x="16" y="54" width="18" height="26" rx="3"/><rect class="il-pale" x="40" y="47.5" width="18" height="32.5" rx="3"/><rect class="il-pale" x="64" y="39.4" width="18" height="40.6" rx="3"/><rect class="il-accent" x="88" y="29.200000000000003" width="18" height="50.8" rx="3"/>
@@ -98,6 +98,7 @@ function ongletsNiveau(courant, cible) {
 }
 function brancherNiveau(z, rendu) {
   z.querySelectorAll("[data-niveau]").forEach(b => b.onclick = () => { S.niveau = b.dataset.niveau; sauver(); rendu(); });
+  z.querySelectorAll("[data-prof-t]").forEach(a => a.addEventListener("click", () => { S.bac = Object.assign(S.bac || {}, { profilT: a.dataset.profT }); sauver(); }));
 }
 
 /* ---------- Tuiles de domaine (accueil) ---------- */
@@ -110,11 +111,14 @@ function tuile(d) {
     <span class="tuile-pied">${anneau(d, 52)}<span class="barre-dom">${d.capacites.map(id => `<i class="${STATUTS[statut(id)].classe}"></i>`).join("")}</span><span class="tuile-go" aria-hidden="true">→</span></span></span></a>`;
 }
 function tuilesNiveau(nv) {
-  const tuileBac = (href, classe, titre, resume) => `<a class="tuile tuile-extra tuile-bac" href="${href}"><span class="tuile-illus">${illus("bac")}</span><span class="tuile-corps"><span class="niveau-scol">${classe}</span><strong>${titre}</strong><span class="tuile-resume">${resume}</span><span class="tuile-pied"><span class="tuile-go" aria-hidden="true">→</span></span></span></a>`;
+  const tuileBac = (href, classe, titre, resume, prof) => `<a class="tuile tuile-extra tuile-bac" href="${href}"${prof ? ` data-prof-t="${prof}"` : ""}><span class="tuile-illus">${illus("bac")}</span><span class="tuile-corps"><span class="niveau-scol">${classe}</span><strong>${titre}</strong><span class="tuile-resume">${resume}</span><span class="tuile-pied"><span class="tuile-go" aria-hidden="true">→</span></span></span></a>`;
   const extra = nv === "Seconde"
     ? `<a class="tuile tuile-extra" href="#/flash"><span class="tuile-illus">${illus("flash")}</span><span class="tuile-corps"><span class="niveau-scol">Seconde</span><strong>Automatismes en séries flash</strong><span class="tuile-resume">Toute la liste « Automatismes » du programme, en séries de 10 questions corrigées aussitôt.</span></span></a>`
     : CLASSE_NIVEAU[nv] === "Terminale"
-      ? tuileBac("#/terminale", "Terminale", "Préparer le bac : exercices de 5 points", "Des exercices à questions enchaînées écrits d'après les sujets de bac, des demi-sujets et des sujets complets, corrigés question par question.")
+      ? nv === "Terminale"
+        ? tuileBac("#/terminale", "Terminale", "Préparer le bac : exercices de 5 points", "Des exercices à questions enchaînées écrits d'après les sujets de bac, des demi-sujets et des sujets complets, corrigés question par question.", "tspe")
+        /* Options : pas d'épreuve finale au bac. */
+        : tuileBac("#/terminale", nv, "Exercices de type bac", "Des exercices de 5 points à questions enchaînées, seuls ou par deux, corrigés question par question. Cette option n'a pas d'épreuve finale : ils servent à s'entraîner aux contrôles.", nv === "Maths expertes" ? "texp" : "tcomp")
       : tuileBac("#/bac", "Première", "Épreuve anticipée : automatismes et exercices", "Les deux parties de l'épreuve : automatismes chronométrés ou à imprimer, et deux ou trois exercices à plusieurs questions sur 14 points.");
   return `<div class="tuiles">${domainesDu(nv).map(tuile).join("")}${extra}</div>`;
 }
