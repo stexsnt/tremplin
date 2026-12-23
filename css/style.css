@@ -1,26 +1,26 @@
-/* Tremplin — feuille de style. Ambiance « cahier » : papier crème quadrillé, encre marine, orange d'élan. */
+/* Tremplin — feuille de style. Ambiance « cahier » : papier crème quadrillé, encre ardoise, terre cuite pour l'élan. */
 @font-face { font-family: "Bricolage Grotesque"; font-weight: 800; font-display: swap; src: url(../polices/bricolage-grotesque-latin-800-normal.woff2) format("woff2"); }
 @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url(../polices/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2"); }
 @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-style: italic; font-display: swap; src: url(../polices/atkinson-hyperlegible-latin-400-italic.woff2) format("woff2"); }
 @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url(../polices/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2"); }
 
 :root {
-  --fond: #FAF6EC; --carreau: rgba(23, 32, 51, .045); --carte: #FFFFFF; --encre: #172033; --encre2: #4D5669; --trait: #E4DCCA; --trait2: #CFC5AF;
-  --accent: #F0642E; --accent-fonce: #C4471A; --accent-pale: #FDE7DB; --sur-accent: #FFFFFF;
-  --bleu: #2F5BD3; --bleu-pale: #E3EAFC;
-  --st-nv: #BDB5A3; --st-tr: #CF4F43; --st-ec: #DE930F; --st-ac: #3A9A6F; --st-co: #1C6955; --st-rev: #2F5BD3;
-  --pale-tr: #FAE3DF; --pale-ec: #FCF0D6; --pale-ac: #DFF1E8; --pale-co: #D4EAE2; --pale-nv: #EFEBE2;
+  --fond: #F8F4EC; --carreau: rgba(38, 48, 59, .045); --carte: #FFFFFF; --encre: #26303B; --encre2: #56606B; --trait: #E5DCCD; --trait2: #CFC3B0;
+  --accent: #B5523B; --accent-fonce: #8F3D2A; --accent-pale: #F6E3DA; --sur-accent: #FFFFFF;
+  --bleu: #3E6480; --bleu-pale: #E1EAF0; --sur-bleu: #FFFFFF;
+  --st-nv: #BBB2A3; --st-tr: #C0394F; --st-ec: #D0912A; --st-ac: #3F8A66; --st-co: #235F4E; --st-rev: #3E6480;
+  --pale-tr: #F8E1E4; --pale-ec: #F9EED6; --pale-ac: #E3EBDD; --pale-co: #D6E5DE; --pale-nv: #EEE8DD;
   --titre: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif; --texte: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --rayon: 16px; --ombre: 0 1px 0 rgba(23, 32, 51, .06), 0 8px 24px -12px rgba(23, 32, 51, .18);
+  --rayon: 16px; --ombre: 0 1px 0 rgba(38, 48, 59, .06), 0 8px 24px -12px rgba(38, 48, 59, .18);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --fond: #11151D; --carreau: rgba(255, 255, 255, .035); --carte: #1A2030; --encre: #EEF0F5; --encre2: #A9B1C2; --trait: #2B3346; --trait2: #3B455C;
-    --accent: #FF7A45; --accent-fonce: #FF9A6E; --accent-pale: #3A2418; --sur-accent: #1A0E07;
-    --bleu: #87A5FF; --bleu-pale: #1E2A4A;
-    --st-nv: #59606F; --st-tr: #F07468; --st-ec: #F2B13B; --st-ac: #5CC395; --st-co: #3FA889; --st-rev: #87A5FF;
-    --pale-tr: #3A2020; --pale-ec: #3A2F14; --pale-ac: #173326; --pale-co: #14302A; --pale-nv: #232937;
+    --fond: #161A1F; --carreau: rgba(255, 255, 255, .035); --carte: #20262D; --encre: #F0EDE7; --encre2: #B1B7BD; --trait: #343C45; --trait2: #48525D;
+    --accent: #E08F76; --accent-fonce: #EEAB96; --accent-pale: #3B2923; --sur-accent: #21100A;
+    --bleu: #90B5CF; --bleu-pale: #22323E; --sur-bleu: #0E1A23;
+    --st-nv: #626A73; --st-tr: #EE7F90; --st-ec: #E7B45A; --st-ac: #74BE98; --st-co: #4FA184; --st-rev: #90B5CF;
+    --pale-tr: #3B2229; --pale-ec: #382E18; --pale-ac: #223228; --pale-co: #1B312B; --pale-nv: #282E35;
     --ombre: 0 1px 0 rgba(0, 0, 0, .3), 0 8px 24px -12px rgba(0, 0, 0, .6);
     color-scheme: dark;
   }
@@ -333,7 +333,7 @@ dialog.projection::backdrop { background: rgba(8, 12, 30, .82); }
 dialog.projection h2 { margin: 0 0 .6rem; font-size: clamp(1.8rem, 5vw, 3rem); color: #172033; }
 dialog.projection .qr { width: min(70vh, 76vw, 30rem); margin: 0 auto; }
 dialog.projection p { margin: .8rem 0 0; font-size: clamp(1.05rem, 2.4vw, 1.5rem); color: #172033; }
-dialog.projection .adresse { font-family: ui-monospace, monospace; font-size: clamp(.8rem, 1.6vw, 1.05rem); overflow-wrap: anywhere; color: #4D5669; }
+dialog.projection .adresse { font-family: ui-monospace, monospace; font-size: clamp(.8rem, 1.6vw, 1.05rem); overflow-wrap: anywhere; color: #56606B; }
 dialog.projection form { margin-top: 1.2rem; }
 @media print {
   .prof { background: #fff; color: #000; }
@@ -523,7 +523,7 @@ label.eteint { opacity: .4; }
 .onglets-niveau button[aria-selected="true"] .on-nb { color: var(--fond); opacity: .8; }
 .tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.1rem; }
 .tuile { display: flex; flex-direction: column; background: var(--carte); border: 2px solid var(--trait); border-radius: 20px; overflow: hidden; color: var(--encre); text-decoration: none; box-shadow: var(--ombre); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
-.tuile:hover, .tuile:focus-visible { transform: translateY(-4px); border-color: var(--encre); box-shadow: 0 2px 0 rgba(23, 32, 51, .06), 0 18px 34px -16px rgba(23, 32, 51, .35); }
+.tuile:hover, .tuile:focus-visible { transform: translateY(-4px); border-color: var(--encre); box-shadow: 0 2px 0 rgba(38, 48, 59, .06), 0 18px 34px -16px rgba(38, 48, 59, .35); }
 .tuile-illus { display: grid; place-items: center; height: 9.5rem; background-color: var(--accent-pale);
   background-image: linear-gradient(var(--carreau) 1px, transparent 1px), linear-gradient(90deg, var(--carreau) 1px, transparent 1px); background-size: 18px 18px; border-bottom: 2px solid var(--trait); }
 .tuile:nth-child(3n+2) .tuile-illus { background-color: var(--bleu-pale); }
@@ -614,6 +614,7 @@ label.eteint { opacity: .4; }
 .illus .il-accent-fond { fill: var(--accent); }
 .illus .il-blanc { fill: #fff; }
 .illus .il-petit { font-size: 16px; fill: var(--encre2); }
+.illus .il-radical { fill: none; stroke: var(--encre); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .illus .il-aire { fill: var(--accent); opacity: .28; }
 .illus .il-cache { stroke: var(--encre2); stroke-width: 2.5; stroke-dasharray: 5 5; fill: none; }
 /* ---------- Carte : que faire maintenant, vignettes des domaines, légende discrète ---------- */
@@ -624,7 +625,7 @@ label.eteint { opacity: .4; }
 .pg-sur { margin: 0; font: 800 .8rem var(--titre); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .pg-texte { margin: .3rem 0 .9rem; font-size: 1.08rem; line-height: 1.45; }
 .pg-texte strong { color: inherit; }
-.pg-go .btn { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 3px 0 var(--fond); }
+.pg-go .btn { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); box-shadow: 0 3px 0 var(--fond); }
 .pg-rev { background: var(--carte); border: 2px solid var(--trait2); }
 .pg-rev.pg-chaud { border-color: var(--bleu); background: var(--bleu-pale); }
 .pg-rev p { margin: .2rem 0 0; color: var(--encre2); line-height: 1.45; }
@@ -706,7 +707,7 @@ label.eteint { opacity: .4; }
 .pg-go { background: var(--accent-pale); color: var(--encre); border: 2px solid var(--trait); box-shadow: var(--ombre); }
 .pg-go .pg-illus { background: var(--carte); }
 .pg-sur { color: var(--accent-fonce); }
-.pg-go .btn { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 3px 0 var(--accent-fonce); }
+.pg-go .btn { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); box-shadow: 0 3px 0 var(--accent-fonce); }
 .pg-rev { border-color: var(--trait); box-shadow: var(--ombre); }
 .pg-rev.pg-chaud { border-color: var(--trait); }
 .banniere { border: 2px solid var(--trait); box-shadow: var(--ombre); }
@@ -717,7 +718,7 @@ label.eteint { opacity: .4; }
 .vignette.actif { background: var(--teinte); border-color: var(--trait2); box-shadow: inset 0 -4px 0 var(--accent), var(--ombre); }
 .vignette.actif .vi-illus { background: var(--carte); }
 .filtre[aria-pressed="true"] { background: var(--accent-pale); color: var(--encre); border-color: var(--accent); }
-.pg-rev .btn { background: var(--bleu); border-color: var(--bleu); color: #fff; box-shadow: 0 3px 0 var(--encre2); }
+.pg-rev .btn { background: var(--bleu); border-color: var(--bleu); color: var(--sur-bleu); box-shadow: 0 3px 0 var(--encre2); }
 /* Sept parcours : sur petit écran, une ligne par classe. */
 @media (max-width: 760px) {
   .onglets-niveau { display: flex; flex-direction: column; align-items: stretch; width: 100%; border-radius: 18px; gap: .45rem; }
@@ -877,7 +878,7 @@ label.eteint { opacity: .4; }
   .onglets-bac a[aria-current] { border-color: var(--accent); background: var(--carte); box-shadow: 0 2px 0 var(--accent); }
 }
 /* Nom de fonction Python dans une phrase */
-:not(pre) > code { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: .86em; background: #eef1f6; color: #172033; padding: .05em .3em; border-radius: 4px; }
+:not(pre) > code { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: .86em; background: #eef1f6; color: #26303B; padding: .05em .3em; border-radius: 4px; }
 /* Bilan sur téléphone : colonnes resserrées, pas de défilement horizontal */
 @media (max-width: 560px) {
   .table-bilan { font-size: .8rem; }
@@ -986,7 +987,7 @@ label.eteint { opacity: .4; }
 .rep-bac .bac-papier { display: inline-block; margin-top: .35rem; font-weight: 700; }
 .barre-papier label { display: inline-flex; align-items: center; gap: .35rem; font-size: .92rem; }
 .barre-papier select { font: inherit; padding: .25rem .4rem; border-radius: 8px; border: 1.5px solid var(--trait); background: var(--carte); color: var(--encre); }
-.feuille .q-cap { color: #C4471A; font-size: .85em; }
+.feuille .q-cap { color: #8F3D2A; font-size: .85em; }
 .feuille .titre-exo { margin: -.3rem 0 .4rem; font-style: italic; color: #444; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -1006,10 +1007,10 @@ label.eteint { opacity: .4; }
 .go-seg { display: flex; flex-direction: column; justify-content: center; gap: .05rem; padding: .6rem .8rem; min-width: 0; }
 .go-seg strong { font: 800 1.35rem/1 var(--titre); }
 .go-seg span { font-weight: 700; }
-.go-seg small { font-size: .8rem; line-height: 1.3; opacity: .85; }
+.go-seg small { font-size: .85rem; line-height: 1.3; }
 .go-seg-prep { background: repeating-linear-gradient(135deg, var(--pale-nv) 0 10px, color-mix(in srgb, var(--pale-nv) 60%, var(--carte)) 10px 20px); color: var(--encre); }
 .go-seg-exp { background: var(--accent); color: var(--sur-accent); }
-.go-seg-ech { background: var(--bleu); color: var(--fond); }
+.go-seg-ech { background: var(--bleu); color: var(--sur-bleu); }
 .go-nav { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 0; }
 .go-nav button { font: 700 .9rem var(--texte); padding: .35rem .8rem; border-radius: 999px; border: 1.5px solid var(--trait2); background: var(--carte); color: var(--encre); cursor: pointer; min-height: 2.2rem; }
 .go-nav button:hover { border-color: var(--accent); background: var(--accent-pale); }
@@ -1132,7 +1133,7 @@ label.eteint { opacity: .4; }
 }
 @media (max-width: 560px) {
   .go-frise { flex-direction: column; min-height: 0; }
-  .go-seg { flex: none !important; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: .1rem .5rem; padding: .5rem .8rem; }
+  .go-seg { flex: none !important; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: baseline; gap: .1rem .5rem; padding: .6rem .9rem; }
   .go-seg-prep { padding-block: .9rem; }
   .go-seg small { flex-basis: 100%; }
   .go-trans li { grid-template-columns: 1fr; }
@@ -1207,4 +1208,3 @@ label.eteint { opacity: .4; }
 .rac-sous::before { content: ""; content: "" / "√"; position: absolute; left: -.6em; width: .6em; top: -.07em; bottom: -.14em; background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M0 63L13 55L28 81L53 0H60V5H58.5L33 100H28L7 62L2 66Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M0 63L13 55L28 81L53 0H60V5H58.5L33 100H28L7 62L2 66Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
-.illus .il-rad { text-decoration: overline; }

@@ -79,5 +79,41 @@ async def main():
         x0 = await go.evaluate("() => Math.round(document.querySelector('#go-atelier').getBoundingClientRect().left - 16)")
         await go.screenshot(path=f"{DOS}/grandoral-atelier.png", full_page=True, clip={"x": x0, "y": y0, "width": 740, "height": y1 - y0})
         await go.evaluate("localStorage.clear()"); await go.close()
+        # Élève de première : un devoir en cours, le bilan, puis une tangente tracée dans le repère
+        el = await b.new_page(viewport={"width": 1180, "height": 760}, device_scale_factor=2)
+        await el.goto(BASE); await el.wait_for_timeout(800)
+        await el.evaluate("""() => { const e = etatVide(), dg = CAPACITES.filter(c => /^(Discriminant et|Forme canonique|Factoriser un trin|Signe d'un trin)/.test(c.titre)).map(c => c.id);
+          const n = { "Discriminant et": 3, "Factoriser un trin": 1, "Forme canonique": 2, "Signe d'un trin": 2, "Calculer les termes": 4, "Suites arithm": 3, "Suites géom": 3, "Sens de variation d'une suite": 2, "Nombre dérivé et": 3, "Calculer une dérivée": 5 };
+          e.pseudo = "Léa M."; e.classe = "1G3"; e.niveau = "Première"; e.total = 64; e.flash.meilleur = 8;
+          CAPACITES.forEach(c => { const k = Object.keys(n).find(k => c.titre.startsWith(k)); if (k) e.caps[c.id] = { n: 6, ok: 4, b: n[k], next: "2099-01-01" }; });
+          e.devoirs = [{ id: "demo", t: "Second degré : avant le contrôle", d: plusJours(6), cl: "1G3", caps: dg, recu: aujourdhui() }]; S = e; sauver(); }""")
+        await el.goto(BASE + "#/devoir/demo"); await el.reload(); await el.wait_for_timeout(900); await el.screenshot(path=f"{DOS}/devoir.png")
+        await el.goto(BASE + "#/bilan"); await el.wait_for_timeout(900); await el.screenshot(path=f"{DOS}/bilan.png")
+        for essai in range(8):
+            await el.goto(BASE + f"?t={essai}#/carte"); await el.wait_for_timeout(300)
+            await el.evaluate("() => { capParId('nombre-derive').exos = [r => (window.exDemo = tracerTangente(r))]; location.hash = '#/cap/nombre-derive/entrainer'; }"); await el.wait_for_timeout(600)
+            c = await el.evaluate("() => document.querySelector('.zone-graph svg') && window.exDemo ? exDemo.correction : null")
+            if not c: continue
+            (a, y), (a2, y2) = [tuple(map(int, t)) for t in re.findall(r"\((-?\d+)\\,;(-?\d+)\)", c)]
+            for px, py in [(a, y), (a2, y2)]:
+                await el.evaluate("""([x, y]) => { const s = document.querySelector('.zone-graph svg'), p = s.createSVGPoint(); p.x = 18 + (x + 5) * 32; p.y = 18 + (5 - y) * 32;
+                  const q = p.matrixTransform(s.getScreenCTM()); s.dispatchEvent(new PointerEvent('pointerdown', { clientX: q.x, clientY: q.y, bubbles: true })); }""", [px, py])
+            await el.click("text=Vérifier"); await el.wait_for_timeout(700)
+            print("tangente :", await el.evaluate("(document.querySelector('.verdict')||{innerText:'?'}).innerText.slice(0, 60)"))
+            await el.evaluate("() => { document.activeElement.blur(); scrollTo(0, document.querySelector('.zone-graph').getBoundingClientRect().top + scrollY - 185); }"); await el.wait_for_timeout(400)
+            await el.screenshot(path=f"{DOS}/graphique.png"); break
+        await el.evaluate("localStorage.clear()")
+        # Espace professeur : un devoir créé, son lien et son QR code
+        await el.goto(BASE + "prof.html"); await el.wait_for_timeout(700)
+        await el.fill("#dv-titre", "Calcul littéral : avant le contrôle")
+        for t in ["fraction", "Développer", "Factoriser"]:
+            await el.fill("#dv-cherche", t); await el.wait_for_timeout(200)
+            c = await el.query_selector(".doms-devoir input[type=checkbox]:not(:checked)")
+            if c: await c.click(); await el.wait_for_timeout(150)
+        await el.click("#dv-creer"); await el.wait_for_timeout(500)
+        if not await el.query_selector(".partage-dv"): await el.click("[data-dv-lien]"); await el.wait_for_timeout(300)
+        # À l'impression, c'est l'adresse publique du site qui doit apparaître
+        await el.evaluate("() => { document.activeElement.blur(); document.querySelectorAll('.partage-dv code').forEach(c => { c.textContent = c.textContent.replace(/^http:..localhost:\\d+./, 'https://stexsnt.github.io/tremplin/'); const q = c.closest('.partage-dv').querySelector('.qr'); if (typeof qrSvg === 'function') q.innerHTML = qrSvg(c.textContent); }); scrollTo(0, document.querySelector('#dv-creer').getBoundingClientRect().top + scrollY - 90); }"); await el.wait_for_timeout(300)
+        await el.screenshot(path=f"{DOS}/prof-devoir.png"); await el.close()
         await b.close()
 asyncio.run(main())

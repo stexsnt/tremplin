@@ -135,7 +135,7 @@ Contact : jean-marc.kraeber@ac-poitiers.fr
 Gabarit : LuaLaTeX + fontspec, aux couleurs du site : Bricolage Grotesque pour les titres, Atkinson Hyperlegible
 pour le texte (fichiers dans `tools/polices-tex/`, licence SIL OFL), couverture sur papier crème quadrillé,
 encadrés repris de la page « Comprendre ». Pensé pour l'impression en noir et blanc : le texte reste à l'encre,
-l'orange ne sert qu'aux pastilles, aux filets et aux fonds clairs. Grilles des figures foncées pour la photocopie.
+la terre cuite ne sert qu'aux pastilles, aux filets et aux fonds clairs. Grilles des figures foncées pour la photocopie.
 Le script copie polices et captures à côté des `.tex` : le dossier se compile tel quel (Overleaf compris, avec LuaLaTeX).
 
 Les captures d'écran (`tools/captures/`) se refont avec le site servi en local :

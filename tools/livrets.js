@@ -5,7 +5,7 @@
 //   guide-prise-en-main.tex   : la partie « mise en œuvre » du guide, sans contenu ni corrigé (publiable)
 // Usage : node tools/livrets.js DOSSIER   (puis lualatex dans DOSSIER ; les figures sont converties par rsvg-convert)
 // Gabarit : LuaLaTeX + fontspec, polices du site (tools/polices-tex), captures d'écran du site (tools/captures, refaites
-// par tools/captures.py). Pensé pour l'impression en noir et blanc : le texte reste à l'encre, l'orange habille.
+// par tools/captures.py). Pensé pour l'impression en noir et blanc : le texte reste à l'encre, la terre cuite habille.
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
 const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("capacites-graphiques.js") + src("automatismes.js") + src("problemes.js") + src("problemes-terminale.js") +
@@ -44,7 +44,7 @@ function convertir(html) {   // HTML du site (texte, $…$, <svg>, <table>) → 
   const r = s.split(/(?<!\\)\$/).map((x, i) => i % 2 ? `$${formuleTex(x)}$` : texte(x)).join("");
   return r.replace(/\u0001(\d+)\u0001/g, (_, k) => morceaux[k]);
 }
-const STYLE_SVG = `<style>text{font-family:"DejaVu Sans",sans-serif;font-size:12px;fill:#172033}.g-grille{stroke:#7a7a7a;stroke-width:1}.g-axe{stroke:#172033;stroke-width:1.4}.g-fleche{fill:#000}.g-courbe{stroke:#172033;stroke-width:2.4;fill:none}.g-aide{stroke:#000;stroke-width:1.2;stroke-dasharray:5 4}.g-nom{font-weight:bold;font-size:13px}.g-boite{stroke:#000;stroke-width:2;fill:none}.g-corps{fill:#e2e2e2}.g-med{stroke:#000;stroke-width:3}.g-barre{fill:#9a9a9a}.g-ev{font-weight:bold;font-size:15px}.g-p{font-weight:bold}.g-point{fill:#000}.tv-cadre{fill:none;stroke:#000;stroke-width:1.2}.tv-fl{stroke:#000;stroke-width:1.5}.tv-t{font-style:italic;font-weight:bold}.tv text{font-size:14px}.g-s1{fill:#9a9a9a}.g-s2{fill:#e2e2e2}.g-s3{fill:#c4c4c4}.g-s4{fill:#f2f2f2}path[class^="g-s"]{stroke:#172033;stroke-width:1.2}.g-vecteur{stroke:#172033;stroke-width:2.6}.g-fleche-v{fill:#172033}.g-tangente{stroke:#172033;stroke-width:1.6;stroke-dasharray:7 3}.g-donne circle{fill:#172033}.g-donne text{font-weight:700;font-size:14px}</style>`;
+const STYLE_SVG = `<style>text{font-family:"DejaVu Sans",sans-serif;font-size:12px;fill:#26303B}.g-grille{stroke:#7a7a7a;stroke-width:1}.g-axe{stroke:#26303B;stroke-width:1.4}.g-fleche{fill:#000}.g-courbe{stroke:#26303B;stroke-width:2.4;fill:none}.g-aide{stroke:#000;stroke-width:1.2;stroke-dasharray:5 4}.g-nom{font-weight:bold;font-size:13px}.g-boite{stroke:#000;stroke-width:2;fill:none}.g-corps{fill:#e2e2e2}.g-med{stroke:#000;stroke-width:3}.g-barre{fill:#9a9a9a}.g-ev{font-weight:bold;font-size:15px}.g-p{font-weight:bold}.g-point{fill:#000}.tv-cadre{fill:none;stroke:#000;stroke-width:1.2}.tv-fl{stroke:#000;stroke-width:1.5}.tv-t{font-style:italic;font-weight:bold}.tv text{font-size:14px}.g-s1{fill:#9a9a9a}.g-s2{fill:#e2e2e2}.g-s3{fill:#c4c4c4}.g-s4{fill:#f2f2f2}path[class^="g-s"]{stroke:#26303B;stroke-width:1.2}.g-vecteur{stroke:#26303B;stroke-width:2.6}.g-fleche-v{fill:#26303B}.g-tangente{stroke:#26303B;stroke-width:1.6;stroke-dasharray:7 3}.g-donne circle{fill:#26303B}.g-donne text{font-weight:700;font-size:14px}</style>`;
 function figure(svg) {
   const n = ++nFig, f = path.join(FIG, `fig-${n}`);
   const vb = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), large = vb ? +vb[1] : 300;
@@ -83,20 +83,20 @@ const ligneRep = att => att.type === "point" ? `\\textit{Place le point ${att.no
 
 /* ---------- Préambule commun : le gabarit aux couleurs de Tremplin ----------
    Polices du site (Bricolage Grotesque pour les titres, Atkinson Hyperlegible pour le texte), papier crème
-   quadrillé, encre marine et orange d'élan. Pensé pour l'impression en noir et blanc : le texte reste à l'encre,
-   l'orange ne sert qu'aux pastilles, aux filets et aux fonds clairs, qui deviennent des gris lisibles. */
-const COULEURS = String.raw`\definecolor{encre}{HTML}{172033}
-\definecolor{encre2}{HTML}{4D5669}
-\definecolor{orange}{HTML}{F0642E}
-\definecolor{orangef}{HTML}{C4471A}
-\definecolor{peche}{HTML}{FDE7DB}
-\definecolor{creme}{HTML}{FAF6EC}
-\definecolor{sable}{HTML}{E9E1CE}
-\definecolor{sable2}{HTML}{CFC5AF}
-\definecolor{rouge}{HTML}{CF4F43}
-\definecolor{rougepale}{HTML}{FBE9E6}
-\definecolor{st-nv}{HTML}{BDB5A3}\definecolor{st-tr}{HTML}{CF4F43}\definecolor{st-ec}{HTML}{DE930F}\definecolor{st-ac}{HTML}{3A9A6F}\definecolor{st-co}{HTML}{1C6955}
-\definecolor{pale-nv}{HTML}{EFEBE2}\definecolor{pale-tr}{HTML}{FAE3DF}\definecolor{pale-ec}{HTML}{FCF0D6}\definecolor{pale-ac}{HTML}{DFF1E8}\definecolor{pale-co}{HTML}{D4EAE2}`;
+   quadrillé, encre ardoise et terre cuite. Pensé pour l'impression en noir et blanc : le texte reste à l'encre,
+   la terre cuite ne sert qu'aux pastilles, aux filets et aux fonds clairs, qui deviennent des gris lisibles. */
+const COULEURS = String.raw`\definecolor{encre}{HTML}{26303B}
+\definecolor{encre2}{HTML}{56606B}
+\definecolor{terre}{HTML}{B5523B}
+\definecolor{terref}{HTML}{8F3D2A}
+\definecolor{peche}{HTML}{F6E3DA}
+\definecolor{creme}{HTML}{F8F4EC}
+\definecolor{sable}{HTML}{E9E0D1}
+\definecolor{sable2}{HTML}{CFC3B0}
+\definecolor{rouge}{HTML}{C0394F}
+\definecolor{rougepale}{HTML}{FAE8EA}
+\definecolor{st-nv}{HTML}{BBB2A3}\definecolor{st-tr}{HTML}{C0394F}\definecolor{st-ec}{HTML}{D0912A}\definecolor{st-ac}{HTML}{3F8A66}\definecolor{st-co}{HTML}{235F4E}
+\definecolor{pale-nv}{HTML}{EEE8DD}\definecolor{pale-tr}{HTML}{F8E1E4}\definecolor{pale-ec}{HTML}{F9EED6}\definecolor{pale-ac}{HTML}{E3EBDD}\definecolor{pale-co}{HTML}{D6E5DE}`;
 
 const preambule = (docNom) => String.raw`\documentclass[11pt,a4paper,oneside,openany]{book}
 % Tremplin — document généré par tools/livrets.js à partir du contenu du site. Compiler avec LuaLaTeX
@@ -133,15 +133,15 @@ ${COULEURS}
 % Le logo : la rampe, la trajectoire pointillée et la balle (mêmes tracés que le SVG du site, en unités de 1/40 de la taille)
 \newcommand{\logo}[1]{\begin{tikzpicture}[x=#1/40,y=-#1/40,baseline={-0.72*#1}]
   \draw[encre,line width={0.1125*#1},line cap=round,line join=round] (3,28)--(15,28) .. controls (22,28) and (26,23) .. (28,15);
-  \draw[orange,line width={0.055*#1},line cap=round,dash pattern=on {0.05*#1} off {0.125*#1}] (28,15) .. controls (30,8) and (33,5) .. (36,5);
-  \fill[orange] (35,6) circle[radius={0.09*#1}];
+  \draw[terre,line width={0.055*#1},line cap=round,dash pattern=on {0.05*#1} off {0.125*#1}] (28,15) .. controls (30,8) and (33,5) .. (36,5);
+  \fill[terre] (35,6) circle[radius={0.09*#1}];
 \end{tikzpicture}}
-\DeclareRobustCommand{\balle}[2][orange]{\tikz[baseline=(b.base)]\node[circle,fill=#1,inner sep=0pt,minimum size=1.55em,font=\titremoyen\footnotesize,text=encre](b){#2};}
-\DeclareRobustCommand{\rond}[1]{\tikz[baseline=(b.base)]\node[circle,draw=orange,line width=1.1pt,inner sep=0pt,minimum size=1.45em,font=\bfseries\footnotesize,text=encre](b){#1};}
+\DeclareRobustCommand{\balle}[2][terre]{\tikz[baseline=(b.base)]\node[circle,fill=#1,inner sep=0pt,minimum size=1.55em,font=\titremoyen\footnotesize,text=white](b){#2};}
+\DeclareRobustCommand{\rond}[1]{\tikz[baseline=(b.base)]\node[circle,draw=terre,line width=1.1pt,inner sep=0pt,minimum size=1.45em,font=\bfseries\footnotesize,text=encre](b){#1};}
 \DeclareRobustCommand{\numex}[1]{\tikz[baseline=(b.base)]\node[rounded corners=3pt,draw=encre,line width=.9pt,inner sep=0pt,minimum width=1.6em,minimum height=1.45em,font=\bfseries\small,text=encre](b){#1};}
-\newcommand{\etoile}{\tikz[baseline=-.6ex]\fill[orange] (90:.62em) -- (126:.24em) -- (162:.6em) -- (198:.24em) -- (234:.6em) -- (270:.24em) -- (306:.6em) -- (342:.24em) -- (18:.6em) -- (54:.24em) -- cycle;}
+\newcommand{\etoile}{\tikz[baseline=-.6ex]\fill[terre] (90:.62em) -- (126:.24em) -- (162:.6em) -- (198:.24em) -- (234:.6em) -- (270:.24em) -- (306:.6em) -- (342:.24em) -- (18:.6em) -- (54:.24em) -- cycle;}
 \newcommand{\attention}{\tikz[baseline=-.1ex]{\fill[rouge,rounded corners=1pt] (0,-.05em) -- (1.1em,-.05em) -- (.55em,.95em) -- cycle; \node[text=white,font=\bfseries\scriptsize,inner sep=0] at (.55em,.3em) {!};}}
-\newcommand{\crayon}{\tikz[baseline=-.2ex,rotate=35]{\fill[orange,rounded corners=.6pt] (0,0) rectangle (1em,.32em); \fill[encre] (1em,0) -- (1.32em,.16em) -- (1em,.32em) -- cycle;}}
+\newcommand{\crayon}{\tikz[baseline=-.2ex,rotate=35]{\fill[terre,rounded corners=.6pt] (0,0) rectangle (1em,.32em); \fill[encre] (1em,0) -- (1.32em,.16em) -- (1em,.32em) -- cycle;}}
 \newcommand{\chrono}{\tikz[baseline=-.6ex]{\draw[encre,line width=1pt] (0,0) circle (.42em); \draw[encre,line width=1pt,line cap=round] (0,0) -- (0,.28em) (0,0) -- (.2em,0); \fill[encre] (-.12em,.47em) rectangle (.12em,.6em);}}
 \newcommand{\pastille}[2][peche]{\tcbox[on line,colback=#1,colframe=#1,arc=5pt,boxrule=0pt,left=5pt,right=5pt,top=1.5pt,bottom=1.5pt,boxsep=0pt]{\footnotesize\bfseries #2}}
 \newcommand{\puce}[1]{\tcbox[on line,colback=white,colframe=sable2,arc=4.5pt,boxrule=.7pt,left=6pt,right=6pt,top=2pt,bottom=2pt,boxsep=0pt]{\small #1}}
@@ -150,12 +150,12 @@ ${COULEURS}
 \newcommand{\statut}[2]{\tcbox[on line,colback=pale-#1,colframe=st-#1,arc=4.5pt,boxrule=.7pt,left=5pt,right=6pt,top=1.5pt,bottom=1.5pt,boxsep=0pt]{\tikz[baseline=-.6ex]\fill[st-#1] (0,0) circle (.28em);\,\footnotesize\bfseries #2}}
 \newcommand{\boites}[2]{\tikz[baseline=-.75ex]{\foreach \k in {1,...,5}{\pgfmathsetmacro\plein{\k<=#1}\ifdim\plein pt>0pt\fill[st-#2,rounded corners=1.2pt] (\k*.95em-.95em,-.4em) rectangle ++(.75em,.75em);\else\draw[sable2,line width=.8pt,rounded corners=1.2pt] (\k*.95em-.95em,-.4em) rectangle ++(.75em,.75em);\fi}}}
 \newcommand{\caseavide}{\tikz[baseline=-.75ex]\draw[encre2,line width=.8pt,rounded corners=1.2pt] (0,-.4em) rectangle ++(.8em,.8em);}
-\DeclareRobustCommand{\repere}[1]{\tikz[baseline=(b.base)]\node[circle,fill=orange,draw=white,line width=1.2pt,inner sep=0pt,minimum size=1.5em,font=\titremoyen\footnotesize,text=encre](b){#1};}
+\DeclareRobustCommand{\repere}[1]{\tikz[baseline=(b.base)]\node[circle,fill=terre,draw=white,line width=1.2pt,inner sep=0pt,minimum size=1.5em,font=\titremoyen\footnotesize,text=white](b){#1};}
 
 % ---- Listes ----
 \setlist{itemsep=3pt,topsep=4pt,parsep=0pt}
-\setlist[itemize,1]{label={\tikz[baseline=-.6ex]\fill[orange] (0,0) circle (.2em);},leftmargin=1.3em}
-\setlist[itemize,2]{label={\tikz[baseline=-.6ex]\draw[orange,line width=.8pt] (0,0) circle (.17em);},leftmargin=1.2em}
+\setlist[itemize,1]{label={\tikz[baseline=-.6ex]\fill[terre] (0,0) circle (.2em);},leftmargin=1.3em}
+\setlist[itemize,2]{label={\tikz[baseline=-.6ex]\draw[terre,line width=.8pt] (0,0) circle (.17em);},leftmargin=1.2em}
 \setlist[enumerate,1]{label={\rond{\arabic*}},leftmargin=2.1em,labelsep=.5em,itemsep=4pt}
 
 % ---- En-tête et pied de page ----
@@ -176,8 +176,8 @@ ${COULEURS}
 % Ouverture de chapitre : surtitre, grand titre, et le motif du logo (rampe, pointillés, balle) en guise de filet
 \newcommand{\motif}[1][3.4cm]{\begin{tikzpicture}[baseline=0pt]
   \fill[encre,rounded corners=2.5pt] (0,0) rectangle (#1,5pt);
-  \draw[orange,line width=2pt,line cap=round,dash pattern=on 2pt off 4.5pt] (#1+.15cm,.18cm) .. controls (#1+.35cm,.45cm) and (#1+.55cm,.62cm) .. (#1+.8cm,.66cm);
-  \fill[orange] (#1+.98cm,.68cm) circle (5pt);
+  \draw[terre,line width=2pt,line cap=round,dash pattern=on 2pt off 4.5pt] (#1+.15cm,.18cm) .. controls (#1+.35cm,.45cm) and (#1+.55cm,.62cm) .. (#1+.8cm,.66cm);
+  \fill[terre] (#1+.98cm,.68cm) circle (5pt);
 \end{tikzpicture}}
 \newcommand{\chapitre}[3][]{\clearpage\refstepcounter{chapter}\setcounter{section}{0}%
   \phantomsection\addcontentsline{toc}{chapter}{#3}\markboth{#3}{}%
@@ -185,9 +185,9 @@ ${COULEURS}
   \vspace*{-.6cm}{\small\bfseries\color{encre2}\addfontfeature{LetterSpace=8}\MakeUppercase{#2}}\par\vspace{4pt}%
   {\titre\raggedright\fontsize{30}{33}\selectfont\color{encre}#3\par}\vspace{9pt}\motif\par\vspace{14pt}%
   \ifx\relax#1\relax\else{\large\raggedright\color{encre2}#1\par}\vspace{10pt}\fi}
-% Titre d'une capacité : numéro dans la balle orange, comme sur la carte du site
+% Titre d'une capacité : numéro dans la balle terre, comme sur la carte du site
 \newcommand{\capacite}[5]{\phantomsection\addcontentsline{toc}{section}{\protect\numberline{#1}#2}\label{cap-#4}%
-  \noindent\begin{minipage}[t]{1.55cm}\vspace{0pt}\tikz\node[circle,fill=orange,minimum size=1.2cm,inner sep=0pt,font=\titre\fontsize{20}{20}\selectfont,text=encre]{#1};\end{minipage}%
+  \noindent\begin{minipage}[t]{1.55cm}\vspace{0pt}\tikz\node[circle,fill=terre,minimum size=1.2cm,inner sep=0pt,font=\titre\fontsize{20}{20}\selectfont,text=white]{#1};\end{minipage}%
   \begin{minipage}[t]{\dimexpr\linewidth-1.55cm}\vspace{-1pt}{\small\bfseries\color{encre2}#3}\par\vspace{1pt}{\titre\raggedright\fontsize{21}{24}\selectfont\color{encre}#2\par}\end{minipage}\par\vspace{8pt}%
   {\small\pastille{PROGRAMME}\hspace{5pt}\color{encre2}#5\par}\vspace{6pt}}
 
@@ -210,7 +210,7 @@ ${COULEURS}
 \newtcolorbox{cadre}[1]{tre,colframe=sable2,title={#1}}
 \newtcolorbox{erreurs}{tre,colframe=encre2,colback=creme,boxrule=.8pt,title={Ce que le site repère, et ce qu'il répond}}
 \newtcolorbox{astuce}{enhanced,breakable,arc=7pt,boxrule=0pt,colback=peche,left=11pt,right=11pt,top=8pt,bottom=8pt,before skip=8pt,after skip=8pt,colupper=encre,
-  borderline west={4pt}{0pt}{orange}}
+  borderline west={4pt}{0pt}{terre}}
 \newtcolorbox{sujetblanc}[2]{tre,colframe=encre,boxrule=1.3pt,arc=9pt,top=10pt,
   title={\chrono\hspace{7pt}#1\hfill{\fontsize{10}{12}\selectfont\normalfont #2}}}
 % Une carte d'étape (Évaluer, Remédier, Consolider)
@@ -249,11 +249,11 @@ const couverture = ({ type, chapo, capture, bas }) => String.raw`\thispagestyle{
   \node[anchor=east,inner sep=0,font=\small\bfseries\color{encre2}] at (19.2,27.95) {Évaluer \textperiodcentered{} Remédier \textperiodcentered{} Consolider};
   % décor : la rampe et la balle du site, en grand
   \draw[encre,line width=10pt,line cap=round] (13.2,20.15) -- (15.6,20.15) .. controls (17.3,20.15) and (18.05,21.1) .. (18.4,22.6);
-  \draw[orange,line width=5pt,line cap=round,dash pattern=on 4pt off 11pt] (18.45,22.75) .. controls (18.8,24.0) and (19.1,24.5) .. (19.55,24.7);
-  \fill[orange] (19.75,24.75) circle (.42);
+  \draw[terre,line width=5pt,line cap=round,dash pattern=on 4pt off 11pt] (18.45,22.75) .. controls (18.8,24.0) and (19.1,24.5) .. (19.55,24.7);
+  \fill[terre] (19.75,24.75) circle (.42);
   \node[anchor=north west,inner sep=0,text width=14cm,align=left,font=\titre\fontsize{54}{55}\selectfont,text=encre] at (1.8,26.6) {Reprends pied\\en maths.};
   \node[anchor=north west,inner sep=0,text width=10.6cm,font=\large\color{encre2}] at (1.85,22.35) {${chapo}};
-  \node[anchor=north west,fill=orange,rounded corners=9pt,inner xsep=14pt,inner ysep=9pt,font=\titremoyen\fontsize{19}{19}\selectfont\color{encre}] at (1.8,19.75) {${type}};
+  \node[anchor=north west,fill=terre,rounded corners=9pt,inner xsep=14pt,inner ysep=9pt,font=\titremoyen\fontsize{19}{19}\selectfont\color{white}] at (1.8,19.75) {${type}};
   % captures : l'ordinateur, puis le téléphone par-dessus
   \fill[encre,opacity=.12,rounded corners=9pt] (2.0,7.25) rectangle (16.2,16.6);
   \begin{scope}\clip[rounded corners=9pt] (1.8,7.45) rectangle (16.0,16.8);
@@ -551,7 +551,7 @@ ${ex}
 \textbf{Des questions transversales.} ${GO.GO_TRANSVERSALES.map(([sp, q, n]) => String.raw`\textbf{Maths et ${goT(sp)}} : ${goT(q)} {\small\color{encre2}(${goT(n)})}`).join(" ; ")}.
 \section{Les 10 minutes d'exposé et les 20 minutes de préparation}
 {\renewcommand{\arraystretch}{1.5}\arrayrulecolor{sable}
-\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{orange}}l@{\hspace{12pt}}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{terre}}l@{\hspace{12pt}}X@{}}
 0:00 & \textbf{Accroche et motivation} : une situation ou un chiffre qui donne envie d'écouter, puis pourquoi tu as choisi cette question.\\\hline
 1:30 & \textbf{Ta question et ton plan}, énoncés lentement.\\\hline
 2:00 & \textbf{Le développement} : une idée par partie, avec sa notion et un exemple chiffré ou un schéma.\\\hline
