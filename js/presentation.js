@@ -136,7 +136,12 @@ V.accueil = z => {
     brancherNiveau(sec, rendu);
   };
   rendu();
-  vieux.replaceWith(sec);
+  sec.id = "ton-parcours";
+  /* Un élève qui revient (parcours choisi, capacité évaluée ou exercice fait) retrouve d'abord ses domaines ;
+     la présentation du site passe ensuite. Pour une première visite, l'ordre ne change pas. */
+  const habitue = !!S.niveau || S.total > 0 || DOMAINES.some(evalue), voies = z.querySelector(".deux-voies");
+  if (habitue && voies) { vieux.remove(); voies.before(sec); z.querySelector(".hero").classList.add("hero-court"); }
+  else vieux.replaceWith(sec);
 };
 
 /* ---------- La carte : bannière de domaine et parcours en tremplins ---------- */

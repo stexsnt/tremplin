@@ -8,7 +8,7 @@
 // par tools/captures.py). Pensé pour l'impression en noir et blanc : le texte reste à l'encre, la terre cuite habille.
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
-const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("capacites-graphiques.js") + src("automatismes.js") + src("problemes.js") + src("problemes-terminale.js") +
+const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("capacites-graphiques.js") + src("automatismes.js") + src("problemes.js") + src("problemes-terminale.js") + src("problemes-espace-trigo.js") +
   "; return { HORS_COMPLEMENTAIRES, CAPACITES, DOMAINES, FAMILLES, PROFILS, NIVEAUX_GENS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes, PROBLEMES };")();
 const { HORS_COMPLEMENTAIRES, CAPACITES, DOMAINES, FAMILLES, PROFILS, PROGRAMME_AUTOMATISMES, Alea, capParId, composerSujet, texIntervalle, texEnsemble, lireSolutions, texMatrice, repere, sujetProblemes, PROBLEMES } = M;
 /* Page Grand oral : mêmes exemples, travers, questions du jury et grille que sur le site. */
@@ -306,8 +306,12 @@ function erreursReperees(c) {      // messages d'erreur distincts produits par l
 /* Graine du sujet de deuxième partie de chaque livret de première (différente par profil : sujets différents). */
 const GRAINE_1RE = { spe: 3030, spec: 3108, techno: 3115 };
 /* Deuxième partie de l'épreuve : deux ou trois exercices à plusieurs questions, 14 points en tout. */
+/* Les sujets imprimés restent ceux des livrets déjà distribués : les exercices ajoutés ensuite n'entrent pas dans le tirage. */
+const APRES_LIVRETS = ["t-pyramide", "t-drones", "t-deux-plans", "t-ombre", "t-espace-vf", "t-gouttiere", "t-maree", "t-amorti", "grande-roue", "cosinus-inattendu", "trinome-cache"];
 function sujet2(profil, graine, corrige, calc = false) {
+  const tous = PROBLEMES.slice(); PROBLEMES.splice(0, PROBLEMES.length, ...tous.filter(p => !APRES_LIVRETS.includes(p.id)));
   const r = Alea(graine), exos = sujetProblemes(r, profil).map(p => ({ p, g: p.gen(r) }));
+  PROBLEMES.splice(0, PROBLEMES.length, ...tous);
   TAILLE_MAX = 5.8;
   const t = exos.map(({ p, g }, e) => `\\needspace{14\\baselineskip}\\begin{sujetblanc}{Exercice ${e + 1} \\textperiodcentered{} ${texte(p.titre)}}{${p.points} points \\textperiodcentered{} ${calc ? "calculatrice autorisée" : "sans calculatrice"}}
 ${convertir(g.contexte)}\\par\\smallskip

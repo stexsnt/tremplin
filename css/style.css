@@ -1208,3 +1208,27 @@ label.eteint { opacity: .4; }
 .rac-sous::before { content: ""; content: "" / "√"; position: absolute; left: -.6em; width: .6em; top: -.07em; bottom: -.14em; background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M0 63L13 55L28 81L53 0H60V5H58.5L33 100H28L7 62L2 66Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M0 63L13 55L28 81L53 0H60V5H58.5L33 100H28L7 62L2 66Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+
+/* ===================== Accueil : retour d'un élève, vignettes compactes sur téléphone ===================== */
+.hero-court { padding: .4rem 0 1.2rem; }
+.hero-court h1 { font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3rem); }
+.hero-court h1 br, .hero-court .hero-texte > p { display: none; }
+.hero-court .hero-visuel .saut { max-width: 220px; }
+.hero-court .btn.grand { font-size: 1rem; padding: .5rem .9rem; }
+.hero-court .btn.grand:first-child { background: var(--carte); color: var(--encre); }
+.hero-court [data-voie="ton-parcours"] { display: none; }
+.parcours-niveaux, .voie, .terminale-accueil { scroll-margin-top: 6.5rem; }
+@media (max-width: 700px) {
+  .hero-court .hero-visuel { display: none; }
+  .tuiles { gap: .7rem; }
+  .tuile { flex-direction: row; }
+  .tuile-illus { flex: 0 0 6.4rem; height: auto; min-height: 6.4rem; border-bottom: 0; border-right: 2px solid var(--trait); }
+  .tuile-illus .illus { width: 5.6rem; }
+  .tuile-corps { min-width: 0; padding: .7rem .85rem .75rem; gap: .15rem; }
+  .tuile-corps strong { font-size: 1.08rem; }
+  .tuile-resume { font-size: .88rem; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .tuile-bac .tuile-resume { -webkit-line-clamp: 4; }
+  .tuile-pied { padding-top: .35rem; gap: .6rem; }
+  .tuile-pied .anneau { width: 40px; height: 40px; }
+  .tuile-bac .tuile-pied { display: none; }
+}

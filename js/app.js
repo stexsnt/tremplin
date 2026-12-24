@@ -195,9 +195,9 @@ V.accueil = z => {
   z.innerHTML = `
   <section class="hero">
     <div class="hero-texte">
-      <h1>Reprendre pied<br>en maths.</h1>
+      <h1>Reprendre pied <br>en maths.</h1>
       <p>De la seconde à la terminale, deux chemins qui se rejoignent : combler ses lacunes capacité par capacité, et préparer le bac, l'épreuve anticipée de première comme l'épreuve écrite de terminale et ses options, jusqu'au Grand oral. Un générateur fabrique les exercices : de nouveaux nombres à chaque essai, une correction à chaque question.</p>
-      <div class="actions"><button type="button" class="btn grand" data-voie="voie-rem">Reprendre pied</button><button type="button" class="btn secondaire grand" data-voie="voie-bac">Préparer le bac</button><button type="button" class="btn secondaire grand" data-voie="voie-t">La terminale</button><button type="button" class="btn secondaire grand" data-voie="voie-go">Le Grand oral</button></div>
+      <div class="actions"><button type="button" class="btn grand" data-voie="voie-rem">Reprendre pied</button><button type="button" class="btn secondaire grand" data-voie="ton-parcours">Choisir ma classe</button><button type="button" class="btn secondaire grand" data-voie="voie-bac">Préparer le bac</button><button type="button" class="btn secondaire grand" data-voie="voie-t">La terminale</button><button type="button" class="btn secondaire grand" data-voie="voie-go">Le Grand oral</button></div>
     </div>
     <div class="hero-visuel">${logoSaut}</div>
   </section>
@@ -232,7 +232,7 @@ V.accueil = z => {
     <a class="domaine" href="#/bac"><span class="niveau-scol">Première</span><strong>Épreuve anticipée : automatismes et exercices</strong><span class="muet">Sujets blancs des deux parties, exercices à plusieurs questions · spécialité, maths spécifiques, voie technologique</span></a>
   </section>
   ${S.serie.n > 1 && S.serie.jour >= plusJours(-1) ? `<p class="serie">🔥 ${S.serie.n} jours d'affilée. Continue !</p>` : ""}`;
-  z.querySelectorAll("[data-voie]").forEach(b => b.onclick = () => { const c = document.getElementById(b.dataset.voie); c.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); (c.querySelector("a.btn") || c.querySelector("button.btn")).focus({ preventScroll: true }); });
+  z.querySelectorAll("[data-voie]").forEach(b => b.onclick = () => { const c = document.getElementById(b.dataset.voie); c.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); (c.querySelector("a.btn") || c.querySelector("button.btn") || c.querySelector("[aria-selected=true]")).focus({ preventScroll: true }); });
   demoGenerateur(z);
   demoRemediation(z);
   if (typeof brancherGrandOral === "function") brancherGrandOral(z);

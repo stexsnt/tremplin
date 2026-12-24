@@ -161,4 +161,7 @@ Remplacer `documents/livret-eleve.pdf`, `documents/livret-eleve-premiere.pdf` et
   5 points chacun, calculatrice autorisée, en spécialité, maths complémentaires et maths expertes ; entraînement,
   demi-sujet blanc noté sur 10, version papier. Le menu « Bac » mène directement à cette page quand le parcours
   choisi est de terminale.
+- **Espace et trigonométrie** (`js/problemes-espace-trigo.js`) : cinq exercices de bac sur l'espace, trois sur les fonctions
+  trigonométriques en terminale, trois de trigonométrie en première. Ils n'entrent pas dans le tirage des sujets imprimés
+  dans les livrets (`APRES_LIVRETS`, tools/livrets.js), pour que les livrets déjà distribués restent valables.
 

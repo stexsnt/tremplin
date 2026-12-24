@@ -48,8 +48,10 @@ function formule(latex, suite = "") {
 /* Texte du contenu (HTML de confiance) avec des formules entre $…$. La ponctuation qui suit une formule reste collée à elle. */
 function rendre(t) {
   const l = String(t == null ? "" : t).split(/(?<!\\)\$/), ponct = l.map((m, i) => i && i % 2 === 0 ? (m.match(/^(?:\s?[:;!?](?=\s|$)|[.,)»]+(?=\s|$))/) || [""])[0] : "");
-  return l.map((morceau, i) => i % 2 ? formule(morceau, (ponct[i + 1] || "").replace(/^\s/, "&nbsp;")) : morceau.slice(ponct[i].length)).join("");
+  return l.map((morceau, i) => i % 2 ? formule(morceau, (ponct[i + 1] || "").replace(/^\s/, "&nbsp;")) : insecables(morceau.slice(ponct[i].length))).join("");
 }
+/* Pas de « ? » ni de « : » seul en début de ligne : espace insécable avant la ponctuation double. */
+function insecables(t) { return t.replace(/(\S) (?=[?!:;»](?:[\s<]|$))/g, "$1&nbsp;").replace(/« /g, "«&nbsp;"); }
 
 /* ---------- Clavier mathématique ---------- */
 if (ML && typeof MathfieldElement !== "undefined") {
