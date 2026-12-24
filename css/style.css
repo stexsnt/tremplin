@@ -1042,7 +1042,7 @@ label.eteint { opacity: .4; }
 .go-avant span { color: var(--st-tr); text-decoration: none; display: inline-block; width: 100%; }
 .go-defaut { font-size: .88rem; color: var(--encre2); font-style: italic; }
 .go-apres { font-weight: 700; font-size: 1.05rem; line-height: 1.35; padding-top: .35rem; border-top: 1.5px dashed var(--trait); }
-.go-apres span { color: var(--st-ac); }
+.go-apres span { color: color-mix(in srgb, var(--st-ac) 78%, var(--encre)); }
 .go-notions { font-size: .86rem; color: var(--encre2); line-height: 1.45; }
 .go-trans { list-style: none; padding: 0; display: grid; gap: .5rem; }
 .go-trans li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .1rem .8rem; padding: .6rem .8rem; border-radius: 10px; background: var(--carte); border: 1px solid var(--trait); }
@@ -1198,7 +1198,7 @@ label.eteint { opacity: .4; }
 @media (max-width: 520px) { .go-tuiles { grid-template-columns: 1fr; } .go-accueil { padding: 1rem; } }
 .go-vit-corps span { display: block; font: 800 .7rem var(--titre); text-transform: uppercase; letter-spacing: .08em; margin-bottom: .1rem; }
 .go-vit-corps .go-avant span { color: var(--st-tr); text-decoration: none; display: inline-block; width: 100%; }
-.go-vit-corps .go-apres span { color: var(--st-ac); }
+.go-vit-corps .go-apres span { color: color-mix(in srgb, var(--st-ac) 78%, var(--encre)); }
 .parc-diapo { font-size: .88rem; font-weight: 700; color: var(--bleu); }
 
 /* Racine carrée : barre horizontale au-dessus de tout le radicande, comme en France */
@@ -1232,3 +1232,22 @@ label.eteint { opacity: .4; }
   .tuile-pied .anneau { width: 40px; height: 40px; }
   .tuile-bac .tuile-pied { display: none; }
 }
+
+/* ===================== Page d'une capacité : repères repliés pendant l'entraînement ===================== */
+.cap-plus { margin: .7rem 0 0; }
+.cap-plus > summary { cursor: pointer; font-weight: 700; color: var(--encre2); padding: .35rem 0; }
+.cap-plus > summary:hover { color: var(--encre); }
+.cap-devoir { margin: .5rem 0 0; font-weight: 700; }
+@media (max-width: 700px) {
+  .tete-active h1 { font-size: 1.55rem; }
+  .tete-active { gap: .5rem; margin-bottom: .4rem; }
+  .tete-active .niveau-cap { padding: .5rem .8rem; }
+  .tete-active .niveau-cap p { display: none; }
+}
+/* ===================== Exercices de bac : filtres et repère « déjà fait » ===================== */
+.filtres-pb { display: flex; flex-wrap: wrap; gap: .4rem; margin: .8rem 0 .4rem; }
+.filtres-pb .filtre { min-height: 2.75rem; }
+.cpb-fait { align-self: flex-start; margin-top: .15rem; padding: .12rem .6rem; border-radius: 999px; background: var(--pale-ac); color: color-mix(in srgb, var(--st-ac) 72%, var(--encre)); font: 700 .8rem var(--texte); }
+.carte-pb.fait { border-color: color-mix(in srgb, var(--st-ac) 45%, var(--trait)); }
+@media (max-width: 700px) { .liste-pb { gap: .55rem; } .carte-pb { padding: .65rem .85rem; gap: .12rem; } .carte-pb strong { font-size: 1.03rem; } }
+#fin-pb { scroll-margin-top: 7rem; }

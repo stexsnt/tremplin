@@ -68,6 +68,28 @@ const noteTxt = v => txtDec(Q(Math.round(arrondiQuart(v) * 4), 4));
   };
 }
 
+/* Thèmes du filtre, d'après les capacités travaillées ; un exercice peut avoir plusieurs thèmes. */
+const THEMES_PB = [
+  ["Suites", ["suites-geo", "suites-arith", "suites-modeles", "suites-calcul", "suites-sens", "recurrence", "limites-suites"]],
+  ["Second degré", ["discriminant", "forme-canonique", "factorisation-trinome", "signe-trinome", "degre2-factorise"]],
+  ["Dérivation", ["nombre-derive", "derivees", "variations-derivee", "derivee-polynome", "derivee-composee"]],
+  ["Exponentielle", ["exponentielle", "fonction-exp-ax"]], ["Logarithme", ["logarithme"]],
+  ["Limites, convexité", ["limites-fonctions", "convexite", "continuite-tvi"]],
+  ["Trigonométrie", ["trigonometrie", "trigo-fonctions"]],
+  ["Intégrales", ["primitives", "integrales"]], ["Équations différentielles", ["equations-diff"]],
+  ["Géométrie", ["vecteurs", "milieu-distance", "produit-scalaire", "vecteur-normal", "cercles"]],
+  ["Espace", ["vecteurs-espace", "plans-espace"]],
+  ["Probabilités", ["probas-totales", "variables-aleatoires", "va-techno", "bernoulli-repetition", "proba-cond", "croises", "loi-binomiale", "somme-va", "denombrement", "lois-discretes", "lois-densite"]],
+  ["Évolutions, statistiques", ["evolutions", "indices", "proportions", "indicateurs", "ajustement-affine", "ajustement-exponentiel"]],
+  ["Nombres complexes", ["complexes-algebrique", "complexes-module", "complexes-equations"]],
+  ["Arithmétique", ["congruences", "pgcd-bezout", "premiers"]],
+  ["Matrices, graphes", ["matrices", "graphes", "markov"]]];
+let filtrePb = "";                        // gardé pendant la visite, d'une page à l'autre
+/* Trace d'un exercice de bac terminé : nombre de fois, meilleure note, date. */
+function noterPb(p, pts) {
+  S.pbs = S.pbs || {}; const a = S.pbs[p.id] || { n: 0, m: 0 };
+  S.pbs[p.id] = { n: a.n + 1, m: Math.max(a.m, Math.round(pts * 100) / 100), d: aujourdhui() }; sauver();
+}
 function pageExamen(z, ex, id) {
   if (id) return exercicePb(z, PROBLEMES.find(p => p.id === id && examenDe(p) === ex) || PROBLEMES.find(p => examenDe(p) === ex));
   const prof = ex.defaut() in ex.profils ? ex.defaut() : Object.keys(ex.profils)[0], liste = PROBLEMES.filter(p => p.profils.includes(prof)), dernier = S.bac && S.bac[ex.dernier], opt = !!ex.profils[prof].option;   // option : évaluée en classe, sans épreuve finale
@@ -94,8 +116,24 @@ function pageExamen(z, ex, id) {
     </section>
     <h2>S'entraîner exercice par exercice</h2>
     <p class="muet">Les nombres changent à chaque fois. Indices et correction à chaque question.</p>
-    <div class="liste-pb">${liste.map(p => `<a class="carte-pb" href="#/${ex.route}/${p.id}"><span class="cpb-theme">${p.theme}</span><strong>${p.titre}</strong><span class="muet">${p.points} points · ${fichesPour(p.caps, prof).slice(0, 3).map(id => capParId(id).court).join(", ")}</span></a>`).join("")}</div>
+    <div class="filtres-pb" role="group" aria-label="Filtrer les exercices par thème"></div>
+    <p class="muet" id="etat-pb" role="status"></p>
+    <div class="liste-pb"></div>
   </div>`;
+  /* Filtre par thème et repère des exercices déjà faits. */
+  const faits = S.pbs || {}, themes = THEMES_PB.map(([nom, caps]) => [nom, liste.filter(p => p.caps.some(c => caps.includes(c)))]).filter(([, l]) => l.length);
+  const nouveaux = liste.filter(p => !faits[p.id]), choix = [["", "Tous", liste], ...(nouveaux.length && nouveaux.length < liste.length ? [["nouveaux", "Pas encore faits", nouveaux]] : []), ...themes.map(([n, l]) => [n, n, l])];
+  if (!choix.some(c => c[0] === filtrePb)) filtrePb = "";
+  const zf = $(".filtres-pb", z);
+  zf.innerHTML = choix.map(([k, t, l]) => `<button type="button" class="filtre" data-t="${k}">${t}<span class="nb">${l.length}</span></button>`).join("");
+  const listerPb = () => {
+    const l = choix.find(c => c[0] === filtrePb)[2], n = l.filter(p => faits[p.id]).length;
+    zf.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === filtrePb)));
+    $("#etat-pb", z).textContent = `${pluriel(l.length, "exercice")}${n ? `, dont ${n} déjà fait${n > 1 ? "s" : ""}` : ""}.`;
+    $(".liste-pb", z).innerHTML = l.map(p => { const f = faits[p.id]; return `<a class="carte-pb${f ? " fait" : ""}" href="#/${ex.route}/${p.id}"><span class="cpb-theme">${p.theme}</span><strong>${p.titre}</strong><span class="muet">${p.points} points · ${fichesPour(p.caps, prof).slice(0, 3).map(id => capParId(id).court).join(", ")}</span>${f ? `<span class="cpb-fait">✓ Fait${f.n > 1 ? ` ${f.n} fois` : ""} · ${f.n > 1 ? "meilleure note " : ""}${noteTxt(f.m)}/${p.points}</span>` : ""}</a>`; }).join("");
+  };
+  zf.querySelectorAll("button").forEach(b => b.onclick = () => { filtrePb = b.dataset.t; listerPb(); });
+  listerPb();
   z.querySelectorAll('[name="profil-ex"]').forEach(i => i.onchange = () => { S.bac = Object.assign(S.bac || {}, { [ex.cle]: i.value }); sauver(); pageExamen(z, ex); });
   $("#sujet2", z).onclick = () => sujet2(z, ex, prof);
   if ($("#sujet4", z)) $("#sujet4", z).onclick = () => sujet2(z, ex, prof, ex.complet.nb);
@@ -124,6 +162,7 @@ function exercicePb(z, p) {
   };
   const finPb = () => {
     const pts = res.reduce((t, q) => t + (q === "franc" ? 1 : q === "aide" ? .5 : 0), 0) * qVal(pq);
+    noterPb(p, pts);
     const revoir = fichesPour(g.questions.filter((q, i) => res[i] !== "franc" && q.cap).map(q => q.cap), prof), parfait = res.every(q => q === "franc");
     $("#fin-pb", z).innerHTML = `<section class="felicitations bilan-pb"><h2>Exercice terminé : ${noteTxt(pts)} / ${p.points}</h2>
       <p class="muet">Point plein pour une réponse juste du premier coup, la moitié avec un indice ou un second essai.</p>
@@ -157,6 +196,7 @@ function sujet2(z, ex, prof, nb = ex.nb) {
     const parExo = exos.map(({ p, g }, e) => { const et = qs[e].map(q => q.corriger()); return { p, g, et, pts: et.filter(x => x === "juste").length * qVal(pointsQ(p, g)) }; });
     const total = arrondiQuart(parExo.reduce((t, x) => t + x.pts, 0));
     S.bac = Object.assign(S.bac || {}, { [ex.dernier]: { s: total, t: TOT, d: aujourdhui(), p: prof } }); sauver();
+    parExo.forEach(x => { if (x.et.some(e => e !== "vide")) noterPb(x.p, x.pts); });
     const revoir = fichesPour(parExo.flatMap(x => x.g.questions.filter((q, i) => x.et[i] !== "juste" && q.cap).map(q => q.cap)), prof);
     const bilan = document.createElement("section"); bilan.className = "bilan-copie";
     bilan.innerHTML = `<h2>${noteTxt(total)} / ${TOT} points</h2>

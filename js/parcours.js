@@ -38,7 +38,16 @@ function reperesCap(c) {
   V.cap = (z, id, onglet) => {
     capAvant(z, id, onglet);
     const c = capParId(id), prog = c && z.querySelector(".tete-cap .programme");
-    if (prog) prog.insertAdjacentHTML("afterend", reperesCap(c));
+    if (!prog) return;
+    const tete = z.querySelector(".tete-cap"), actif = z.querySelector('.onglets [aria-current="page"]'), dv = devoirDe(c.id);
+    if (!actif || /\/comprendre$/.test(actif.getAttribute("href"))) { prog.insertAdjacentHTML("afterend", reperesCap(c)); return; }
+    /* Pendant un exercice, la question passe avant les repères : programme, objectif et prérequis sont repliés. */
+    tete.classList.add("tete-active");
+    const plus = document.createElement("details"); plus.className = "cap-plus";
+    plus.innerHTML = `<summary>Programme, prérequis${typeof exercicesBac === "function" && exercicesBac(c.id).length ? ", exercices de bac" : ""}</summary>`;
+    prog.before(plus); plus.append(prog); prog.insertAdjacentHTML("afterend", reperesCap(c));
+    const conseil = plus.querySelector(".conseil-pre"); if (conseil) plus.after(conseil);
+    if (dv) plus.insertAdjacentHTML("afterend", `<p class="cap-devoir">Devoir : <a href="#/devoir/${dv.id}">${esc(dv.t)}</a>, pour le ${dateFr(dv.d)}</p>`);
   };
 }
 

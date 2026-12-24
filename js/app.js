@@ -373,7 +373,7 @@ function guide(z, c) {
 function entrainer(z, c) {
   const r = Alea(graine());
   let dernier = -1, serie = [];
-  z.innerHTML = `<div class="entrainement"><div class="bandeau-serie" id="serie" aria-label="Derniers résultats"></div><div id="exo"></div></div>`;
+  z.innerHTML = `<div class="entrainement"><div class="bandeau-serie" id="serie" role="group" aria-label="Derniers résultats"></div><div id="exo"></div></div>`;
   const nouveau = () => {
     const ex = exosPour(c); let k; do k = Math.floor(r.reel() * ex.length); while (k === dernier && ex.length > 1);
     dernier = k;
