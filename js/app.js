@@ -126,7 +126,7 @@ function sectionTerminale() {
   }).join("");
   return cartes ? `<section class="terminale-accueil" id="voie-t" aria-labelledby="titre-t">
     <div class="t-tete"><p class="voie-sur">Terminale</p><h2 id="titre-t">La spécialité et les deux options</h2><p>Les capacités de la spécialité et des deux options, évaluées et retravaillées comme en seconde et en première, et des exercices de 5 points écrits d'après les sujets de bac, de 2019 à 2026.</p></div>
-    <div class="parc-grille">${cartes}</div></section>` : "";
+    <div class="parc-grille">${cartes}</div><p class="vers-envol">Tu vises une prépa scientifique ? <a href="https://stexsnt.github.io/envol/">Envol</a> prend la suite de Tremplin : les maths de première année, fiche par fiche.</p></section>` : "";
 }
 function brancherTerminale(z) {
   z.querySelectorAll("[data-parcours]").forEach(b => b.onclick = () => { S.niveau = b.dataset.parcours; sauver(); location.hash = "#/carte"; });
