@@ -1,4 +1,4 @@
-# Tremplin — reprendre pied en maths au lycée
+# Tremplin — prends de l'élan en maths au lycée
 
 Site statique pour les élèves en difficulté : **évaluer** (test de positionnement), **remédier**
 (fiche méthode, exemple résolu, exercice guidé pas à pas, exercices corrigés avec messages ciblés sur
