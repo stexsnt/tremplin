@@ -251,7 +251,7 @@ const couverture = ({ type, chapo, capture, bas }) => String.raw`\thispagestyle{
   \draw[encre,line width=10pt,line cap=round] (13.2,20.15) -- (15.6,20.15) .. controls (17.3,20.15) and (18.05,21.1) .. (18.4,22.6);
   \draw[terre,line width=5pt,line cap=round,dash pattern=on 4pt off 11pt] (18.45,22.75) .. controls (18.8,24.0) and (19.1,24.5) .. (19.55,24.7);
   \fill[terre] (19.75,24.75) circle (.42);
-  \node[anchor=north west,inner sep=0,text width=14cm,align=left,font=\titre\fontsize{54}{55}\selectfont,text=encre] at (1.8,26.6) {Prends de l'élan\\en maths.};
+  \node[anchor=north west,inner sep=0,text width=17cm,align=left,font=\titre\fontsize{52}{55}\selectfont,text=encre] at (1.8,26.6) {Prends de l'élan\\en maths.};
   \node[anchor=north west,inner sep=0,text width=10.6cm,font=\large\color{encre2}] at (1.85,22.35) {${chapo}};
   \node[anchor=north west,fill=terre,rounded corners=9pt,inner xsep=14pt,inner ysep=9pt,font=\titremoyen\fontsize{19}{19}\selectfont\color{white}] at (1.8,19.75) {${type}};
   % captures : l'ordinateur, puis le téléphone par-dessus
