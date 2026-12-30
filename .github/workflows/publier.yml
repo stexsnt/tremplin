@@ -29,5 +29,11 @@ jobs:
         run: node tests/verifier.js 300
       - name: Vérifier la syntaxe des fichiers JavaScript
         run: for f in js/*.js sw.js; do node --check "$f"; done
+      - name: Vérifier que le diaporama remplit l'écran, du portable au très grand écran
+        run: |
+          npm install --no-save --no-package-lock --prefix /tmp/ecrans playwright@1.58.0
+          cp tests/ecrans.mjs /tmp/ecrans/ecrans.mjs
+          cd /tmp/ecrans && npx playwright install --with-deps --only-shell chromium
+          node ecrans.mjs "$GITHUB_WORKSPACE" diaporamas/complexes/index.html
       - name: Mettre le site en ligne
         run: git push origin HEAD:gh-pages
