@@ -389,3 +389,14 @@ main > .etroit.large > h2:first-child { margin-top: 0; } .etroit.large > .prose 
 .legende-prof p { padding: .55rem 0; border-top: 1px solid var(--trait); margin: 0; }
 .prof main > .onglets-classes { margin-inline: auto !important; }
 @media print { body { background: #fff; } .bloc { break-inside: avoid; } .fiche .essentiel { margin-inline: 0 !important; } .index-liste a { min-height: 0; padding: .12rem 0; } .index-niv { margin-top: 1rem; } .bp-texte, .bp-in { padding-top: 0; padding-bottom: .6rem; } .chiffres-bilan { grid-template-columns: repeat(6, 1fr) !important; } .chiffres-bilan strong { font-size: 1.5rem; } }
+
+/* Sommaire de l'accueil et repères de la carte */
+.somme { padding-top: clamp(3rem, 7vw, 6rem) !important; } .somme h2 { font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.4rem); margin: 0 0 .8rem; } .somme > p:not(.ba-fin) { font-size: 1.13rem; color: var(--encre2); max-width: 46rem; }
+.so-grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem clamp(1.5rem, 4vw, 3.5rem); margin-top: 2rem; } .so-grille h3 { border-top: 6px solid var(--tour1); padding-top: .9rem; font-size: 1.6rem; margin: 0 0 .3rem; }
+.so-grille ul { list-style: none; margin: 0; padding: 0; } .so-grille li { display: grid; gap: .15rem; padding: 1rem 0; border-top: 1px solid var(--trait); } .so-grille li:first-child { border-top: 0; } .so-grille strong { font-size: 1.15rem; } .so-grille .ici strong { text-decoration: underline; text-decoration-color: var(--soleil); text-decoration-thickness: .28em; text-underline-offset: .02em; text-decoration-skip-ink: none; }
+.so-nb { color: var(--encre2); } .so-liens { display: flex; flex-wrap: wrap; gap: 0 1.3rem; } .so-liens a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 640; color: var(--bleu); } .so-liens a:hover { color: var(--encre); }
+.ciel-texte .serie { font-size: 1.05rem; font-weight: 640; margin-top: -.9rem; }
+.plo-niv, .bp-texte h1 + .sur-titre { font: 620 1.05rem var(--texte); color: var(--encre); margin: 0 0 .7rem; } .bp-texte h1 + .sur-titre { margin-top: -.3rem; }
+.ca-legende { display: flex; flex-wrap: wrap; gap: .4rem .5rem; align-items: center; margin: 1.6rem 0 0; color: var(--encre2); font-size: .98rem; } .ca-legende > span:first-child { margin-right: .3rem; }
+.ca-etape { border-top: 5px solid var(--encre); padding-top: .8rem; } .ca-etape h2 { font-size: 1.3rem; margin: 0 0 .3rem; } .ca-etape p { margin: 0 0 .9rem; } .ca-domaines small { font-weight: 450; color: var(--encre2); margin-left: .3rem; } .ca-note { margin: 0; color: var(--encre2); font-size: .98rem; }
+@media (max-width: 860px) { .so-grille { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; } }

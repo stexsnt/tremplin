@@ -68,9 +68,27 @@ function bassin() {
   return `<div class="ba-tete"><div><h2>${NOM_NIVEAU[nv]}</h2><p>${ds.length} domaines, ${n} capacités. Chaque flotteur est une capacité : il prend sa couleur quand tu progresses.</p></div>${choixParcours()}</div>
     ${boiteRecherche("q-accueil")}
     <ol class="couloirs">${ds.map(couloir).join("")}
-    <li><a class="couloir co-extra" href="${ex[0]}"><span class="co-num" aria-hidden="true">+</span><span class="co-illus">${illus(ex[3])}</span><span class="co-texte"><strong>${titre}</strong><span>${ex[2]}</span></span><span class="co-etat"></span></a></li></ol>
+    <li><a class="couloir co-extra" href="${ex[0]}"><span class="co-num" aria-hidden="true">+</span><span class="co-illus">${illus(ex[3])}</span><span class="co-texte"><strong>${titre}</strong><span>${titre === ex[1] ? ex[2] : "Des exercices de 5 points, seuls ou par deux, corrigés question par question. Cette option n'a pas d'épreuve finale : ils servent à s'entraîner aux contrôles."}</span></span><span class="co-etat"></span></a></li></ol>
     <p class="ba-fin"><a href="#/capacites">Toutes les capacités, de la seconde à la terminale</a></p>`;
 }
+
+/* Sommaire : les sept parcours, avec ce que chacun contient ; tout est compté dans les données. */
+const PROFIL_BAC = { Première: "spe", "Première spécifique": "spec", "Première techno": "techno", Terminale: "tspe", "Maths expertes": "texp", "Maths complémentaires": "tcomp" };
+const exosBacDe = nv => PROFIL_BAC[nv] ? PROBLEMES.filter(p => p.profils.includes(PROFIL_BAC[nv])).length : 0;
+const routeBac = nv => CLASSE_NIVEAU[nv] === "Terminale" ? "#/terminale" : "#/epreuve2";
+const nomBac = nv => /expertes|complémentaires/.test(nv) ? "exercices de type bac" : "exercices de bac";
+function sommaire() {
+  const ligne = nv => { const ds = domainesDu(nv), ids = [...new Set(ds.flatMap(d => d.capacites))], acq = ids.filter(id => niveau(id) >= 3).length, b = exosBacDe(nv);
+    return `<li class="${nv === niveauCourant() ? "ici" : ""}"><strong>${nv === "Seconde" ? "Tronc commun" : NOM_NIVEAU[nv]}</strong>
+      <span class="so-nb">${ds.length} domaines, ${ids.length} capacités${acq ? `, dont ${acq} acquise${acq > 1 ? "s" : ""}` : ""}</span>
+      <span class="so-liens"><a href="#/carte" data-vers="${nv}">Voir les capacités</a>${b ? `<a href="${routeBac(nv)}" data-vers="${nv}">${b} ${nomBac(nv)}</a>` : `<a href="#/flash">${nbSeconde("tout")} types d'automatismes</a>`}</span></li>`; };
+  return `<section class="somme" id="tout-tremplin"><h2>${CAPACITES.length} capacités, ${PROBLEMES.length} exercices de type bac</h2>
+    <p>Sept parcours et ${DOMAINES.length} domaines, de la seconde à la terminale. Chaque capacité a sa fiche, son exercice guidé et ses exercices ; chaque question de bac renvoie à la capacité à retravailler, et chaque capacité aux exercices de bac qui l'utilisent.</p>
+    <div class="so-grille">${["Seconde", "Première", "Terminale"].map(cl => `<div><h3>${cl}</h3><ul>${niveauxDe(cl).map(ligne).join("")}</ul></div>`).join("")}</div>
+    <p class="ba-fin"><a href="#/capacites">La liste complète des ${CAPACITES.length} capacités</a></p></section>`;
+}
+/* Ouvrir un parcours : on le choisit, puis le lien suit son cours. */
+const brancherVers = z => z.querySelectorAll("[data-vers]").forEach(a => a.addEventListener("click", () => { S.niveau = a.dataset.vers; const pr = PROFIL_BAC[S.niveau]; if (pr) S.bac = Object.assign(S.bac || {}, { [CLASSE_NIVEAU[S.niveau] === "Terminale" ? "profilT" : EXAMENS.premiere.cle]: pr }); sauver(); }));
 
 V.accueil = z => {
   const et = prochaineEtape(), dejaVu = DOMAINES.some(evalue), ds = devoirsActifs();
@@ -78,7 +96,7 @@ V.accueil = z => {
   <section class="plein ciel">
     <div class="ciel-in">
       <div class="ciel-texte"><h1>Prends de l'élan en maths.</h1>
-        <p>${dejaVu ? et.texte : "Un test court repère ce qui coince. Tu reprends une capacité à la fois, avec des exercices dont les nombres changent à chaque essai, jusqu'au bac."}</p>
+        <p>${dejaVu ? et.texte : "Un test court repère ce qui coince. Tu reprends une capacité à la fois, avec des exercices dont les nombres changent à chaque essai, jusqu'au bac."}</p>${S.serie.n > 1 && S.serie.jour >= plusJours(-1) ? `<p class="serie">${S.serie.n} jours d'affilée. Continue !</p>` : ""}
         <div class="actions"><a class="btn grand" href="${et.lien}">${et.bouton}</a>${dejaVu ? `<a class="btn secondaire grand" href="#/carte">Ma carte</a>` : `<a class="btn secondaire grand" href="#voie-bac" data-voie="voie-bac">Préparer le bac</a>`}</div></div>
       <div class="scene"></div>
     </div>
@@ -86,10 +104,11 @@ V.accueil = z => {
   </section>
   <section class="plein bassin" id="ton-parcours"><div class="ba-in"></div></section>
   ${ds.length ? `<section class="devoirs-accueil"><h2>${ds.length > 1 ? "Mes devoirs" : "Mon devoir"}</h2><div class="liste-devoirs">${ds.map(carteDevoir).join("")}</div></section>` : ""}
+  ${sommaire()}
   <section class="essai" id="voie-rem">
     <div class="es-texte"><h2>Une erreur ? Tu sais tout de suite laquelle.</h2>
       <p>Trompe-toi exprès : Tremplin reconnaît les erreurs classiques et explique la tienne, puis te propose le même exercice avec d'autres nombres.</p>
-      <dl class="es-pas"><div><dt>Évaluer</dt><dd>Une question par capacité, sans note.</dd></div><div><dt>Remédier</dt><dd>Une fiche, un exercice guidé, puis des exercices à volonté.</dd></div><div><dt>Consolider</dt><dd>Chaque capacité acquise revient à 2, 7 puis 21 jours.</dd></div></dl></div>
+      <dl class="es-pas"><div><dt>Évaluer</dt><dd>Une question par capacité, sans note.</dd></div><div><dt>Remédier</dt><dd>Une fiche méthode, un exemple résolu, un exercice guidé pas à pas, puis des exercices à volonté.</dd></div><div><dt>Consolider</dt><dd>Chaque capacité acquise revient à 2, 7 puis 21 jours ; les séries flash entretiennent les automatismes.</dd></div></dl></div>
     <div class="gen-demo gen-rem"></div>
   </section>
   <section class="plein bac-accueil" id="voie-bac"><div class="bac-in">
@@ -107,7 +126,7 @@ V.accueil = z => {
   };
   rendre2(true);
   z.querySelectorAll("[data-voie]").forEach(b => b.onclick = ev => { ev.preventDefault(); document.getElementById(b.dataset.voie).scrollIntoView({ behavior: doux() ? "smooth" : "auto" }); });
-  demoGenerateur(z); demoRemediation(z);
+  brancherVers(z); demoGenerateur(z); demoRemediation(z);
   if (typeof brancherGrandOral === "function") brancherGrandOral(z);
   brancherTerminale(z);
 };
@@ -126,28 +145,32 @@ V.carte = (z, idDom) => {
   const dIci = idDom && DOMAINES.find(d => d.id === idDom);
   if (dIci && dIci.niveau !== niveauCourant()) { S.niveau = dIci.niveau; sauver(); }
   const nv = niveauCourant(), d = dIci || domaineParDefaut(nv), p = progression(d), ds = domainesDu(nv);
-  const m = prochaineEtape(true).lien.match(/#\/cap\/([\w-]+)/), prochaine = m ? m[1] : null, dues = TOUTES().filter(aReviser);
+  const etape = prochaineEtape(true), m = etape.lien.match(/#\/cap\/([\w-]+)/), prochaine = m ? m[1] : null, dues = TOUTES().filter(aReviser);
   z.innerHTML = `
   <section class="plein plongee"><div class="plo-in">
-    <div class="plo-tete"><h1>${d.titre}</h1><p>${d.resume}</p>
+    <div class="plo-tete"><p class="plo-niv">${NOM_NIVEAU[nv] || nv}</p><h1>${d.titre}</h1><p>${d.resume}</p>
       <div class="actions">${evalue(d) ? `<a class="btn secondaire" href="#/test/${d.id}">Refaire le test</a>` : `<a class="btn" href="#/test/${d.id}">Faire le point, ${pluriel(d.capacites.length, "question")}</a>`}<span class="plo-nb"><strong>${p.ac}</strong> acquise${p.ac > 1 ? "s" : ""} sur ${p.n}</span></div></div>
     ${svgDecompose(d, prochaine)}</div><div class="surface" aria-hidden="true"></div></section>
   <div class="carte-corps">
     <div class="ca-principal">
       <ol class="positions">${d.capacites.map((id, i) => { const c = capParId(id), s = S.caps[id];
         return `<li><a href="#/cap/${id}" data-pose="${id}" class="${STATUTS[statut(id)].classe}${id === prochaine ? " ici" : ""}"><span class="ps-num">${i + 1}</span><span class="ps-titre">${c.titre}</span><span class="ps-etat">${aReviser(id) ? "À réviser aujourd'hui" : id === prochaine ? "À faire maintenant" : STATUTS[statut(id)].nom}</span>${jauge(s ? s.b : undefined)}</a></li>`; }).join("")}</ol>
+      <p class="ca-legende"><span>Une capacité est, tour à tour :</span> ${["nv", "tr", "ec", "ac", "co"].map(k => `<span class="puce ${STATUTS[k].classe}">${STATUTS[k].nom}</span>`).join("")}</p>
     </div>
     <aside class="ca-cote" aria-label="Changer de domaine">
       ${dues.length ? `<div class="ca-rev"><strong>${pluriel(dues.length, "révision")} aujourd'hui</strong><a class="btn" href="#/seance">Réviser</a></div>` : ""}
+      <div class="ca-etape"><h2>${evalue(d) || ds.some(evalue) ? "Reprends ici" : "Par où commencer ?"}</h2><p>${etape.texte}</p><a class="btn${dues.length ? " secondaire" : ""}" href="${etape.lien}">${etape.bouton}</a></div>
       <div class="ca-classes" role="group" aria-label="Classe">${["Seconde", "Première", "Terminale"].map(cl => `<button type="button" data-niveau="${cl === classeCourante() ? nv : niveauxDe(cl)[0]}" aria-pressed="${cl === classeCourante()}">${cl}</button>`).join("")}</div>
       ${choixParcours()}
-      <ul class="ca-domaines">${ds.map(x => `<li><a href="#/carte/${x.id}" ${x === d ? 'aria-current="page"' : ""}><span>${x.titre}</span>${flotteurs(x.capacites)}</a></li>`).join("")}</ul>
+      <ul class="ca-domaines">${ds.map(x => `<li><a href="#/carte/${x.id}" ${x === d ? 'aria-current="page"' : ""}><span>${x.titre} <small>${progression(x).ac}/${x.capacites.length}</small></span>${flotteurs(x.capacites)}</a></li>`).join("")}</ul>
+      ${exosBacDe(nv) ? `<p class="ca-tout"><a href="${routeBac(nv)}" data-vers="${nv}">${exosBacDe(nv)} ${nomBac(nv)} dans ce parcours</a></p>` : ""}
       ${boiteRecherche("q-carte")}
       <p class="ca-tout"><a href="#/capacites">Toutes les capacités (${CAPACITES.length})</a></p>
+      <p class="ca-note">Chaque capacité acquise revient à 2, 7 puis 21 jours. Réussir ces révisions du premier coup la consolide.</p>
     </aside>
   </div>`;
   brancherNiveau(z, () => { location.hash = "#/carte"; V.carte(z); });
-  brancherRecherche(z, "q-carte");
+  brancherRecherche(z, "q-carte"); brancherVers(z);
   /* La ligne et la position se répondent. */
   z.querySelectorAll("[data-pose]").forEach(a => { const dire = v => () => z.querySelectorAll(`[data-pose="${a.dataset.pose}"]`).forEach(b => b.classList.toggle("vise", v)); a.addEventListener("pointerenter", dire(true)); a.addEventListener("pointerleave", dire(false)); a.addEventListener("focus", dire(true)); a.addEventListener("blur", dire(false)); });
 };
@@ -161,7 +184,7 @@ V.carte = (z, idDom) => {
     const d = domaineDe(c.id), i = d.capacites.indexOf(c.id), n = d.capacites.length, fig = ["droit", "carpe", "salto"][domainesDu(d.niveau).indexOf(d) % 3], t = n > 1 ? .03 + .93 * i / (n - 1) : .5;
     const bande = document.createElement("section"); bande.className = "plein bande-cap " + (tete.classList.contains("tete-active") ? "en-cours" : "");
     const inn = document.createElement("div"); inn.className = "bc-in"; const retour = z.querySelector(".retour"), nav = z.querySelector(".onglets");
-    retour.textContent = d.titre; z.prepend(bande); bande.append(inn); inn.append(retour, tete, nav);
+    retour.textContent = `${d.titre}, ${(NOM_NIVEAU[d.niveau] || d.niveau).toLowerCase().replace("stmg", "STMG")}`; z.prepend(bande); bande.append(inn); inn.append(retour, tete, nav);
     const st = z.querySelector(".tete-cap > div > .sur-titre"); if (st) st.remove();
     inn.insertAdjacentHTML("beforeend", `<svg class="bc-pose ${STATUTS[statut(c.id)].classe}" viewBox="-58 -62 116 124" aria-hidden="true">${Plongeon.dessin(fig, t)}</svg>`);
   };

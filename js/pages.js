@@ -41,8 +41,7 @@
     if (!h1) return;
     const go = b.querySelector(":scope > .actions #go"), actions = go ? go.closest(".actions") : enfant(b, ".actions");
     const simple = ["test", "seance", "flash", "devoir"].includes(p), prog = enfant(b, ".prog-devoir"), fini = !!b.querySelector(":scope > .bilan, :scope > .bilan-seance, #encore");
-    bandeau(z, b, [h1, intro, prog, simple && !fini ? actions : null], { nav, pose: fini ? ["droit", 1] : POSES[p] });
-    if (sur) sur.remove();
+    bandeau(z, b, [h1, sur, intro, prog, simple && !fini ? actions : null], { nav, pose: fini ? ["droit", 1] : POSES[p] });
     if (["bac", "epreuve2", "terminale"].includes(p) && intro) {   // l'essentiel en tête, le reste à la demande
       const m = intro.innerHTML.match(/^([\s\S]*?\.) (?=[A-ZÀÉ])([\s\S]+)$/);
       if (m) { intro.innerHTML = m[1]; const d = el("details", "detail-epreuve"); d.innerHTML = `<summary>En savoir plus sur l'épreuve et la notation</summary><p>${m[2]}</p>`; b.prepend(d); }
