@@ -413,3 +413,5 @@ main > :not(.plein):not(.etroit) { margin-inline: auto !important; }
 .prof main > .prose { max-width: calc(var(--large) + 2 * var(--marge)); padding-inline: var(--marge); }
 .prof main > p.prose { padding-right: calc(var(--marge) + max(0px, min(var(--large), 100vw - 2 * var(--marge)) - 46rem)); }
 .bp-large .carte-tete { margin-bottom: 1rem; }
+/* Le texte réservé aux lecteurs d'écran, dans la case de réponse, ne doit pas élargir la page sur téléphone */
+math-field.champ { overflow: clip; } main { overflow-x: clip; }

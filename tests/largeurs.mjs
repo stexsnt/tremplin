@@ -12,7 +12,7 @@ const mesure = () => {
     .filter(e => !e.matches(".ciel-in, .feuille")).forEach(e => { (L[bord(e)] = L[bord(e)] || []).push(e.tagName.toLowerCase() + "." + e.className); });      // la scène de l'accueil et les feuilles imprimées ont leur propre marge
   if (Object.keys(L).length > 1) pb.push("bords gauches différents : " + JSON.stringify(L));
   if (innerWidth >= 1000) document.querySelectorAll("main p, main li, main dd").forEach(e => { if (!vis(e) || e.closest("svg, table, .katex, .feuille")) return; const r = e.getBoundingClientRect(), t = e.innerText.trim(); if (t.length > 70 && r.width - parseFloat(getComputedStyle(e).paddingLeft) - parseFloat(getComputedStyle(e).paddingRight) < 200) pb.push(`paragraphe écrasé (${Math.round(r.width)} px) : ${t.slice(0, 60)}`); });
-  if (document.documentElement.scrollWidth > innerWidth) pb.push(`la page dépasse de ${document.documentElement.scrollWidth - innerWidth} px`);
+  if (document.documentElement.scrollWidth > innerWidth) { const W = document.documentElement.clientWidth, dehors = [...document.querySelectorAll("body *")].filter(e => vis(e) && !e.closest("svg") && e.getBoundingClientRect().right > W + .5).map(e => `${e.tagName.toLowerCase()}.${e.getAttribute("class") || ""} (${e.getBoundingClientRect().right.toFixed(1)})`); pb.push(`la page dépasse de ${document.documentElement.scrollWidth - innerWidth} px : ${dehors.slice(-6).join(", ")}`); }
   return pb;
 };
 let vues = 0, defauts = 0;
