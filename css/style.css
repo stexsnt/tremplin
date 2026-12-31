@@ -14,7 +14,7 @@
   --rayon: 16px; --ombre: 0 1px 0 rgba(38, 48, 59, .06), 0 8px 24px -12px rgba(38, 48, 59, .18);
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --fond: #161A1F; --carreau: rgba(255, 255, 255, .035); --carte: #20262D; --encre: #F0EDE7; --encre2: #B1B7BD; --trait: #343C45; --trait2: #48525D;
     --accent: #E08F76; --accent-fonce: #EEAB96; --accent-pale: #3B2923; --sur-accent: #21100A;

@@ -55,7 +55,8 @@ function jauge(b) {
   return `<span class="jauge ${STATUTS[st].classe}" role="img" aria-label="${STATUTS[st].nom}${b >= 0 ? `, niveau ${b} sur 5` : ""}">${[1, 2, 3, 4, 5].map(i => `<i class="${b >= i ? "plein" : ""}"></i>`).join("")}</span>`;
 }
 const puce = id => { const st = statut(id); return `<span class="puce ${STATUTS[st].classe}">${STATUTS[st].nom}</span>`; };
-function messageNiveau(id) {
+function messageNiveau(id) { return messageNiveau0(id).replace(/\.\.$/, "."); }
+function messageNiveau0(id) {
   const s = S.caps[id], b = s ? s.b : undefined;
   if (b === undefined || b === null) return "Pas encore évaluée.";
   if (b < 3) return `Encore ${pluriel(3 - b, "réussite")} du premier coup, sans indice, pour la valider.`;
@@ -272,17 +273,21 @@ V.test = (z, idDom) => {
       <li>Compte environ ${Math.max(5, Math.round(d.capacites.length * 1.5))} minutes.</li>
     </ul>
     ${aideClavier()}
+    <h2>Ce que le test regarde</h2>
+    <ol class="plan-serie">${d.capacites.map(id => `<li>${capParId(id).titre}</li>`).join("")}</ol>
     <div class="actions"><button class="btn grand" id="go">Commencer</button></div>
   </div>`;
   $("#go").onclick = () => deroulerTest(z, d);
 };
+/* Avancée d'une série : une ligne d'eau, un flotteur par question (coloré par le résultat quand il est connu). */
+const avancee = (k, n, res = []) => `<div class="progression" role="progressbar" aria-label="Avancée" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${k}">${Array.from({ length: n }, (_, i) => `<i class="${i < k ? "fait " + (res[i] || "") : i === k ? "ici" : ""}"></i>`).join("")}</div>`;
 function deroulerTest(z, d) {
   const r = Alea(graine()), ids = d.capacites, res = {};
   let k = 0;
   const suivante = () => {
     if (k >= ids.length) return bilanTest(z, d, res);
     const c = capParId(ids[k]), item = c.exos[0](r);
-    z.innerHTML = `<div class="etroit"><div class="progression" role="progressbar" aria-valuemin="0" aria-valuemax="${ids.length}" aria-valuenow="${k}"><i style="width:${100 * k / ids.length}%"></i></div>
+    z.innerHTML = `<div class="etroit">${avancee(k, ids.length)}
       <p class="sur-titre">Question ${k + 1} sur ${ids.length} · ${c.court}</p><div id="q"></div></div>`;
     Question($("#q"), item, { mode: "test", fin: ({ qualite }) => { res[c.id] = qualite; noter(c.id, qualite, "test"); k++; setTimeout(suivante, 250); } });
   };
@@ -296,7 +301,7 @@ function bilanTest(z, d, res) {
   const et = prochaineEtape();
   z.innerHTML = `<div class="etroit">
     <h1>Ton bilan</h1>
-    <p class="intro">${groupes.franc.length === d.capacites.length ? "Tout est juste : impressionnant ! Les révisions des prochains jours vont confirmer tout ça." : `${pluriel(groupes.franc.length, "capacité")} déjà en place sur ${d.capacites.length}. Pour le reste, on va s'y mettre une capacité à la fois.`}</p>
+    <p class="intro">${groupes.franc.length === d.capacites.length ? "Tout est juste : impressionnant ! Les révisions des prochains jours vont confirmer tout ça." : groupes.franc.length ? `${pluriel(groupes.franc.length, "capacité")} déjà en place sur ${d.capacites.length}. Pour le reste, on va s'y mettre une capacité à la fois.` : "Tu sais maintenant par où commencer : on va s'y mettre une capacité à la fois."}</p>
     ${groupes.echec.length ? `<section class="bilan st-tr"><h2>À travailler</h2><ul>${liste(groupes.echec)}</ul></section>` : ""}
     ${groupes.aide.length ? `<section class="bilan st-ec"><h2>Presque : le calcul est juste, la présentation est à revoir</h2><ul>${liste(groupes.aide)}</ul></section>` : ""}
     ${groupes.franc.length ? `<section class="bilan st-ac"><h2>Acquis (à confirmer par une révision)</h2><ul>${liste(groupes.franc)}</ul></section>` : ""}
@@ -412,7 +417,9 @@ V.seance = z => {
     return;
   }
   z.innerHTML = `<div class="etroit"><h1>Séance du jour</h1>
-    <p class="intro">${pluriel(plan.length, "exercice")} : ${dues.length ? `${pluriel(Math.min(4, dues.length), "révision")} de capacités acquises, ` : ""}puis ${encours.length || atrav.length ? "des capacités en cours" : "c'est tout"}. Réussir une révision du premier coup consolide la capacité.</p>
+    <p class="intro">${pluriel(plan.length, "exercice")} : ${[dues.length ? `${pluriel(Math.min(4, dues.length), "révision")} de capacités acquises` : "", encours.length || atrav.length ? "des capacités en cours" : ""].filter(Boolean).join(", puis ")}. Réussir une révision du premier coup consolide la capacité.</p>
+    <h2>Au programme</h2>
+    <ol class="plan-serie">${plan.map(id => `<li class="${STATUTS[statut(id)].classe}">${capParId(id).titre}<span>${aReviser(id) ? "Révision" : STATUTS[statut(id)].nom}</span></li>`).join("")}</ol>
     ${aideClavier()}<div class="actions"><button class="btn grand" id="go">Commencer</button></div></div>`;
   $("#go").onclick = () => {
     let k = 0; const bilan = [];
@@ -423,7 +430,7 @@ V.seance = z => {
         return;
       }
       const id = plan[k], c = capParId(id), ex = exosPour(c), item = ex[Math.floor(r.reel() * ex.length)](r);
-      z.innerHTML = `<div class="etroit"><div class="progression"><i style="width:${100 * k / plan.length}%"></i></div>
+      z.innerHTML = `<div class="etroit">${avancee(k, plan.length, bilan.map(b => b[1]))}
         <p class="sur-titre">Exercice ${k + 1} sur ${plan.length} · ${c.court} ${aReviser(id) ? `<span class="puce st-rev">Révision</span>` : ""}</p><div id="q"></div></div>`;
       Question($("#q"), item, {
         mode: "entrainement", fin: ({ qualite }) => {
@@ -471,7 +478,7 @@ V.flash = (z, themeDemande) => {
         return;
       }
       const item = serie[k].item;
-      z.innerHTML = `<div class="etroit"><div class="progression"><i style="width:${100 * k / serie.length}%"></i></div>
+      z.innerHTML = `<div class="etroit">${avancee(k, serie.length, res.map(x => x.q))}
         <p class="sur-titre">Question ${k + 1} sur 10 · ${FAMILLES.find(f => f.id === serie[k].famille).titre} <span class="chrono" id="chrono-flash"></span></p><div id="q"></div></div>`;
       // Le chronomètre ne met à jour que son propre affichage et s'arrête dès qu'on quitte la série
       // (sinon il continuait d'écrire dans le chronomètre de l'épreuve d'automatismes).
@@ -501,7 +508,7 @@ V.bac = z => {
   const tout = !R.familles.length;
   z.innerHTML = `<div class="etroit">
     <p class="sur-titre">Première · Spécialité, maths spécifiques ou voie technologique</p>
-    <h1>Épreuve anticipée : automatismes</h1>
+    <h1>Épreuve anticipée&nbsp;: automatismes</h1>
     <p class="intro">Un sujet de questions à réponses courtes, tiré au hasard, au format de la première partie de l'épreuve (note de service du 11 septembre 2026) : <strong>sans calculatrice</strong>, sans correction pendant l'épreuve, notée sur 6 points. Par défaut, le sujet reprend le format de juin 2026 : 8 questions en voie générale, 12 en voie technologique.</p>
     <form id="reglages" class="reglages">
       <fieldset><legend>Ton enseignement de mathématiques</legend>

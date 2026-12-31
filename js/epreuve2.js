@@ -9,7 +9,7 @@ const EXAMENS = {
   premiere: {
     route: "epreuve2", cle: "profil2", dernier: "dernier2", nb: 2, total: 14, calc: false,
     profils: PROFILS, defaut: () => (S.bac && S.bac.profil2) || PROFIL_NIVEAU[niveauCourant()] || (S.bac && S.bac.reglages && S.bac.reglages.profil) || "spe",
-    surTitre: "Première · épreuve anticipée de mathématiques", titre: "Deuxième partie : exercices", nomSujet: "Sujet blanc de deuxième partie", feuille: "Épreuve anticipée de mathématiques · Deuxième partie",
+    surTitre: "Première · épreuve anticipée de mathématiques", titre: "Deuxième partie : exercices", nomSujet: "Sujet blanc de deuxième partie", feuille: "Épreuve anticipée de mathématiques · Deuxième partie",
     intro: "La deuxième partie est notée sur <strong>14 points</strong> : deux ou trois exercices indépendants, à plusieurs questions qui s'enchaînent, <strong>sans calculatrice</strong> (une aide au calcul est donnée quand il le faut). Sur ta copie, chaque réponse doit être justifiée ; la qualité de la rédaction (langue, raisonnement, vocabulaire) compte pour 2 points sur les 20 de l'épreuve. Ici, Tremplin vérifie tes résultats, question par question.",
     sujet: "Deux ou trois exercices tirés au hasard (7 + 7, 5 + 5 + 4, 6 + 4 + 4… comme dans les sujets de 2026), 14 points en tout. Tu réponds à tout, puis tu rends ta copie : correction et note sur 14.",
     consigne: "Calculatrice interdite. Les exercices sont indépendants ; dans un exercice, tu peux utiliser le résultat d'une question précédente, même si tu ne l'as pas trouvé. Sur une vraie copie, chaque réponse serait justifiée."
