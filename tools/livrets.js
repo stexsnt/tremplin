@@ -4,8 +4,9 @@
 //   guide-enseignant.tex      : tout le contenu, avec les erreurs repérées, les corrigés et des sujets blancs corrigés
 //   guide-prise-en-main.tex   : la partie « mise en œuvre » du guide, sans contenu ni corrigé (publiable)
 // Usage : node tools/livrets.js DOSSIER   (puis lualatex dans DOSSIER ; les figures sont converties par rsvg-convert)
-// Gabarit : LuaLaTeX + fontspec, polices du site (tools/polices-tex), captures d'écran du site (tools/captures, refaites
-// par tools/captures.py). Pensé pour l'impression en noir et blanc : le texte reste à l'encre, la terre cuite habille.
+// Gabarit « plongeoir » (31 décembre 2026) : police Archivo (tools/polices-tex), captures du site (tools/captures, refaites par
+// tools/captures.py), plongeurs dessinés par js/plongeon.js. Les livrets contiennent tout ce que contient le site : chaque capacité avec
+// un exercice par générateur, tous les types d'automatismes, tous les exercices de bac du parcours.
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
 const src = f => fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
 const M = new Function(src("moteur.js") + src("capacites.js") + src("capacites-fonctions.js") + src("capacites-stats.js") + src("capacites-nombres.js") + src("capacites-geometrie.js") + src("capacites-premiere-algebre.js") + src("capacites-premiere-analyse.js") + src("capacites-premiere-geo-proba.js") + src("capacites-premiere-tronc.js") + src("capacites-terminale-analyse.js") + src("capacites-terminale-2.js") + src("capacites-graphiques.js") + src("automatismes.js") + src("problemes.js") + src("problemes-terminale.js") + src("problemes-espace-trigo.js") +
@@ -18,7 +19,7 @@ fs.mkdirSync(FIG, { recursive: true });
 const SITE = "https://stexsnt.github.io/tremplin/";
 
 /* ---------- Conversion du texte du site vers LaTeX ---------- */
-const UNI = [["−", "$-$"], ["⩾", "$\\geqslant$"], ["⩽", "$\\leqslant$"], ["≥", "$\\geqslant$"], ["≤", "$\\leqslant$"], ["→", "$\\to$"], ["×", "$\\times$"], ["÷", "$\\div$"],
+const UNI = [["Ω", "$\\Omega$"], ["Δ", "$\\Delta$"], ["−", "$-$"], ["⩾", "$\\geqslant$"], ["⩽", "$\\leqslant$"], ["≥", "$\\geqslant$"], ["≤", "$\\leqslant$"], ["→", "$\\to$"], ["×", "$\\times$"], ["÷", "$\\div$"],
   ["π", "$\\pi$"], ["∞", "$\\infty$"], ["≠", "$\\neq$"], ["…", "\\ldots{}"], ["✓", "$\\checkmark$"], ["✗", "$\\times$"], ["²", "\\textsuperscript{2}"], ["³", "\\textsuperscript{3}"],
   ["₁", "$_1$"], ["₃", "$_3$"], ["𝒞f", "$\\mathcal{C}_f$"], ["ℓ", "$\\ell$"], ["€", "\\texteuro{}"], ["\u202f", "\\,"], ["\u00a0", "~"], ["–", "--"], ["—", "---"], ["🎉", ""], ["🏆", ""], ["🔥", ""],
   ["ᵇ", "\\textsuperscript{b}"], ["ᵘ", "\\textsuperscript{u}"], ["ⁿ", "\\textsuperscript{n}"], ["ˣ", "\\textsuperscript{x}"], ["⁰", "\\textsuperscript{0}"], ["¹", "\\textsuperscript{1}"], ["⁴", "\\textsuperscript{4}"], ["⁵", "\\textsuperscript{5}"], ["⁶", "\\textsuperscript{6}"],
@@ -44,7 +45,7 @@ function convertir(html) {   // HTML du site (texte, $…$, <svg>, <table>) → 
   const r = s.split(/(?<!\\)\$/).map((x, i) => i % 2 ? `$${formuleTex(x)}$` : texte(x)).join("");
   return r.replace(/\u0001(\d+)\u0001/g, (_, k) => morceaux[k]);
 }
-const STYLE_SVG = `<style>text{font-family:"DejaVu Sans",sans-serif;font-size:12px;fill:#26303B}.g-grille{stroke:#7a7a7a;stroke-width:1}.g-axe{stroke:#26303B;stroke-width:1.4}.g-fleche{fill:#000}.g-courbe{stroke:#26303B;stroke-width:2.4;fill:none}.g-aide{stroke:#000;stroke-width:1.2;stroke-dasharray:5 4}.g-nom{font-weight:bold;font-size:13px}.g-boite{stroke:#000;stroke-width:2;fill:none}.g-corps{fill:#e2e2e2}.g-med{stroke:#000;stroke-width:3}.g-barre{fill:#9a9a9a}.g-ev{font-weight:bold;font-size:15px}.g-p{font-weight:bold}.g-point{fill:#000}.tv-cadre{fill:none;stroke:#000;stroke-width:1.2}.tv-fl{stroke:#000;stroke-width:1.5}.tv-t{font-style:italic;font-weight:bold}.tv text{font-size:14px}.g-s1{fill:#9a9a9a}.g-s2{fill:#e2e2e2}.g-s3{fill:#c4c4c4}.g-s4{fill:#f2f2f2}path[class^="g-s"]{stroke:#26303B;stroke-width:1.2}.g-vecteur{stroke:#26303B;stroke-width:2.6}.g-fleche-v{fill:#26303B}.g-tangente{stroke:#26303B;stroke-width:1.6;stroke-dasharray:7 3}.g-donne circle{fill:#26303B}.g-donne text{font-weight:700;font-size:14px}</style>`;
+const STYLE_SVG = `<style>text{font-family:"DejaVu Sans",sans-serif;font-size:12px;fill:#0F2C38}.g-grille{stroke:#7a7a7a;stroke-width:1}.g-axe{stroke:#0F2C38;stroke-width:1.4}.g-fleche{fill:#000}.g-courbe{stroke:#0F2C38;stroke-width:2.4;fill:none}.g-aide{stroke:#000;stroke-width:1.2;stroke-dasharray:5 4}.g-nom{font-weight:bold;font-size:13px}.g-boite{stroke:#000;stroke-width:2;fill:none}.g-corps{fill:#e2e2e2}.g-med{stroke:#000;stroke-width:3}.g-barre{fill:#9a9a9a}.g-ev{font-weight:bold;font-size:15px}.g-p{font-weight:bold}.g-point{fill:#000}.tv-cadre{fill:none;stroke:#000;stroke-width:1.2}.tv-fl{stroke:#000;stroke-width:1.5}.tv-t{font-style:italic;font-weight:bold}.tv text{font-size:14px}.g-s1{fill:#9a9a9a}.g-s2{fill:#e2e2e2}.g-s3{fill:#c4c4c4}.g-s4{fill:#f2f2f2}path[class^="g-s"]{stroke:#0F2C38;stroke-width:1.2}.g-vecteur{stroke:#0F2C38;stroke-width:2.6}.g-fleche-v{fill:#0F2C38}.g-tangente{stroke:#0F2C38;stroke-width:1.6;stroke-dasharray:7 3}.g-donne circle{fill:#0F2C38}.g-donne text{font-weight:700;font-size:14px}</style>`;
 function figure(svg) {
   const n = ++nFig, f = path.join(FIG, `fig-${n}`);
   const vb = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), large = vb ? +vb[1] : 300;
@@ -85,18 +86,60 @@ const ligneRep = att => att.type === "point" ? `\\textit{Place le point ${att.no
    Polices du site (Bricolage Grotesque pour les titres, Atkinson Hyperlegible pour le texte), papier crème
    quadrillé, encre ardoise et terre cuite. Pensé pour l'impression en noir et blanc : le texte reste à l'encre,
    la terre cuite ne sert qu'aux pastilles, aux filets et aux fonds clairs, qui deviennent des gris lisibles. */
-const COULEURS = String.raw`\definecolor{encre}{HTML}{26303B}
-\definecolor{encre2}{HTML}{56606B}
+const COULEURS = String.raw`\definecolor{encre}{HTML}{0F2C38}
+\definecolor{encre2}{HTML}{47606B}
 \definecolor{terre}{HTML}{B5523B}
 \definecolor{terref}{HTML}{8F3D2A}
-\definecolor{peche}{HTML}{F6E3DA}
-\definecolor{creme}{HTML}{F8F4EC}
-\definecolor{sable}{HTML}{E9E0D1}
-\definecolor{sable2}{HTML}{CFC3B0}
-\definecolor{rouge}{HTML}{C0394F}
-\definecolor{rougepale}{HTML}{FAE8EA}
-\definecolor{st-nv}{HTML}{BBB2A3}\definecolor{st-tr}{HTML}{C0394F}\definecolor{st-ec}{HTML}{D0912A}\definecolor{st-ac}{HTML}{3F8A66}\definecolor{st-co}{HTML}{235F4E}
-\definecolor{pale-nv}{HTML}{EEE8DD}\definecolor{pale-tr}{HTML}{F8E1E4}\definecolor{pale-ec}{HTML}{F9EED6}\definecolor{pale-ac}{HTML}{E3EBDD}\definecolor{pale-co}{HTML}{D6E5DE}`;
+\definecolor{peche}{HTML}{E2F1F4}
+\definecolor{creme}{HTML}{E9F5F7}
+\definecolor{sable}{HTML}{D3E1E5}
+\definecolor{sable2}{HTML}{9DB6BF}
+\definecolor{eau}{HTML}{0F6072}
+\definecolor{ciel}{HTML}{A9DCE6}
+\definecolor{soleil}{HTML}{F6BC45}
+\definecolor{rouge}{HTML}{C2314C}
+\definecolor{rougepale}{HTML}{FAE3E6}
+\definecolor{st-nv}{HTML}{8DA3AC}\definecolor{st-tr}{HTML}{C2314C}\definecolor{st-ec}{HTML}{C9820E}\definecolor{st-ac}{HTML}{1F7A5C}\definecolor{st-co}{HTML}{0F4F45}
+\definecolor{pale-nv}{HTML}{EDF3F5}\definecolor{pale-tr}{HTML}{FAE3E6}\definecolor{pale-ec}{HTML}{FBEDD0}\definecolor{pale-ac}{HTML}{DDEFE6}\definecolor{pale-co}{HTML}{CFE5DF}`;
+
+/* ---------- Les plongeurs : mêmes dessins que sur le site (js/plongeon.js) ---------- */
+const Plongeon = require("../js/plongeon.js"), DESSINS = new Map();
+const STYLE_PL = `<style>.pl-loin{fill:#0A1E27}.pl-corps,.pl-bras{fill:#14313D}.pl-maillot{fill:#F6BC45}.pl-bonnet{fill:#C4523A}.pl-aplat{fill:#fff}.num{font-family:"Archivo Titre","Archivo",sans-serif;font-weight:800;fill:#0F2C38}</style>`;
+const DEGRADE = `<defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9DCE6"/><stop offset="1" stop-color="#E9F6F5"/></linearGradient></defs>`;
+function dessinPdf(nom, svg) {      // un dessin par nom, converti une seule fois
+  if (!DESSINS.has(nom)) { const f = path.join(FIG, nom); fs.writeFileSync(f + ".svg", svg); execFileSync("rsvg-convert", ["-f", "pdf", "-o", f + ".pdf", f + ".svg"]); DESSINS.set(nom, `figures/${nom}.pdf`); }
+  return DESSINS.get(nom);
+}
+const figureDe = d => ["droit", "carpe", "salto"][DOMAINES.filter(e => e.niveau === d.niveau).indexOf(d) % 3];
+const avancement = (i, n) => n > 1 ? .03 + .93 * i / (n - 1) : .5;
+const posePdf = (fig, t) => dessinPdf(`pose-${fig}-${Math.round(t * 1000)}`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-62 -80 124 142">${STYLE_PL}${Plongeon.dessin(fig, t)}</svg>`);
+/* Bandeau d'un domaine : la plongée décomposée, une position numérotée par capacité. */
+function bandeDomaine(d) {
+  const n = d.capacites.length, fig = figureDe(d), X = t => 1010 + 960 * t, Y = t => { const x = 5 * t; return 560 - (-x * x + 3.9 * x + 5.5) * 36; };
+  let c = ""; for (let i = 0; i <= 60; i++) c += `${i ? "L" : "M"}${X(i / 60).toFixed(1)} ${Y(i / 60).toFixed(1)}`;
+  const poses = d.capacites.map((id, i) => { const t = avancement(i, n); return `<g transform="translate(${X(t).toFixed(1)} ${Y(t).toFixed(1)}) scale(1.42)">${Plongeon.dessin(fig, t)}</g><text class="num" font-size="27" text-anchor="middle" x="${(X(t) + (t < .55 ? -6 : 62)).toFixed(1)}" y="${(Y(t) - (t < .55 ? 92 : 44) - (t < .12 ? 22 : 0)).toFixed(1)}">${i + 1}</text>`; }).join("");
+  return dessinPdf(`bande-${d.id}`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 660">${STYLE_PL}${DEGRADE}<path fill="url(#c)" d="M0 0h2100v560H0z"/><path fill="#0F6072" d="M0 560h2100v100H0z"/><path fill="#fff" d="M0 556h2100v6H0z"/><path d="${c}" fill="none" stroke="#0F2C38" stroke-width="2.5" stroke-dasharray="9 10" opacity=".5"/>${poses}</svg>`);
+}
+const bandeSimple = (fig, t) => dessinPdf(`bande-${fig}-${Math.round(t * 100)}`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 660">${STYLE_PL}${DEGRADE}<path fill="url(#c)" d="M0 0h2100v560H0z"/><path fill="#0F6072" d="M0 560h2100v100H0z"/><path fill="#fff" d="M0 556h2100v6H0z"/><g transform="translate(1780 320) scale(2.7)">${Plongeon.dessin(fig, t)}</g></svg>`);
+/* Couverture : la tour, les trois paraboles et le plongeon de la classe (toutes les hauteurs pour les guides). */
+function couverturePdf(classe) {
+  const S = Plongeon.SAUTS, X = x => 760 + 236 * x, Y = y => 2210 - 92 * y, cl = classe || "Terminale", s = S[cl], NB = { Seconde: 7, Première: 9, Terminale: 13 }[cl];
+  const courbe = v => { let d = ""; for (let i = 0; i <= 80; i++) { const x = v.racine * i / 80; d += `${i ? "L" : "M"}${X(x).toFixed(1)} ${Y(Plongeon.hauteur(v, x)).toFixed(1)}`; } return d; };
+  const grille = [1, 2, 3, 4, 5].map(i => `<path d="M${X(i)} ${Y(0)}V${Y(13)}"/>`).join("") + [...Array(13)].map((_, i) => `<path d="M${X(0)} ${Y(i + 1)}H2100"/>`).join("");
+  const dalle = h => `<path fill="#B9A79C" d="M330 ${Y(h) + 24}h430v13H330z"/><path fill="#F3E7DF" d="M330 ${Y(h)}h430v25H330z"/>`, garde = h => `<path d="M338 ${Y(h)}v-84h300v84M338 ${Y(h) - 42}h300M488 ${Y(h)}v-84" fill="none" stroke="#0F2C38" stroke-width="5"/>`;
+  const nom = (k, h) => `${k === classe ? `<path fill="#F6BC45" d="M358 ${Y(h) + 44}h312v150H358z"/>` : ""}<text class="num" text-anchor="middle" x="514" y="${Y(h) + 122}" font-size="92" style="fill:${k === classe ? "#0F2C38" : "#FFF3EC"}">${h}</text><text class="num" text-anchor="middle" x="514" y="${Y(h) + 166}" font-size="37" style="fill:${k === classe ? "#0F2C38" : "#FFF3EC"};font-weight:600">${k}</text>`;
+  const ici = Math.round(NB * .36);
+  const poses = [...Array(NB)].map((_, i) => { const t = (i + .5) / NB, x = s.racine * t; return `<g transform="translate(${X(x).toFixed(1)} ${(Y(Plongeon.hauteur(s, x)) - 118 * (1 - t)).toFixed(1)}) scale(2.5)">${Plongeon.dessin(s.fig, t, i === ici ? "plein" : "aplat")}</g>`; }).join("");
+  return dessinPdf(`couverture-${(classe || "guide").normalize("NFD").replace(/[^A-Za-z]/g, "").toLowerCase()}`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 2970">${STYLE_PL}<defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9DCE6"/><stop offset="1" stop-color="#E9F6F5"/></linearGradient><linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A4A48"/><stop offset="1" stop-color="#0F6072"/></linearGradient></defs>
+    <path fill="url(#c)" d="M0 0h2100v2210H0z"/><g fill="none" stroke="#fff" stroke-width="3" opacity=".55">${grille}</g><path fill="#0F6072" d="M0 2210h2100v760H0z"/><path fill="#fff" d="M0 2205h2100v8H0z"/>
+    <path fill="#B5523B" d="M358 ${Y(10)}h312V2210H358z"/><path fill="#8F3D2A" d="M670 ${Y(10)}h42V2210h-42z"/><path fill="url(#n)" d="M358 2213h354v220H358z"/>${garde(10)}${dalle(10)}${dalle(5)}${dalle(3)}${nom("Terminale", 10)}${nom("Première", 5)}${nom("Seconde", 3)}
+    <path d="M${X(0)} 2210V${Y(13.3)}M${X(0)} 2210H2100" stroke="#0F2C38" stroke-width="5" fill="none"/><path fill="#0F2C38" d="M${X(0)} ${Y(13.6)}l-14 34h28z"/>
+    ${Object.entries(S).map(([k, v]) => `<path d="${courbe(v)}" fill="none" stroke="#0F2C38" stroke-width="4" ${k === cl ? 'stroke-dasharray="15 17" opacity=".65"' : 'opacity=".22"'}/>`).join("")}${poses}
+    ${[1, 2, 3, 4, 5].map(i => `<text class="num" font-size="40" style="fill:#fff;font-weight:600" text-anchor="middle" x="${X(i)}" y="2270">${i}</text>`).join("")}</svg>`);
+}
+bandeSimple("carpe", .36);        // bandeau par défaut des chapitres
+/* Une image de bandeau pour le prochain chapitre. */
+const avecBande = (pdf, tex) => `\\def\\bande{${pdf}}\n${tex}`;
 
 const preambule = (docNom) => String.raw`\documentclass[11pt,a4paper,oneside,openany]{book}
 % Tremplin — document généré par tools/livrets.js à partir du contenu du site. Compiler avec LuaLaTeX
@@ -104,10 +147,11 @@ const preambule = (docNom) => String.raw`\documentclass[11pt,a4paper,oneside,ope
 \usepackage{fontspec}
 \usepackage[french]{babel}
 \usepackage{amsmath,amssymb}
-\setmainfont{AtkinsonHyperlegible}[Path=polices/, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\setmainfont{Archivo}[Path=polices/, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
 \setmonofont{DejaVuSansMono}[Path=polices/, Extension=.ttf, BoldFont=*-Bold, Scale=0.86]
-\newfontfamily\titre{BricolageGrotesque-ExtraBold}[Path=polices/, Extension=.ttf, BoldFont=BricolageGrotesque-ExtraBold]
-\newfontfamily\titremoyen{BricolageGrotesque-Bold}[Path=polices/, Extension=.ttf, BoldFont=BricolageGrotesque-ExtraBold]
+\newfontfamily\titre{ArchivoTitre-Black}[Path=polices/, Extension=.ttf, BoldFont=ArchivoTitre-Black, LetterSpace=-2.5]
+\newfontfamily\titremoyen{ArchivoTitre-Bold}[Path=polices/, Extension=.ttf, BoldFont=ArchivoTitre-Black, LetterSpace=-1]
+\newfontfamily\chiffre{ArchivoChiffre-Black}[Path=polices/, Extension=.ttf, BoldFont=ArchivoChiffre-Black]
 \usepackage[a4paper,left=2cm,right=2cm,top=2.5cm,bottom=2.3cm,headheight=20pt,headsep=14pt,footskip=30pt]{geometry}
 \usepackage{graphicx}
 \usepackage{enumitem}
@@ -125,38 +169,38 @@ ${COULEURS}
 \color{encre}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
-\linespread{1.08}
+\linespread{1.08}\emergencystretch=2.5em\tolerance=800\hyphenpenalty=300
 % Les fractions en ligne sont écrites en grand : c'est là que les élèves en difficulté décrochent.
 \everymath{\displaystyle}
 
 % ---- Petits éléments graphiques ----
-% Le logo : la rampe, la trajectoire pointillée et la balle (mêmes tracés que le SVG du site, en unités de 1/40 de la taille)
+% Le logo : la tour, la trajectoire et le bonnet du plongeur (mêmes tracés que le SVG du site, en unités de 1/40 de la taille)
 \newcommand{\logo}[1]{\begin{tikzpicture}[x=#1/40,y=-#1/40,baseline={-0.72*#1}]
-  \draw[encre,line width={0.1125*#1},line cap=round,line join=round] (3,28)--(15,28) .. controls (22,28) and (26,23) .. (28,15);
-  \draw[terre,line width={0.055*#1},line cap=round,dash pattern=on {0.05*#1} off {0.125*#1}] (28,15) .. controls (30,8) and (33,5) .. (36,5);
-  \fill[terre] (35,6) circle[radius={0.09*#1}];
+  \fill[encre] (3,11)--(18,11)--(18,15.4)--(11,15.4)--(11,31)--(5.5,31)--(5.5,15.4)--(3,15.4)--cycle;
+  \draw[encre,line width={0.045*#1},dash pattern=on {0.06*#1} off {0.065*#1}] (18.5,10) .. controls (24,2.5) and (32,6) .. (35,27);
+  \fill[terre] (28.6,7) circle[radius={0.1*#1}];
 \end{tikzpicture}}
-\DeclareRobustCommand{\balle}[2][terre]{\tikz[baseline=(b.base)]\node[circle,fill=#1,inner sep=0pt,minimum size=1.55em,font=\titremoyen\footnotesize,text=white](b){#2};}
-\DeclareRobustCommand{\rond}[1]{\tikz[baseline=(b.base)]\node[circle,draw=terre,line width=1.1pt,inner sep=0pt,minimum size=1.45em,font=\bfseries\footnotesize,text=encre](b){#1};}
-\DeclareRobustCommand{\numex}[1]{\tikz[baseline=(b.base)]\node[rounded corners=3pt,draw=encre,line width=.9pt,inner sep=0pt,minimum width=1.6em,minimum height=1.45em,font=\bfseries\small,text=encre](b){#1};}
-\newcommand{\etoile}{\tikz[baseline=-.6ex]\fill[terre] (90:.62em) -- (126:.24em) -- (162:.6em) -- (198:.24em) -- (234:.6em) -- (270:.24em) -- (306:.6em) -- (342:.24em) -- (18:.6em) -- (54:.24em) -- cycle;}
-\newcommand{\attention}{\tikz[baseline=-.1ex]{\fill[rouge,rounded corners=1pt] (0,-.05em) -- (1.1em,-.05em) -- (.55em,.95em) -- cycle; \node[text=white,font=\bfseries\scriptsize,inner sep=0] at (.55em,.3em) {!};}}
-\newcommand{\crayon}{\tikz[baseline=-.2ex,rotate=35]{\fill[terre,rounded corners=.6pt] (0,0) rectangle (1em,.32em); \fill[encre] (1em,0) -- (1.32em,.16em) -- (1em,.32em) -- cycle;}}
-\newcommand{\chrono}{\tikz[baseline=-.6ex]{\draw[encre,line width=1pt] (0,0) circle (.42em); \draw[encre,line width=1pt,line cap=round] (0,0) -- (0,.28em) (0,0) -- (.2em,0); \fill[encre] (-.12em,.47em) rectangle (.12em,.6em);}}
-\newcommand{\pastille}[2][peche]{\tcbox[on line,colback=#1,colframe=#1,arc=5pt,boxrule=0pt,left=5pt,right=5pt,top=1.5pt,bottom=1.5pt,boxsep=0pt]{\footnotesize\bfseries #2}}
-\newcommand{\puce}[1]{\tcbox[on line,colback=white,colframe=sable2,arc=4.5pt,boxrule=.7pt,left=6pt,right=6pt,top=2pt,bottom=2pt,boxsep=0pt]{\small #1}}
-\newcommand{\touche}[1]{\tcbox[on line,colback=white,colframe=sable2,arc=3pt,boxrule=.7pt,bottomrule=2pt,left=4pt,right=4pt,top=1pt,bottom=1pt,boxsep=0pt]{\ttfamily #1}}
+\DeclareRobustCommand{\balle}[2][terre]{{\chiffre\fontsize{14}{14}\selectfont\color{#1}#2}}
+\DeclareRobustCommand{\rond}[1]{{\chiffre\fontsize{15}{15}\selectfont\color{terre}#1}}
+\DeclareRobustCommand{\numex}[1]{{\chiffre\fontsize{14}{14}\selectfont\color{encre}#1}}
+\newcommand{\etoile}{}
+\newcommand{\attention}{}
+\newcommand{\crayon}{}
+\newcommand{\chrono}{}
+\newcommand{\pastille}[2][peche]{\tcbox[on line,colback=#1,colframe=#1,arc=1.5pt,boxrule=0pt,left=5pt,right=5pt,top=1.5pt,bottom=1.5pt,boxsep=0pt]{\footnotesize\bfseries #2}}
+\newcommand{\puce}[1]{\tcbox[on line,colback=white,colframe=sable2,arc=1.5pt,boxrule=.7pt,left=6pt,right=6pt,top=2pt,bottom=2pt,boxsep=0pt]{\small #1}}
+\newcommand{\touche}[1]{\tcbox[on line,colback=white,colframe=sable2,arc=1.5pt,boxrule=.7pt,bottomrule=2pt,left=4pt,right=4pt,top=1pt,bottom=1pt,boxsep=0pt]{\ttfamily #1}}
 % Niveaux de maîtrise : pastille colorée et cinq cases, comme sur le site
-\newcommand{\statut}[2]{\tcbox[on line,colback=pale-#1,colframe=st-#1,arc=4.5pt,boxrule=.7pt,left=5pt,right=6pt,top=1.5pt,bottom=1.5pt,boxsep=0pt]{\tikz[baseline=-.6ex]\fill[st-#1] (0,0) circle (.28em);\,\footnotesize\bfseries #2}}
-\newcommand{\boites}[2]{\tikz[baseline=-.75ex]{\foreach \k in {1,...,5}{\pgfmathsetmacro\plein{\k<=#1}\ifdim\plein pt>0pt\fill[st-#2,rounded corners=1.2pt] (\k*.95em-.95em,-.4em) rectangle ++(.75em,.75em);\else\draw[sable2,line width=.8pt,rounded corners=1.2pt] (\k*.95em-.95em,-.4em) rectangle ++(.75em,.75em);\fi}}}
-\newcommand{\caseavide}{\tikz[baseline=-.75ex]\draw[encre2,line width=.8pt,rounded corners=1.2pt] (0,-.4em) rectangle ++(.8em,.8em);}
+\newcommand{\statut}[2]{\tcbox[on line,colback=pale-#1,colframe=st-#1,arc=1.5pt,boxrule=.7pt,left=5pt,right=6pt,top=1.5pt,bottom=1.5pt,boxsep=0pt]{\tikz[baseline=-.6ex]\fill[st-#1] (0,0) circle (.28em);\,\footnotesize\bfseries #2}}
+\newcommand{\boites}[2]{\tikz[baseline=-.75ex]{\foreach \k in {1,...,5}{\pgfmathsetmacro\plein{\k<=#1}\ifdim\plein pt>0pt\fill[st-#2,rounded corners=2.2pt] (\k*.95em-.95em,-.4em) rectangle ++(.75em,.75em);\else\draw[sable2,line width=.8pt,rounded corners=2.2pt] (\k*.95em-.95em,-.4em) rectangle ++(.75em,.75em);\fi}}}
+\newcommand{\caseavide}{\tikz[baseline=-.75ex]\draw[encre2,line width=.8pt,rounded corners=2.2pt] (0,-.4em) rectangle ++(.8em,.8em);}
 \DeclareRobustCommand{\repere}[1]{\tikz[baseline=(b.base)]\node[circle,fill=terre,draw=white,line width=1.2pt,inner sep=0pt,minimum size=1.5em,font=\titremoyen\footnotesize,text=white](b){#1};}
 
 % ---- Listes ----
 \setlist{itemsep=3pt,topsep=4pt,parsep=0pt}
-\setlist[itemize,1]{label={\tikz[baseline=-.6ex]\fill[terre] (0,0) circle (.2em);},leftmargin=1.3em}
+\setlist[itemize,1]{label={\tikz[baseline=-.6ex]\fill[terre] (-.28em,-.09em) rectangle (.28em,.09em);},leftmargin=1.5em}
 \setlist[itemize,2]{label={\tikz[baseline=-.6ex]\draw[terre,line width=.8pt] (0,0) circle (.17em);},leftmargin=1.2em}
-\setlist[enumerate,1]{label={\rond{\arabic*}},leftmargin=2.1em,labelsep=.5em,itemsep=4pt}
+\setlist[enumerate,1]{label={\rond{\arabic*}},leftmargin=2em,labelsep=.6em,itemsep=5pt}
 
 % ---- En-tête et pied de page ----
 \pagestyle{fancy}\fancyhf{}
@@ -164,8 +208,8 @@ ${COULEURS}
 \fancyhead[R]{\small\color{encre2}\nouppercase{\leftmark}}
 \renewcommand{\headrule}{{\color{sable2}\hrule height .5pt}}
 \fancyfoot[L]{\footnotesize\color{encre2}stexsnt.github.io/tremplin}
-\fancyfoot[R]{\balle{\thepage}}
-\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrule}{}\fancyfoot[L]{\footnotesize\color{encre2}stexsnt.github.io/tremplin}\fancyfoot[R]{\balle{\thepage}}}
+\fancyfoot[R]{\balle[encre]{\thepage}}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrule}{}\fancyfoot[L]{\footnotesize\color{encre2}stexsnt.github.io/tremplin}\fancyfoot[R]{\balle[encre]{\thepage}}}
 
 % ---- Titres ----
 \setcounter{secnumdepth}{0}
@@ -173,55 +217,59 @@ ${COULEURS}
 \titlespacing*{\section}{0pt}{16pt}{5pt}
 \titleformat{\subsection}{\titremoyen\fontsize{12.5}{15}\selectfont\color{encre}}{}{0pt}{}
 \titlespacing*{\subsection}{0pt}{10pt}{3pt}
-% Ouverture de chapitre : surtitre, grand titre, et le motif du logo (rampe, pointillés, balle) en guise de filet
-\newcommand{\motif}[1][3.4cm]{\begin{tikzpicture}[baseline=0pt]
-  \fill[encre,rounded corners=2.5pt] (0,0) rectangle (#1,5pt);
-  \draw[terre,line width=2pt,line cap=round,dash pattern=on 2pt off 4.5pt] (#1+.15cm,.18cm) .. controls (#1+.35cm,.45cm) and (#1+.55cm,.62cm) .. (#1+.8cm,.66cm);
-  \fill[terre] (#1+.98cm,.68cm) circle (5pt);
-\end{tikzpicture}}
+% Ouverture de chapitre : le bandeau du site (ciel, plongeon, eau) sur toute la largeur, le titre posé sur le ciel
+\newcommand{\bande}{figures/bande-carpe-36.pdf}\newcommand{\largeurtitre}{12cm}
+\newcommand{\motif}[1][3.4cm]{{\color{encre}\rule{\linewidth}{3pt}}}
 \newcommand{\chapitre}[3][]{\clearpage\refstepcounter{chapter}\setcounter{section}{0}%
   \phantomsection\addcontentsline{toc}{chapter}{#3}\markboth{#3}{}%
   \thispagestyle{plain}%
-  \vspace*{-.6cm}{\small\bfseries\color{encre2}\addfontfeature{LetterSpace=8}\MakeUppercase{#2}}\par\vspace{4pt}%
-  {\titre\raggedright\fontsize{30}{33}\selectfont\color{encre}#3\par}\vspace{9pt}\motif\par\vspace{14pt}%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west,inner sep=0pt] at (current page.north west) {\includegraphics[width=21cm]{\bande}};
+    \node[anchor=west,inner sep=0pt,text width=\largeurtitre] at ([xshift=2cm,yshift=-2.85cm]current page.north west) {{\small\bfseries\color{encre}#2\par}\vspace{5pt}{\titre\raggedright\hyphenpenalty=10000\fontsize{27}{28}\selectfont\color{encre}#3\par}};
+  \end{tikzpicture}\par\vspace*{4.05cm}%
+  \gdef\bande{figures/bande-carpe-36.pdf}\gdef\largeurtitre{12cm}%
   \ifx\relax#1\relax\else{\large\raggedright\color{encre2}#1\par}\vspace{10pt}\fi}
-% Titre d'une capacité : numéro dans la balle terre, comme sur la carte du site
+% Titre d'une capacité : son numéro, et sa position dans la plongée du domaine
+\newcommand{\pose}{}
 \newcommand{\capacite}[5]{\phantomsection\addcontentsline{toc}{section}{\protect\numberline{#1}#2}\label{cap-#4}%
-  \noindent\begin{minipage}[t]{1.55cm}\vspace{0pt}\tikz\node[circle,fill=terre,minimum size=1.2cm,inner sep=0pt,font=\titre\fontsize{20}{20}\selectfont,text=white]{#1};\end{minipage}%
-  \begin{minipage}[t]{\dimexpr\linewidth-1.55cm}\vspace{-1pt}{\small\bfseries\color{encre2}#3}\par\vspace{1pt}{\titre\raggedright\fontsize{21}{24}\selectfont\color{encre}#2\par}\end{minipage}\par\vspace{8pt}%
-  {\small\pastille{PROGRAMME}\hspace{5pt}\color{encre2}#5\par}\vspace{6pt}}
+  \noindent{\color{encre}\rule{\linewidth}{3pt}}\par\vspace{7pt}%
+  \noindent\begin{minipage}[t]{\ifnum#1>9 1.85cm\else1.5cm\fi}\vspace{0pt}{\chiffre\fontsize{46}{40}\selectfont\color{terre}#1}\end{minipage}%
+  \begin{minipage}[t]{\dimexpr\linewidth-4.45cm}\vspace{0pt}{\small\color{encre2}#3}\par\vspace{2pt}{\titre\raggedright\hyphenpenalty=10000\fontsize{20}{22}\selectfont\color{encre}#2\par}\vspace{5pt}{\small\color{encre2}\textbf{Programme.} #5\par}\end{minipage}\hfill%
+  \begin{minipage}[t]{2.3cm}\vspace{0pt}\hfill\includegraphics[height=2.35cm]{\pose}\end{minipage}\par\vspace{8pt}}
 
 % ---- Sommaire ----
-\titlecontents{chapter}[0pt]{\addvspace{11pt}\titremoyen\fontsize{13}{16}\selectfont\color{encre}}{}{}{\hfill\contentspage}[\vspace{3pt}{\color{sable2}\hrule height .5pt}\vspace{2pt}]
-\titlecontents{section}[2.4em]{\small\addvspace{1.5pt}}{\contentslabel[\balle{\thecontentslabel}]{2.4em}}{}{\ \color{sable2}\titlerule*[5pt]{.}\color{encre}\contentspage}
-\renewcommand{\contentsname}{Sommaire}
+\titlecontents{chapter}[0pt]{\addvspace{12pt}\titremoyen\fontsize{13.5}{16}\selectfont\color{encre}}{}{}{\hfill\contentspage}[\vspace{3pt}{\color{encre}\hrule height .8pt}\vspace{2pt}]
+\titlecontents{section}[2.2em]{\small\addvspace{2pt}}{\contentslabel[{\chiffre\fontsize{12}{12}\selectfont\color{terre}\thecontentslabel}]{2.2em}}{}{\hfill\contentspage}
+\renewcommand{\contentsname}{Sommaire}\makeatletter\renewcommand{\@pnumwidth}{2.4em}\makeatother
 
 % ---- Encadrés : les cartes de la page « Comprendre » du site ----
-\tcbset{tre/.style={enhanced,breakable,arc=7pt,boxrule=1pt,left=11pt,right=11pt,top=9pt,bottom=9pt,before skip=10pt,after skip=10pt,
-  detach title,before upper={\tcbtitle\par\vspace{5pt}},fonttitle=\titremoyen\fontsize{13}{15}\selectfont,coltitle=encre,colback=white,colupper=encre}}
-\newtcolorbox{essentiel}{tre,colframe=encre,boxrule=1.5pt,title={\etoile\hspace{6pt}L'essentiel}}
-\newtcolorbox{methode}{tre,colframe=sable2,title={La méthode}}
-\newtcolorbox{piege}{tre,colframe=rouge,colback=rougepale,boxrule=1.2pt,title={\attention\hspace{6pt}Le piège à éviter}}
-\newtcolorbox{exemple}{tre,colframe=sable2,colback=creme,title={Exemple résolu},
-  underlay unbroken and first={\begin{tcbclipinterior}\draw[sable,line width=.4pt,step=5mm] (interior.south west) grid (interior.north east);\end{tcbclipinterior}},
-  underlay middle and last={\begin{tcbclipinterior}\draw[sable,line width=.4pt,step=5mm] (interior.south west) grid (interior.north east);\end{tcbclipinterior}}}
-\newtcolorbox{entrainement}[1][Je m'entraîne sur papier]{tre,colframe=encre,boxrule=.9pt,arc=7pt,title={\crayon\hspace{7pt}#1},
-  colbacktitle=white}
-\newtcolorbox{cadre}[1]{tre,colframe=sable2,title={#1}}
-\newtcolorbox{erreurs}{tre,colframe=encre2,colback=creme,boxrule=.8pt,title={Ce que le site repère, et ce qu'il répond}}
-\newtcolorbox{astuce}{enhanced,breakable,arc=7pt,boxrule=0pt,colback=peche,left=11pt,right=11pt,top=8pt,bottom=8pt,before skip=8pt,after skip=8pt,colupper=encre,
-  borderline west={4pt}{0pt}{terre}}
-\newtcolorbox{sujetblanc}[2]{tre,colframe=encre,boxrule=1.3pt,arc=9pt,top=10pt,
-  title={\chrono\hspace{7pt}#1\hfill{\fontsize{10}{12}\selectfont\normalfont #2}}}
+\tcbset{plat/.style={enhanced,sharp corners,frame hidden,boxrule=0pt,colback=white,borderline north={2.5pt}{0pt}{encre}},
+  fond/.style={enhanced,breakable,sharp corners,frame hidden,boxrule=0pt,left=13pt,right=13pt,top=11pt,bottom=11pt,before skip=11pt,after skip=11pt,
+  detach title,before upper={\tcbtitle\par\vspace{6pt}},fonttitle=\titremoyen\fontsize{14}{16}\selectfont,coltitle=encre,colupper=encre},
+  regle/.style={fond,colback=white,left=0pt,right=0pt,overlay unbroken and first={\fill[#1] (frame.north west) rectangle ([yshift=-3pt]frame.north east);}}}
+\newtcolorbox{essentiel}{fond,colback=creme,overlay unbroken and first={\fill[eau] (frame.north west) rectangle ([yshift=-4pt]frame.north east);},title={L'essentiel}}
+\newtcolorbox{methode}{regle=encre,title={La méthode}}
+\newtcolorbox{piege}{fond,colback=rougepale,coltitle=rouge,title={Le piège à éviter}}
+\newtcolorbox{exemple}{fond,colback=pale-nv,title={Exemple résolu}}
+\newtcolorbox{entrainement}[1][Je m'entraîne sur papier]{regle=encre,title={#1}}
+\newtcolorbox{cadre}[1]{regle=encre,title={#1}}
+\newtcolorbox{erreurs}{fond,colback=pale-nv,title={Ce que le site repère, et ce qu'il répond}}
+\newtcolorbox{astuce}{enhanced,breakable,sharp corners,frame hidden,boxrule=0pt,colback=creme,left=13pt,right=13pt,top=9pt,bottom=9pt,before skip=9pt,after skip=9pt,colupper=encre}
+\newtcolorbox{sujetblanc}[2]{regle=terre,top=12pt,title={#1\hfill{\fontsize{10}{12}\selectfont\normalfont #2}}}
+% Un exercice de bac : numéro, titre, barème, et le QR code qui l'ouvre sur le site (corrigé question par question)
+\newcommand{\exobac}[5]{\par\needspace{9\baselineskip}\vspace{12pt}\noindent{\color{terre}\rule{\linewidth}{3pt}}\par\vspace{6pt}\phantomsection\label{bac-#5}%
+  \noindent\begin{minipage}[t]{1.35cm}\vspace{0pt}{\chiffre\fontsize{30}{28}\selectfont\color{terre}#1}\end{minipage}%
+  \begin{minipage}[t]{\dimexpr\linewidth-3.1cm}\vspace{0pt}{\titremoyen\raggedright\fontsize{15}{17}\selectfont #2\par}\vspace{2pt}{\small\color{encre2}#3\par}\end{minipage}\hfill%
+  \begin{minipage}[t]{1.4cm}\vspace{0pt}\hfill\qrcode[height=1.25cm]{#4}\end{minipage}\par\vspace{5pt}}
 % Une carte d'étape (Évaluer, Remédier, Consolider)
-\newcommand{\etape}[3]{\begin{tcolorbox}[enhanced,arc=8pt,boxrule=.9pt,colframe=sable2,colback=white,left=9pt,right=9pt,top=9pt,bottom=9pt]
-  \balle{#1}\par\vspace{4pt}{\raggedright\titremoyen\fontsize{13}{15}\selectfont #2\par}\vspace{3pt}{\small\raggedright\color{encre2}#3\par}\end{tcolorbox}}
+\newcommand{\etape}[3]{\begin{tcolorbox}[plat,left=0pt,right=6pt,top=9pt,bottom=6pt]
+  {\chiffre\fontsize{26}{26}\selectfont\color{terre}#1}\par\vspace{5pt}{\raggedright\titremoyen\fontsize{13}{15}\selectfont #2\par}\vspace{3pt}{\small\raggedright\color{encre2}#3\par}\end{tcolorbox}}
 % Capture d'écran en vignette : coins arrondis, filet, ombre portée
 \newcommand{\ecran}[2][\linewidth]{\begin{tikzpicture}
   \node[inner sep=0pt](ecr){\phantom{\includegraphics[width=#1]{captures/#2}}};
-  \fill[encre,opacity=.10,rounded corners=7pt] ([xshift=3pt,yshift=-4pt]ecr.south west) rectangle ([xshift=3pt,yshift=-4pt]ecr.north east);
-  \begin{scope}\clip[rounded corners=7pt] (ecr.south west) rectangle (ecr.north east);\node[inner sep=0pt] at (ecr.center){\includegraphics[width=#1]{captures/#2}};\end{scope}
-  \draw[sable2,line width=.8pt,rounded corners=7pt] (ecr.south west) rectangle (ecr.north east);
+  
+  \begin{scope}\clip[rounded corners=1.5pt] (ecr.south west) rectangle (ecr.north east);\node[inner sep=0pt] at (ecr.center){\includegraphics[width=#1]{captures/#2}};\end{scope}
+  \draw[sable2,line width=.8pt,rounded corners=1.5pt] (ecr.south west) rectangle (ecr.north east);
   \reperesEcran
 \end{tikzpicture}\let\reperesEcran\relax}
 \let\reperesEcran\relax
@@ -238,60 +286,41 @@ ${COULEURS}
 `;
 
 /* ---------- Couverture ----------
-   Page pleine : papier crème quadrillé, logo, grand titre du site, type de document, captures (ordinateur et
-   téléphone), puis les trois temps de Tremplin et un QR code vers le site. */
-const couverture = ({ type, chapo, capture, bas }) => String.raw`\thispagestyle{empty}
+   Une affiche : la tour et le plongeon de la classe, le titre dans le ciel ; dans l'eau, le type de document,
+   ce qu'il contient et le QR code du site. */
+const couverture = ({ classe, type, chapo, chiffres }) => String.raw`\thispagestyle{empty}
 \begin{tikzpicture}[remember picture,overlay]
-\fill[creme] (current page.south west) rectangle (current page.north east);
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=21cm,height=29.7cm]{${couverturePdf(classe)}}};
 \begin{scope}[shift={(current page.south west)}]
-  \begin{scope}\clip (0,0) rectangle (21,29.7);\draw[sable,line width=.35pt,step=6.5mm] (0,0) grid (21.1,29.8);\end{scope}
-  \node[anchor=west,inner sep=0] at (1.8,27.9) {\logo{1cm}\hspace{7pt}{\titre\fontsize{27}{27}\selectfont tremplin}};
-  \node[anchor=east,inner sep=0,font=\small\bfseries\color{encre2}] at (19.2,27.95) {Évaluer \textperiodcentered{} Remédier \textperiodcentered{} Consolider};
-  % décor : la rampe et la balle du site, en grand
-  \draw[encre,line width=10pt,line cap=round] (13.2,20.15) -- (15.6,20.15) .. controls (17.3,20.15) and (18.05,21.1) .. (18.4,22.6);
-  \draw[terre,line width=5pt,line cap=round,dash pattern=on 4pt off 11pt] (18.45,22.75) .. controls (18.8,24.0) and (19.1,24.5) .. (19.55,24.7);
-  \fill[terre] (19.75,24.75) circle (.42);
-  \node[anchor=north west,inner sep=0,text width=17cm,align=left,font=\titre\fontsize{52}{55}\selectfont,text=encre] at (1.8,26.6) {Prends de l'élan\\en maths.};
-  \node[anchor=north west,inner sep=0,text width=10.6cm,font=\large\color{encre2}] at (1.85,22.35) {${chapo}};
-  \node[anchor=north west,fill=terre,rounded corners=9pt,inner xsep=14pt,inner ysep=9pt,font=\titremoyen\fontsize{19}{19}\selectfont\color{white}] at (1.8,19.75) {${type}};
-  % captures : l'ordinateur, puis le téléphone par-dessus
-  \fill[encre,opacity=.12,rounded corners=9pt] (2.0,7.25) rectangle (16.2,16.6);
-  \begin{scope}\clip[rounded corners=9pt] (1.8,7.45) rectangle (16.0,16.8);
-    \node[anchor=north west,inner sep=0] at (1.8,16.8) {\includegraphics[width=14.2cm]{captures/${capture}}};\end{scope}
-  \draw[sable2,line width=1pt,rounded corners=9pt] (1.8,7.45) rectangle (16.0,16.8);
-  \fill[encre,opacity=.14,rounded corners=16pt] (14.35,4.75) rectangle (19.55,15.55);
-  \begin{scope}\clip[rounded corners=14pt] (14.15,4.95) rectangle (19.35,15.75);
-    \node[anchor=north west,inner sep=0] at (14.15,15.75) {\includegraphics[width=5.2cm]{captures/telephone.png}};\end{scope}
-  \draw[encre,line width=5pt,rounded corners=15pt] (14.05,4.85) rectangle (19.45,15.85);
-  % les trois temps
-  \node[anchor=north west,inner sep=0,text width=12cm] at (1.8,6.6) {${bas}};
-  \node[anchor=south east,inner sep=0] at (19.25,1.55) {\colorbox{white}{\qrcode[height=2.3cm]{${SITE}}}};
-  \node[anchor=north east,inner sep=0,font=\footnotesize\bfseries\color{encre2}] at (19.25,1.4) {stexsnt.github.io/tremplin};
+  \node[anchor=west,inner sep=0] at (1.8,28.0) {\logo{1cm}\hspace{6pt}{\titre\fontsize{25}{25}\selectfont tremplin}};
+  \node[anchor=north west,inner sep=0,text width=17cm,align=left,font=\titre\fontsize{50}{48}\selectfont,text=encre] at (1.75,26.6) {Prends de l'élan\\en maths.};
+  \node[anchor=north west,inner sep=0,text width=14.2cm,align=left,text=white] at (1.8,5.75) {{\titre\raggedright\fontsize{25}{27}\selectfont ${type}\par}\vspace{7pt}{\raggedright\fontsize{11.5}{15.5}\selectfont ${chapo}\par}\vspace{8pt}{\titremoyen\fontsize{12.5}{16}\selectfont\color{soleil}${chiffres}\par}};
+  \node[anchor=north east,inner sep=5pt,fill=white] at (19.25,5.75) {\color{encre}\qrcode[height=2.3cm]{${SITE}}};
+  \node[anchor=north east,inner sep=0,font=\footnotesize,text=white] at (19.25,2.85) {stexsnt.github.io/tremplin};
 \end{scope}
 \end{tikzpicture}
 \null\clearpage
 `;
-const troisTemps = String.raw`\begin{minipage}{12cm}{\setlength{\tabcolsep}{0pt}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.85cm}@{\hspace{.2cm}}>{\raggedright\arraybackslash}p{3.85cm}@{\hspace{.2cm}}>{\raggedright\arraybackslash}p{3.85cm}@{}}
-\balle{1}\ \ {\titremoyen\large Évaluer}\par\vspace{3pt}{\small\color{encre2}Un test court, sans note, repère ce qui est acquis et ce qui coince.} &
-\balle{2}\ \ {\titremoyen\large Remédier}\par\vspace{3pt}{\small\color{encre2}Fiche, exemple résolu, pas à pas : chaque erreur a son explication.} &
-\balle{3}\ \ {\titremoyen\large Consolider}\par\vspace{3pt}{\small\color{encre2}Des révisions espacées pour que ça tienne, jusqu'à l'épreuve anticipée.}
-\end{tabular}}\end{minipage}`;
 
 /* ---------- Parties ---------- */
+const NOMS = { "Première": "Première spécialité", "Première spécifique": "Maths spécifiques", "Première techno": "Première technologique", "Terminale": "Terminale spécialité" };
 const listeTex = (items, env = "itemize") => `\\begin{${env}}\n${items.map(t => `\\item ${convertir(t)}`).join("\n")}\n\\end{${env}}`;
 const domaineDe = id => DOMAINES.find(d => d.capacites.includes(id));
 function fiche(c) {
   const d = domaineDe(c.id), n = d.capacites.indexOf(c.id) + 1;
-  return `\\capacite{${n}}{${texte(c.titre)}}{${texte(d.niveau)} \\textperiodcentered{} ${texte(d.titre)}}{${c.id}}{${convertir(c.bo)}}
+  return `\\renewcommand{\\pose}{${posePdf(figureDe(d), avancement(n - 1, d.capacites.length))}}\\capacite{${n}}{${texte(c.titre)}}{${texte(d.titre)}}{${c.id}}{${convertir(c.bo)}}
 \\needspace{6\\baselineskip}\\begin{essentiel}\n${listeTex(c.fiche.essentiel)}\n\\end{essentiel}
 \\needspace{6\\baselineskip}\\begin{methode}\n${listeTex(c.fiche.methode, "enumerate")}\n\\end{methode}
 \\needspace{5\\baselineskip}\\begin{piege}\n${convertir(c.fiche.piege)}\n\\end{piege}
 \\needspace{7\\baselineskip}\\begin{exemple}\n${convertir(c.exemple.enonce)}\n${listeTex(c.exemple.etapes, "enumerate")}\n\\end{exemple}\n`;
 }
 let sansSpecialite = false;      // livret de maths complémentaires : sans les exercices réservés à la spécialité
-const exercicesDe = (c, n, graine) => { if (c.papier) n = c.papier; const r = Alea(graine), h = sansSpecialite && HORS_COMPLEMENTAIRES[c.id] || [], ex = c.exos.filter(g => !h.includes(g.name)); return Array.from({ length: n }, (_, k) => ex[k % ex.length](r)); };
-const listeQuestions = (items, corrige) => `\\begin{enumerate}[label={\\numex{\\arabic*}},leftmargin=2.3em,labelsep=.6em,itemsep=9pt]
-${items.map(it => `\\item ${convertir(it.enonce + (it.attendu.type === "point" || it.attendu.type === "droite" ? repere(Object.assign({ xmin: -5, xmax: 5, ymin: -5, ymax: 5 }, it.attendu.repere), it.attendu.figure || (() => ""), "Repère") : ""))}\\par\\smallskip ${corrige ? `\\pastille{Réponse}\\ \\ ${reponse(it.attendu)}\\par ${it.correction ? `{\\small\\color{encre2}${convertir(it.correction)}\\par}` : ""}` : `\\vspace{4pt}${ligneRep(it.attendu)}`}`).join("\n")}
+/* Un exercice par générateur du site (quatre au moins). Chaque tirage a sa propre graine : l'exercice est le même dans tous
+   les livrets et dans le guide, même quand un livret en écarte un autre. */
+const exercicesDe = (c, n, graine) => { const h = sansSpecialite && HORS_COMPLEMENTAIRES[c.id] || [];
+  return Array.from({ length: Math.max(n, c.exos.length) }, (_, k) => [c.exos[k % c.exos.length], k]).filter(([g]) => !h.includes(g.name)).map(([g, k]) => g(Alea(graine + 7919 * (k + 1)))); };
+const listeQuestions = (items, corrige, copie = false) => `\\begin{enumerate}[label={\\numex{\\arabic*}},leftmargin=2.3em,labelsep=.6em,itemsep=9pt]
+${items.map(it => `\\item ${convertir(it.enonce + (it.attendu.type === "point" || it.attendu.type === "droite" ? repere(Object.assign({ xmin: -5, xmax: 5, ymin: -5, ymax: 5 }, it.attendu.repere), it.attendu.figure || (() => ""), "Repère") : ""))}\\par\\smallskip ${corrige ? `\\pastille{Réponse}\\ \\ ${reponse(it.attendu)}\\par ${it.correction ? `{\\small\\color{encre2}${convertir(it.correction)}\\par}` : ""}` : copie ? (it.attendu.type === "qcm" ? ligneRep(it.attendu) : "") : `\\vspace{4pt}${ligneRep(it.attendu)}`}`).join("\n")}
 \\end{enumerate}`;
 function exercicesPapier(c, n, graine, corrige) {
   return `\\needspace{9\\baselineskip}\\begin{entrainement}${corrige ? "[Exercices papier et corrigés]" : ""}\n${listeQuestions(exercicesDe(c, n, graine), corrige)}\n\\end{entrainement}\n`;
@@ -303,23 +332,50 @@ function erreursReperees(c) {      // messages d'erreur distincts produits par l
   const formes = new Set(), t = [...vus].filter(m => { const f = m.replace(/\$[^$]*\$/g, "").replace(/\d+/g, ""); return formes.has(f) ? false : formes.add(f); }).slice(0, 8);
   return t.length ? `\\begin{erreurs}\n${listeTex(t)}\n\\end{erreurs}\n` : "";
 }
-/* Graine du sujet de deuxième partie de chaque livret de première (différente par profil : sujets différents). */
-const GRAINE_1RE = { spe: 3030, spec: 3108, techno: 3115 };
-/* Deuxième partie de l'épreuve : deux ou trois exercices à plusieurs questions, 14 points en tout. */
-/* Les sujets imprimés restent ceux des livrets déjà distribués : les exercices ajoutés ensuite n'entrent pas dans le tirage. */
-const APRES_LIVRETS = ["t-pyramide", "t-drones", "t-deux-plans", "t-ombre", "t-espace-vf", "t-gouttiere", "t-maree", "t-amorti", "grande-roue", "cosinus-inattendu", "trinome-cache"];
-function sujet2(profil, graine, corrige, calc = false) {
-  const tous = PROBLEMES.slice(); PROBLEMES.splice(0, PROBLEMES.length, ...tous.filter(p => !APRES_LIVRETS.includes(p.id)));
-  const r = Alea(graine), exos = sujetProblemes(r, profil).map(p => ({ p, g: p.gen(r) }));
-  PROBLEMES.splice(0, PROBLEMES.length, ...tous);
-  TAILLE_MAX = 5.8;
-  const t = exos.map(({ p, g }, e) => `\\needspace{14\\baselineskip}\\begin{sujetblanc}{Exercice ${e + 1} \\textperiodcentered{} ${texte(p.titre)}}{${p.points} points \\textperiodcentered{} ${calc ? "calculatrice autorisée" : "sans calculatrice"}}
+/* ---------- Exercices de bac : tous ceux du parcours, numérotés, avec les capacités qu'ils travaillent ---------- */
+const PROFIL_BAC = { "Première": "spe", "Première spécifique": "spec", "Première techno": "techno", "Terminale": "tspe", "Maths expertes": "texp", "Maths complémentaires": "tcomp" };
+const deTerminale = p => p.profils.some(x => ["tspe", "texp", "tcomp"].includes(x));
+const exosBac = profil => PROBLEMES.filter(p => p.profils.includes(profil));
+/* Même tirage dans tous les livrets et dans le guide : la graine ne dépend que de l'exercice. */
+const graineBac = p => 6000 + [...p.id].reduce((t, c) => (t * 31 + c.charCodeAt(0)) % 99991, 7);
+const TIRAGES = new Map();
+const tirageBac = p => { if (!TIRAGES.has(p.id)) TIRAGES.set(p.id, p.gen(Alea(graineBac(p)))); return TIRAGES.get(p.id); };
+const capsBac = p => [...new Set([...p.caps, ...tirageBac(p).questions.map(q => q.cap).filter(Boolean)])];
+const lienBac = p => `${SITE}\\#/${deTerminale(p) ? "terminale" : "epreuve2"}/${p.id}`;
+function exerciceBac(p, n, ids, corrige) {      // ids : capacités présentes dans le document (renvois de page)
+  const g = tirageBac(p), caps = capsBac(p).filter(id => capParId(id));
+  TAILLE_MAX = 6.4;
+  const t = `\\exobac{${n}}{${texte(p.titre)}}{${p.points} points, ${deTerminale(p) ? "calculatrice autorisée" : "sans calculatrice"}. ${texte(p.theme)}.}{${lienBac(p)}}{${p.id}}
 ${convertir(g.contexte)}\\par\\smallskip
-${g.aide ? `{\\small\\textbf{Aide au calcul :} ${convertir(g.aide)}\\par}\\smallskip\n` : ""}${listeQuestions(g.questions.map(q => Object.assign({}, q, { enonce: q.consigne })), corrige)}
-\\end{sujetblanc}\n`).join("");
+${g.aide ? `{\\small\\textbf{Aide au calcul :} ${convertir(g.aide)}\\par}\\smallskip\n` : ""}${listeQuestions(g.questions.map(q => Object.assign({}, q, { enonce: q.consigne })), corrige, true)}
+{\\small\\color{encre2}\\textbf{Capacités :} ${caps.map(id => `${texte(capParId(id).court || capParId(id).titre)}${ids.has(id) ? ` (p.~\\pageref{cap-${id}})` : ""}`).join(", ")}.\\par}\n`;
   TAILLE_MAX = 7.5;
   return t;
 }
+const listeBac = (l) => { const m = Math.ceil(l.length / 2), col = (a, d) => `\\begin{minipage}[t]{.48\\linewidth}\\vspace{0pt}\\small\\begin{tabularx}{\\linewidth}{@{}l@{\\hspace{6pt}}>{\\raggedright\\arraybackslash}X@{\\hspace{6pt}}r@{}}\n${a.map((p, i) => `\\balle{${d + i + 1}} & ${texte(p.titre)} & \\color{encre2}p.~\\pageref{bac-${p.id}}\\\\[3pt]`).join("\n")}\n\\end{tabularx}\\end{minipage}`;
+  return `${col(l.slice(0, m), 0)}\\hfill${col(l.slice(m), m)}\\par\\medskip\n`; };
+/* Sujets blancs à composer avec les exercices du livret : familles différentes, barème de l'épreuve. */
+function sujetsTout(profil, l) {
+  const prem = ["spe", "spec", "techno"].includes(profil), vus = new Set(), S = [];
+  const ajouter = (nb, max, total) => { for (let g = 1; g < 400 && S.filter(x => x.nb === nb).length < max; g++) { const e = sujetProblemes(Alea(9000 + g), profil, nb).filter(p => l.includes(p)), k = e.map(p => p.id).sort().join(); if (e.some(p => vus.has(p.id)) || vus.has(k) || e.reduce((t, p) => t + p.points, 0) !== total) continue; e.forEach(p => vus.add(p.id)); vus.add(k); S.push({ nb, e }); } };
+  if (prem) ajouter(2, 6, 14); else { if (profil === "tspe") ajouter(4, 5, 20); ajouter(2, 6, 10); }
+  return `\\section{Des sujets blancs tout prêts}
+Choisis une ligne et fais les exercices à la suite, en temps limité, sur copie.\\par\\smallskip
+{\\renewcommand{\\arraystretch}{1.45}\\arrayrulecolor{sable}\\begin{tabularx}{\\linewidth}{@{}>{\\bfseries}l@{\\hspace{14pt}}X@{\\hspace{10pt}}r@{}}
+${S.map(({ nb, e }, i) => `Sujet ${i + 1} & ${e.map(p => `n\\textsuperscript{o}~${l.indexOf(p) + 1}`).join(", ")} & \\color{encre2}${prem ? "14 points" : nb === 4 ? "20 points, 4 heures" : "10 points, 2 heures"}\\\\\\hline`).join("\n")}
+\\end{tabularx}}\n`;
+}
+function chapitreBac(niveau, ids) {
+  const profil = PROFIL_BAC[niveau], l = exosBac(profil), opt = ["texp", "tcomp"].includes(profil), prem = niveau.startsWith("Première");
+  return `\\def\\bande{${bandeSimple("salto", .3)}}\\chapitre[${prem ? "Tous les exercices de la deuxième partie de l'épreuve anticipée que propose Tremplin pour ton enseignement : plusieurs questions qui s'enchaînent, sans calculatrice." : opt ? "Tous les exercices de type bac que propose Tremplin pour cette option. Elle est évaluée en classe, sans épreuve finale : ils servent à t'entraîner aux contrôles et à la rédaction. Calculatrice autorisée." : "Tous les exercices de bac que propose Tremplin en spécialité : cinq points, plusieurs questions qui s'enchaînent, calculatrice autorisée."} Sur ta copie, justifie chaque réponse.]{${prem ? "Épreuve anticipée, deuxième partie" : opt ? "Option de terminale" : "Épreuve écrite de terminale"}}{${l.length} exercices ${opt ? "de type bac" : "de bac"}}
+\\begin{astuce}\\textbf{Pour te corriger}, scanne le QR code de l'exercice (ou ouvre l'onglet \\textbf{Bac} du site). Le même exercice s'ouvre avec d'autres nombres : indices, correction de chaque question, et la capacité à retravailler si tu bloques.\\end{astuce}
+\\section{La liste}
+${listeBac(l)}${sujetsTout(profil, l)}\\clearpage
+${l.map((p, i) => exerciceBac(p, i + 1, ids, false)).join("\n")}`;
+}
+/* Sous chaque capacité : les exercices de bac du livret qui la travaillent. */
+const renvoisBac = (id, l) => { const n = l.map((p, i) => [p, i + 1]).filter(([p]) => capsBac(p).includes(id)); return n.length ? `\\begin{astuce}\\textbf{Pour aller plus loin :} exercice${n.length > 1 ? "s" : ""} de bac ${n.map(([p, i]) => `n\\textsuperscript{o}~${i} (p.~\\pageref{bac-${p.id}})`).join(", ")}.\\end{astuce}\n` : ""; };
+
 function sujet(profil, graine, corrige, niveau = "tous") {
   const P = PROFILS[profil], sj = composerSujet(Alea(graine), profil, P.questions, null, niveau);
   TAILLE_MAX = 5.8;
@@ -332,17 +388,17 @@ ${listeQuestions(sj.map(q => q.item), corrige)}
 }
 // Sommaire en page de garde, avec la ligne « Ce livret appartient à » pour l'élève
 const sommaire = (eleve) => String.raw`\thispagestyle{plain}
-${eleve ? String.raw`\begin{tcolorbox}[enhanced,arc=8pt,boxrule=0pt,colback=creme,left=12pt,right=12pt,top=10pt,bottom=12pt]
+${eleve ? String.raw`\begin{tcolorbox}[enhanced,sharp corners,frame hidden,boxrule=0pt,colback=creme,left=12pt,right=12pt,top=10pt,bottom=12pt]
 {\titremoyen\large Ce livret appartient à}\par\vspace{10pt}\textbf{Prénom et nom :} \makebox[7cm]{\color{encre2}\dotfill}\hfill\textbf{Classe :} \makebox[3cm]{\color{encre2}\dotfill}
 \end{tcolorbox}\vspace{6pt}` : ""}
-{\small\bfseries\color{encre2}\addfontfeature{LetterSpace=8}SOMMAIRE}\par\vspace{2pt}{\titre\fontsize{26}{29}\selectfont Au programme\par}\vspace{8pt}\motif\par\vspace{4pt}
+{\titre\fontsize{28}{30}\selectfont Au programme\par}\vspace{8pt}\motif\par\vspace{4pt}
 \makeatletter\@starttoc{toc}\makeatother
 `;
 // Ouverture d'un domaine : résumé, puis la liste de ses capacités comme sur la carte du site
 function ouvertureDomaine(d, k) {
   const lignes = d.capacites.map((id, i) => `\\balle{${i + 1}} & ${texte(capParId(id).titre)} & \\color{encre2}p.~\\pageref{cap-${id}}\\\\[4pt]`).join("\n");
-  return `\\chapitre[${convertir(d.resume)}]{${texte(d.niveau)} \\textperiodcentered{} domaine ${k}}{${texte(d.titre)}}
-\\begin{tcolorbox}[enhanced,arc=8pt,boxrule=.9pt,colframe=sable2,colback=white,left=12pt,right=12pt,top=10pt,bottom=8pt]
+  return `\\def\\bande{${bandeDomaine(d)}}\\def\\largeurtitre{8.6cm}\\chapitre[${convertir(d.resume)}]{${texte(NOMS[d.niveau] || d.niveau)}, domaine ${k}}{${texte(d.titre)}}
+\\begin{tcolorbox}[plat,left=0pt,right=0pt,top=10pt,bottom=8pt]
 {\\titremoyen\\large Les ${d.capacites.length} capacités de ce domaine}\\par\\vspace{8pt}
 \\begin{tabularx}{\\linewidth}{@{}c@{\\hspace{8pt}}X@{\\hspace{8pt}}r@{}}
 ${lignes}
@@ -354,11 +410,12 @@ ${lignes}
 function carteProgression(doms = DOMAINES) {
   const blocs = doms.map(d => `\\rowcolor{creme}\\multicolumn{5}{@{\\hspace{6pt}}l}{\\rule{0pt}{15pt}\\titremoyen ${texte(d.niveau)} \\textperiodcentered{} ${texte(d.titre)}}\\\\[3pt]\n` +
     d.capacites.map((id, i) => `\\balle{${i + 1}} & ${texte(capParId(id).titre)} & \\color{encre2}\\pageref{cap-${id}} & \\boites{0}{nv} & \\footnotesize J+2\\,\\caseavide\\ \\ J+7\\,\\caseavide\\ \\ J+21\\,\\caseavide\\\\[1pt]`).join("\n")).join("\n");
+  const serre = doms.reduce((t, d) => t + d.capacites.length, 0) > 24;
   return String.raw`\clearpage
 \section{Ma carte de progression}
 Colorie une case à chaque réussite du premier coup, comme sur le site. Quand la capacité est \textbf{acquise} (trois cases), coche les révisions faites : 2 jours, 7 jours, puis 21 jours plus tard.
 \par\medskip
-{\renewcommand{\arraystretch}{1.5}
+{\renewcommand{\arraystretch}{${serre ? "1.02" : "1.5"}}
 \begin{tabularx}{\linewidth}{@{\hspace{4pt}}c@{\hspace{7pt}}X@{\hspace{6pt}}r@{\hspace{10pt}}c@{\hspace{10pt}}l@{}}
 \multicolumn{2}{@{}l}{\footnotesize\bfseries\color{encre2}CAPACITÉ} & \footnotesize\bfseries\color{encre2}PAGE & \footnotesize\bfseries\color{encre2}MAÎTRISE & \footnotesize\bfseries\color{encre2}RÉVISIONS\\[2pt]
 ${blocs}
@@ -366,23 +423,27 @@ ${blocs}
 `;
 }
 
+// Séries d'automatismes par famille : une question par type de question du site (niv 2 : seconde ; niv 1 : première).
+function seriesAuto(niv, graine, corrige) {
+  TAILLE_MAX = 5.8;
+  const t = FAMILLES.map((f, k) => { const gens = f.gens.filter(g => g.niv === niv); return gens.length ? `\\needspace{12\\baselineskip}\\begin{sujetblanc}{${texte(f.titre)}}{${gens.length} question${gens.length > 1 ? "s" : ""}, sans calculatrice}
+${listeQuestions(gens.map((g, i) => g.f.call(g, Alea(graine + 101 * k + 7919 * i))), corrige)}
+\\end{sujetblanc}\n` : ""; }).join("");
+  TAILLE_MAX = 7.5;
+  return t;
+}
 // Automatismes de seconde : la liste du programme, puis des séries flash sur papier
 function automatismesSeconde(corrige) {
-  const liste = PROGRAMME_AUTOMATISMES.map(b => `\\begin{tcolorbox}[enhanced,breakable,arc=8pt,boxrule=.9pt,colframe=sable2,colback=white,left=12pt,right=12pt,top=8pt,bottom=7pt,before skip=5pt,after skip=5pt]
+  const liste = PROGRAMME_AUTOMATISMES.map(b => `\\begin{tcolorbox}[plat,breakable,left=0pt,right=0pt,top=8pt,bottom=7pt,before skip=5pt,after skip=5pt]
 {\\titremoyen\\fontsize{12.5}{15}\\selectfont ${texte(b.titre)}}\\par\\vspace{3pt}{\\small\\begin{itemize}[itemsep=1pt,topsep=2pt]\n${b.items.map(t => `\\item ${texte(t)}`).join("\n")}\n\\end{itemize}}
 \\end{tcolorbox}`).join("\n");
-  const series = [3101, 3102, 3103].map((g, k) => {
-    const sj = composerSujet(Alea(g), "spe", 10, null, "2");
-    return `\\needspace{12\\baselineskip}\\begin{sujetblanc}{Série flash ${k + 1}}{10 questions \\textperiodcentered{} 10 min \\textperiodcentered{} sans calculatrice}
-${corrige ? "" : "{\\small\\color{encre2}Une seule réponse par question. Corrige-toi ensuite sur le site : la même série n'existe pas, mais l'onglet Flash t'en propose autant que tu veux.\\par}\\medskip\n"}${listeQuestions(sj.map(q => q.item), corrige)}
-\\end{sujetblanc}\n`;
-  }).join("\\clearpage\n");
-  return `\\chapitre[${corrige ? "La liste « Automatismes » du programme de seconde, que le site entraîne en entier, puis trois séries flash corrigées." : "Les automatismes sont les réflexes de calcul et de lecture qu'il faut avoir sans réfléchir. Ils sont évalués en seconde et encore à l'épreuve anticipée de première. Voici la liste du programme, puis trois séries flash à faire sur papier."}]{Seconde \\textperiodcentered{} automatismes}{Automatismes de seconde}
+  const series = seriesAuto(2, 3101, corrige);
+  return `\\chapitre[${corrige ? "La liste « Automatismes » du programme de seconde, que le site entraîne en entier, puis une question corrigée de chacun des " + nSeconde + " types." : "Les automatismes sont les réflexes de calcul et de lecture qu'il faut avoir sans réfléchir. Ils sont évalués en seconde et encore à l'épreuve anticipée de première. Voici la liste du programme, puis une question de chacun des " + nSeconde + " types que propose le site."}]{Seconde \\textperiodcentered{} automatismes}{Automatismes de seconde}
 \\section{La liste du programme}
 ${liste}
 \\begin{astuce}\\textbf{Sur le site}, l'onglet \\textbf{Flash} propose une série de 10 questions sur chacun de ces blocs, ou tout mélangé. Les nombres changent à chaque série.\\end{astuce}
 \\clearpage
-\\section{Séries flash sur papier}
+\\section{Séries sur papier}
 ${series}`;
 }
 
@@ -394,7 +455,8 @@ const utiliser = (titre, carte, doms) => String.raw`\chapitre[Tremplin est un si
 \etape{2}{Travailler une capacité}{Trois onglets : \textbf{Comprendre} (l'essentiel, la méthode, le piège, un exemple), \textbf{Pas à pas} (un exercice découpé en petites questions), \textbf{S'entraîner} (des exercices sans fin).}
 \etape{3}{Consolider}{Trois réussites de suite, du premier coup et sans indice : la capacité est \textbf{acquise}. Elle revient en révision 2 jours puis 7 jours plus tard ; réussies, elle est \textbf{consolidée}.}
 \end{tcbraster}
-\begin{center}\begin{minipage}{\linewidth}\centering\ecran[.92\linewidth]{accueil.png}\par\vspace{3pt}{\small\color{encre2}L'accueil : deux chemins côte à côte, reprendre pied capacité par capacité (avec un exercice à faire sur place) et préparer le bac avec le générateur d'exercices, en première ou en terminale (« Changer les nombres » tire un nouvel énoncé). Plus bas, les trois parcours de terminale.}\end{minipage}\end{center}
+\begin{center}\begin{minipage}{\linewidth}\centering\ecran[.78\linewidth]{accueil.png}\par\vspace{3pt}{\small\color{encre2}L'accueil. Touche ta classe sur le plongeoir : 3 pour la seconde, 5 pour la première, 10 pour la terminale. Dessous, un couloir de nage par domaine ; chaque flotteur est une capacité et prend sa couleur quand tu progresses.}\end{minipage}\end{center}
+\begin{center}\begin{minipage}{\linewidth}\centering\ecran[.92\linewidth]{sommaire.png}\par\vspace{3pt}{\small\color{encre2}Plus bas, tout ce que contient Tremplin : les sept parcours, leurs capacités et leurs exercices de bac.}\end{minipage}\end{center}
 \section{Les niveaux d'une capacité}
 {\renewcommand{\arraystretch}{1.55}\arrayrulecolor{sable}
 \begin{tabularx}{\linewidth}{@{}l@{\hspace{10pt}}c@{\hspace{12pt}}X@{}}
@@ -406,14 +468,14 @@ const utiliser = (titre, carte, doms) => String.raw`\chapitre[Tremplin est un si
 \end{tabularx}}
 
 \section{Une capacité, trois onglets}
-\begin{center}\def\reperesEcran{\repereEn{.052}{.669}{1}\repereEn{.663}{.822}{2}\repereEn{.052}{.57}{3}\repereEn{.052}{.409}{4}\repereEn{.052}{.324}{5}\repereEn{.631}{.324}{6}}\ecran[.97\linewidth]{capacite.png}\end{center}
+\begin{center}\def\reperesEcran{\repereEn{.018}{.731}{1}\repereEn{.018}{.547}{2}\repereEn{.018}{.662}{3}\repereEn{.018}{.482}{4}\repereEn{.018}{.407}{5}\repereEn{.557}{.09}{6}}\ecran[.95\linewidth]{capacite.png}\end{center}
 \begin{tabularx}{\linewidth}{@{}c@{\hspace{7pt}}X@{\hspace{12pt}}c@{\hspace{7pt}}X@{}}
-\repere{1} & Ce que dit le \textbf{programme officiel}. & \repere{2} & Ton \textbf{niveau} : cinq cases et une pastille.\\[3pt]
+\repere{1} & Ce que dit le \textbf{programme officiel}. & \repere{2} & Ton \textbf{niveau} : cinq flotteurs et une pastille.\\[3pt]
 \repere{3} & L'\textbf{objectif}, la durée, les \textbf{prérequis} avec ton niveau et les \textbf{exercices de bac} qui travaillent la capacité, et leur version papier. & \repere{4} & Les \textbf{trois onglets}, dans l'ordre.\\[3pt]
-\repere{5} & \textbf{L'essentiel} et \textbf{la méthode}. & \repere{6} & \textbf{Le piège} : l'erreur la plus fréquente.\\
+\repere{5} & \textbf{La méthode}, et à côté \textbf{l'essentiel}. & \repere{6} & \textbf{Le piège} : l'erreur la plus fréquente.\\
 \end{tabularx}
 \par\medskip
-\begin{center}\begin{minipage}{\linewidth}\centering\ecran[.74\linewidth]{carte.png}\par\vspace{3pt}{\small\color{encre2}\textbf{Ma carte} : les parcours rangés par classe, la prochaine capacité à travailler, les révisions du jour et les domaines.}\end{minipage}\end{center}
+\begin{center}\begin{minipage}{\linewidth}\centering\ecran[.74\linewidth]{carte.png}\par\vspace{3pt}{\small\color{encre2}\textbf{Ma carte} : un domaine est un plongeon, chaque position est une capacité, de la couleur de ton niveau. En jaune, la prochaine à travailler. À droite, les autres domaines et parcours.}\end{minipage}\end{center}
 \section{Écrire ses réponses}
 \begin{minipage}[t]{.6\linewidth}\vspace{0pt}
 La case réponse est un clavier mathématique. Sur téléphone ou tablette, un clavier spécial s'ouvre quand tu la touches.\par\smallskip
@@ -433,11 +495,11 @@ Une réponse juste mais mal présentée (fraction non simplifiée, expression pa
 \end{minipage}\hfill
 \begin{minipage}[t]{.34\linewidth}\vspace{0pt}\centering
 \telephone[4.25cm]{telephone.png}\par\vspace{8pt}
-{\small\color{encre2}Oublier le double produit : le site le voit et l'explique.}
+{\small\color{encre2}Une erreur classique : le site la reconnaît et l'explique.}
 \end{minipage}
 \par\medskip
-\begin{minipage}[c]{.5\linewidth}\centering\ecran[\linewidth]{graphique.png}\end{minipage}\hfill
-\begin{minipage}[c]{.45\linewidth}Certains exercices se répondent \textbf{sur un repère} : placer un point, tracer une droite, une tangente ou une asymptote. Touche le repère (ou clique) : le point se cale sur le quadrillage ; pour une droite, place deux points. Au clavier : les flèches, puis Entrée.\end{minipage}
+\begin{minipage}[c]{.62\linewidth}\centering\ecran[\linewidth]{graphique.png}\end{minipage}\hfill
+\begin{minipage}[c]{.34\linewidth}\raggedright Certains exercices se répondent \textbf{sur un repère} : placer un point, tracer une droite, une tangente ou une asymptote. Touche le repère (ou clique) : le point se cale sur le quadrillage ; pour une droite, place deux points. Au clavier : les flèches, puis Entrée.\end{minipage}
 \section{Séance du jour, Flash et Bac}
 \begin{itemize}
 \item \textbf{Séance} : les révisions du jour et les capacités en cours, rassemblées pour toi. Quelques minutes suffisent.
@@ -480,9 +542,10 @@ L'onglet \textbf{Flash} couvre toute la liste « Automatismes » du programme de
 \item \textbf{En accompagnement personnalisé} : les \textbf{groupes de besoin} de l'espace professeur indiquent, pour chaque capacité, les élèves à faire travailler ; chacun suit l'onglet Comprendre puis Pas à pas, sur téléphone ou en salle informatique ; la feuille d'exercices de bac de la capacité sert de prolongement sur papier.
 \item \textbf{En rituel} : une série Flash (5 à 10 minutes) sur un bloc du programme d'automatismes, ou un sujet blanc d'automatismes.
 \item \textbf{Sur papier} : l'onglet Bac propose une \textbf{version papier} des deux parties : 1 à 4 sujets différents (A, B, C, D) et leurs corrigés, prêts à imprimer, grilles foncées pour la photocopie ; en deuxième partie, des lignes pour rédiger. Depuis la page d'une capacité, une \textbf{feuille d'exercices de bac} qui la travaillent (première ou terminale, 1 à 4 exercices, questions de la capacité repérées par un losange), avec son corrigé : utile pour un groupe de besoin.
+\item \textbf{Avec les livrets} : un livret par parcours, à imprimer ou à distribuer en PDF. Chacun contient toutes les capacités du parcours (fiche, exemple, au moins quatre exercices) et tous ses exercices de bac, avec un QR code qui ouvre l'exercice corrigé sur le site.
 \end{itemize}
 \section{Le Grand oral}
-En terminale, la page \textbf{Grand oral} (lien depuis l'accueil, la page des exercices de terminale et le pied de page) prépare l'épreuve selon les règles de la session 2027 (notes de service du 10 septembre 2026 : deux temps de 10 minutes, plus de temps sur l'orientation, coefficient 8 en voie générale). Elle explique comment construire une problématique, avec sept exemples « première idée, problématique » et des questions transversales, puis les 10 minutes d'exposé, l'échange, les 20 minutes de préparation et les travers à éviter.
+En terminale, la page \textbf{Grand oral} (dans le menu, et depuis l'accueil) prépare l'épreuve selon les règles de la session 2027 (notes de service du 10 septembre 2026 : deux temps de 10 minutes, plus de temps sur l'orientation, coefficient 8 en voie générale). Elle explique comment construire une problématique, avec sept exemples « première idée, problématique » et des questions transversales, puis les 10 minutes d'exposé, l'échange, les 20 minutes de préparation et les travers à éviter.
 \begin{center}\begin{minipage}{\linewidth}\centering\ecran[.86\linewidth]{grandoral.png}\par\vspace{3pt}{\small\color{encre2}Le haut de la page : le déroulement de l'épreuve et les sections.}\end{minipage}\end{center}
 Quatre outils servent en accompagnement personnalisé ou à la maison :
 \begin{itemize}
@@ -613,49 +676,52 @@ function livretEleve(niveau) {
   sansSpecialite = niveau === "Maths complémentaires";
   const doms = DOMAINES.filter(d => d.niveau === niveau), seconde = niveau === "Seconde";
   const INFO = {
-    "Seconde": ["Livret de l'élève · Seconde", "Faire le point, comprendre ses erreurs, puis ancrer les bons réflexes. Une capacité à la fois, à ton rythme : sur le site, et sur papier avec ce livret."],
-    "Première": ["Livret de l'élève · Première", "Suites, second degré, dérivation, exponentielle, trigonométrie, produit scalaire, probabilités : reprendre chaque capacité de première spécialité à ton rythme, et préparer l'épreuve anticipée."],
-    "Première spécifique": ["Livret · Maths spécifiques", "Évolutions, données croisées, ajustement, hasard, suites, paraboles et fonctions exponentielles : les mathématiques de l'enseignement scientifique, capacité par capacité, et l'épreuve anticipée."],
-    "Première techno": ["Livret · Première STMG, techno", "Évolutions et indices, suites, polynômes, dérivation, statistiques et probabilités : le programme de première technologique, capacité par capacité, et l'épreuve anticipée."],
-    "Terminale": ["Livret · Terminale spécialité", "Récurrence, limites, continuité, convexité, logarithme, fonctions trigonométriques, intégrales, espace, dénombrement et probabilités : le programme de terminale, capacité par capacité."],
-    "Maths expertes": ["Livret · Maths expertes", "Nombres complexes, arithmétique, graphes et matrices : l'option maths expertes, capacité par capacité."],
-    "Maths complémentaires": ["Livret · Maths complémentaires", "Suites, limites, logarithme, convexité, intégrales, équations différentielles, lois de probabilité et ajustements : l'option maths complémentaires, capacité par capacité."]
+    "Seconde": ["Livret de seconde", "Faire le point, comprendre ses erreurs, puis ancrer les bons réflexes. Une capacité à la fois, à ton rythme : sur le site, et sur papier avec ce livret."],
+    "Première": ["Livret de première spécialité", "Suites, second degré, dérivation, exponentielle, trigonométrie, produit scalaire, probabilités : reprendre chaque capacité de première spécialité à ton rythme, et préparer l'épreuve anticipée."],
+    "Première spécifique": ["Livret de maths spécifiques", "Évolutions, données croisées, ajustement, hasard, suites, paraboles et fonctions exponentielles : les mathématiques de l'enseignement scientifique, capacité par capacité, et l'épreuve anticipée."],
+    "Première techno": ["Livret de première STMG, techno", "Évolutions et indices, suites, polynômes, dérivation, statistiques et probabilités : le programme de première technologique, capacité par capacité, et l'épreuve anticipée."],
+    "Terminale": ["Livret de terminale spécialité", "Récurrence, limites, continuité, convexité, logarithme, fonctions trigonométriques, intégrales, espace, dénombrement et probabilités : le programme de terminale, capacité par capacité."],
+    "Maths expertes": ["Livret de maths expertes", "Nombres complexes, arithmétique, graphes et matrices : l'option maths expertes, capacité par capacité."],
+    "Maths complémentaires": ["Livret de maths complémentaires", "Suites, limites, logarithme, convexité, intégrales, équations différentielles, lois de probabilité et ajustements : l'option maths complémentaires, capacité par capacité."]
   }[niveau];
-  let t = preambule("Livret de l'élève") + couverture({ type: INFO[0], capture: "capacite.png",
-    chapo: INFO[1],
-    bas: troisTemps }) + sommaire(true) + utiliser("Utiliser Tremplin", true, doms);
+  const ids = new Set(doms.flatMap(d => d.capacites)), profil = PROFIL_BAC[niveau], bac = profil ? exosBac(profil) : [], opt = ["texp", "tcomp"].includes(profil), prem = niveau.startsWith("Première");
+  const nEx = [...ids].reduce((t, id) => t + exercicesDe(capParId(id), 4, 1000 + capParId(id).num * 17).length, 0), nPrem = FAMILLES.reduce((n, f) => n + f.gens.filter(g => g.niv === 1).length, 0);
+  let t = preambule("Livret de l'élève") + couverture({ classe: seconde ? "Seconde" : prem ? "Première" : "Terminale", type: INFO[0], chapo: INFO[1],
+    chiffres: `${ids.size} capacités, ${nEx} exercices, ${seconde ? `${nSeconde} questions d'automatismes` : `${bac.length} exercices ${opt ? "de type bac" : "de bac"}`}` }) + sommaire(true) + utiliser("Utiliser Tremplin", true, doms);
   doms.forEach((d, k) => {
     t += ouvertureDomaine(d, k + 1);
-    d.capacites.forEach(id => { const c = capParId(id); t += "\\needspace{0.42\\textheight}\\vspace{14pt}\n" + fiche(c) + exercicesPapier(c, 4, 1000 + c.num * 17, false); });
+    d.capacites.forEach(id => { const c = capParId(id); t += "\\needspace{0.42\\textheight}\\vspace{14pt}\n" + fiche(c) + exercicesPapier(c, 4, 1000 + c.num * 17, false) + renvoisBac(id, bac); });
   });
   if (seconde) t += automatismesSeconde(false);
-  else if (niveau.startsWith("Première")) t += `\\chapitre[Un sujet au format de la première partie de l'épreuve anticipée de mathématiques. Pour en avoir d'autres, corrigés automatiquement, va dans l'onglet \\textbf{Bac} du site.]{Première \\textperiodcentered{} épreuve anticipée}{Un sujet blanc d'automatismes}\n` + sujet({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau], 2027, false);
-  const PROF_T = { "Terminale": "tspe", "Maths expertes": "texp", "Maths complémentaires": "tcomp" }[niveau];
-  const opt = PROF_T && PROF_T !== "tspe";   // options : pas d'épreuve finale
-  if (PROF_T) t += `\\chapitre[Deux exercices à questions enchaînées, ${opt ? "comme dans un sujet de bac (calculatrice autorisée). Cette option est évaluée en classe : elle n'a pas d'épreuve finale" : "comme à l'épreuve écrite de terminale (calculatrice autorisée)"}. Sur ta copie, justifie chaque réponse. Sur le site, onglet \\textbf{Bac}, puis \\textbf{Terminale} : d'autres exercices, corrigés question par question.]{${opt ? `Terminale \\textperiodcentered{} option ${niveau.toLowerCase()}` : "Terminale \\textperiodcentered{} vers l'épreuve écrite"}}{${opt ? "Deux exercices de type bac" : "Deux exercices longs"}}\n` + sujet2(PROF_T, 4027, false, true);
-  if (niveau === "Terminale") t += grandOral();
-  if (niveau.startsWith("Première")) t += `\\chapitre[Les exercices au format de la deuxième partie de l'épreuve (14 points). Sur ta copie, justifie chaque réponse. Sur le site, onglet \\textbf{Bac}, puis \\textbf{Exercices} : d'autres sujets, corrigés question par question.]{Première \\textperiodcentered{} épreuve anticipée}{Deuxième partie : exercices}\n` + ((pr) => sujet2(pr, GRAINE_1RE[pr], false))({ "Première": "spe", "Première spécifique": "spec", "Première techno": "techno" }[niveau]);
+  if (prem) t += `\\def\\bande{${bandeSimple("salto", .6)}}\\chapitre[Une question de chacun des ${nPrem} types d'automatismes de première, puis un sujet blanc au format de la première partie de l'épreuve (6 points), qui mêle seconde et première. Les automatismes de seconde sont tous dans le livret de seconde.]{Épreuve anticipée, première partie}{Les automatismes de première}\n\\section{Tous les types de questions}\n${seriesAuto(1, 4101, false)}\\clearpage\n\\section{Un sujet blanc}\n` + sujet(profil, GRAINE_AUTO[profil], false);
+  if (profil) t += chapitreBac(niveau, ids);
+  if (niveau === "Terminale") t += `\\def\\bande{${bandeSimple("droit", .13)}}` + grandOral();
   return t + "\\end{document}\n";
 }
-const sujetsCorriges = () => `\\chapitre[Trois sujets au format par défaut, un par enseignement. Le sujet de spécialité est celui du livret de l'élève : son corrigé est ici.]{Première \\textperiodcentered{} épreuve anticipée}{Sujets blancs corrigés}\n` +
-  sujet("spe", 2027, true) + "\\clearpage\n" + sujet("spec", 2028, true) + "\\clearpage\n" + sujet("techno", 2029, true) +
-  `\\chapitre[Le sujet de deuxième partie de chaque livret de première, avec ses réponses et ses corrections.]{Première \\textperiodcentered{} épreuve anticipée}{Deuxième partie corrigée}\n` +
-  sujet2("spe", GRAINE_1RE.spe, true) + "\\clearpage\n" + sujet2("spec", GRAINE_1RE.spec, true) + "\\clearpage\n" + sujet2("techno", GRAINE_1RE.techno, true) +
-  `\\chapitre[Les deux exercices longs de chaque livret de terminale, avec leurs réponses et leurs corrections.]{Terminale \\textperiodcentered{} spécialité et options}{Exercices longs corrigés}\n` +
-  sujet2("tspe", 4027, true, true) + "\\clearpage\n" + sujet2("tcomp", 4027, true, true) + "\\clearpage\n" + sujet2("texp", 4027, true, true);
+const GRAINE_AUTO = { spe: 2027, spec: 2028, techno: 2029 };
+/* Guide : chaque exercice de bac une seule fois, avec son numéro dans chaque livret, ses réponses et ses corrections. */
+function bacCorrige(terminale, ids) {
+  const l = PROBLEMES.filter(p => deTerminale(p) === terminale), L = { spe: "première spécialité", spec: "maths spécifiques", techno: "première technologique", tspe: "terminale spécialité", texp: "maths expertes", tcomp: "maths complémentaires" };
+  return `\\def\\bande{${bandeSimple("salto", terminale ? .3 : .15)}}\\chapitre[Les exercices des livrets de ${terminale ? "terminale" : "première"}, avec les mêmes nombres, leurs réponses et leurs corrections. Sous chaque titre : le numéro de l'exercice dans chaque livret.]{${terminale ? "Terminale, spécialité et options" : "Première, deuxième partie de l'épreuve anticipée"}}{${l.length} exercices ${terminale ? "de type bac" : "de bac"} corrigés}\n${listeBac(l)}\\clearpage\n` +
+    l.map((p, i) => { const ou = p.profils.filter(x => L[x]).map(x => `${L[x]} n\\textsuperscript{o}~${exosBac(x).indexOf(p) + 1}`).join(", "); return exerciceBac(p, i + 1, ids, true).replace(/\}\{(https[^}]*)\}\{/, (m, u) => ` \\textbf{Livrets :} ${ou}.}{${u}}{`); }).join("\n");
+}
+const sujetsCorriges = () => `\\def\\bande{${bandeSimple("salto", .6)}}\\chapitre[Une question de chacun des types d'automatismes de première, puis le sujet blanc de chaque livret de première, avec les réponses et les corrections.]{Première, première partie de l'épreuve anticipée}{Automatismes corrigés}\n\\section{Tous les types de questions}\n` + seriesAuto(1, 4101, true) +
+  "\\clearpage\\section{Les sujets blancs des livrets}\n" + ["spe", "spec", "techno"].map(x => sujet(x, GRAINE_AUTO[x], true)).join("\\clearpage\n");
+const noteComplementaires = c => { const h = HORS_COMPLEMENTAIRES[c.id]; if (!h) return ""; const n = c.exos.map((g, i) => h.includes(g.name) ? i + 1 : 0).filter(Boolean); return `\\begin{astuce}Le livret de maths complémentaires reprend ces exercices sans le n\\textsuperscript{o}~${n.join(", ")} (réservé à la spécialité) ; les suivants y sont décalés d'un rang.\\end{astuce}\n`; };
 function guideEnseignant() {
   sansSpecialite = false;
   const dejaVus = new Set();   // une capacité partagée entre niveaux n'a qu'une fiche dans le guide
-  let t = preambule("Guide de l'enseignant") + couverture({ type: "Guide de l'enseignant", capture: "prof.png",
-    chapo: "Tout le contenu du site : fiches, exemples, erreurs repérées automatiquement, exercices papier corrigés et sujets blancs d'automatismes corrigés.",
-    bas: troisTemps }) + sommaire(false) + miseEnOeuvre + utiliser("Ce que voit l'élève", false);
+  let t = preambule("Guide de l'enseignant") + couverture({ type: "Guide de l'enseignant",
+    chapo: "Tout le contenu du site et des sept livrets : fiches, exemples, erreurs repérées automatiquement, et le corrigé de chaque exercice, de la seconde à la terminale.",
+    chiffres: `${CAPACITES.length} capacités, ${PROBLEMES.length} exercices de type bac, tous corrigés` }) + sommaire(false) + miseEnOeuvre + utiliser("Ce que voit l'élève", false);
   DOMAINES.forEach((d, k) => {
     if (d === DOMAINES.find(e => e.niveau === "Première")) t += automatismesSeconde(true);
     if (d === DOMAINES.find(e => e.niveau === "Terminale")) t += sujetsCorriges();
     t += ouvertureDomaine(d, DOMAINES.filter(e => e.niveau === d.niveau).indexOf(d) + 1);
-    d.capacites.filter(id => !dejaVus.has(id) && dejaVus.add(id)).forEach(id => { const c = capParId(id); t += "\\needspace{0.42\\textheight}\\vspace{14pt}\n" + fiche(c) + erreursReperees(c) + exercicesPapier(c, 4, 1000 + c.num * 17, true); });
+    d.capacites.filter(id => !dejaVus.has(id) && dejaVus.add(id)).forEach(id => { const c = capParId(id); t += "\\needspace{0.42\\textheight}\\vspace{14pt}\n" + fiche(c) + erreursReperees(c) + exercicesPapier(c, 4, 1000 + c.num * 17, true) + noteComplementaires(c); });
   });
-  t += juryCorrige();
+  const tous = new Set(DOMAINES.flatMap(d => d.capacites));
+  t += bacCorrige(false, tous) + bacCorrige(true, tous) + `\\def\\bande{${bandeSimple("droit", .13)}}` + juryCorrige();
   t += `\\chapitre[Les nombres indiquent combien de générateurs de questions relèvent de chaque liste d'automatismes.]{Annexe}{Les automatismes par famille}\n{\\renewcommand{\\arraystretch}{1.5}\\arrayrulecolor{sable}\\begin{tabularx}{\\linewidth}{@{}>{\\raggedright\\arraybackslash}p{3.6cm}>{\\raggedright\\arraybackslash}X@{\\hspace{10pt}}c@{\\hspace{10pt}}c@{}}
 \\footnotesize\\bfseries\\color{encre2}FAMILLE & \\footnotesize\\bfseries\\color{encre2}CONTENU & \\footnotesize\\bfseries\\color{encre2}SECONDE & \\footnotesize\\bfseries\\color{encre2}PREMIÈRE\\\\\\hline\n` +
     FAMILLES.map(f => `\\textbf{${texte(f.titre)}} & ${texte(f.resume)} & \\balle{${f.gens.filter(g => g.niv === 2).length}} & \\balle{${f.gens.filter(g => g.niv === 1).length}}\\\\\\hline`).join("\n") +
@@ -663,23 +729,27 @@ function guideEnseignant() {
   return t + "\\end{document}\n";
 }
 function priseEnMain() {
-  const contenu = DOMAINES.map(d => [d, DOMAINES.filter(e => e.niveau === d.niveau).indexOf(d)]).map(([d, k]) => `\\begin{tcolorbox}[enhanced,arc=8pt,boxrule=.9pt,colframe=sable2,colback=white,left=12pt,right=12pt,top=9pt,bottom=9pt,before skip=6pt,after skip=6pt]
-{\\small\\bfseries\\color{encre2}${texte(d.niveau).toUpperCase()} \\textperiodcentered{} DOMAINE ${k + 1}}\\par{\\titremoyen\\large ${texte(d.titre)}}\\par\\vspace{5pt}
+  const contenu = DOMAINES.map(d => [d, DOMAINES.filter(e => e.niveau === d.niveau).indexOf(d)]).map(([d, k]) => `\\begin{tcolorbox}[plat,left=0pt,right=0pt,top=9pt,bottom=9pt,before skip=6pt,after skip=6pt]
+{\\small\\bfseries\\color{encre2}${texte(d.niveau).toUpperCase()} , DOMAINE ${k + 1}}\\par{\\titremoyen\\large ${texte(d.titre)}}\\par\\vspace{5pt}
 {\\small\\raggedright ${d.capacites.map((id, i) => `\\mbox{\\balle{${i + 1}}\\,${texte(capParId(id).titre)}}`).join("\\quad ")}\\par}
 \\end{tcolorbox}`).join("\n");
-  return preambule("Guide de prise en main") + couverture({ type: "Guide de prise en main", capture: "prof.png",
+  return preambule("Guide de prise en main") + couverture({ type: "Guide de prise en main",
     chapo: "Pour l'enseignant : principes, mise en œuvre en classe et espace professeur. Un site pour l'accompagnement personnalisé, sans compte ni serveur.",
-    bas: troisTemps }) + sommaire(false) + miseEnOeuvre + utiliser("Ce que voit l'élève", false) +
-    `\\chapitre[${nbNiv("Seconde")} capacités de seconde, ${nbNiv("Première")} de première spécialité, ${nbNiv("Première spécifique")} de maths spécifiques, ${nbNiv("Première techno")} de première technologique, ${nbNiv("Terminale")} de terminale spécialité, ${nbNiv("Maths expertes")} de maths expertes et ${nbNiv("Maths complémentaires")} de maths complémentaires, les automatismes de seconde en séries flash, et des sujets blancs d'automatismes pour l'épreuve anticipée de première.]{Vue d'ensemble}{Le contenu}\n${contenu}
-\\begin{tcolorbox}[enhanced,arc=8pt,boxrule=.9pt,colframe=sable2,colback=white,left=12pt,right=12pt,top=9pt,bottom=9pt,before skip=6pt,after skip=6pt]
+    chiffres: `${CAPACITES.length} capacités, ${PROBLEMES.length} exercices de type bac, sept parcours` }) + sommaire(false) + miseEnOeuvre + utiliser("Ce que voit l'élève", false) +
+    `\\chapitre[${nbNiv("Seconde")} capacités de seconde, ${nbNiv("Première")} de première spécialité, ${nbNiv("Première spécifique")} de maths spécifiques, ${nbNiv("Première techno")} de première technologique, ${nbNiv("Terminale")} de terminale spécialité, ${nbNiv("Maths expertes")} de maths expertes et ${nbNiv("Maths complémentaires")} de maths complémentaires, les automatismes de seconde en séries flash, les sujets blancs d'automatismes de l'épreuve anticipée et ${PROBLEMES.length} exercices de type bac.]{Vue d'ensemble}{Le contenu}\n${contenu}
+\\begin{tcolorbox}[plat,left=0pt,right=0pt,top=9pt,bottom=9pt,before skip=6pt,after skip=6pt]
 {\\small\\bfseries\\color{encre2}SECONDE \\textperiodcentered{} AUTOMATISMES}\\par{\\titremoyen\\large Séries flash}\\par\\vspace{5pt}
 {\\small\\raggedright Toute la liste « Automatismes » du programme de seconde, en ${nSeconde} types de questions : ${PROGRAMME_AUTOMATISMES.map(b => texte(b.titre).toLowerCase()).join(", ")}.\\par}
 \\end{tcolorbox}
-\\begin{tcolorbox}[enhanced,arc=8pt,boxrule=.9pt,colframe=sable2,colback=white,left=12pt,right=12pt,top=9pt,bottom=9pt,before skip=6pt,after skip=6pt]
+\\begin{tcolorbox}[plat,left=0pt,right=0pt,top=9pt,bottom=9pt,before skip=6pt,after skip=6pt]
 {\\small\\bfseries\\color{encre2}PREMIÈRE \\textperiodcentered{} ÉPREUVE ANTICIPÉE}\\par{\\titremoyen\\large Sujets blancs d'automatismes}\\par\\vspace{5pt}
 {\\small\\raggedright ${FAMILLES.map(f => texte(f.titre)).join(" \\textperiodcentered{} ")}\\par}
 \\end{tcolorbox}
-\\begin{tcolorbox}[enhanced,arc=8pt,boxrule=.9pt,colframe=sable2,colback=white,left=12pt,right=12pt,top=9pt,bottom=9pt,before skip=6pt,after skip=6pt]
+\\begin{tcolorbox}[plat,left=0pt,right=0pt,top=9pt,bottom=9pt,before skip=6pt,after skip=6pt]
+{\\small\\bfseries\\color{encre2}PREMIÈRE ET TERMINALE}\\par{\\titremoyen\\large ${PROBLEMES.length} exercices de type bac}\\par\\vspace{5pt}
+{\\small\\raggedright ${Object.entries(PROFIL_BAC).map(([nv, x]) => `${texte(NOMS[nv] || nv)} : ${exosBac(x).length}`).join(" \\textperiodcentered{} ")}. Certains servent à plusieurs parcours. Les livrets de l'élève les contiennent tous, sans corrigé.\\par}
+\\end{tcolorbox}
+\\begin{tcolorbox}[plat,left=0pt,right=0pt,top=9pt,bottom=9pt,before skip=6pt,after skip=6pt]
 {\\small\\bfseries\\color{encre2}TERMINALE \\textperiodcentered{} GRAND ORAL}\\par{\\titremoyen\\large Préparer le Grand oral}\\par\\vspace{5pt}
 {\\small\\raggedright Règles de la session 2027, méthode pour construire une problématique, ${GO.GO_EXEMPLES.length} exemples et ${GO.GO_TRANSVERSALES.length} questions transversales, ${GO.GO_TRAVERS.length} travers à éviter ; atelier, chronomètre, ${GO.GO_JURY.length} questions de jury, auto-évaluation.\\par}
 \\end{tcolorbox}

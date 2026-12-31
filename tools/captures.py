@@ -7,32 +7,32 @@ DOS = os.path.join(os.path.dirname(__file__), "captures")
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        b = await p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None)
         # Ordinateur
         pg = await b.new_page(viewport={"width": 1180, "height": 760}, device_scale_factor=2)
         await pg.goto(BASE); await pg.wait_for_timeout(1500)
-        # Accueil : les deux chemins, remédiation et bac (générateur : un deuxième tirage)
-        await pg.click('[data-gen="nombres"]'); await pg.evaluate("() => document.activeElement.blur()"); await pg.wait_for_timeout(800)
-        y0 = await pg.evaluate("() => Math.round(document.querySelector('.deux-voies').getBoundingClientRect().top + scrollY - 24)")
-        h = await pg.evaluate("() => Math.round(document.querySelector('.deux-voies').getBoundingClientRect().height + 48)")
-        await pg.evaluate("() => document.querySelector('.entete').style.visibility = 'hidden'")
-        await pg.screenshot(path=f"{DOS}/accueil.png", full_page=True, clip={"x": 60, "y": y0, "width": 1060, "height": h})
-        await pg.evaluate("() => document.querySelector('.entete').style.visibility = ''")
-        await pg.evaluate("() => scrollTo(0, 0)")
+        # Accueil : la tour, le plongeon, et le début du bassin ; puis le sommaire des sept parcours
+        await pg.wait_for_timeout(3500)
+        await pg.screenshot(path=f"{DOS}/accueil.png", full_page=True, clip={"x": 0, "y": 0, "width": 1180, "height": 760})
+        await pg.evaluate("() => { const e = document.querySelector('.entete'); e.style.position = 'static'; }")
+        r = await pg.evaluate("() => { const r = document.querySelector('.somme').getBoundingClientRect(); return [r.top + scrollY, r.height]; }")
+        await pg.screenshot(path=f"{DOS}/sommaire.png", full_page=True, clip={"x": 0, "y": r[0] + 40, "width": 1180, "height": r[1] - 60})
+        await pg.set_viewport_size({"width": 1180, "height": 980})
         await pg.goto(BASE + "#/cap/identites/comprendre"); await pg.wait_for_timeout(1500)
         await pg.screenshot(path=f"{DOS}/capacite.png")
+        print("repères :", await pg.evaluate("""() => { const c = (s, k = 0) => { const r = document.querySelector(s).getBoundingClientRect(); return [((r.left - 14) / 1180).toFixed(3), (1 - (r.top + 14) / 980).toFixed(3)]; };
+          return [c('.programme'), c('.niveau-cap'), c('.cap-reperes'), c('.onglets'), c('.methode'), c('.essentiel'), c('.piege')]; }"""))
+        await pg.set_viewport_size({"width": 1180, "height": 860})
         # Carte d'un élève en cours d'année : quelques capacités à divers niveaux
-        await pg.evaluate("""(() => { const ids = DOMAINES[0].capacites, b = [5, 4, 3, 2, 0, 1, null, 3, 2, null], caps = {};
+        await pg.evaluate("""(() => { const ids = DOMAINES.find(d => d.id === 'calcul').capacites, b = [5, 4, 3, 2, 0, 1, null, 3, 2, null], caps = {};
           ids.forEach((id, i) => { if (b[i] !== null) caps[id] = { n: 6, ok: 4, b: b[i], next: "2099-01-01" }; });
           localStorage.setItem(CLE, JSON.stringify(Object.assign(etatVide(), { pseudo: "Léa", classe: "2DE4", caps, total: 60 }))); })()""")
         await pg.goto(BASE + "#/carte/calcul"); await pg.reload(); await pg.wait_for_timeout(1500)
-        await pg.evaluate("scrollTo(0, 150)"); await pg.wait_for_timeout(300)
         await pg.screenshot(path=f"{DOS}/carte.png")
         await pg.evaluate("localStorage.clear()")
         await pg.goto(BASE + "#/bac"); await pg.wait_for_timeout(1200)
         await pg.screenshot(path=f"{DOS}/bac.png")
         await pg.goto(BASE + "#/flash"); await pg.wait_for_timeout(1200)
-        await pg.evaluate("scrollTo(0, 40)"); await pg.wait_for_timeout(300)
         await pg.screenshot(path=f"{DOS}/flash.png")
         # Sujet blanc de deuxième partie à trois exercices (5 + 5 + 4) : graine 3030 imposée le temps du clic
         ep = await b.new_page(viewport={"width": 1180, "height": 900}, device_scale_factor=2)
@@ -51,8 +51,9 @@ async def main():
         for essai in range(10):
             tel = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=3, is_mobile=True, has_touch=True)
             await tel.goto(BASE + "#/cap/identites/entrainer"); await tel.wait_for_timeout(1800)
-            t = await tel.evaluate("document.querySelector('#app').innerText"); i = t.find('Développe :'); e = t[i:i+40]
-            m = re.search(r"=\((\d*)x([+−])(\d+)\)\n2", e)
+            t = await tel.evaluate("document.querySelector('#app').innerText"); t = re.sub(r"[\s\u200b\u00a0\u202f]+", " ", t); i = t.find('Développe :'); e = re.sub(r"[\s\u200b]+", " ", t[i:i+60])
+            m = re.search(r"=\s*\((\d*)x\s*([+−])\s*(\d+)\) 2", e)
+            if not m: print("tirage écarté :", e)
             if not m: await tel.close(); continue
             k, a = int(m.group(1) or 1), int(m.group(3))
             rep = (f"{k*k}x^2" if k > 1 else "x^2") + f"+{a*a}"
@@ -63,7 +64,7 @@ async def main():
             await tel.evaluate("document.activeElement && document.activeElement.blur && document.activeElement.blur()")
             await tel.click("text=Vérifier"); await tel.wait_for_timeout(900)
             print(await tel.evaluate("(document.querySelector('.verdict')||{innerText:'?'}).innerText"))
-            await tel.evaluate("(() => { const w = document.createTreeWalker(document.getElementById('app'), NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.textContent.includes('Développe :')) break; const y = n.parentElement.getBoundingClientRect().top + scrollY; scrollTo(0, y - 150); })()")
+            await tel.evaluate("(() => { const w = document.createTreeWalker(document.getElementById('app'), NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/Développe.:/.test(n.textContent)) break; const y = n.parentElement.getBoundingClientRect().top + scrollY; scrollTo(0, y - 190); })()")
             await tel.wait_for_timeout(400)
             await tel.screenshot(path=f"{DOS}/telephone.png"); rm = 1
             break
@@ -77,7 +78,7 @@ async def main():
         y0 = await go.evaluate("() => Math.round(document.querySelector('#go-atelier').getBoundingClientRect().top + scrollY)")
         y1 = await go.evaluate("() => Math.round(document.querySelector('[data-k=\"p1\"]').getBoundingClientRect().top + scrollY - 40)")
         x0 = await go.evaluate("() => Math.round(document.querySelector('#go-atelier').getBoundingClientRect().left - 16)")
-        await go.screenshot(path=f"{DOS}/grandoral-atelier.png", full_page=True, clip={"x": x0, "y": y0, "width": 740, "height": y1 - y0})
+        await go.screenshot(path=f"{DOS}/grandoral-atelier.png", full_page=True, clip={"x": x0, "y": y0, "width": 800, "height": y1 - y0})
         await go.evaluate("localStorage.clear()"); await go.close()
         # Élève de première : un devoir en cours, le bilan, puis une tangente tracée dans le repère
         el = await b.new_page(viewport={"width": 1180, "height": 760}, device_scale_factor=2)

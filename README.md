@@ -125,15 +125,15 @@ Contact : jean-marc.kraeber@ac-poitiers.fr
 
     node tools/livrets.js dossier-de-sortie      # puis, dans ce dossier : lualatex (deux passes) sur chaque .tex
 
-- `livret-eleve.tex` (seconde) et `livret-eleve-premiere.tex` (première spécialité) : utilisation du site, fiches, exemples résolus, exercices papier (sans corrigé), automatismes ou sujet blanc ;
+- sept livrets `livret-eleve*.tex`, un par parcours : utilisation du site, puis tout le contenu du parcours, sans corrigé (chaque capacité avec un exercice par générateur, tous les types d'automatismes, tous les exercices de bac avec un QR code vers le site) ;
 - `guide-prise-en-main.tex` : principes, mise en œuvre, espace professeur (publié dans `documents/`) ;
 - `guide-enseignant.tex` : tout le contenu, les erreurs repérées, les corrigés, trois sujets blancs corrigés,
   et les questions du jury du Grand oral avec les réponses attendues. Ces réponses ne sont pas dans le dépôt
   (public) : déposer `jury-reponses.json` dans `tools/prive/` (ignoré par git) avant de lancer le script.
   Le guide complet n'est pas publié.
 
-Gabarit : LuaLaTeX + fontspec, aux couleurs du site : Bricolage Grotesque pour les titres, Atkinson Hyperlegible
-pour le texte (fichiers dans `tools/polices-tex/`, licence SIL OFL), couverture sur papier crème quadrillé,
+Gabarit : LuaLaTeX + fontspec, aux couleurs du site : police Archivo
+(fichiers dans `tools/polices-tex/`, licence SIL OFL), couverture et bandeaux dessinés avec `js/plongeon.js`,
 encadrés repris de la page « Comprendre ». Pensé pour l'impression en noir et blanc : le texte reste à l'encre,
 la terre cuite ne sert qu'aux pastilles, aux filets et aux fonds clairs. Grilles des figures foncées pour la photocopie.
 Le script copie polices et captures à côté des `.tex` : le dossier se compile tel quel (Overleaf compris, avec LuaLaTeX).
@@ -142,7 +142,7 @@ Les captures d'écran (`tools/captures/`) se refont avec le site servi en local 
 
     python3 -m http.server 8767 &   python3 tools/captures.py
 
-Remplacer `documents/livret-eleve.pdf`, `documents/livret-eleve-premiere.pdf` et `documents/guide-prise-en-main.pdf` après une mise à jour du contenu.
+Remplacer les sept livrets et `documents/guide-prise-en-main.pdf` après une mise à jour du contenu. Les tirages ne dépendent que de l'exercice : ils sont les mêmes dans les livrets et dans le guide corrigé.
 
 ## Compléments
 
@@ -162,6 +162,5 @@ Remplacer `documents/livret-eleve.pdf`, `documents/livret-eleve-premiere.pdf` et
   demi-sujet blanc noté sur 10, version papier. Le menu « Bac » mène directement à cette page quand le parcours
   choisi est de terminale.
 - **Espace et trigonométrie** (`js/problemes-espace-trigo.js`) : cinq exercices de bac sur l'espace, trois sur les fonctions
-  trigonométriques en terminale, trois de trigonométrie en première. Ils n'entrent pas dans le tirage des sujets imprimés
-  dans les livrets (`APRES_LIVRETS`, tools/livrets.js), pour que les livrets déjà distribués restent valables.
+  trigonométriques en terminale, trois de trigonométrie en première.
 
