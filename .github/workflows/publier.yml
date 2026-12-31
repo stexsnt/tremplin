@@ -38,5 +38,11 @@ jobs:
           export CHROMIUM=$(command -v google-chrome || command -v chromium || true)
           [ -n "$CHROMIUM" ] || npx playwright install --with-deps chromium
           node ecrans.mjs "$GITHUB_WORKSPACE" diaporamas/complexes/index.html
+      - name: Vérifier la mise en page, du téléphone au très grand écran
+        run: |
+          cp tests/largeurs.mjs /tmp/ecrans/largeurs.mjs
+          cd /tmp/ecrans
+          export CHROMIUM=$(command -v google-chrome || command -v chromium || true)
+          node largeurs.mjs "$GITHUB_WORKSPACE"
       - name: Mettre le site en ligne
         run: git push origin HEAD:gh-pages

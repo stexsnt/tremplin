@@ -371,7 +371,7 @@ main > .etroit.large > h2:first-child { margin-top: 0; } .etroit.large > .prose 
 
 /* ---------- Espace professeur ---------- */
 .prof main > * { max-width: calc(var(--large) + 2 * var(--marge)); } .prof main > .plein { max-width: none; } .prof main { padding-bottom: 4rem; }
-.prof .prose { max-width: 46rem; margin-left: 0; } .prof main > .prose { max-width: calc(var(--large) + 2 * var(--marge)); padding-right: max(var(--marge), 100% - 48rem); margin-inline: auto; }
+.prof .prose { max-width: 46rem; margin-left: 0; } 
 .prof main > h2 { margin-top: 3.2rem; font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.4rem); }
 .pf-codes { display: grid; gap: 1.6rem clamp(2rem, 5vw, 5rem); padding-top: clamp(1.6rem, 3.5vw, 2.8rem) !important; align-items: start; } .pf-codes h2 { margin-top: 0; font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.4rem); }
 .pf-etapes ol { list-style: none; counter-reset: pf; padding: 0; } .pf-etapes li { counter-increment: pf; position: relative; padding: .9rem 0 1rem 3rem; border-top: 1px solid var(--trait); } .pf-etapes li::before { content: counter(pf); position: absolute; left: 0; top: .85rem; font: 800 2rem/1 var(--titre); font-stretch: 85%; color: var(--accent); }
@@ -407,3 +407,9 @@ main > .etroit.large > h2:first-child { margin-top: 0; } .etroit.large > .prose 
 .go-outil { border: 0; border-radius: 0; background: var(--bleu-pale); box-shadow: none; padding: 1.6rem; } .go-outil h3 { margin-top: 0; } .go-modes button { border-radius: 3px; } .go-carte-q { border: 0; border-radius: 0; background: var(--carte); } .go-carte-q .go-cat { text-transform: none; letter-spacing: 0; font-size: 1rem; }
 .go-crit { border: 0; border-top: 1px solid var(--trait); border-radius: 0; background: none; padding: 1rem 0; } .go-crit legend { float: left; width: 100%; font: 700 1.15rem var(--titre); padding: 0; margin-bottom: .5rem; } .go-crit legend + * { clear: both; } .go-niv label span { border-radius: 3px; } 
 .bandeau-serie { gap: 4px; min-height: 12px; } .bandeau-serie i { width: 2.6rem; height: 12px; border-radius: 6px; }
+
+/* Grands écrans : chaque bloc de premier niveau suit la même colonne centrée, quelles que soient ses propres marges */
+main > :not(.plein):not(.etroit) { margin-inline: auto !important; }
+.prof main > .prose { max-width: calc(var(--large) + 2 * var(--marge)); padding-inline: var(--marge); }
+.prof main > p.prose { padding-right: calc(var(--marge) + max(0px, min(var(--large), 100vw - 2 * var(--marge)) - 46rem)); }
+.bp-large .carte-tete { margin-bottom: 1rem; }
